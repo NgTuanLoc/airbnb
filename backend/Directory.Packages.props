@@ -6,24 +6,24 @@
   </PropertyGroup>
 
   <ItemGroup Label="Aspire hosting">
-    <PackageVersion Include="Aspire.Hosting.AppHost" Version="17.0.0" />
-    <PackageVersion Include="Aspire.Hosting.Dotnet" Version="17.0.0" />
-    <PackageVersion Include="Aspire.Hosting.JavaScript" Version="17.0.0" />
-    <PackageVersion Include="Aspire.Hosting.Kafka" Version="17.0.0" />
-    <PackageVersion Include="Aspire.Hosting.MongoDB" Version="17.0.0" />
+    <PackageVersion Include="Aspire.Hosting.AppHost" Version="17.0.1" />
+    <PackageVersion Include="Aspire.Hosting.Dotnet" Version="17.0.1" />
+    <PackageVersion Include="Aspire.Hosting.JavaScript" Version="17.0.1" />
+    <PackageVersion Include="Aspire.Hosting.Kafka" Version="17.0.1" />
+    <PackageVersion Include="Aspire.Hosting.MongoDB" Version="17.0.1" />
     <PackageVersion Include="CommunityToolkit.Aspire.Hosting.k6" Version="13.6.1-beta.935" />
     <PackageVersion Include="CommunityToolkit.Aspire.Hosting.LavinMQ" Version="13.6.1" />
     <PackageVersion Include="CommunityToolkit.Aspire.Hosting.MailPit" Version="13.6.1" />
     <PackageVersion Include="CommunityToolkit.Aspire.Hosting.Ollama" Version="13.6.1" />
     <PackageVersion Include="CommunityToolkit.Aspire.Hosting.Umami" Version="13.6.1" />
-    <PackageVersion Include="Aspire.Hosting.Keycloak" Version="17.0.0-preview.1.26567.5" />
-    <PackageVersion Include="Aspire.Hosting.PostgreSQL" Version="17.0.0" />
-    <PackageVersion Include="Aspire.Hosting.RabbitMQ" Version="17.0.0" />
-    <PackageVersion Include="Aspire.Hosting.Redis" Version="17.0.0" />
-    <PackageVersion Include="Aspire.Hosting.Azure.Functions" Version="17.0.0" />
-    <PackageVersion Include="Aspire.Hosting.Azure.Storage" Version="17.0.0" />
-    <PackageVersion Include="Aspire.Hosting.Yarp" Version="17.0.0" />
-    <PackageVersion Include="Aspire.Hosting.Kubernetes" Version="17.0.0" />
+    <PackageVersion Include="Aspire.Hosting.Keycloak" Version="17.0.1-preview.1.26602.2" />
+    <PackageVersion Include="Aspire.Hosting.PostgreSQL" Version="17.0.1" />
+    <PackageVersion Include="Aspire.Hosting.RabbitMQ" Version="17.0.1" />
+    <PackageVersion Include="Aspire.Hosting.Redis" Version="17.0.1" />
+    <PackageVersion Include="Aspire.Hosting.Azure.Functions" Version="17.0.1" />
+    <PackageVersion Include="Aspire.Hosting.Azure.Storage" Version="17.0.1" />
+    <PackageVersion Include="Aspire.Hosting.Yarp" Version="17.0.1" />
+    <PackageVersion Include="Aspire.Hosting.Kubernetes" Version="17.0.1" />
   </ItemGroup>
 
   <ItemGroup Label="Service defaults">
