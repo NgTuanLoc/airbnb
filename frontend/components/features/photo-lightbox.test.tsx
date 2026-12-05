@@ -1,5 +1,5 @@
 import { describe, expect, test, vi } from "vitest";
-import { render, screen, userEvent, within } from "@/lib/test-utils";
+import { fireEvent, render, screen, userEvent, within } from "@/lib/test-utils";
 import { PhotoLightbox } from "./photo-lightbox";
 
 const photos = ["/a.jpg", "/b.jpg", "/c.jpg"];
@@ -7,6 +7,18 @@ const photos = ["/a.jpg", "/b.jpg", "/c.jpg"];
 function open(startIndex = 0, onClose = vi.fn()) {
   render(<PhotoLightbox photos={photos} title="Cozy cabin" startIndex={startIndex} onClose={onClose} />);
   return { dialog: screen.getByRole("dialog", { name: "Photos of Cozy cabin" }), onClose };
+}
+
+// jsdom lays nothing out: give the track a 100px width so scroll positions map to photos.
+function sizedTrack(dialog: HTMLElement) {
+  const track = within(dialog).getByLabelText("Cozy cabin photos");
+  Object.defineProperty(track, "clientWidth", { value: 100 });
+  return track;
+}
+
+function scrollTrack(track: HTMLElement, left: number) {
+  track.scrollLeft = left;
+  fireEvent.scroll(track);
 }
 
 describe("PhotoLightbox", () => {
@@ -39,6 +51,27 @@ describe("PhotoLightbox", () => {
     expect(within(dialog).getByText("2 / 3")).toBeInTheDocument();
     await userEvent.keyboard("{ArrowLeft}");
     expect(within(dialog).getByText("1 / 3")).toBeInTheDocument();
+  });
+
+  test("the counter stays on the new photo while the track scrolls there", async () => {
+    const { dialog } = open(0);
+    const track = sizedTrack(dialog);
+
+    await userEvent.click(within(dialog).getByRole("button", { name: "Next photo" }));
+    // The smooth scroll's first frames still report the old photo.
+    scrollTrack(track, 10);
+    expect(within(dialog).getByText("2 / 3")).toBeInTheDocument();
+    scrollTrack(track, 100);
+    expect(within(dialog).getByText("2 / 3")).toBeInTheDocument();
+  });
+
+  test("a swipe moves the counter to the photo in view", () => {
+    const { dialog } = open(0);
+    const track = sizedTrack(dialog);
+
+    scrollTrack(track, 200);
+
+    expect(within(dialog).getByText("3 / 3")).toBeInTheDocument();
   });
 
   test("the close button closes it", async () => {

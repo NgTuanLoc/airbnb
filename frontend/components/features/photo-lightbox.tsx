@@ -40,9 +40,14 @@ export function PhotoLightbox({ photos, title, startIndex, onClose }: Readonly<P
     track?.scrollTo?.({ left: startIndex * track.clientWidth, behavior: "instant" });
   }, [startIndex]);
 
+  // The photo a button or key is scrolling to: until the track gets there, its scroll events still report the photos
+  // it passes, which would pull the counter back.
+  const scrollTarget = useRef<number | null>(null);
+
   function goTo(next: number) {
     const target = Math.min(Math.max(next, 0), last);
     setIndex(target);
+    scrollTarget.current = target;
     const track = trackRef.current;
     const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
     track?.scrollTo?.({ left: target * track.clientWidth, behavior: reduceMotion ? "instant" : "smooth" });
@@ -65,7 +70,17 @@ export function PhotoLightbox({ photos, title, startIndex, onClose }: Readonly<P
     const track = trackRef.current;
     if (!track || track.clientWidth === 0) return;
     const inView = Math.round(track.scrollLeft / track.clientWidth);
+    if (scrollTarget.current !== null) {
+      if (inView !== scrollTarget.current) return;
+      scrollTarget.current = null;
+    }
     if (inView !== index) setIndex(inView);
+  }
+
+  // A swipe that cut the scroll short never reaches the target: once the track settles, follow it again.
+  function onScrollEnd() {
+    scrollTarget.current = null;
+    onScroll();
   }
 
   return (
@@ -90,6 +105,7 @@ export function PhotoLightbox({ photos, title, startIndex, onClose }: Readonly<P
           <section
             ref={trackRef}
             onScroll={onScroll}
+            onScrollEnd={onScrollEnd}
             // A scrollable region must be reachable by keyboard; focused, it scrolls with the arrow keys too.
             tabIndex={0} // NOSONAR: see above (axe: scrollable-region-focusable)
             aria-roledescription="carousel"
