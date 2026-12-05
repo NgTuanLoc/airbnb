@@ -1,0 +1,850 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Airbnb clone: system overview (api mode)",
+    "output": "docs/architecture/overview.html",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "feedback_links": false,
+    "repository": {
+      "url": "https://github.com/NgTuanLoc/airbnb.git",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "2869d45e8ce696402f1244b695cbc4690415a985"
+    }
+  },
+  "layout": {
+    "mode": "auto"
+  },
+  "components": [
+    {
+      "id": "people",
+      "type": "external",
+      "label": "Guests and hosts",
+      "sublabel": "in a browser",
+      "drilldowns": [
+        {
+          "href": "features.html",
+          "label": "Features by who uses them"
+        }
+      ],
+      "pos": [
+        48,
+        185
+      ],
+      "size": [
+        164,
+        72
+      ]
+    },
+    {
+      "id": "next",
+      "type": "frontend",
+      "label": "Next.js app",
+      "sublabel": "pages + /api routes",
+      "emphasis": true,
+      "explanation": "Server-rendered pages and the browser's only API: its route handlers validate, check the session cookie and relay to the backend, passing each request's trace on. DATA_SOURCE picks mock data or the services on this map; wishlists, host listings and host profiles stay in its memory either way.",
+      "drilldowns": [
+        {
+          "href": "catalog.html",
+          "label": "Catalog: where listings come from",
+          "diagram_type": "dataflow"
+        },
+        {
+          "href": "sign-in.html",
+          "label": "Sign-in: password, session, Google / GitHub / SSO",
+          "diagram_type": "sequence"
+        }
+      ],
+      "sources": [
+        {
+          "path": "frontend/lib/repositories/index.ts",
+          "line": 66,
+          "end_line": 79,
+          "label": "the DATA_SOURCE switch"
+        },
+        {
+          "path": "frontend/lib/api/request.ts",
+          "line": 33,
+          "end_line": 52,
+          "label": "error envelope, own trace"
+        },
+        {
+          "path": "frontend/lib/api/trace.ts",
+          "line": 24,
+          "end_line": 28,
+          "label": "traceparent to the backend"
+        }
+      ],
+      "pos": [
+        356,
+        185
+      ],
+      "size": [
+        128,
+        72
+      ]
+    },
+    {
+      "id": "idp",
+      "type": "security",
+      "label": "Identity providers",
+      "sublabel": "Keycloak SSO, Google, GitHub",
+      "explanation": "Keycloak, run by the AppHost, plays Acme Corp's identity provider for @acme.test emails. Google and GitHub are on only when their client credentials are in the AppHost's user secrets.",
+      "drilldowns": [
+        {
+          "href": "sign-in.html",
+          "label": "Sign-in: password, session, Google / GitHub / SSO",
+          "diagram_type": "sequence"
+        }
+      ],
+      "sources": [
+        {
+          "path": "backend/src/Airbnb.AppHost/Api.cs",
+          "line": 59,
+          "end_line": 80,
+          "label": "Keycloak as Acme SSO"
+        },
+        {
+          "path": "backend/src/Airbnb.AppHost/Api.cs",
+          "line": 116,
+          "end_line": 132,
+          "label": "Google, GitHub when configured"
+        }
+      ],
+      "pos": [
+        473,
+        40
+      ],
+      "size": [
+        185,
+        72
+      ]
+    },
+    {
+      "id": "gateway",
+      "type": "cloud",
+      "label": "YARP gateway",
+      "sublabel": "/chat",
+      "drilldowns": [
+        {
+          "href": "chat.html",
+          "label": "Chat: messaging a host",
+          "diagram_type": "sequence"
+        }
+      ],
+      "sources": [
+        {
+          "path": "backend/src/Airbnb.AppHost/Services.cs",
+          "line": 99,
+          "end_line": 109,
+          "label": "route /chat to the chat service"
+        }
+      ],
+      "pos": [
+        63,
+        330
+      ],
+      "size": [
+        135,
+        72
+      ]
+    },
+    {
+      "id": "api",
+      "type": "backend",
+      "label": ".NET API",
+      "sublabel": "modular monolith, 9 modules",
+      "emphasis": true,
+      "explanation": "Stays, Hosts, Experiences, Services, Reviews, Identity, Bookings, Media and Insights in one process, each with its own schema and reaching the others only through Contracts. Queries are cached in HybridCache (1 minute in memory over 10 minutes in Redis); events leave through Wolverine's outbox.",
+      "drilldowns": [
+        {
+          "href": "catalog.html",
+          "label": "Catalog: where listings come from",
+          "diagram_type": "dataflow"
+        },
+        {
+          "href": "sign-in.html",
+          "label": "Sign-in: password, session, Google / GitHub / SSO",
+          "diagram_type": "sequence"
+        },
+        {
+          "href": "booking.html",
+          "label": "Booking and payment",
+          "diagram_type": "sequence"
+        },
+        {
+          "href": "booking-states.html",
+          "label": "Booking lifecycle",
+          "diagram_type": "lifecycle"
+        },
+        {
+          "href": "reviews.html",
+          "label": "Reviews: from a submitted review to a listing's rating",
+          "diagram_type": "dataflow"
+        },
+        {
+          "href": "photo-uploads.html",
+          "label": "Host photo uploads",
+          "diagram_type": "sequence"
+        },
+        {
+          "href": "listing-views.html",
+          "label": "Listing views over Kafka",
+          "diagram_type": "dataflow"
+        }
+      ],
+      "sources": [
+        {
+          "path": "backend/src/Airbnb.Api/Program.cs",
+          "line": 49,
+          "end_line": 57,
+          "label": "the nine modules"
+        },
+        {
+          "path": "backend/src/Airbnb.Api/Program.cs",
+          "line": 34,
+          "end_line": 41,
+          "label": "HybridCache over Redis"
+        },
+        {
+          "path": "backend/src/Airbnb.Api/Program.cs",
+          "line": 59,
+          "end_line": 101,
+          "label": "Wolverine: outbox, queues"
+        }
+      ],
+      "pos": [
+        621,
+        185
+      ],
+      "size": [
+        179,
+        72
+      ]
+    },
+    {
+      "id": "payments",
+      "type": "backend",
+      "label": "Payment service",
+      "sublabel": "charges, refunds, webhooks",
+      "drilldowns": [
+        {
+          "href": "booking.html",
+          "label": "Booking and payment",
+          "diagram_type": "sequence"
+        },
+        {
+          "href": "payment-states.html",
+          "label": "Payment lifecycle",
+          "diagram_type": "lifecycle"
+        }
+      ],
+      "sources": [
+        {
+          "path": "backend/src/Airbnb.AppHost/Services.cs",
+          "line": 37,
+          "end_line": 56,
+          "label": "payments, its database, keys"
+        }
+      ],
+      "pos": [
+        914,
+        330
+      ],
+      "size": [
+        172,
+        72
+      ]
+    },
+    {
+      "id": "provider",
+      "type": "external",
+      "label": "Payment provider",
+      "sublabel": "fake Stripe",
+      "drilldowns": [
+        {
+          "href": "payment-states.html",
+          "label": "Payment lifecycle",
+          "diagram_type": "lifecycle"
+        }
+      ],
+      "sources": [
+        {
+          "path": "backend/src/Airbnb.AppHost/Services.cs",
+          "line": 58,
+          "end_line": 82,
+          "label": "stand-in provider, commands"
+        }
+      ],
+      "pos": [
+        1206,
+        330
+      ],
+      "size": [
+        168,
+        72
+      ]
+    },
+    {
+      "id": "notifications",
+      "type": "backend",
+      "label": "Notification service",
+      "sublabel": "emails, reminders, SSE",
+      "drilldowns": [
+        {
+          "href": "notifications.html",
+          "label": "Notifications: booking emails, review reminders, announcements",
+          "diagram_type": "dataflow"
+        }
+      ],
+      "sources": [
+        {
+          "path": "backend/src/Airbnb.AppHost/Services.cs",
+          "line": 111,
+          "end_line": 141,
+          "label": "database, broker, Mailpit, commands"
+        }
+      ],
+      "pos": [
+        514,
+        475
+      ],
+      "size": [
+        192,
+        72
+      ]
+    },
+    {
+      "id": "chat",
+      "type": "backend",
+      "label": "Chat service",
+      "sublabel": "SignalR, 2 instances",
+      "drilldowns": [
+        {
+          "href": "chat.html",
+          "label": "Chat: messaging a host",
+          "diagram_type": "sequence"
+        }
+      ],
+      "sources": [
+        {
+          "path": "backend/src/Airbnb.AppHost/Services.cs",
+          "line": 84,
+          "end_line": 97,
+          "label": "MongoDB, Redis, two replicas"
+        }
+      ],
+      "pos": [
+        46,
+        475
+      ],
+      "size": [
+        168,
+        72
+      ]
+    },
+    {
+      "id": "assistant",
+      "type": "backend",
+      "label": "Assistant service",
+      "sublabel": "answers with tools",
+      "drilldowns": [
+        {
+          "href": "assistant.html",
+          "label": "Smart chat box: one question to the assistant",
+          "diagram_type": "sequence"
+        }
+      ],
+      "sources": [
+        {
+          "path": "backend/src/Airbnb.AppHost/Services.cs",
+          "line": 143,
+          "end_line": 172,
+          "label": "Ollama model, assistant"
+        }
+      ],
+      "pos": [
+        335,
+        330
+      ],
+      "size": [
+        171,
+        72
+      ]
+    },
+    {
+      "id": "ollama",
+      "type": "external",
+      "label": "Ollama",
+      "sublabel": "local model",
+      "drilldowns": [
+        {
+          "href": "assistant.html",
+          "label": "Smart chat box: one question to the assistant",
+          "diagram_type": "sequence"
+        }
+      ],
+      "sources": [
+        {
+          "path": "backend/src/Airbnb.AppHost/Services.cs",
+          "line": 148,
+          "end_line": 159,
+          "label": "Ollama, model name"
+        }
+      ],
+      "pos": [
+        360,
+        475
+      ],
+      "size": [
+        120,
+        72
+      ]
+    },
+    {
+      "id": "photoFn",
+      "type": "backend",
+      "label": "Photo processor",
+      "sublabel": "Azure Function",
+      "drilldowns": [
+        {
+          "href": "photo-uploads.html",
+          "label": "Host photo uploads",
+          "diagram_type": "sequence"
+        }
+      ],
+      "sources": [
+        {
+          "path": "backend/src/Airbnb.AppHost/Api.cs",
+          "line": 96,
+          "end_line": 114,
+          "label": "blob-triggered function"
+        }
+      ],
+      "pos": [
+        1206,
+        185
+      ],
+      "size": [
+        168,
+        72
+      ]
+    },
+    {
+      "id": "postgres",
+      "type": "database",
+      "label": "PostgreSQL",
+      "sublabel": "module schemas, service DBs",
+      "sources": [
+        {
+          "path": "backend/src/Airbnb.AppHost/Infrastructure.cs",
+          "line": 23,
+          "end_line": 26,
+          "label": "the server"
+        },
+        {
+          "path": "backend/src/Airbnb.AppHost/Services.cs",
+          "line": 44,
+          "label": "the payments database"
+        },
+        {
+          "path": "backend/src/Airbnb.AppHost/Services.cs",
+          "line": 116,
+          "label": "the notifications database"
+        }
+      ],
+      "pos": [
+        911,
+        191
+      ],
+      "size": [
+        179,
+        60
+      ]
+    },
+    {
+      "id": "redis",
+      "type": "database",
+      "label": "Redis",
+      "sublabel": "cache, chat backplane",
+      "sources": [
+        {
+          "path": "backend/src/Airbnb.AppHost/Infrastructure.cs",
+          "line": 28,
+          "end_line": 29,
+          "label": "Redis"
+        }
+      ],
+      "pos": [
+        626,
+        771
+      ],
+      "size": [
+        168,
+        60
+      ]
+    },
+    {
+      "id": "broker",
+      "type": "messagebus",
+      "label": "LavinMQ",
+      "sublabel": "AMQP exchanges, queues",
+      "drilldowns": [
+        {
+          "href": "booking.html",
+          "label": "Booking and payment",
+          "diagram_type": "sequence"
+        },
+        {
+          "href": "notifications.html",
+          "label": "Notifications: booking emails, review reminders, announcements",
+          "diagram_type": "dataflow"
+        },
+        {
+          "href": "reviews.html",
+          "label": "Reviews: from a submitted review to a listing's rating",
+          "diagram_type": "dataflow"
+        }
+      ],
+      "sources": [
+        {
+          "path": "backend/src/Airbnb.AppHost/Infrastructure.cs",
+          "line": 56,
+          "end_line": 71,
+          "label": "LavinMQ or RabbitMQ"
+        }
+      ],
+      "pos": [
+        626,
+        330
+      ],
+      "size": [
+        168,
+        72
+      ]
+    },
+    {
+      "id": "kafka",
+      "type": "messagebus",
+      "label": "Kafka",
+      "sublabel": "listing-views topic",
+      "drilldowns": [
+        {
+          "href": "listing-views.html",
+          "label": "Listing views over Kafka",
+          "diagram_type": "dataflow"
+        }
+      ],
+      "sources": [
+        {
+          "path": "backend/src/Airbnb.AppHost/Infrastructure.cs",
+          "line": 31,
+          "end_line": 36,
+          "label": "Kafka with a data volume"
+        }
+      ],
+      "pos": [
+        916,
+        40
+      ],
+      "size": [
+        168,
+        72
+      ]
+    },
+    {
+      "id": "mongo",
+      "type": "database",
+      "label": "MongoDB",
+      "sublabel": "conversations, messages",
+      "drilldowns": [
+        {
+          "href": "chat.html",
+          "label": "Chat: messaging a host",
+          "diagram_type": "sequence"
+        }
+      ],
+      "sources": [
+        {
+          "path": "backend/src/Airbnb.AppHost/Infrastructure.cs",
+          "line": 38,
+          "end_line": 45,
+          "label": "MongoDB"
+        }
+      ],
+      "pos": [
+        46,
+        620
+      ],
+      "size": [
+        168,
+        72
+      ]
+    },
+    {
+      "id": "blobs",
+      "type": "database",
+      "label": "Blob storage",
+      "sublabel": "Azurite",
+      "drilldowns": [
+        {
+          "href": "photo-uploads.html",
+          "label": "Host photo uploads",
+          "diagram_type": "sequence"
+        }
+      ],
+      "sources": [
+        {
+          "path": "backend/src/Airbnb.AppHost/Infrastructure.cs",
+          "line": 73,
+          "end_line": 100,
+          "label": "emulator or Azurite"
+        }
+      ],
+      "pos": [
+        1206,
+        40
+      ],
+      "size": [
+        168,
+        72
+      ]
+    },
+    {
+      "id": "mailpit",
+      "type": "external",
+      "label": "Mailpit",
+      "sublabel": "fake inbox",
+      "drilldowns": [
+        {
+          "href": "notifications.html",
+          "label": "Notifications: booking emails, review reminders, announcements",
+          "diagram_type": "dataflow"
+        }
+      ],
+      "sources": [
+        {
+          "path": "backend/src/Airbnb.AppHost/Infrastructure.cs",
+          "line": 47,
+          "end_line": 50,
+          "label": "Mailpit"
+        }
+      ],
+      "pos": [
+        526,
+        620
+      ],
+      "size": [
+        168,
+        72
+      ]
+    },
+    {
+      "id": "apphost",
+      "type": "cloud",
+      "label": "Aspire AppHost",
+      "sublabel": "runs and deploys it all",
+      "explanation": "One C# program composes everything on this map (Keycloak included), wires the connection strings and generated keys, and runs it: aspire run on this machine with the dashboard, or aspire deploy onto Docker Desktop's Kubernetes.",
+      "drilldowns": [
+        {
+          "href": "deployment.html",
+          "label": "Deployment: the whole app on Docker Desktop's Kubernetes",
+          "diagram_type": "architecture"
+        }
+      ],
+      "sources": [
+        {
+          "path": "backend/src/Airbnb.AppHost/AppHost.cs",
+          "line": 3,
+          "end_line": 46,
+          "label": "the composition"
+        }
+      ],
+      "pos": [
+        1214,
+        620
+      ],
+      "size": [
+        153,
+        72
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "from": "people",
+      "to": "next",
+      "label": "pages, /api",
+      "variant": "emphasis"
+    },
+    {
+      "from": "people",
+      "to": "gateway",
+      "label": "chat WebSocket"
+    },
+    {
+      "from": "people",
+      "to": "idp",
+      "label": "sign in"
+    },
+    {
+      "from": "next",
+      "to": "api",
+      "label": "REST + bearer",
+      "variant": "emphasis"
+    },
+    {
+      "from": "next",
+      "to": "chat",
+      "label": "conversations"
+    },
+    {
+      "from": "next",
+      "to": "assistant",
+      "label": "questions"
+    },
+    {
+      "from": "next",
+      "to": "notifications",
+      "label": "SSE relay"
+    },
+    {
+      "from": "gateway",
+      "to": "chat",
+      "label": "/hub"
+    },
+    {
+      "from": "api",
+      "to": "idp",
+      "label": "OIDC, OAuth",
+      "variant": "security"
+    },
+    {
+      "from": "api",
+      "to": "postgres",
+      "label": "EF Core",
+      "variant": "emphasis"
+    },
+    {
+      "from": "api",
+      "to": "redis",
+      "label": "HybridCache"
+    },
+    {
+      "from": "api",
+      "to": "broker",
+      "label": "events",
+      "variant": "dashed"
+    },
+    {
+      "from": "api",
+      "to": "kafka",
+      "label": "views",
+      "variant": "dashed"
+    },
+    {
+      "from": "api",
+      "to": "blobs",
+      "label": "photos"
+    },
+    {
+      "from": "api",
+      "to": "payments",
+      "label": "charge",
+      "variant": "security"
+    },
+    {
+      "from": "payments",
+      "to": "provider",
+      "label": "charges"
+    },
+    {
+      "from": "provider",
+      "to": "payments",
+      "label": "signed webhooks",
+      "variant": "security"
+    },
+    {
+      "from": "payments",
+      "to": "broker",
+      "label": "payment events",
+      "variant": "dashed"
+    },
+    {
+      "from": "broker",
+      "to": "notifications",
+      "label": "booking events",
+      "variant": "dashed"
+    },
+    {
+      "from": "notifications",
+      "to": "mailpit",
+      "label": "SMTP"
+    },
+    {
+      "from": "chat",
+      "to": "mongo",
+      "label": "messages"
+    },
+    {
+      "from": "chat",
+      "to": "redis",
+      "label": "backplane"
+    },
+    {
+      "from": "assistant",
+      "to": "ollama",
+      "label": "chat + tools"
+    },
+    {
+      "from": "assistant",
+      "to": "next",
+      "label": "catalog API"
+    },
+    {
+      "from": "blobs",
+      "to": "photoFn",
+      "label": "BlobTrigger",
+      "variant": "dashed"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Reading this map",
+      "items": [
+        "Click a component: its panel lists the feature diagrams behind it",
+        "Every diagram links its claims to source lines at one pinned commit",
+        "Each request has a trace id (x-trace-id); Next passes it on as traceparent, so the Aspire dashboard shows the whole request"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Two data modes",
+      "items": [
+        "DATA_SOURCE=mock: the Next app alone, with in-memory data and any email and password signing in",
+        "DATA_SOURCE=api: everything on this map",
+        "Wishlists, host listings and host profiles stay in the Next server's memory in both"
+      ]
+    },
+    {
+      "dot": "violet",
+      "title": "Messaging",
+      "items": [
+        "Wolverine outbox and inbox over LavinMQ: booking events to the bookings exchange, payment outcomes to payments, reviews to a queue the API reads itself",
+        "Kafka carries only listing views, kept forever and folded into counts"
+      ]
+    },
+    {
+      "dot": "slate",
+      "title": "Run it",
+      "items": [
+        "aspire run (from backend/): the whole stack and the Aspire dashboard",
+        "pwsh backend/deploy-local.ps1: the same stack on Docker Desktop's Kubernetes",
+        "Mock mode needs only npm run dev in frontend/"
+      ]
+    }
+  ]
+}

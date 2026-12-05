@@ -1,0 +1,192 @@
+{
+  "schema_version": 3,
+  "diagram_type": "lifecycle",
+  "meta": {
+    "title": "Booking lifecycle",
+    "output": "docs/architecture/booking-states.html",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "feedback_links": false,
+    "parentHref": "overview.html",
+    "repository": {
+      "url": "https://github.com/NgTuanLoc/airbnb.git",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "2869d45e8ce696402f1244b695cbc4690415a985"
+    }
+  },
+  "mainPath": [
+    "pending",
+    "confirmed"
+  ],
+  "states": [
+    {
+      "id": "pending",
+      "type": "start",
+      "label": "Pending",
+      "sublabel": "nights held, card charging",
+      "tag": "pending",
+      "explanation": "POST /api/bookings saves the booking as pending before anyone is charged. A btree_gist exclusion constraint refuses an overlapping pending or confirmed stay (409). The request, the payment service's event and the PaymentReconciler may each try to settle it; Status is an EF concurrency token, so exactly one of them moves it.",
+      "sources": [
+        {
+          "path": "backend/src/Modules/Bookings/Airbnb.Modules.Bookings/Features/CreateBooking/CreateBooking.Handler.cs",
+          "line": 115,
+          "end_line": 145,
+          "label": "save pending, then charge"
+        },
+        {
+          "path": "backend/src/Modules/Bookings/Airbnb.Modules.Bookings/Payments/PaymentReconciler.cs",
+          "line": 82,
+          "end_line": 103,
+          "label": "reconciler rules"
+        }
+      ]
+    },
+    {
+      "id": "confirmed",
+      "type": "success",
+      "label": "Confirmed",
+      "sublabel": "booking-confirmed sent",
+      "tag": "paid",
+      "explanation": "Confirming saves the status and the BookingConfirmed event in one transaction (Wolverine outbox); the notification service then emails the guest and schedules the review reminder.",
+      "sources": [
+        {
+          "path": "backend/src/Modules/Bookings/Airbnb.Modules.Bookings/Payments/PaymentOutcomes.cs",
+          "line": 13,
+          "end_line": 20,
+          "label": "ConfirmAsync"
+        }
+      ]
+    },
+    {
+      "id": "declined",
+      "type": "failure",
+      "label": "Declined",
+      "sublabel": "payment failed or voided",
+      "tag": "terminal",
+      "explanation": "The guest sees 402 with card_declined or insufficient_funds. Cancelling a declined booking is refused with payment_declined.",
+      "sources": [
+        {
+          "path": "backend/src/Modules/Bookings/Airbnb.Modules.Bookings/Payments/PaymentOutcomes.cs",
+          "line": 22,
+          "end_line": 26,
+          "label": "DeclineAsync"
+        },
+        {
+          "path": "backend/src/Modules/Bookings/Airbnb.Modules.Bookings/Features/CancelBooking/CancelBooking.Handler.cs",
+          "line": 31,
+          "end_line": 34,
+          "label": "cancel refused"
+        }
+      ]
+    },
+    {
+      "id": "released",
+      "type": "neutral",
+      "label": "Released",
+      "sublabel": "pending row deleted",
+      "tag": "no booking",
+      "explanation": "Nothing was charged, so nothing is kept: the guest fixes the card and books again. The nights are free at once.",
+      "sources": [
+        {
+          "path": "backend/src/Modules/Bookings/Airbnb.Modules.Bookings/Features/CreateBooking/CreateBooking.Handler.cs",
+          "line": 153,
+          "end_line": 161,
+          "label": "invalid card or unavailable"
+        },
+        {
+          "path": "backend/src/Modules/Bookings/Airbnb.Modules.Bookings/Features/CreateBooking/CreateBooking.Handler.cs",
+          "line": 201,
+          "end_line": 202,
+          "label": "delete pending row"
+        }
+      ]
+    },
+    {
+      "id": "cancelled",
+      "type": "neutral",
+      "label": "Cancelled",
+      "sublabel": "by the guest, before check-in",
+      "tag": "terminal",
+      "explanation": "A confirmed booking's cancellation commits with its BookingCancelled event (outbox): the payment service refunds and the notification service emails. A pending booking is voided at the payment service first and announces nothing. Once check-in has come, cancelling is refused with trip_started.",
+      "sources": [
+        {
+          "path": "backend/src/Modules/Bookings/Airbnb.Modules.Bookings/Features/CancelBooking/CancelBooking.Handler.cs",
+          "line": 35,
+          "end_line": 65,
+          "label": "TryCancelAsync"
+        }
+      ]
+    }
+  ],
+  "transitions": [
+    {
+      "id": "pending-confirmed",
+      "from": "pending",
+      "to": "confirmed",
+      "label": "paid",
+      "variant": "emphasis",
+      "note": "201, event or reconciler"
+    },
+    {
+      "id": "pending-declined",
+      "from": "pending",
+      "to": "declined",
+      "label": "not paid",
+      "variant": "security",
+      "note": "402, event or reconciler"
+    },
+    {
+      "id": "pending-released",
+      "from": "pending",
+      "to": "released",
+      "label": "card refused",
+      "note": "400 or 503, nothing charged"
+    },
+    {
+      "id": "pending-cancelled",
+      "from": "pending",
+      "to": "cancelled",
+      "label": "guest cancels",
+      "variant": "dashed",
+      "note": "voids the payment first"
+    },
+    {
+      "id": "confirmed-cancelled",
+      "from": "confirmed",
+      "to": "cancelled",
+      "label": "guest cancels",
+      "variant": "dashed",
+      "note": "refund + email"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Leaving pending",
+      "items": [
+        "paid: the charge answers 201, a payment-succeeded event arrives, or the reconciler finds succeeded or disputed",
+        "not paid: 402, a payment-declined event, or the reconciler finds declined, voided or refunded, finds no payment after 2 minutes, or voids it after 15",
+        "card refused: 400 invalid_card, or 503 when the payment service refuses the service key; the pending row is deleted"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Exactly one winner",
+      "items": [
+        "Status is a concurrency token: one settle succeeds, the others reload",
+        "Only the winner sends booking-confirmed",
+        "A cancel that loses to a confirm starts over and cancels the confirmed booking"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Refusals",
+      "items": [
+        "Overlapping stays: exclusion constraint, 409",
+        "Cancel after check-in: trip_started",
+        "Cancel a declined booking: payment_declined"
+      ]
+    }
+  ]
+}

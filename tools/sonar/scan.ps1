@@ -177,8 +177,9 @@ function Invoke-DotnetScan([string] $Token) {
         'begin', "/k:$($projects.dotnet)", '/n:Airbnb .NET (backend and services)',
         "/d:sonar.host.url=$hostUrl", "/d:sonar.token=$Token",
         # From the repo root, so the scan also covers its other files (Docker, YAML, scripts, secrets in config),
-        # except the frontend, which is its own project (its test files too: exclusions only apply to sources).
-        "/d:sonar.projectBaseDir=$root", '/d:sonar.exclusions=frontend/**,**/Migrations/**', '/d:sonar.test.exclusions=frontend/**',
+        # except the frontend, which is its own project (its test files too: exclusions only apply to sources), and the
+        # architecture diagrams, which archify generates (bundled script and styles, regenerated from docs/architecture/source).
+        "/d:sonar.projectBaseDir=$root", '/d:sonar.exclusions=frontend/**,**/Migrations/**,docs/architecture/*.html', '/d:sonar.test.exclusions=frontend/**',
         # The AppHost is only composition, run by the smoke test, which the scan leaves out.
         '/d:sonar.coverage.exclusions=backend/src/Airbnb.AppHost/**'
     )

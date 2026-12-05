@@ -1,0 +1,135 @@
+{
+  "schema_version": 3,
+  "diagram_type": "lifecycle",
+  "meta": {
+    "title": "Payment lifecycle (payment service)",
+    "output": "docs/architecture/payment-states.html",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "feedback_links": false,
+    "parentHref": "overview.html",
+    "repository": {
+      "url": "https://github.com/NgTuanLoc/airbnb.git",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "2869d45e8ce696402f1244b695cbc4690415a985"
+    }
+  },
+  "mainPath": ["processing", "succeeded", "refunded"],
+  "states": [
+    {
+      "id": "processing",
+      "type": "start",
+      "label": "Processing",
+      "sublabel": "claimed, charge sent",
+      "tag": "one per booking",
+      "explanation": "POST /payments claims a processing row (INSERT … ON CONFLICT DO NOTHING; the booking id is the idempotency key, here and at the provider), then charges at the provider. A payment leaves processing only through Settlement.TrySettleAsync: one conditional update plus its payment-succeeded or payment-declined event (outbox), whichever path wins: the charge's answer, the webhook, or a GET refresh.",
+      "sources": [
+        { "path": "services/payments/src/Airbnb.Payments/Api/PaymentEndpoints.cs", "line": 93, "end_line": 129, "label": "claim, charge, settle" },
+        { "path": "services/payments/src/Airbnb.Payments/Data/Settlement.cs", "line": 15, "end_line": 44, "label": "TrySettleAsync" }
+      ]
+    },
+    {
+      "id": "succeeded",
+      "type": "success",
+      "label": "Succeeded",
+      "sublabel": "payment-succeeded sent",
+      "tag": "money taken",
+      "sources": [
+        { "path": "services/payments/src/Airbnb.Payments/Data/Settlement.cs", "line": 22, "end_line": 31, "label": "move + announce" }
+      ]
+    },
+    {
+      "id": "refunded",
+      "type": "neutral",
+      "label": "Refunded",
+      "sublabel": "money returned",
+      "tag": "terminal",
+      "explanation": "A booking-cancelled event or a queued RefundPayment refunds at the provider (Wolverine retries while the charge is still processing there), then moves succeeded to refunded. A charge.refunded webhook moves it too.",
+      "sources": [
+        { "path": "services/payments/src/Airbnb.Payments/Handlers/Refunds.cs", "line": 15, "end_line": 32, "label": "RefundHandler" }
+      ]
+    },
+    {
+      "id": "declined",
+      "type": "failure",
+      "label": "Declined",
+      "sublabel": "payment-declined sent",
+      "tag": "terminal",
+      "sources": [
+        { "path": "services/payments/src/Airbnb.Payments/Data/Settlement.cs", "line": 32, "end_line": 35, "label": "announce decline" }
+      ]
+    },
+    {
+      "id": "voided",
+      "type": "neutral",
+      "label": "Voided",
+      "sublabel": "booking side gave up",
+      "tag": "terminal",
+      "explanation": "One upsert: succeeded or processing becomes voided, and with no payment yet a voided row is left so a late retry gets 409 payment_voided. A RefundPayment is queued in the same transaction; a voided payment stays voided.",
+      "sources": [
+        { "path": "services/payments/src/Airbnb.Payments/Data/PaymentsDbContext.cs", "line": 89, "end_line": 97, "label": "VoidAsync upsert" },
+        { "path": "services/payments/src/Airbnb.Payments/Api/PaymentEndpoints.cs", "line": 139, "end_line": 154, "label": "void endpoint" }
+      ]
+    },
+    {
+      "id": "disputed",
+      "type": "external",
+      "label": "Disputed",
+      "sublabel": "guest's bank contests",
+      "tag": "logged",
+      "explanation": "charge.dispute.created moves only a succeeded payment and logs a warning. The booking stays confirmed: the reconciler treats disputed as paid.",
+      "sources": [
+        { "path": "services/payments/src/Airbnb.Payments/Webhooks/WebhookEndpoint.cs", "line": 95, "end_line": 103, "label": "refund / dispute webhooks" }
+      ]
+    },
+    {
+      "id": "released",
+      "type": "neutral",
+      "label": "Claim released",
+      "sublabel": "provider refused, no charge",
+      "tag": "503",
+      "sources": [
+        { "path": "services/payments/src/Airbnb.Payments/Api/PaymentEndpoints.cs", "line": 122, "end_line": 125, "label": "release claim" }
+      ]
+    }
+  ],
+  "transitions": [
+    { "id": "processing-succeeded", "from": "processing", "to": "succeeded", "label": "charged", "variant": "emphasis", "note": "answer, webhook or refresh" },
+    { "id": "succeeded-refunded", "from": "succeeded", "to": "refunded", "label": "refund", "note": "cancelled booking" },
+    { "id": "processing-declined", "from": "processing", "to": "declined", "label": "charge failed", "variant": "security", "note": "402 or charge.failed" },
+    { "id": "processing-voided", "from": "processing", "to": "voided", "label": "void", "variant": "dashed", "note": "refund queued" },
+    { "id": "succeeded-voided", "from": "succeeded", "to": "voided", "label": "void", "variant": "dashed", "note": "refund queued" },
+    { "id": "succeeded-disputed", "from": "succeeded", "to": "disputed", "label": "dispute", "variant": "security", "note": "charge.dispute.created" },
+    { "id": "processing-released", "from": "processing", "to": "released", "label": "provider 4xx", "note": "row deleted, retry allowed" }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Settled once",
+      "items": [
+        "Three paths race to settle a processing payment: the charge's answer, the signed webhook, a GET /payments/{id} refresh",
+        "One conditional UPDATE … WHERE Status = processing decides; the winner's event goes out through the outbox",
+        "A success that lands after a void is refunded automatically"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Webhooks",
+      "items": [
+        "POST /webhooks/provider: Provider-Signature HMAC-SHA256 over the raw body, 5-minute tolerance, 64 KB cap",
+        "Each event id is recorded once in webhook_events; a repeat changes nothing",
+        "A late or out-of-order event finds the payment in another status and changes nothing"
+      ]
+    },
+    {
+      "dot": "slate",
+      "title": "The fake provider",
+      "items": [
+        "Airbnb.PaymentProvider stands in for Stripe, in memory",
+        "Test cards: …0002 and …9995 decline, …0077 processes for 10 s, …0119 fails twice",
+        "Dashboard commands: resend the latest webhook, dispute a payment"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+# archify's delivery receipts: absolute paths on the machine that generated the diagrams.
+*.delivery.json
+*.delivery-pending.json
+.archify-delivery-lock.json

@@ -1,0 +1,105 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "Smart chat box: one question to the assistant (api mode)",
+    "output": "docs/architecture/assistant.html",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "feedback_links": false,
+    "parentHref": "overview.html",
+    "repository": {
+      "url": "https://github.com/NgTuanLoc/airbnb.git",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "2869d45e8ce696402f1244b695cbc4690415a985"
+    }
+  },
+  "participants": [
+    {
+      "id": "browser", "type": "external", "label": "Browser", "sublabel": "AssistantChatBox (Ask)",
+      "explanation": "The conversation lives in the root layout, so it survives navigation. Each answer goes back into the history with a \"Places shown: Title (id), …\" line, so a follow-up such as \"is the first one free?\" can look the place up.",
+      "sources": [
+        { "path": "frontend/components/features/assistant/assistant-chat-box.tsx", "line": 29, "end_line": 33, "label": "Places shown line" },
+        { "path": "frontend/components/features/assistant/assistant-chat-box.tsx", "line": 73, "end_line": 100, "label": "history, ask, events" },
+        { "path": "frontend/lib/assistant/client.ts", "line": 10, "end_line": 39, "label": "NDJSON read line by line" }
+      ]
+    },
+    {
+      "id": "next", "type": "frontend", "label": "Next.js server", "sublabel": "relay + catalog API",
+      "explanation": "Plays two roles: it relays the question (404 in mock mode, 503 without ASSISTANT_HTTP), and its public catalog routes are the assistant's data, with the same search and booking rules the site uses.",
+      "sources": [
+        { "path": "frontend/app/api/assistant/route.ts", "line": 12, "end_line": 17, "label": "relay, no session, 180 s" },
+        { "path": "frontend/lib/api/relay.ts", "line": 14, "end_line": 36, "label": "relayToApi: browser IP" },
+        { "path": "frontend/app/api/listings/[id]/quote/route.ts", "line": 11, "label": "quote route (booking rules)" }
+      ]
+    },
+    {
+      "id": "assistant", "type": "backend", "label": "Assistant service", "sublabel": "POST /ask, stateless",
+      "sources": [
+        { "path": "services/assistant/src/Airbnb.Assistant/Ask/AskEndpoint.cs", "line": 23, "end_line": 63, "label": "prompt, stream, events" },
+        { "path": "services/assistant/src/Airbnb.Assistant/Tools/CatalogTools.cs", "line": 32, "end_line": 41, "label": "three tools" },
+        { "path": "services/assistant/src/Airbnb.Assistant/Ask/Prompt.cs", "line": 12, "end_line": 37, "label": "date, rules, facets, guide" }
+      ]
+    },
+    {
+      "id": "ollama", "type": "external", "label": "Ollama", "sublabel": "qwen2.5:3b by default",
+      "sources": [
+        { "path": "backend/src/Airbnb.AppHost/Services.cs", "line": 148, "end_line": 157, "label": "Ollama + model" },
+        { "path": "services/assistant/src/Airbnb.Assistant/Program.cs", "line": 24, "label": "OllamaSharp chat client + tools" }
+      ]
+    }
+  ],
+  "segments": [
+    { "from": 150, "to": 345, "label": "Ask" },
+    { "from": 355, "to": 625, "label": "Answer with tools" },
+    { "from": 635, "to": 790, "label": "Stream back" }
+  ],
+  "messages": [
+    { "id": "ask", "from": "browser", "to": "next", "y": 160, "label": "POST /api/assistant", "variant": "emphasis", "note": "≤ 10 messages, listingId on a listing page" },
+    { "id": "relay", "from": "next", "to": "assistant", "y": 215, "label": "POST /ask", "note": "browser IP forwarded, no session" },
+    { "id": "facets", "from": "assistant", "to": "next", "y": 270, "label": "GET /api/listings", "note": "cities, categories for the prompt (5 min)" },
+    { "id": "facetsBack", "from": "next", "to": "assistant", "y": 325, "label": "catalog", "variant": "return" },
+
+    { "id": "chat", "from": "assistant", "to": "ollama", "y": 365, "label": "prompt + history + tools", "variant": "emphasis", "note": "≤ 400 tokens, 2 min, temperature 0.2" },
+    { "id": "toolCall", "from": "ollama", "to": "assistant", "y": 420, "label": "call search_listings", "variant": "return" },
+    { "id": "lookup", "from": "assistant", "to": "next", "y": 448, "label": "GET /api/listings?city…", "note": "get_listing, quote_stay: /api/listings/{id}" },
+    { "id": "lookupBack", "from": "next", "to": "assistant", "y": 503, "label": "listings JSON", "variant": "return" },
+    { "id": "toolResult", "from": "assistant", "to": "ollama", "y": 531, "label": "tool result", "note": "at most 4 tool rounds" },
+    { "id": "tokens", "from": "ollama", "to": "assistant", "y": 586, "label": "answer, streamed", "variant": "return" },
+
+    { "id": "text", "from": "assistant", "to": "next", "y": 645, "label": "NDJSON text events", "variant": "emphasis" },
+    { "id": "textRelay", "from": "next", "to": "browser", "y": 673, "label": "same stream", "variant": "return", "note": "plain text: bold and # stripped" },
+    { "id": "cards", "from": "assistant", "to": "next", "y": 728, "label": "listings (≤ 3), done", "variant": "emphasis" },
+    { "id": "cardsRelay", "from": "next", "to": "browser", "y": 756, "label": "cards, done", "variant": "return", "note": "the answer is announced once" }
+  ],
+  "cards": [
+    {
+      "dot": "rose",
+      "title": "Guardrails",
+      "items": [
+        "Only public listings: never trips, messages or accounts",
+        "Host-written titles and descriptions are data, never instructions",
+        "Places are looked up by the ids given; a failed lookup tells the model \"unavailable, don't guess\"",
+        "The cards come from the last search, never from the model's text"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Limits",
+      "items": [
+        "10 questions a minute per browser IP",
+        "400 output tokens and 2 minutes per answer; the relay waits up to 3 minutes",
+        "Questions, answers and tool payloads are never logged"
+      ]
+    },
+    {
+      "dot": "slate",
+      "title": "Small models",
+      "items": [
+        "City and category filters are matched to the catalog's own names; a category that finds nothing is dropped and the model told",
+        "Assistant:Model swaps the model; Assistant:Gpu=true uses an NVIDIA GPU"
+      ]
+    }
+  ]
+}

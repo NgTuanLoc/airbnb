@@ -1,0 +1,353 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "Booking and payment (api mode)",
+    "output": "docs/architecture/booking.html",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "feedback_links": false,
+    "parentHref": "overview.html",
+    "repository": {
+      "url": "https://github.com/NgTuanLoc/airbnb.git",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "2869d45e8ce696402f1244b695cbc4690415a985"
+    }
+  },
+  "participants": [
+    {
+      "id": "guest",
+      "type": "external",
+      "label": "Guest's browser",
+      "sublabel": "book page, trip page",
+      "sources": [
+        {
+          "path": "frontend/components/features/bookings/confirm-booking-button.tsx"
+        },
+        {
+          "path": "frontend/components/features/bookings/refresh-while-pending.tsx",
+          "line": 10,
+          "end_line": 18,
+          "label": "refresh every 3 s, 2 min"
+        }
+      ]
+    },
+    {
+      "id": "next",
+      "type": "frontend",
+      "label": "Next.js server",
+      "sublabel": "POST /api/bookings",
+      "explanation": "Checks the session, the listing (not your own, listed, guest cap) and prices the stay from the listing, never from what the browser sent. Host listings (hl-) carry a quote the backend accepts only with the shared X-Quote-Key.",
+      "sources": [
+        {
+          "path": "frontend/app/api/bookings/route.ts",
+          "line": 10,
+          "end_line": 39,
+          "label": "checks, price, create"
+        },
+        {
+          "path": "frontend/lib/repositories/http/http-booking-repository.ts",
+          "line": 66,
+          "end_line": 85,
+          "label": "POST with Bearer + card"
+        }
+      ]
+    },
+    {
+      "id": "bookings",
+      "type": "backend",
+      "label": "Bookings module",
+      "sublabel": ".NET API",
+      "sources": [
+        {
+          "path": "backend/src/Modules/Bookings/Airbnb.Modules.Bookings/Features/CreateBooking/CreateBooking.Handler.cs",
+          "line": 115,
+          "end_line": 173,
+          "label": "save pending, charge, answer"
+        },
+        {
+          "path": "backend/src/Modules/Bookings/Airbnb.Modules.Bookings/Payments/PaymentOutcomes.cs",
+          "line": 13,
+          "end_line": 26,
+          "label": "confirm or decline"
+        },
+        {
+          "path": "backend/src/Modules/Bookings/Airbnb.Modules.Bookings/Payments/PaymentReconciler.cs",
+          "line": 82,
+          "end_line": 103,
+          "label": "reconciler rules"
+        }
+      ]
+    },
+    {
+      "id": "payments",
+      "type": "backend",
+      "label": "Payment service",
+      "sublabel": "services/payments",
+      "sources": [
+        {
+          "path": "services/payments/src/Airbnb.Payments/Api/PaymentEndpoints.cs",
+          "line": 93,
+          "end_line": 129,
+          "label": "claim, charge, settle"
+        },
+        {
+          "path": "services/payments/src/Airbnb.Payments/Webhooks/WebhookEndpoint.cs",
+          "line": 24,
+          "end_line": 40,
+          "label": "signed webhook in"
+        },
+        {
+          "path": "services/payments/src/Airbnb.Payments/Data/Settlement.cs",
+          "line": 15,
+          "end_line": 44,
+          "label": "settle once + event"
+        }
+      ]
+    },
+    {
+      "id": "provider",
+      "type": "external",
+      "label": "Payment provider",
+      "sublabel": "fake Stripe",
+      "sources": [
+        {
+          "path": "services/payments/src/Airbnb.PaymentProvider/ProviderEndpoints.cs",
+          "line": 25,
+          "end_line": 35,
+          "label": "charges, refunds, disputes"
+        },
+        {
+          "path": "services/payments/src/Airbnb.PaymentProvider/Webhooks.cs",
+          "line": 49,
+          "end_line": 77,
+          "label": "signed, retried webhooks"
+        }
+      ]
+    },
+    {
+      "id": "broker",
+      "type": "messagebus",
+      "label": "LavinMQ",
+      "sublabel": "AMQP exchanges",
+      "sources": [
+        {
+          "path": "backend/src/Airbnb.Api/Program.cs",
+          "line": 79,
+          "end_line": 83,
+          "label": "API: publish bookings, hear payments"
+        },
+        {
+          "path": "services/payments/src/Airbnb.Payments/Program.cs",
+          "line": 50,
+          "end_line": 53,
+          "label": "payments: hear bookings, publish"
+        }
+      ]
+    },
+    {
+      "id": "notifications",
+      "type": "backend",
+      "label": "Notifications",
+      "sublabel": "email via Mailpit",
+      "sources": [
+        {
+          "path": "services/notifications/src/Airbnb.Notifications/Handlers/BookingEmailHandlers.cs",
+          "line": 13,
+          "end_line": 47,
+          "label": "claim, schedule reminder, send"
+        },
+        {
+          "path": "services/notifications/src/Airbnb.Notifications/Program.cs",
+          "line": 39,
+          "label": "queue on the bookings exchange"
+        }
+      ]
+    }
+  ],
+  "segments": [
+    {
+      "from": 150,
+      "to": 580,
+      "label": "Book"
+    },
+    {
+      "from": 590,
+      "to": 800,
+      "label": "Settle later (slow card, lost answer)"
+    },
+    {
+      "from": 810,
+      "to": 885,
+      "label": "After confirmation"
+    }
+  ],
+  "messages": [
+    {
+      "id": "book",
+      "from": "guest",
+      "to": "next",
+      "y": 160,
+      "label": "POST /api/bookings",
+      "variant": "emphasis"
+    },
+    {
+      "id": "relay",
+      "from": "next",
+      "to": "bookings",
+      "y": 188,
+      "label": "POST /api/bookings",
+      "note": "Bearer token, card passed through"
+    },
+    {
+      "id": "charge",
+      "from": "bookings",
+      "to": "payments",
+      "y": 243,
+      "label": "POST /payments",
+      "variant": "emphasis",
+      "note": "booking saved pending first (overlap → 409)"
+    },
+    {
+      "id": "providerCharge",
+      "from": "payments",
+      "to": "provider",
+      "y": 298,
+      "label": "POST /charges",
+      "note": "processing row claimed first"
+    },
+    {
+      "id": "providerAnswer",
+      "from": "provider",
+      "to": "payments",
+      "y": 353,
+      "label": "succeeded / declined / processing",
+      "variant": "return"
+    },
+    {
+      "id": "chargeAnswer",
+      "from": "payments",
+      "to": "bookings",
+      "y": 381,
+      "label": "201 · 402 · 202",
+      "variant": "return",
+      "note": "payment settled once, with its event"
+    },
+    {
+      "id": "confirmed",
+      "from": "bookings",
+      "to": "broker",
+      "y": 436,
+      "label": "booking-confirmed",
+      "variant": "dashed",
+      "note": "committed with the confirm (outbox)"
+    },
+    {
+      "id": "answer",
+      "from": "bookings",
+      "to": "next",
+      "y": 491,
+      "label": "201 · 402 · 202",
+      "variant": "return"
+    },
+    {
+      "id": "tripPage",
+      "from": "next",
+      "to": "guest",
+      "y": 519,
+      "label": "trip page",
+      "variant": "return",
+      "note": "pending: refreshes every 3 s for 2 min"
+    },
+    {
+      "id": "webhook",
+      "from": "provider",
+      "to": "payments",
+      "y": 600,
+      "label": "signed webhook",
+      "variant": "security",
+      "note": "charge.succeeded, HMAC-SHA256"
+    },
+    {
+      "id": "paymentEvent",
+      "from": "payments",
+      "to": "broker",
+      "y": 655,
+      "label": "payment-succeeded",
+      "variant": "dashed"
+    },
+    {
+      "id": "settle",
+      "from": "broker",
+      "to": "bookings",
+      "y": 683,
+      "label": "payment-succeeded",
+      "variant": "dashed",
+      "note": "confirms the pending booking"
+    },
+    {
+      "id": "reconcile",
+      "from": "bookings",
+      "to": "payments",
+      "y": 738,
+      "label": "GET /payments/{id}",
+      "note": "reconciler, every 2 min: the backup"
+    },
+    {
+      "id": "status",
+      "from": "payments",
+      "to": "bookings",
+      "y": 793,
+      "label": "payment status",
+      "variant": "return"
+    },
+    {
+      "id": "toNotifications",
+      "from": "broker",
+      "to": "notifications",
+      "y": 820,
+      "label": "booking-confirmed",
+      "variant": "dashed",
+      "note": "email claimed once, reminder saved"
+    },
+    {
+      "id": "email",
+      "from": "notifications",
+      "to": "guest",
+      "y": 875,
+      "label": "email (SMTP → Mailpit)",
+      "variant": "dashed"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "What the guest gets back",
+      "items": [
+        "201 confirmed; 202 pending, and the trip page refreshes until it settles",
+        "402 declined (card_declined or insufficient_funds)",
+        "400 invalid_card or 503 payments unavailable: nothing charged, the pending booking is deleted",
+        "409 the dates were just taken"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "No double charge",
+      "items": [
+        "The booking id is the idempotency key at the payment service and at the provider",
+        "Bookings tries the payment service 3 times (4 s each); the payment service tries the provider 3 times (2 s each)",
+        "Webhooks are signed, and each event id is recorded once"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "One outcome",
+      "items": [
+        "A booking's Status is a concurrency token: the request, the event and the reconciler can't all settle it",
+        "Events leave through outboxes, committed with the change they announce",
+        "Cancelling a confirmed booking sends booking-cancelled: a refund and an email (see the booking lifecycle)"
+      ]
+    }
+  ]
+}

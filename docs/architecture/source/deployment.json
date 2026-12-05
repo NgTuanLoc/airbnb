@@ -1,0 +1,596 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Deployment: the whole app on Docker Desktop's Kubernetes (aspire deploy)",
+    "output": "docs/architecture/deployment.html",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "feedback_links": false,
+    "parentHref": "overview.html",
+    "repository": {
+      "url": "https://github.com/NgTuanLoc/airbnb.git",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "2869d45e8ce696402f1244b695cbc4690415a985"
+    }
+  },
+  "layout": {
+    "mode": "auto"
+  },
+  "components": [
+    {
+      "id": "dev",
+      "type": "external",
+      "label": "Developer",
+      "sublabel": "pwsh deploy-local.ps1",
+      "explanation": "The script refuses any kubectl context but docker-desktop, since aspire deploy installs into whatever the current context is.",
+      "sources": [
+        {
+          "path": "backend/deploy-local.ps1",
+          "line": 5,
+          "end_line": 9,
+          "label": "docker-desktop context only"
+        }
+      ],
+      "pos": [
+        40,
+        40
+      ],
+      "size": [
+        184,
+        60
+      ]
+    },
+    {
+      "id": "deploy",
+      "type": "cloud",
+      "label": "aspire deploy",
+      "sublabel": "AppHost → images + Helm chart",
+      "explanation": "The same AppHost as aspire run, in publish mode: IsLocalCluster() switches what can't run in the cluster. The script deletes the generated chart folder first, because deploy writes over it but never removes a template the AppHost stopped making.",
+      "sources": [
+        {
+          "path": "backend/src/Airbnb.AppHost/LocalCluster.cs",
+          "line": 38,
+          "end_line": 45,
+          "label": "publish mode, Helm, dashboard"
+        },
+        {
+          "path": "backend/deploy-local.ps1",
+          "line": 17,
+          "end_line": 22,
+          "label": "fresh aspire-output, deploy"
+        }
+      ],
+      "pos": [
+        290,
+        40
+      ],
+      "size": [
+        191,
+        60
+      ]
+    },
+    {
+      "id": "registry",
+      "type": "cloud",
+      "label": "Local registry",
+      "sublabel": "registry:2 on :5001",
+      "explanation": "The airbnb-registry container, kept between deploys. The cluster pulls the pushed images through the same Docker daemon.",
+      "sources": [
+        {
+          "path": "backend/deploy-local.ps1",
+          "line": 11,
+          "end_line": 15,
+          "label": "start or reuse the registry"
+        },
+        {
+          "path": "backend/src/Airbnb.AppHost/LocalCluster.cs",
+          "line": 19,
+          "end_line": 20,
+          "label": "RegistryPort"
+        }
+      ],
+      "pos": [
+        580,
+        40
+      ],
+      "size": [
+        152,
+        60
+      ]
+    },
+    {
+      "id": "release",
+      "type": "cloud",
+      "label": "Helm release airbnb",
+      "sublabel": "namespace airbnb",
+      "sources": [
+        {
+          "path": "backend/src/Airbnb.AppHost/LocalCluster.cs",
+          "line": 32,
+          "end_line": 43,
+          "label": "release and namespace names"
+        }
+      ],
+      "pos": [
+        289,
+        220
+      ],
+      "size": [
+        192,
+        60
+      ]
+    },
+    {
+      "id": "browser",
+      "type": "external",
+      "label": "Browser",
+      "sublabel": "on the same machine",
+      "pos": [
+        798,
+        40
+      ],
+      "size": [
+        128,
+        60
+      ]
+    },
+    {
+      "id": "frontend",
+      "type": "frontend",
+      "label": "Frontend",
+      "sublabel": "LoadBalancer :3000",
+      "emphasis": true,
+      "explanation": "Next's standalone server from a generated Node 24 image, in api mode. Browser URLs handed out by services (OAuth redirects, email links, the chat hub) are the fixed localhost ports.",
+      "sources": [
+        {
+          "path": "backend/src/Airbnb.AppHost/Frontend.cs",
+          "line": 25,
+          "end_line": 38,
+          "label": "image, environment, port 3000"
+        },
+        {
+          "path": "backend/src/Airbnb.AppHost/Frontend.cs",
+          "line": 10,
+          "end_line": 15,
+          "label": "BrowserUrls on the cluster"
+        }
+      ],
+      "pos": [
+        705,
+        220
+      ],
+      "size": [
+        122,
+        60
+      ]
+    },
+    {
+      "id": "gateway",
+      "type": "cloud",
+      "label": "Chat gateway",
+      "sublabel": "YARP, LoadBalancer :5000",
+      "sources": [
+        {
+          "path": "backend/src/Airbnb.AppHost/Services.cs",
+          "line": 105,
+          "end_line": 109,
+          "label": "route /chat, port 5000"
+        }
+      ],
+      "pos": [
+        871,
+        220
+      ],
+      "size": [
+        176,
+        60
+      ]
+    },
+    {
+      "id": "keycloak",
+      "type": "security",
+      "label": "Keycloak",
+      "sublabel": "LoadBalancer :8080",
+      "explanation": "Built from Realms/Dockerfile with the Acme realm baked in (no host folders to mount), over plain HTTP with KC_HOSTNAME set, as Aspire publishes it in production mode.",
+      "sources": [
+        {
+          "path": "backend/src/Airbnb.AppHost/Api.cs",
+          "line": 84,
+          "end_line": 94,
+          "label": "realm baked into an image"
+        },
+        {
+          "path": "backend/src/Airbnb.AppHost/LocalCluster.cs",
+          "line": 126,
+          "end_line": 131,
+          "label": "HTTP, hostname, one port"
+        }
+      ],
+      "pos": [
+        525,
+        220
+      ],
+      "size": [
+        136,
+        60
+      ]
+    },
+    {
+      "id": "mailpit",
+      "type": "external",
+      "label": "Mailpit",
+      "sublabel": "LoadBalancer :8025",
+      "sources": [
+        {
+          "path": "backend/src/Airbnb.AppHost/Infrastructure.cs",
+          "line": 47,
+          "end_line": 50,
+          "label": "fake inbox, port 8025"
+        }
+      ],
+      "pos": [
+        1091,
+        220
+      ],
+      "size": [
+        122,
+        60
+      ]
+    },
+    {
+      "id": "dashboard",
+      "type": "cloud",
+      "label": "Aspire dashboard",
+      "sublabel": "LoadBalancer :18888",
+      "sources": [
+        {
+          "path": "backend/src/Airbnb.AppHost/LocalCluster.cs",
+          "line": 44,
+          "end_line": 45,
+          "label": "dashboard service"
+        }
+      ],
+      "pos": [
+        48,
+        220
+      ],
+      "size": [
+        168,
+        60
+      ]
+    },
+    {
+      "id": "api",
+      "type": "backend",
+      "label": "API",
+      "sublabel": "probes /health and /alive",
+      "explanation": "Readiness on /health, liveness on /alive (a restart after 5 minutes without an answer). Its pod gets a host alias so kubernetes.docker.internal reaches the machine, where Keycloak's port is.",
+      "sources": [
+        {
+          "path": "backend/src/Airbnb.AppHost/Conventions.cs",
+          "line": 15,
+          "end_line": 22,
+          "label": "readiness, liveness, HTTP scheme"
+        },
+        {
+          "path": "backend/src/Airbnb.AppHost/LocalCluster.cs",
+          "line": 121,
+          "end_line": 124,
+          "label": "host alias to the machine"
+        },
+        {
+          "path": "backend/src/Airbnb.AppHost/Api.cs",
+          "line": 18,
+          "end_line": 33,
+          "label": "references, keys"
+        }
+      ],
+      "pos": [
+        597,
+        430
+      ],
+      "size": [
+        166,
+        60
+      ]
+    },
+    {
+      "id": "services",
+      "type": "backend",
+      "label": "Services",
+      "sublabel": "payments, chat ×2, …",
+      "explanation": "Payments and its fake provider, chat (two replicas), notifications, the assistant and the photo processor (a plain container with the Functions SDK's base image). The assistant reads the catalog from the frontend. Services start in any order and restart until their dependencies answer.",
+      "sources": [
+        {
+          "path": "backend/src/Airbnb.AppHost/Services.cs",
+          "line": 87,
+          "end_line": 97,
+          "label": "chat, two replicas"
+        },
+        {
+          "path": "backend/src/Airbnb.AppHost/Api.cs",
+          "line": 99,
+          "end_line": 114,
+          "label": "photo processor as a container"
+        },
+        {
+          "path": "backend/src/Airbnb.AppHost/Services.cs",
+          "line": 164,
+          "end_line": 170,
+          "label": "assistant: Ollama settings"
+        }
+      ],
+      "pos": [
+        899,
+        430
+      ],
+      "size": [
+        120,
+        60
+      ]
+    },
+    {
+      "id": "migrations",
+      "type": "backend",
+      "label": "Migrations",
+      "sublabel": "a Job per revision",
+      "explanation": "Part of the release, not a hook: a post-install hook would wait for the API to be ready, and the API needs the migrations first. Named after the release revision; a finished Job deletes itself after 10 minutes.",
+      "sources": [
+        {
+          "path": "backend/src/Airbnb.AppHost/LocalCluster.cs",
+          "line": 67,
+          "end_line": 81,
+          "label": "Deployment → Job"
+        },
+        {
+          "path": "backend/src/Airbnb.AppHost/Api.cs",
+          "line": 10,
+          "end_line": 15,
+          "label": "migrations resource"
+        }
+      ],
+      "pos": [
+        324,
+        430
+      ],
+      "size": [
+        122,
+        60
+      ]
+    },
+    {
+      "id": "ollama",
+      "type": "backend",
+      "label": "Ollama",
+      "sublabel": "model pulled by a Job",
+      "sources": [
+        {
+          "path": "backend/src/Airbnb.AppHost/LocalCluster.cs",
+          "line": 83,
+          "end_line": 103,
+          "label": "pull Job, named after the model"
+        },
+        {
+          "path": "backend/src/Airbnb.AppHost/Services.cs",
+          "line": 148,
+          "end_line": 159,
+          "label": "Ollama, data volume, model"
+        }
+      ],
+      "pos": [
+        1080,
+        430
+      ],
+      "size": [
+        141,
+        60
+      ]
+    },
+    {
+      "id": "stores",
+      "type": "database",
+      "label": "Data stores",
+      "sublabel": "data volumes become PVCs",
+      "explanation": "Postgres, Redis, LavinMQ, Kafka, MongoDB and Azurite (run as a plain container with a generated account key: no Azure account to provision). Each container volume becomes a 10Gi persistent volume claim.",
+      "sources": [
+        {
+          "path": "backend/src/Airbnb.AppHost/Infrastructure.cs",
+          "line": 21,
+          "end_line": 53,
+          "label": "the stores"
+        },
+        {
+          "path": "backend/src/Airbnb.AppHost/Infrastructure.cs",
+          "line": 84,
+          "end_line": 99,
+          "label": "Azurite in the cluster"
+        },
+        {
+          "path": "backend/src/Airbnb.AppHost/LocalCluster.cs",
+          "line": 133,
+          "end_line": 153,
+          "label": "volumes → PVCs"
+        }
+      ],
+      "pos": [
+        732,
+        590
+      ],
+      "size": [
+        176,
+        60
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Docker Desktop Kubernetes",
+      "wraps": [
+        "release",
+        "frontend",
+        "gateway",
+        "keycloak",
+        "mailpit",
+        "dashboard",
+        "api",
+        "services",
+        "migrations",
+        "ollama",
+        "stores"
+      ]
+    },
+    {
+      "kind": "security-group",
+      "label": "cluster only, no LoadBalancer",
+      "wraps": [
+        "api",
+        "services",
+        "migrations",
+        "ollama",
+        "stores"
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "from": "dev",
+      "to": "deploy",
+      "label": "runs",
+      "variant": "emphasis"
+    },
+    {
+      "from": "deploy",
+      "to": "registry",
+      "label": "push images"
+    },
+    {
+      "from": "deploy",
+      "to": "release",
+      "label": "install chart",
+      "variant": "emphasis"
+    },
+    {
+      "from": "release",
+      "to": "migrations",
+      "label": "Job per revision"
+    },
+    {
+      "from": "dev",
+      "to": "dashboard",
+      "label": ":18888"
+    },
+    {
+      "from": "browser",
+      "to": "frontend",
+      "label": ":3000",
+      "variant": "emphasis"
+    },
+    {
+      "from": "browser",
+      "to": "gateway",
+      "label": ":5000 chat"
+    },
+    {
+      "from": "browser",
+      "to": "keycloak",
+      "label": ":8080 SSO"
+    },
+    {
+      "from": "browser",
+      "to": "mailpit",
+      "label": ":8025"
+    },
+    {
+      "from": "frontend",
+      "to": "api",
+      "label": "API calls",
+      "variant": "emphasis"
+    },
+    {
+      "from": "frontend",
+      "to": "services",
+      "label": "chat, assistant, SSE"
+    },
+    {
+      "from": "gateway",
+      "to": "services",
+      "label": "chat hub"
+    },
+    {
+      "from": "api",
+      "to": "keycloak",
+      "label": "OIDC via :8080",
+      "variant": "security"
+    },
+    {
+      "from": "api",
+      "to": "services",
+      "label": "charges"
+    },
+    {
+      "from": "api",
+      "to": "stores",
+      "label": "data, events"
+    },
+    {
+      "from": "services",
+      "to": "stores",
+      "label": "data, events"
+    },
+    {
+      "from": "services",
+      "to": "ollama",
+      "label": "model"
+    },
+    {
+      "from": "services",
+      "to": "mailpit",
+      "label": "SMTP"
+    },
+    {
+      "from": "migrations",
+      "to": "stores",
+      "label": "migrate, seed"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "One command",
+      "items": [
+        "pwsh backend/deploy-local.ps1: docker-desktop context only, the airbnb-registry container, a fresh chart, aspire deploy",
+        "The browser reaches five LoadBalancer ports on localhost; everything else stays inside",
+        "Remove it with helm uninstall airbnb -n airbnb, or delete the namespace (its volumes go too)"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Reaching Keycloak",
+      "items": [
+        "The browser and the API both use kubernetes.docker.internal:8080, so the issuer the API checks is the one tokens carry",
+        "On the machine Docker Desktop's hosts entry points it at 127.0.0.1; in the API pod a host alias points it at the machine"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Fixes for the publisher",
+      "items": [
+        "Container volumes become PVCs (the publisher's own names have dots, which Kubernetes refuses)",
+        "Probe schemes upper-cased: the publisher writes http, Kubernetes wants HTTP",
+        "The assistant gets Aspire__OllamaSharp__* because the model's connection string is renamed"
+      ]
+    },
+    {
+      "dot": "slate",
+      "title": "aspire run instead",
+      "items": [
+        "The same AppHost with projects as processes and containers in Docker, plus Umami and k6",
+        "The photo processor runs under the Functions host, with Aspire's storage emulator",
+        "The ports clash: run one or the other"
+      ]
+    }
+  ]
+}

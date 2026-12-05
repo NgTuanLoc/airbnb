@@ -1,0 +1,111 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "Host photo uploads (api mode)",
+    "output": "docs/architecture/photo-uploads.html",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "feedback_links": false,
+    "parentHref": "overview.html",
+    "repository": {
+      "url": "https://github.com/NgTuanLoc/airbnb.git",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "2869d45e8ce696402f1244b695cbc4690415a985"
+    }
+  },
+  "participants": [
+    {
+      "id": "browser", "type": "external", "label": "Host's browser", "sublabel": "PhotoUploader",
+      "sources": [{ "path": "frontend/components/features/host/photo-uploader.tsx", "line": 69, "end_line": 97, "label": "upload, then poll every 2 s" }]
+    },
+    {
+      "id": "next", "type": "frontend", "label": "Next.js server", "sublabel": "/api/host/photos, /api/photos",
+      "sources": [
+        { "path": "frontend/app/api/host/photos/route.ts", "line": 10, "end_line": 15, "label": "relay upload with session" },
+        { "path": "frontend/app/api/photos/[id]/route.ts", "line": 7, "end_line": 13, "label": "public image proxy" },
+        { "path": "frontend/lib/host/photo-status.ts", "line": 34, "end_line": 44, "label": "refuse unready photos on save" }
+      ]
+    },
+    {
+      "id": "media", "type": "backend", "label": "Media module", "sublabel": ".NET API, no database",
+      "sources": [
+        { "path": "backend/src/Modules/Media/Airbnb.Modules.Media/Features/UploadPhoto/UploadPhoto.Endpoint.cs", "line": 23, "end_line": 57, "label": "size, magic bytes, store" },
+        { "path": "backend/src/Modules/Media/Airbnb.Modules.Media/Features/GetPhotoStatus/GetPhotoStatus.Endpoint.cs", "line": 17, "end_line": 56, "label": "status from the blobs, owner only" },
+        { "path": "backend/src/Modules/Media/Airbnb.Modules.Media/Features/GetPhotoImage/GetPhotoImage.Endpoint.cs", "line": 14, "end_line": 33, "label": "public WebP, cached a year" }
+      ]
+    },
+    {
+      "id": "blobs", "type": "database", "label": "Blob storage", "sublabel": "Azurite",
+      "sources": [
+        { "path": "backend/src/Airbnb.AppHost/Infrastructure.cs", "line": 75, "end_line": 100, "label": "emulator, or Azurite in the cluster" },
+        { "path": "backend/src/Modules/Media/Airbnb.Modules.Media.Contracts/PhotoStorage.cs", "line": 7, "end_line": 16, "label": "containers and metadata names" }
+      ]
+    },
+    {
+      "id": "function", "type": "backend", "label": "Photo processor", "sublabel": "Azure Function, SkiaSharp",
+      "sources": [
+        { "path": "backend/src/Airbnb.Functions/ProcessPhoto.cs", "line": 9, "end_line": 20, "label": "BlobTrigger photo-uploads/{id}" },
+        { "path": "backend/src/Airbnb.Functions/PhotoJob.cs", "line": 12, "end_line": 43, "label": "skip done work, write or reject" },
+        { "path": "backend/src/Airbnb.Functions/PhotoProcessor.cs", "line": 12, "end_line": 46, "label": "limits, resize, WebP 80" }
+      ]
+    }
+  ],
+  "segments": [
+    { "from": 150, "to": 388, "label": "Upload" },
+    { "from": 398, "to": 545, "label": "Process" },
+    { "from": 555, "to": 750, "label": "Poll" },
+    { "from": 760, "to": 916, "label": "Save and show" }
+  ],
+  "messages": [
+    { "id": "upload", "from": "browser", "to": "next", "y": 160, "label": "POST /api/host/photos", "variant": "emphasis", "note": "multipart file field" },
+    { "id": "relayUpload", "from": "next", "to": "media", "y": 215, "label": "POST /api/photos", "note": "session Bearer" },
+    { "id": "store", "from": "media", "to": "blobs", "y": 270, "label": "put photo-uploads/{id}", "note": "≤ 10 MB, JPEG/PNG/WebP by magic bytes, ownerid" },
+    { "id": "created", "from": "media", "to": "next", "y": 336, "label": "201: id, pending", "variant": "return" },
+    { "id": "uploadAnswer", "from": "next", "to": "browser", "y": 364, "label": "photo id", "variant": "return" },
+
+    { "id": "trigger", "from": "blobs", "to": "function", "y": 408, "label": "BlobTrigger", "variant": "dashed", "note": "may fire twice: done work is skipped" },
+    { "id": "webp", "from": "function", "to": "blobs", "y": 463, "label": "photos/{id}.webp", "variant": "emphasis", "note": "long edge ≤ 2560 px" },
+    { "id": "reject", "from": "function", "to": "blobs", "y": 518, "label": "or: status=rejected + reason" },
+
+    { "id": "poll", "from": "browser", "to": "next", "y": 565, "label": "GET /api/host/photos/{id}", "note": "every 2 s until ready or rejected" },
+    { "id": "relayPoll", "from": "next", "to": "media", "y": 620, "label": "GET /api/photos/{id}", "note": "the uploader only, else 404" },
+    { "id": "inspect", "from": "media", "to": "blobs", "y": 675, "label": "WebP? rejected mark?" },
+    { "id": "status", "from": "media", "to": "next", "y": 703, "label": "pending · ready · rejected", "variant": "return" },
+    { "id": "statusAnswer", "from": "next", "to": "browser", "y": 731, "label": "status", "variant": "return" },
+
+    { "id": "save", "from": "browser", "to": "next", "y": 770, "label": "save the listing", "note": "pending, rejected or foreign photos refused" },
+    { "id": "image", "from": "browser", "to": "next", "y": 825, "label": "GET /api/photos/{id}", "note": "anyone: listings show it" },
+    { "id": "relayImage", "from": "next", "to": "media", "y": 880, "label": "GET /api/photos/{id}/image" },
+    { "id": "imageBack", "from": "media", "to": "next", "y": 908, "label": "WebP, cached 1 year", "variant": "return" }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "No table",
+      "items": [
+        "A photo's status is read from the blobs: a WebP means ready, a rejected mark on the original means rejected, else pending",
+        "Only the processed WebP is ever served, never the original"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Refusals",
+      "items": [
+        "At upload: 413 photo_too_large, 415 photo_unsupported_type",
+        "In the function: not_an_image, too_large_dimensions (over 40 MP), too_small (short edge under 400 px)",
+        "Other errors: the Functions host retries, then the poison queue"
+      ]
+    },
+    {
+      "dot": "slate",
+      "title": "Where it runs",
+      "items": [
+        "aspire run: the Azure Functions host (Core Tools) and Aspire's storage emulator",
+        "Local cluster: the function as a plain container, Azurite with a generated account key",
+        "Mock mode has no uploads: hosts pick from a fixed photo gallery"
+      ]
+    }
+  ]
+}

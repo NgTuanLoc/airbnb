@@ -1,0 +1,122 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "Chat: messaging a host (api mode)",
+    "output": "docs/architecture/chat.html",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "feedback_links": false,
+    "parentHref": "overview.html",
+    "repository": {
+      "url": "https://github.com/NgTuanLoc/airbnb.git",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "2869d45e8ce696402f1244b695cbc4690415a985"
+    }
+  },
+  "participants": [
+    {
+      "id": "guest", "type": "external", "label": "Guest's browser", "sublabel": "Message host, thread",
+      "sources": [
+        { "path": "frontend/components/features/chat/message-host-button.tsx" },
+        { "path": "frontend/lib/chat/connection.ts", "line": 67, "end_line": 87, "label": "WebSockets, no negotiate, fresh token" }
+      ]
+    },
+    {
+      "id": "next", "type": "frontend", "label": "Next.js server", "sublabel": "/api/chat routes",
+      "explanation": "Starts conversations because host listings live in its memory: only it can vouch for a listing's host. It calls the chat service directly (CHAT_HTTP), not through the gateway, and the browser never gets the session token: it trades it for a chat token.",
+      "sources": [
+        { "path": "frontend/app/api/chat/conversations/route.ts", "line": 19, "end_line": 52, "label": "listing check, vouch for host" },
+        { "path": "frontend/app/api/chat/token/route.ts", "line": 15, "end_line": 29, "label": "session → chat token + hubUrl" }
+      ]
+    },
+    {
+      "id": "identity", "type": "security", "label": "Identity module", "sublabel": "signs chat tokens",
+      "sources": [{ "path": "backend/src/Modules/Identity/Airbnb.Modules.Identity/Features/ChatToken/ChatToken.Endpoint.cs", "line": 15, "end_line": 35, "label": "HS256 JWT: sub, name, 10 min" }]
+    },
+    {
+      "id": "gateway", "type": "cloud", "label": "YARP gateway", "sublabel": "/chat → 2 instances",
+      "sources": [{ "path": "backend/src/Airbnb.AppHost/Services.cs", "line": 105, "end_line": 109, "label": "route /chat, prefix removed" }]
+    },
+    {
+      "id": "chat", "type": "backend", "label": "Chat service", "sublabel": "SignalR hub /hub",
+      "explanation": "Two instances (WithReplicas(2)). WebSockets only, since the negotiate request would need sticky sessions; a connection closes when its token expires and the client reconnects with a fresh one. The Redis backplane carries Clients.Users to connections on the other instance.",
+      "sources": [
+        { "path": "services/chat/src/Airbnb.Chat/Hubs/ChatHub.cs", "line": 32, "end_line": 60, "label": "Send, MarkRead" },
+        { "path": "services/chat/src/Airbnb.Chat/Program.cs", "line": 22, "end_line": 32, "label": "JwtBearer, Redis backplane" },
+        { "path": "services/chat/src/Airbnb.Chat/Api/ConversationEndpoints.cs", "line": 21, "end_line": 36, "label": "POST /conversations + key" }
+      ]
+    },
+    {
+      "id": "mongo", "type": "database", "label": "MongoDB", "sublabel": "conversations, messages",
+      "sources": [
+        { "path": "services/chat/src/Airbnb.Chat/Data/ChatStore.cs", "line": 68, "end_line": 97, "label": "one conversation per listing + guest" },
+        { "path": "services/chat/src/Airbnb.Chat/Data/ChatStore.cs", "line": 126, "end_line": 144, "label": "message, then inbox preview" }
+      ]
+    },
+    {
+      "id": "host", "type": "external", "label": "Host's browser", "sublabel": "inbox, same hub",
+      "sources": [
+        { "path": "frontend/components/features/chat/inbox-list.tsx" },
+        { "path": "frontend/components/features/chat/conversation-thread.tsx", "line": 14, "end_line": 46, "label": "connection, markRead" }
+      ]
+    }
+  ],
+  "segments": [
+    { "from": 150, "to": 336, "label": "Start a conversation" },
+    { "from": 346, "to": 620, "label": "Connect" },
+    { "from": 630, "to": 856, "label": "Talk" },
+    { "from": 866, "to": 932, "label": "Demo hosts" }
+  ],
+  "messages": [
+    { "id": "start", "from": "guest", "to": "next", "y": 160, "label": "POST /api/chat/conversations", "variant": "emphasis" },
+    { "id": "vouch", "from": "next", "to": "chat", "y": 188, "label": "POST /conversations", "variant": "security", "note": "X-Service-Key; Next names the host" },
+    { "id": "upsert", "from": "chat", "to": "mongo", "y": 243, "label": "find or insert", "note": "unique per listing + guest" },
+    { "id": "conversationId", "from": "chat", "to": "next", "y": 298, "label": "conversation id", "variant": "return" },
+    { "id": "goInbox", "from": "next", "to": "guest", "y": 326, "label": "201, open the thread", "variant": "return" },
+
+    { "id": "askToken", "from": "guest", "to": "next", "y": 356, "label": "GET /api/chat/token" },
+    { "id": "signToken", "from": "next", "to": "identity", "y": 384, "label": "POST /api/auth/chat-token", "variant": "security", "note": "session Bearer; own rate limit" },
+    { "id": "jwt", "from": "identity", "to": "next", "y": 439, "label": "JWT, 10 min", "variant": "return" },
+    { "id": "tokenAndHub", "from": "next", "to": "guest", "y": 467, "label": "token + hubUrl", "variant": "return" },
+    { "id": "connect", "from": "guest", "to": "gateway", "y": 495, "label": "WebSocket /chat/hub", "variant": "emphasis", "note": "access_token in the query string" },
+    { "id": "proxy", "from": "gateway", "to": "chat", "y": 550, "label": "/hub, either instance", "note": "JwtBearer: issuer, audience, key" },
+
+    { "id": "send", "from": "guest", "to": "chat", "y": 640, "label": "Send(conversation, text)", "variant": "emphasis", "note": "1–2000 chars, 30 / min, members only" },
+    { "id": "store", "from": "chat", "to": "mongo", "y": 695, "label": "insert message" },
+    { "id": "toHost", "from": "chat", "to": "host", "y": 723, "label": "message event", "note": "via the Redis backplane if needed" },
+    { "id": "toGuest", "from": "chat", "to": "guest", "y": 778, "label": "message event", "variant": "return" },
+    { "id": "read", "from": "host", "to": "chat", "y": 806, "label": "MarkRead", "note": "read event to their other tabs" },
+
+    { "id": "autoReply", "from": "chat", "to": "guest", "y": 876, "label": "auto-reply after 1.5 s", "variant": "dashed", "note": "first guest message to a seed listing" }
+  ],
+  "cards": [
+    {
+      "dot": "rose",
+      "title": "Two keys, two tokens",
+      "items": [
+        "The browser connects with a 10-minute chat token, never the session token",
+        "Only the Next server can start a conversation (X-Service-Key), so the host's identity comes from the listing",
+        "Every hub call checks membership of the conversation"
+      ]
+    },
+    {
+      "dot": "cyan",
+      "title": "Two instances",
+      "items": [
+        "The gateway sends a WebSocket to either instance; skipping negotiate means no sticky sessions",
+        "The Redis backplane delivers Clients.Users to connections on the other instance",
+        "Hub URLs carry tokens, so the gateway logs only warnings"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Demo hosts",
+      "items": [
+        "Seed listings' hosts have no accounts: the first guest message claims AutoRepliedAt with one conditional update",
+        "An in-memory queue answers 1.5 s later, through the hub; a restart loses a queued reply"
+      ]
+    }
+  ]
+}

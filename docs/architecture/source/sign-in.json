@@ -1,0 +1,386 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "Sign-in: password, session, Google / GitHub / SSO (api mode)",
+    "output": "docs/architecture/sign-in.html",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "feedback_links": false,
+    "parentHref": "overview.html",
+    "repository": {
+      "url": "https://github.com/NgTuanLoc/airbnb.git",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "2869d45e8ce696402f1244b695cbc4690415a985"
+    }
+  },
+  "participants": [
+    {
+      "id": "browser",
+      "type": "external",
+      "label": "Browser",
+      "sublabel": "login form, provider buttons",
+      "sources": [
+        {
+          "path": "frontend/components/features/auth/login-form.tsx",
+          "line": 21,
+          "end_line": 45,
+          "label": "submit the login"
+        },
+        {
+          "path": "frontend/components/features/auth/social-buttons.tsx",
+          "line": 26,
+          "end_line": 31,
+          "label": "start, then go to the provider"
+        }
+      ]
+    },
+    {
+      "id": "next",
+      "type": "frontend",
+      "label": "Next.js server",
+      "sublabel": "/api/auth routes",
+      "explanation": "Next never sees a password hash or a provider secret: it relays to the Identity module, keeps the token in the httpOnly session cookie and the OAuth flow id in the httpOnly oauth_flow cookie (Path=/api/auth, 10 minutes).",
+      "sources": [
+        {
+          "path": "frontend/app/api/auth/login/route.ts",
+          "line": 8,
+          "end_line": 15,
+          "label": "login, then Set-Cookie"
+        },
+        {
+          "path": "frontend/app/api/auth/oauth/start/route.ts",
+          "line": 22,
+          "end_line": 36,
+          "label": "start, oauth_flow cookie"
+        },
+        {
+          "path": "frontend/app/api/auth/callback/[provider]/route.ts",
+          "line": 30,
+          "end_line": 55,
+          "label": "callback, session cookie"
+        }
+      ]
+    },
+    {
+      "id": "identity",
+      "type": "security",
+      "label": "Identity module",
+      "sublabel": ".NET API",
+      "sources": [
+        {
+          "path": "backend/src/Modules/Identity/Airbnb.Modules.Identity/Features/Login/Login.Handler.cs",
+          "line": 18,
+          "end_line": 47,
+          "label": "throttle, verify, start session"
+        },
+        {
+          "path": "backend/src/Modules/Identity/Airbnb.Modules.Identity/Sessions/SessionAuthentication.cs",
+          "line": 27,
+          "end_line": 55,
+          "label": "Bearer → user claims"
+        },
+        {
+          "path": "backend/src/Modules/Identity/Airbnb.Modules.Identity/Features/CompleteExternalLogin/CompleteExternalLogin.Handler.cs",
+          "line": 14,
+          "end_line": 34,
+          "label": "complete the flow"
+        }
+      ]
+    },
+    {
+      "id": "db",
+      "type": "database",
+      "label": "Postgres",
+      "sublabel": "identity schema",
+      "sources": [
+        {
+          "path": "backend/src/Modules/Identity/Airbnb.Modules.Identity/Sessions/SessionStore.cs",
+          "line": 8,
+          "end_line": 22,
+          "label": "session row: token hash"
+        },
+        {
+          "path": "backend/src/Modules/Identity/Airbnb.Modules.Identity/Features/StartExternalLogin/StartExternalLogin.Handler.cs",
+          "line": 23,
+          "end_line": 42,
+          "label": "flow row: state, nonce, PKCE"
+        },
+        {
+          "path": "backend/src/Modules/Identity/Airbnb.Modules.Identity/Features/CompleteExternalLogin/CompleteExternalLogin.Handler.cs",
+          "line": 38,
+          "end_line": 47,
+          "label": "flow taken once"
+        }
+      ]
+    },
+    {
+      "id": "idp",
+      "type": "external",
+      "label": "Identity provider",
+      "sublabel": "Google, GitHub, Keycloak (Acme)",
+      "explanation": "Keycloak runs in the AppHost as Acme Corp's SSO for @acme.test emails. Google and GitHub are on only when their client id and secret are in the AppHost's user secrets.",
+      "sources": [
+        {
+          "path": "backend/src/Airbnb.AppHost/Api.cs",
+          "line": 59,
+          "end_line": 80,
+          "label": "Keycloak as Acme SSO"
+        },
+        {
+          "path": "backend/src/Airbnb.AppHost/Api.cs",
+          "line": 118,
+          "end_line": 132,
+          "label": "Google, GitHub when configured"
+        }
+      ]
+    }
+  ],
+  "segments": [
+    {
+      "from": 150,
+      "to": 390,
+      "label": "Email + password"
+    },
+    {
+      "from": 400,
+      "to": 518,
+      "label": "Every signed-in request"
+    },
+    {
+      "from": 528,
+      "to": 1002,
+      "label": "Google, GitHub or SSO"
+    }
+  ],
+  "messages": [
+    {
+      "id": "login",
+      "from": "browser",
+      "to": "next",
+      "y": 160,
+      "label": "POST /api/auth/login",
+      "variant": "emphasis"
+    },
+    {
+      "id": "relayLogin",
+      "from": "next",
+      "to": "identity",
+      "y": 188,
+      "label": "POST /api/auth/login",
+      "note": "browser IP in X-Forwarded-For"
+    },
+    {
+      "id": "checkPassword",
+      "from": "identity",
+      "to": "db",
+      "y": 232,
+      "label": "find user, verify hash",
+      "variant": "security",
+      "note": "in-memory throttle first: 10 tries per email / 15 min"
+    },
+    {
+      "id": "saveSession",
+      "from": "identity",
+      "to": "db",
+      "y": 288,
+      "label": "insert session (SHA-256)"
+    },
+    {
+      "id": "token",
+      "from": "identity",
+      "to": "next",
+      "y": 316,
+      "label": "token + user",
+      "variant": "return"
+    },
+    {
+      "id": "setCookie",
+      "from": "next",
+      "to": "browser",
+      "y": 344,
+      "label": "Set-Cookie: session",
+      "variant": "return",
+      "note": "HttpOnly, SameSite=Lax, 7 days"
+    },
+    {
+      "id": "request",
+      "from": "browser",
+      "to": "next",
+      "y": 410,
+      "label": "page or /api + cookie"
+    },
+    {
+      "id": "bearer",
+      "from": "next",
+      "to": "identity",
+      "y": 438,
+      "label": "Authorization: Bearer",
+      "variant": "security"
+    },
+    {
+      "id": "findSession",
+      "from": "identity",
+      "to": "db",
+      "y": 466,
+      "label": "session by token hash",
+      "note": "expired: deleted, signed out"
+    },
+    {
+      "id": "claims",
+      "from": "identity",
+      "to": "next",
+      "y": 510,
+      "label": "user claims",
+      "variant": "return"
+    },
+    {
+      "id": "start",
+      "from": "browser",
+      "to": "next",
+      "y": 538,
+      "label": "POST /api/auth/oauth/start",
+      "variant": "emphasis"
+    },
+    {
+      "id": "relayStart",
+      "from": "next",
+      "to": "identity",
+      "y": 566,
+      "label": "external/start"
+    },
+    {
+      "id": "saveFlow",
+      "from": "identity",
+      "to": "db",
+      "y": 594,
+      "label": "save flow",
+      "note": "state, nonce, PKCE verifier; 10 min"
+    },
+    {
+      "id": "authUrl",
+      "from": "identity",
+      "to": "next",
+      "y": 638,
+      "label": "provider URL + flow id",
+      "variant": "return"
+    },
+    {
+      "id": "flowCookie",
+      "from": "next",
+      "to": "browser",
+      "y": 666,
+      "label": "URL + oauth_flow cookie",
+      "variant": "return"
+    },
+    {
+      "id": "signInAtProvider",
+      "from": "browser",
+      "to": "idp",
+      "y": 694,
+      "label": "sign in at the provider",
+      "variant": "emphasis"
+    },
+    {
+      "id": "redirectBack",
+      "from": "idp",
+      "to": "browser",
+      "y": 722,
+      "label": "redirect: code + state",
+      "variant": "return"
+    },
+    {
+      "id": "callback",
+      "from": "browser",
+      "to": "next",
+      "y": 750,
+      "label": "GET /api/auth/callback/…"
+    },
+    {
+      "id": "relayCallback",
+      "from": "next",
+      "to": "identity",
+      "y": 778,
+      "label": "external/callback",
+      "note": "flow id from the cookie"
+    },
+    {
+      "id": "takeFlow",
+      "from": "identity",
+      "to": "db",
+      "y": 822,
+      "label": "take flow (single use)",
+      "note": "provider and state must match"
+    },
+    {
+      "id": "exchange",
+      "from": "identity",
+      "to": "idp",
+      "y": 866,
+      "label": "exchange code (PKCE)",
+      "variant": "security",
+      "note": "ID token: issuer, audience, nonce"
+    },
+    {
+      "id": "identityBack",
+      "from": "idp",
+      "to": "identity",
+      "y": 910,
+      "label": "ID token / profile",
+      "variant": "return"
+    },
+    {
+      "id": "linkAndSession",
+      "from": "identity",
+      "to": "db",
+      "y": 938,
+      "label": "link login, insert session"
+    },
+    {
+      "id": "externalToken",
+      "from": "identity",
+      "to": "next",
+      "y": 966,
+      "label": "token",
+      "variant": "return"
+    },
+    {
+      "id": "redirectHome",
+      "from": "next",
+      "to": "browser",
+      "y": 994,
+      "label": "303 + session cookie",
+      "variant": "return"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "rose",
+      "title": "The session",
+      "items": [
+        "An opaque random token, stored only as its SHA-256, with a fixed 7-day expiry",
+        "The browser holds it in the httpOnly session cookie; Next sends it to the API as a Bearer token",
+        "A backend outage while reading the session reads as signed out"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "The OAuth flow",
+      "items": [
+        "The flow id travels only in the httpOnly oauth_flow cookie; the state travels in URLs",
+        "Deleting the flow row is what redeems it, so a replayed callback finds nothing",
+        "Errors come back as ?error=<code>; pages show fixed text per code, never text from the URL"
+      ]
+    },
+    {
+      "dot": "cyan",
+      "title": "Accounts",
+      "items": [
+        "A provider's verified email joins an existing account only if that account's email is verified too",
+        "Password sign-ups aren't, so they get account_exists and connect providers from Login & security",
+        "Mock mode: any valid email and password signs in, and /auth/mock-provider plays every provider"
+      ]
+    }
+  ]
+}

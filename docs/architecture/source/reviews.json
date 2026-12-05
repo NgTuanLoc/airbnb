@@ -1,0 +1,112 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "Reviews: from a submitted review to a listing's rating",
+    "output": "docs/architecture/reviews.html",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "feedback_links": false,
+    "parentHref": "overview.html",
+    "repository": {
+      "url": "https://github.com/NgTuanLoc/airbnb.git",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "2869d45e8ce696402f1244b695cbc4690415a985"
+    }
+  },
+  "stages": [
+    { "label": "Submit" },
+    { "label": "Reviews module" },
+    { "label": "Broker" },
+    { "label": "Consumers" },
+    { "label": "Read" }
+  ],
+  "nodes": [
+    {
+      "id": "client", "type": "external", "label": "API client", "sublabel": "POST /api/reviews", "tag": "no sign-in",
+      "stage": 0, "row": 1,
+      "explanation": "The frontend has no review form yet; the integration tests post reviews. The endpoint asks for no session: the author's name comes in the body.",
+      "sources": [{ "path": "backend/src/Modules/Reviews/Airbnb.Modules.Reviews/Features/SubmitReview/SubmitReview.Endpoint.cs", "line": 11, "end_line": 16, "label": "POST /reviews, no RequireAuthorization" }]
+    },
+    {
+      "id": "submit", "type": "backend", "label": "SubmitReview", "sublabel": "row + event, one commit", "tag": "outbox",
+      "stage": 1, "row": 1, "emphasis": true,
+      "sources": [{ "path": "backend/src/Modules/Reviews/Airbnb.Modules.Reviews/Features/SubmitReview/SubmitReview.Handler.cs", "line": 23, "end_line": 55, "label": "save, publish, evict cache" }]
+    },
+    {
+      "id": "reviewRows", "type": "database", "label": "Reviews", "sublabel": "reviews schema",
+      "stage": 1, "row": 3,
+      "sources": [{ "path": "backend/src/Modules/Reviews/Airbnb.Modules.Reviews/ReviewsModule.cs", "line": 11, "end_line": 12, "label": "schema and cache tag" }]
+    },
+    {
+      "id": "queue", "type": "messagebus", "label": "Review queue", "sublabel": "durable, on LavinMQ",
+      "stage": 2, "row": 1,
+      "explanation": "Wolverine relays ReviewSubmitted from the outbox to the reviews.review-submitted queue, which the same API listens on with a durable inbox. Each handler then gets the message on its own durable local queue, with its own retries.",
+      "sources": [
+        { "path": "backend/src/Airbnb.Api/Program.cs", "line": 73, "end_line": 74, "label": "publish + listen, durable" },
+        { "path": "backend/src/Airbnb.Api/Program.cs", "line": 86, "end_line": 89, "label": "one local queue per handler" }
+      ]
+    },
+    {
+      "id": "stays", "type": "backend", "label": "Stays", "sublabel": "listing rating",
+      "stage": 3, "row": 0,
+      "sources": [
+        { "path": "backend/src/Airbnb.Api/Messaging/StaysReviewSubmittedHandler.cs", "line": 8, "end_line": 14, "label": "stay reviews only" },
+        { "path": "backend/src/Modules/Stays/Airbnb.Modules.Stays/Integration/ListingReviewStats.cs", "line": 10, "end_line": 15, "label": "apply once, evict cache" }
+      ]
+    },
+    {
+      "id": "experiences", "type": "backend", "label": "Experiences", "sublabel": "experience rating",
+      "stage": 3, "row": 2,
+      "sources": [
+        { "path": "backend/src/Airbnb.Api/Messaging/ExperiencesReviewSubmittedHandler.cs", "line": 8, "end_line": 14, "label": "experience reviews only" },
+        { "path": "backend/src/Modules/Experiences/Airbnb.Modules.Experiences/Integration/ExperienceReviewStats.cs", "line": 10, "end_line": 16, "label": "apply once, evict cache" }
+      ]
+    },
+    {
+      "id": "ratings", "type": "database", "label": "Ratings", "sublabel": "Rating, ReviewCount",
+      "stage": 4, "row": 1,
+      "explanation": "Inserting the review id into the module's applied_reviews table (ON CONFLICT DO NOTHING) decides whether this delivery is the first; only then one UPDATE recomputes Rating and ReviewCount from the row's current values, in the same transaction.",
+      "sources": [{ "path": "backend/src/Airbnb.SharedKernel/Persistence/ReviewStatistics.cs", "line": 30, "end_line": 57, "label": "ApplyOnceAsync" }]
+    },
+    {
+      "id": "page", "type": "frontend", "label": "Listing page", "sublabel": "rating, reviews grid",
+      "stage": 4, "row": 3,
+      "sources": [
+        { "path": "frontend/app/rooms/[id]/page.tsx", "line": 42, "end_line": 44, "label": "host and reviews" },
+        { "path": "frontend/lib/repositories/http/http-repositories.ts", "line": 80, "end_line": 81, "label": "GET /api/reviews?subjectId" }
+      ]
+    }
+  ],
+  "flows": [
+    { "id": "post", "from": "client", "to": "submit", "label": "review JSON", "variant": "emphasis" },
+    { "id": "row", "from": "submit", "to": "reviewRows", "label": "review row" },
+    { "id": "event", "from": "submit", "to": "queue", "label": "ReviewSubmitted", "variant": "dashed" },
+    { "id": "toStays", "from": "queue", "to": "stays", "label": "stay review", "variant": "dashed" },
+    { "id": "toExperiences", "from": "queue", "to": "experiences", "label": "experience review", "variant": "dashed" },
+    { "id": "staysRating", "from": "stays", "to": "ratings", "label": "rating, count +1" },
+    { "id": "experiencesRating", "from": "experiences", "to": "ratings", "label": "rating, count +1" },
+    { "id": "ratingRead", "from": "ratings", "to": "page", "label": "listing + rating" },
+    { "id": "reviewRead", "from": "reviewRows", "to": "page", "label": "review list" }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "Counted once",
+      "items": [
+        "The review row and its event commit in one Postgres transaction (outbox)",
+        "A redelivered event finds its review id in applied_reviews and changes nothing",
+        "Each module evicts its cache tag after the commit, so pages show the new rating"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Today",
+      "items": [
+        "No review form in the frontend: the integration tests submit reviews",
+        "POST /api/reviews takes no sign-in; the author's name is part of the body"
+      ]
+    }
+  ]
+}

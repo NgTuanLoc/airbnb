@@ -1,0 +1,123 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "Listing views over Kafka (api mode)",
+    "output": "docs/architecture/listing-views.html",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "feedback_links": false,
+    "parentHref": "overview.html",
+    "repository": {
+      "url": "https://github.com/NgTuanLoc/airbnb.git",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "2869d45e8ce696402f1244b695cbc4690415a985"
+    }
+  },
+  "stages": [
+    { "label": "Page view" },
+    { "label": "Record" },
+    { "label": "Kafka" },
+    { "label": "Projection" },
+    { "label": "Counts and readers" }
+  ],
+  "nodes": [
+    {
+      "id": "beacon", "type": "frontend", "label": "View beacon", "sublabel": "listing page, not the host",
+      "stage": 0, "row": 1,
+      "sources": [
+        { "path": "frontend/components/features/listing-view-beacon.tsx", "line": 9, "end_line": 18, "label": "one keepalive POST per view" },
+        { "path": "frontend/app/rooms/[id]/page.tsx", "line": 80, "label": "skipped for the host" }
+      ]
+    },
+    {
+      "id": "relay", "type": "frontend", "label": "Next views route", "sublabel": "id check, no session",
+      "stage": 1, "row": 0,
+      "sources": [{ "path": "frontend/app/api/listings/[id]/views/route.ts", "line": 7, "end_line": 13, "label": "204 in mock mode, else relay" }]
+    },
+    {
+      "id": "record", "type": "backend", "label": "Record view", "sublabel": "Insights, 202 at once",
+      "stage": 1, "row": 2,
+      "explanation": "Valid ids only (l<digits> or hl-<guid>), with its own rate-limit bucket. The producer is idempotent and fire-and-forget: the page never waits for the broker, and a view lost while Kafka is down only makes a count slightly low.",
+      "sources": [{ "path": "backend/src/Modules/Insights/Airbnb.Modules.Insights/Features/RecordListingView/RecordListingView.Endpoint.cs", "line": 15, "end_line": 42, "label": "produce, keyed by listing" }]
+    },
+    {
+      "id": "topic", "type": "messagebus", "label": "listing-views", "sublabel": "3 partitions, kept forever",
+      "stage": 2, "row": 1,
+      "sources": [{ "path": "backend/src/Modules/Insights/Airbnb.Modules.Insights/Projection/ListingViewsTopic.cs", "line": 8, "end_line": 30, "label": "created at startup, retention -1" }]
+    },
+    {
+      "id": "projection", "type": "backend", "label": "Views projection", "sublabel": "500 views or 1 s",
+      "stage": 3, "row": 1, "emphasis": true,
+      "sources": [
+        { "path": "backend/src/Modules/Insights/Airbnb.Modules.Insights/Projection/ListingViewsProjection.cs", "line": 12, "end_line": 26, "label": "exactly once, batch limits" },
+        { "path": "backend/src/Modules/Insights/Airbnb.Modules.Insights/Projection/ListingViewsProjection.cs", "line": 117, "end_line": 143, "label": "counts + offsets, one commit" }
+      ]
+    },
+    {
+      "id": "rebuild", "type": "security", "label": "Rebuild view stats", "sublabel": "X-Admin-Key",
+      "stage": 3, "row": 3,
+      "sources": [
+        { "path": "backend/src/Modules/Insights/Airbnb.Modules.Insights/Features/RebuildListingViews/RebuildListingViews.Endpoint.cs", "line": 17, "end_line": 35, "label": "POST /api/insights/rebuild" },
+        { "path": "backend/src/Airbnb.AppHost/Api.cs", "line": 35, "end_line": 40, "label": "dashboard command" }
+      ]
+    },
+    {
+      "id": "db", "type": "database", "label": "insights schema", "sublabel": "daily views + offsets",
+      "stage": 4, "row": 0,
+      "sources": [{ "path": "backend/src/Modules/Insights/Airbnb.Modules.Insights/Data/InsightsDbContext.cs" }]
+    },
+    {
+      "id": "query", "type": "backend", "label": "GET views", "sublabel": "HybridCache 5 s",
+      "stage": 4, "row": 2,
+      "sources": [{ "path": "backend/src/Modules/Insights/Airbnb.Modules.Insights/Features/GetListingViews/GetListingViews.Handler.cs", "line": 9, "end_line": 32, "label": "14 days, cached 5 s" }]
+    },
+    {
+      "id": "pages", "type": "frontend", "label": "Room + host pages", "sublabel": "views this week",
+      "stage": 4, "row": 4,
+      "sources": [
+        { "path": "frontend/lib/repositories/http/http-listing-views-repository.ts", "line": 11, "end_line": 19, "label": "weekly(), null on failure" },
+        { "path": "frontend/app/host/listings/page.tsx", "line": 19, "label": "host dashboard" },
+        { "path": "frontend/lib/insights/views.ts", "line": 20, "end_line": 25, "label": "guest and host wording" }
+      ]
+    }
+  ],
+  "flows": [
+    { "id": "ping", "from": "beacon", "to": "relay", "label": "POST, keepalive", "variant": "emphasis" },
+    { "id": "relayed", "from": "relay", "to": "record", "label": "relay + client IP" },
+    { "id": "produce", "from": "record", "to": "topic", "label": "view, keyed by id", "variant": "dashed" },
+    { "id": "consume", "from": "topic", "to": "projection", "label": "consume batches", "variant": "dashed" },
+    { "id": "write", "from": "projection", "to": "db", "label": "counts + offsets", "variant": "emphasis" },
+    { "id": "rewind", "from": "rebuild", "to": "projection", "label": "wipe, rewind", "variant": "security" },
+    { "id": "read", "from": "db", "to": "query", "label": "last 14 days" },
+    { "id": "show", "from": "query", "to": "pages", "label": "this week vs last" }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "Exactly once",
+      "items": [
+        "Each flush writes the counts and every partition's next offset in one Postgres transaction",
+        "Partitions start from the stored offsets; a failed write drops the batch and rewinds, never retrying from memory",
+        "Kafka's own committed offsets only feed Kafka UI's lag"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Allowed to lose a view",
+      "items": [
+        "The beacon and the producer are fire-and-forget: a lost view makes a count slightly low",
+        "Records carry no trace context (the producer's tracing is off)"
+      ]
+    },
+    {
+      "dot": "slate",
+      "title": "Rebuild",
+      "items": [
+        "The topic keeps every view, so the counts are only a view of it",
+        "Rebuild wipes counts and offsets and replays from the start; one API instance only"
+      ]
+    }
+  ]
+}

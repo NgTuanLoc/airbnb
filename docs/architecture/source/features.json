@@ -1,0 +1,194 @@
+{
+  "schema_version": 1,
+  "diagram_type": "tree",
+  "meta": {
+    "title": "Features by who uses them",
+    "output": "docs/architecture/features.html",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "feedback_links": false,
+    "repository": {
+      "url": "https://github.com/NgTuanLoc/airbnb.git",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "2869d45e8ce696402f1244b695cbc4690415a985"
+    }
+  },
+  "layout": { "direction": "right" },
+  "nodes": [
+    {
+      "id": "app",
+      "label": "Airbnb clone",
+      "sublabel": "Next.js + .NET modular monolith + services",
+      "sources": [
+        { "path": "backend/src/Airbnb.AppHost/AppHost.cs", "line": 14, "end_line": 27, "label": "every resource the app runs" }
+      ]
+    },
+
+    { "id": "guests", "parent": "app", "label": "Guests", "sublabel": "browse, save, book, ask" },
+    {
+      "id": "browse", "parent": "guests", "label": "Browse stays, experiences, services", "sublabel": "categories, city links",
+      "sources": [
+        { "path": "frontend/app/page.tsx" },
+        { "path": "frontend/app/experiences/page.tsx" },
+        { "path": "frontend/app/services/page.tsx" }
+      ]
+    },
+    {
+      "id": "search", "parent": "guests", "label": "Search a place", "sublabel": "dates, guests, price, map",
+      "sources": [
+        { "path": "frontend/app/s/[location]/page.tsx" },
+        { "path": "frontend/lib/search/match-listing.ts", "line": 11, "label": "matchesFilters" }
+      ]
+    },
+    {
+      "id": "room", "parent": "guests", "label": "Listing page", "sublabel": "gallery, map, reviews, nearby",
+      "sources": [{ "path": "frontend/app/rooms/[id]/page.tsx" }]
+    },
+    {
+      "id": "wishlists", "parent": "guests", "label": "Wishlists", "sublabel": "in-memory in both data modes",
+      "sources": [
+        { "path": "frontend/app/wishlists/page.tsx" },
+        { "path": "frontend/lib/repositories/mock/mock-wishlist-repository.ts", "line": 5, "end_line": 6, "label": "in-memory store" }
+      ]
+    },
+    {
+      "id": "book", "parent": "guests", "label": "Book and pay", "sublabel": "card charged in api mode",
+      "sources": [
+        { "path": "frontend/app/book/[listingId]/page.tsx" },
+        { "path": "frontend/components/features/bookings/confirm-booking-button.tsx" }
+      ]
+    },
+    {
+      "id": "trips", "parent": "guests", "label": "Trips", "sublabel": "pending → confirmed, cancel",
+      "sources": [
+        { "path": "frontend/app/trips/[id]/page.tsx" },
+        { "path": "frontend/components/features/bookings/refresh-while-pending.tsx" },
+        { "path": "frontend/components/features/bookings/cancel-trip-button.tsx" }
+      ]
+    },
+    {
+      "id": "messageHost", "parent": "guests", "label": "Message the host", "sublabel": "chat, api mode",
+      "sources": [
+        { "path": "frontend/components/features/chat/message-host-button.tsx" },
+        { "path": "frontend/app/inbox/[id]/page.tsx" }
+      ]
+    },
+    {
+      "id": "assistant", "parent": "guests", "label": "Ask the assistant", "sublabel": "local model, api mode",
+      "sources": [{ "path": "frontend/components/features/assistant/assistant-chat-box.tsx" }]
+    },
+    {
+      "id": "announcements", "parent": "guests", "label": "Announcements", "sublabel": "bell + toast, api mode",
+      "sources": [
+        { "path": "frontend/components/features/notifications/notification-bell.tsx" },
+        { "path": "frontend/components/features/notifications/broadcast-toast.tsx" }
+      ]
+    },
+
+    { "id": "hosts", "parent": "app", "label": "Hosts", "sublabel": "list and run places" },
+    {
+      "id": "becomeHost", "parent": "hosts", "label": "Become a host", "sublabel": "public landing",
+      "sources": [{ "path": "frontend/app/host/page.tsx" }]
+    },
+    {
+      "id": "hostListings", "parent": "hosts", "label": "Create, edit, list", "sublabel": "host listings kept in memory",
+      "sources": [
+        { "path": "frontend/app/host/listings/new/page.tsx" },
+        { "path": "frontend/app/host/listings/[id]/edit/page.tsx" },
+        { "path": "frontend/lib/repositories/mock/mock-host-listing-repository.ts", "line": 7, "end_line": 8, "label": "in-memory store" }
+      ]
+    },
+    {
+      "id": "photos", "parent": "hosts", "label": "Upload photos", "sublabel": "WebP by a function, api mode",
+      "sources": [{ "path": "frontend/components/features/host/photo-uploader.tsx" }]
+    },
+    {
+      "id": "reservations", "parent": "hosts", "label": "Reservations", "sublabel": "bookings of my places",
+      "sources": [{ "path": "frontend/app/host/reservations/page.tsx" }]
+    },
+    {
+      "id": "views", "parent": "hosts", "label": "Weekly views", "sublabel": "counted from Kafka, api mode",
+      "sources": [
+        { "path": "frontend/app/host/listings/page.tsx", "line": 19, "label": "weekly views per listing" },
+        { "path": "frontend/lib/insights/views.ts", "line": 25, "label": "hostViewsText" }
+      ]
+    },
+    {
+      "id": "hostInbox", "parent": "hosts", "label": "Inbox", "sublabel": "answer guests",
+      "sources": [{ "path": "frontend/app/inbox/page.tsx" }]
+    },
+
+    { "id": "account", "parent": "app", "label": "Account", "sublabel": "sign-in and security" },
+    {
+      "id": "password", "parent": "account", "label": "Email + password", "sublabel": "mock or Identity module",
+      "sources": [
+        { "path": "frontend/app/login/page.tsx" },
+        { "path": "frontend/app/register/page.tsx" }
+      ]
+    },
+    {
+      "id": "social", "parent": "account", "label": "Google, GitHub", "sublabel": "when credentials are set",
+      "sources": [{ "path": "frontend/components/features/auth/social-buttons.tsx" }]
+    },
+    {
+      "id": "sso", "parent": "account", "label": "Enterprise SSO", "sublabel": "by email domain (Acme)",
+      "sources": [{ "path": "frontend/app/login/sso/page.tsx" }]
+    },
+    {
+      "id": "security", "parent": "account", "label": "Login & security", "sublabel": "connect, disconnect providers",
+      "sources": [{ "path": "frontend/app/account/security/page.tsx" }]
+    },
+
+    { "id": "operators", "parent": "app", "label": "Operators", "sublabel": "Aspire dashboard and tools" },
+    {
+      "id": "emails", "parent": "operators", "label": "Booking emails, reminders", "sublabel": "send due reminders now",
+      "sources": [
+        { "path": "services/notifications/src/Airbnb.Notifications/Handlers/BookingEmailHandlers.cs" },
+        { "path": "backend/src/Airbnb.AppHost/Services.cs", "line": 123, "end_line": 127, "label": "Send due reminders now" }
+      ]
+    },
+    {
+      "id": "broadcast", "parent": "operators", "label": "Broadcast a message", "sublabel": "to every open page",
+      "sources": [{ "path": "backend/src/Airbnb.AppHost/Services.cs", "line": 129, "end_line": 140, "label": "Broadcast a message" }]
+    },
+    {
+      "id": "providerTools", "parent": "operators", "label": "Payment provider tools", "sublabel": "dispute, resend webhook",
+      "sources": [{ "path": "backend/src/Airbnb.AppHost/Services.cs", "line": 66, "end_line": 81, "label": "provider commands" }]
+    },
+    {
+      "id": "rebuild", "parent": "operators", "label": "Rebuild view stats", "sublabel": "replay the Kafka topic",
+      "sources": [{ "path": "backend/src/Airbnb.AppHost/Api.cs", "line": 35, "end_line": 40, "label": "Rebuild view stats" }]
+    },
+    {
+      "id": "loadTest", "parent": "operators", "label": "Load test", "sublabel": "k6, under aspire run",
+      "sources": [{ "path": "backend/src/Airbnb.AppHost/LoadTest.cs", "line": 8, "end_line": 40, "label": "k6 resource" }]
+    },
+    {
+      "id": "analytics", "parent": "operators", "label": "Web analytics", "sublabel": "Umami, under aspire run",
+      "sources": [{ "path": "backend/src/Airbnb.AppHost/Analytics.cs", "line": 10, "end_line": 27, "label": "Umami resource" }]
+    },
+    {
+      "id": "cluster", "parent": "operators", "label": "Local Kubernetes", "sublabel": "deploy-local.ps1",
+      "sources": [{ "path": "backend/deploy-local.ps1" }]
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Two data modes",
+      "items": [
+        "DATA_SOURCE=mock: seed data and mock sign-in, no backend needed",
+        "DATA_SOURCE=api: the .NET API and the services; chat, the assistant, announcements, photo uploads and view counts exist only here"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Still mocks in both modes",
+      "items": [
+        "Wishlists and host listings live in the Next server's memory",
+        "A restart of the frontend empties them"
+      ]
+    }
+  ]
+}

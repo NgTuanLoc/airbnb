@@ -1,0 +1,131 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "Catalog: where listings come from",
+    "output": "docs/architecture/catalog.html",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "feedback_links": false,
+    "parentHref": "overview.html",
+    "repository": {
+      "url": "https://github.com/NgTuanLoc/airbnb.git",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "2869d45e8ce696402f1244b695cbc4690415a985"
+    }
+  },
+  "stages": [
+    { "label": "Stores" },
+    { "label": "Catalog source" },
+    { "label": "getRepositories()" },
+    { "label": "Next.js server" },
+    { "label": "Browser" }
+  ],
+  "nodes": [
+    {
+      "id": "postgres", "type": "database", "label": "Postgres", "sublabel": "stays schema", "tag": "api mode",
+      "stage": 0, "row": 0,
+      "sources": [
+        { "path": "backend/src/Modules/Stays/Airbnb.Modules.Stays/StaysModule.cs", "line": 14, "label": "schema stays" },
+        { "path": "backend/src/Modules/Stays/Airbnb.Modules.Stays/StaysModule.cs", "line": 30, "end_line": 31, "label": "module DbContext" }
+      ]
+    },
+    {
+      "id": "seed", "type": "database", "label": "lib/data arrays", "sublabel": "seed catalog", "tag": "mock mode",
+      "stage": 0, "row": 2,
+      "explanation": "The same arrays generate the backend's seed JSON (npm run seed:export), so both modes show the same places.",
+      "sources": [{ "path": "frontend/lib/data/listings.ts" }]
+    },
+    {
+      "id": "hostStore", "type": "database", "label": "Host listings", "sublabel": "Next server memory", "tag": "both modes",
+      "stage": 0, "row": 4,
+      "explanation": "Listings hosts create (hl- ids) live in a Map on globalThis: hot reload keeps them, a server restart clears them.",
+      "sources": [{ "path": "frontend/lib/repositories/mock/mock-host-listing-repository.ts", "line": 6, "end_line": 8, "label": "in-memory store" }]
+    },
+    {
+      "id": "stays", "type": "backend", "label": "Stays module", "sublabel": "SearchListings + HybridCache", "tag": ".NET API",
+      "stage": 1, "row": 0,
+      "explanation": "Each query is cached in HybridCache: a 1-minute in-memory layer over a 10-minute Redis layer, tagged with the module's tag so a change can evict it.",
+      "sources": [
+        { "path": "backend/src/Modules/Stays/Airbnb.Modules.Stays/Features/SearchListings/SearchListings.Handler.cs", "line": 11, "end_line": 22, "label": "cached query" },
+        { "path": "backend/src/Airbnb.Api/Program.cs", "line": 34, "end_line": 41, "label": "HybridCache: 1 min + 10 min" }
+      ]
+    },
+    {
+      "id": "mockRepos", "type": "backend", "label": "Mock repositories", "sublabel": "filter the arrays",
+      "stage": 1, "row": 2,
+      "sources": [{ "path": "frontend/lib/repositories/index.ts", "line": 53, "end_line": 64, "label": "mock repositories" }]
+    },
+    {
+      "id": "repos", "type": "backend", "label": "getRepositories()", "sublabel": "DATA_SOURCE + combineListings", "tag": "server-only",
+      "stage": 2, "row": 2, "emphasis": true,
+      "explanation": "DATA_SOURCE (read on every call, mock by default) picks the mock repositories or the HTTP ones (apiFetch: the envelope validated with Zod, a 5 s timeout, Next's data cache skipped). Either way combineListings appends listed host listings that pass the same filters (matchesFilters), and findById sends hl- ids to the host store.",
+      "sources": [
+        { "path": "frontend/lib/repositories/index.ts", "line": 70, "end_line": 79, "label": "the DATA_SOURCE switch" },
+        { "path": "frontend/lib/repositories/combined.ts", "line": 9, "end_line": 17, "label": "combineListings" },
+        { "path": "frontend/lib/repositories/http/api-fetch.ts", "line": 12, "end_line": 49, "label": "apiFetch + Zod" }
+      ]
+    },
+    {
+      "id": "route", "type": "backend", "label": "GET /api/listings", "sublabel": "route handler", "tag": "envelope",
+      "stage": 3, "row": 1,
+      "sources": [{ "path": "frontend/app/api/listings/route.ts", "line": 11, "end_line": 24, "label": "filters → findAll" }]
+    },
+    {
+      "id": "serverPages", "type": "backend", "label": "Server components", "sublabel": "listing page, cities",
+      "stage": 3, "row": 3,
+      "sources": [{ "path": "frontend/app/rooms/[id]/page.tsx", "line": 37, "end_line": 48, "label": "reads repositories directly" }]
+    },
+    {
+      "id": "grid", "type": "frontend", "label": "Homepage and search", "sublabel": "client components",
+      "stage": 4, "row": 1,
+      "sources": [
+        { "path": "frontend/lib/hooks/use-listings.ts", "line": 5, "end_line": 11, "label": "useListings (TanStack Query)" },
+        { "path": "frontend/lib/api-client/listings.ts", "line": 6, "end_line": 18, "label": "fetch /api/listings" }
+      ]
+    },
+    {
+      "id": "roomPage", "type": "frontend", "label": "Listing page", "sublabel": "server-rendered HTML",
+      "stage": 4, "row": 3,
+      "sources": [{ "path": "frontend/app/rooms/[id]/page.tsx" }]
+    }
+  ],
+  "flows": [
+    { "id": "rows", "from": "postgres", "to": "stays", "label": "listing rows" },
+    { "id": "apiListings", "from": "stays", "to": "repos", "label": "listings JSON", "variant": "emphasis" },
+    { "id": "seedArrays", "from": "seed", "to": "mockRepos", "label": "seed arrays" },
+    { "id": "mockListings", "from": "mockRepos", "to": "repos", "label": "mock listings" },
+    { "id": "hostListings", "from": "hostStore", "to": "repos", "label": "listed host stays" },
+    { "id": "toRoute", "from": "repos", "to": "route", "label": "findAll(filters)", "variant": "emphasis" },
+    { "id": "toPages", "from": "repos", "to": "serverPages", "label": "findById, findAll" },
+    { "id": "toGrid", "from": "route", "to": "grid", "label": "ApiResponse JSON", "variant": "emphasis" },
+    { "id": "toRoom", "from": "serverPages", "to": "roomPage", "label": "rendered HTML" }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "One switch",
+      "items": [
+        "Server code gets data only through getRepositories(); ESLint forbids importing the mock repositories elsewhere",
+        "DATA_SOURCE=mock (default) reads the seed arrays; api reads the .NET API at API_HTTP"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Host listings join both modes",
+      "items": [
+        "findAll appends listed host listings that pass matchesFilters, the one set of search rules",
+        "findById sends hl- ids to the host store, everything else to the catalog"
+      ]
+    },
+    {
+      "dot": "slate",
+      "title": "Same path",
+      "items": [
+        "Experiences and services go through their own modules and /api/experiences, /api/services routes the same way",
+        "The browser never calls the .NET API for the catalog: the Next server does"
+      ]
+    }
+  ]
+}
