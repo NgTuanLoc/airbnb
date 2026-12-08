@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { envelopeSchema } from "@/lib/api-client/schemas";
-import { traceHeaders } from "@/lib/api/trace";
+import { traceHeaders } from "@/lib/api-routes/trace";
 import type { User } from "@/lib/types";
 import type { AuthGateway, AuthResult, GatewayFailure, RequestContext } from "./gateway";
 

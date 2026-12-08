@@ -1,5 +1,5 @@
-import { relayToApi } from "@/lib/api/relay";
-import { jsonError, withErrorEnvelope } from "@/lib/api/request";
+import { relayToApi } from "@/lib/api-routes/relay";
+import { jsonError, withErrorEnvelope } from "@/lib/api-routes/request";
 import { dataSource } from "@/lib/data-source";
 
 // A local model on CPU can take a while to finish an answer; the stream carries it piece by piece meanwhile.

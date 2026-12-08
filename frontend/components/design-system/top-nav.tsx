@@ -6,9 +6,9 @@ import { BrandMark } from "./brand-mark";
 import { AccountMenu } from "@/components/features/auth/account-menu";
 import { MobileNav } from "@/components/features/nav/mobile-nav";
 import { NotificationBell } from "@/components/features/notifications/notification-bell";
-import { NAV_TABS, type Product } from "@/lib/nav";
+import { NAV_TABS, type Product } from "@/lib/nav-tabs";
 
-export type { Product } from "@/lib/nav";
+export type { Product } from "@/lib/nav-tabs";
 
 export function TopNav({ active = "homes" }: Readonly<{ active?: Product }>) {
   return (

@@ -1,4 +1,4 @@
-import { withErrorEnvelope } from "@/lib/api/request";
+import { withErrorEnvelope } from "@/lib/api-routes/request";
 import { clientIp } from "@/lib/auth/client-ip";
 import { getAuthGateway } from "@/lib/auth/gateway";
 import { safeNextPath } from "@/lib/auth/next-path";

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { withErrorEnvelope } from "@/lib/api/request";
+import { withErrorEnvelope } from "@/lib/api-routes/request";
 import { dataSource } from "@/lib/data-source";
 import { encodeMockCode, mockProviderName } from "@/lib/auth/mock-external";
 import { isMockCallback } from "@/lib/auth/mock-provider";

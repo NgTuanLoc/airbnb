@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test, vi } from "vitest";
-import { inNewTrace } from "@/lib/api/trace";
+import { inNewTrace } from "@/lib/api-routes/trace";
 import { PHOTO_OPTIONS } from "./options";
 import { checkUploadedPhotos } from "./photo-status";
 import { PHOTOS_FAILED, PHOTOS_PROCESSING, uploadedPhotoUrl } from "./uploaded-photos";

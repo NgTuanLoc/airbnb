@@ -4,7 +4,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { Footer, TopNav } from "@/components/design-system";
 import { ConfirmBookingButton } from "@/components/features/bookings/confirm-booking-button";
-import { PriceBreakdownList } from "@/components/features/price-breakdown-list";
+import { PriceBreakdownList } from "@/components/features/reservation/price-breakdown-list";
 import { requireSession } from "@/lib/auth/get-session";
 import { bookingRefusal, bookingRequestSchema, nightsBetweenDates } from "@/lib/bookings/schemas";
 import { getRepositories } from "@/lib/repositories";

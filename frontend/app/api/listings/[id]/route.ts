@@ -1,5 +1,5 @@
-import { ok } from "@/lib/api/envelope";
-import { jsonError, withErrorEnvelope } from "@/lib/api/request";
+import { ok } from "@/lib/api-routes/envelope";
+import { jsonError, withErrorEnvelope } from "@/lib/api-routes/request";
 import { getRepositories } from "@/lib/repositories";
 
 /** One listing, seed or host: public catalog data (the assistant's details tool reads it). */

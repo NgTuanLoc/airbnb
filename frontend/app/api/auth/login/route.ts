@@ -1,5 +1,5 @@
-import { ok } from "@/lib/api/envelope";
-import { jsonError, parseBody, withErrorEnvelope } from "@/lib/api/request";
+import { ok } from "@/lib/api-routes/envelope";
+import { jsonError, parseBody, withErrorEnvelope } from "@/lib/api-routes/request";
 import { clientIp } from "@/lib/auth/client-ip";
 import { getAuthGateway } from "@/lib/auth/gateway";
 import { loginSchema } from "@/lib/auth/schemas";

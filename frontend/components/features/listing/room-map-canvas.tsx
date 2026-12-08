@@ -4,7 +4,7 @@ import Map, { Marker, NavigationControl } from "react-map-gl/maplibre";
 import { House } from "lucide-react";
 import "maplibre-gl/dist/maplibre-gl.css";
 // Its module also points maplibre at its worker (see listing-map.tsx).
-import { MAP_STYLE } from "@/components/features/search/listing-map";
+import { MAP_STYLE } from "@/components/features/search-results/listing-map";
 
 export interface RoomMapProps {
   latitude: number;

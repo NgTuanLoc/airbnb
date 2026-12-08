@@ -1,7 +1,7 @@
 import { TopNav, Footer } from "@/components/design-system";
 import { StickyHomeSearch } from "@/components/features/search-bar/sticky-home-search";
-import { HomeListings } from "@/components/features/home-listings";
-import { CityLinkGrid } from "@/components/features/city-link-grid";
+import { HomeListings } from "@/components/features/catalog/home-listings";
+import { CityLinkGrid } from "@/components/features/catalog/city-link-grid";
 import { getRepositories } from "@/lib/repositories";
 
 export default async function Home() {

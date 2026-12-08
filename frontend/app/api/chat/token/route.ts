@@ -1,7 +1,7 @@
 import { z } from "zod";
-import { ok } from "@/lib/api/envelope";
-import { relayToApi } from "@/lib/api/relay";
-import { jsonError, unauthorized, withErrorEnvelope } from "@/lib/api/request";
+import { ok } from "@/lib/api-routes/envelope";
+import { relayToApi } from "@/lib/api-routes/relay";
+import { jsonError, unauthorized, withErrorEnvelope } from "@/lib/api-routes/request";
 import { cookieValue } from "@/lib/auth/session";
 import { chatHubUrl } from "@/lib/chat/config";
 import { dataSource } from "@/lib/data-source";

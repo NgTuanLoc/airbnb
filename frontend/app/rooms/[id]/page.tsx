@@ -6,13 +6,13 @@ import { TopNav, Footer, RatingDisplay, HostCard, buttonClassName } from "@/comp
 import { MessageHostButton } from "@/components/features/chat/message-host-button";
 import { loginPath } from "@/lib/auth/next-path";
 import { chatEnabled } from "@/lib/chat/config";
-import { ListingGallery } from "@/components/features/listing-gallery";
-import { ListingOverview } from "@/components/features/listing-overview";
-import { ListingViewBeacon } from "@/components/features/listing-view-beacon";
-import { AmenityList } from "@/components/features/amenity-list";
-import { ReviewsGrid } from "@/components/features/reviews-grid";
-import { ReservationPanel } from "@/components/features/reservation-panel";
-import { NearbyExperiences, NearbyStays, ThingsToKnow, WhereYoullBe } from "@/components/features/room/room-sections";
+import { ListingGallery } from "@/components/features/listing/listing-gallery";
+import { ListingOverview } from "@/components/features/listing/listing-overview";
+import { ListingViewBeacon } from "@/components/features/listing/listing-view-beacon";
+import { AmenityList } from "@/components/features/listing/amenity-list";
+import { ReviewsGrid } from "@/components/features/listing/reviews-grid";
+import { ReservationPanel } from "@/components/features/reservation/reservation-panel";
+import { NearbyExperiences, NearbyStays, ThingsToKnow, WhereYoullBe } from "@/components/features/listing/room-sections";
 import { guestViewsText } from "@/lib/insights/views";
 import { parseReservationQuery, toReservationInitDto, type ReservationQuery } from "@/lib/reservation/query";
 

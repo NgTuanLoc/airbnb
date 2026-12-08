@@ -1,6 +1,6 @@
-import { withErrorEnvelope } from "@/lib/api/request";
+import { withErrorEnvelope } from "@/lib/api-routes/request";
 import { getRepositories } from "@/lib/repositories";
-import { ok } from "@/lib/api/envelope";
+import { ok } from "@/lib/api-routes/envelope";
 
 export const GET = withErrorEnvelope(async (request: Request) => {
   const { searchParams } = new URL(request.url);

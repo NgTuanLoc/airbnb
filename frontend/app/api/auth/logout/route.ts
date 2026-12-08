@@ -1,5 +1,5 @@
-import { withErrorEnvelope } from "@/lib/api/request";
-import { ok } from "@/lib/api/envelope";
+import { withErrorEnvelope } from "@/lib/api-routes/request";
+import { ok } from "@/lib/api-routes/envelope";
 import { clientIp } from "@/lib/auth/client-ip";
 import { getAuthGateway } from "@/lib/auth/gateway";
 import { clearedSessionCookie, cookieValue } from "@/lib/auth/session";

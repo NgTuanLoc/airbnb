@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { envelopeSchema } from "@/lib/api-client/schemas";
-import { traceHeaders } from "@/lib/api/trace";
+import { traceHeaders } from "@/lib/api-routes/trace";
 import { dataSource } from "@/lib/data-source";
 import { PHOTOS_FAILED, PHOTOS_PROCESSING, uploadedPhotoId } from "./uploaded-photos";
 

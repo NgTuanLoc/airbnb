@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { CalendarX2, Users } from "lucide-react";
-import { ExperienceGrid } from "@/components/features/experience-grid";
-import { PropertyGrid } from "@/components/features/property-grid";
+import { ExperienceGrid } from "@/components/features/catalog/experience-grid";
+import { PropertyGrid } from "@/components/features/catalog/property-grid";
 import type { Experience, Listing } from "@/lib/types";
 import { RoomMap } from "./room-map";
 

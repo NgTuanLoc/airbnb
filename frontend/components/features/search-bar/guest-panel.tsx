@@ -1,6 +1,6 @@
 "use client";
 
-import { GuestStepper, type GuestCounts } from "@/components/features/guest-stepper";
+import { GuestStepper, type GuestCounts } from "@/components/features/reservation/guest-stepper";
 
 export const MAX_GUESTS = 16;
 

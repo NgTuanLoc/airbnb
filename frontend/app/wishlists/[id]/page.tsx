@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { Footer, TopNav } from "@/components/design-system";
-import { PropertyGrid } from "@/components/features/property-grid";
+import { PropertyGrid } from "@/components/features/catalog/property-grid";
 import { requireSession } from "@/lib/auth/get-session";
 import { getRepositories } from "@/lib/repositories";
 import type { Listing } from "@/lib/types";

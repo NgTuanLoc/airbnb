@@ -1,7 +1,7 @@
 import { cookies } from "next/headers";
 import { z } from "zod";
 import { bookingSchema, envelopeSchema, staySchema } from "@/lib/api-client/schemas";
-import { traceHeaders } from "@/lib/api/trace";
+import { traceHeaders } from "@/lib/api-routes/trace";
 import { SESSION_COOKIE } from "@/lib/auth/session";
 import { PAYMENT_ERRORS, type PaymentError } from "@/lib/bookings/payment";
 import type { Booking, Stay } from "@/lib/types";

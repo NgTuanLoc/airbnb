@@ -1,7 +1,7 @@
 import { z } from "zod";
-import { ok } from "@/lib/api/envelope";
-import { jsonError, parseBody, unauthorized, withErrorEnvelope } from "@/lib/api/request";
-import { traceHeaders } from "@/lib/api/trace";
+import { ok } from "@/lib/api-routes/envelope";
+import { jsonError, parseBody, unauthorized, withErrorEnvelope } from "@/lib/api-routes/request";
+import { traceHeaders } from "@/lib/api-routes/trace";
 import { sessionFromRequest } from "@/lib/auth/session";
 import { chatService } from "@/lib/chat/config";
 import { dataSource } from "@/lib/data-source";

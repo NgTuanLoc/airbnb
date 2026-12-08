@@ -1,5 +1,5 @@
-import { withErrorEnvelope } from "@/lib/api/request";
-import { traceHeaders } from "@/lib/api/trace";
+import { withErrorEnvelope } from "@/lib/api-routes/request";
+import { traceHeaders } from "@/lib/api-routes/trace";
 import { broadcastsEnabled } from "@/lib/notifications/config";
 
 // no-transform keeps the response out of compression, which would hold events back until a buffer filled.

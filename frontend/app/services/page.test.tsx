@@ -1,7 +1,7 @@
 import { describe, expect, test, vi } from "vitest";
 import { render, screen } from "@/lib/test-utils";
 
-vi.mock("@/components/features/service-listings", () => ({
+vi.mock("@/components/features/catalog/service-listings", () => ({
   ServiceListings: () => <div data-testid="service-listings" />,
 }));
 

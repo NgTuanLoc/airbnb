@@ -1,6 +1,6 @@
-import { jsonError, withErrorEnvelope } from "@/lib/api/request";
+import { jsonError, withErrorEnvelope } from "@/lib/api-routes/request";
 import { dataSource } from "@/lib/data-source";
-import { relayToApi } from "@/lib/api/relay";
+import { relayToApi } from "@/lib/api-routes/relay";
 import { uploadedPhotoId, uploadedPhotoUrl } from "@/lib/host/uploaded-photos";
 
 /** A processed host photo, public like the listing that shows it; the backend's cache headers pass through. */

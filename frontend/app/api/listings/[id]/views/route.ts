@@ -1,5 +1,5 @@
-import { jsonError, withErrorEnvelope } from "@/lib/api/request";
-import { relayToApi } from "@/lib/api/relay";
+import { jsonError, withErrorEnvelope } from "@/lib/api-routes/request";
+import { relayToApi } from "@/lib/api-routes/relay";
 import { dataSource } from "@/lib/data-source";
 import { LISTING_ID_PATTERN } from "@/lib/insights/views";
 

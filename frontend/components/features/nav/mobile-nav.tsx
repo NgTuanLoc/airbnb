@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Menu, X } from "lucide-react";
 import { NewBadge } from "@/components/design-system/badges";
 import { AccountLinks } from "@/components/features/auth/account-links";
-import { NAV_TABS, type Product } from "@/lib/nav";
+import { NAV_TABS, type Product } from "@/lib/nav-tabs";
 import { cn } from "@/lib/utils";
 
 const itemClass = "block px-4 py-3 text-left text-body-md text-ink hover:bg-surface-soft";

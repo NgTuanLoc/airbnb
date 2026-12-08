@@ -1,5 +1,5 @@
 import { TopNav, Footer } from "@/components/design-system";
-import { ServiceListings } from "@/components/features/service-listings";
+import { ServiceListings } from "@/components/features/catalog/service-listings";
 
 export default function ServicesPage() {
   return (

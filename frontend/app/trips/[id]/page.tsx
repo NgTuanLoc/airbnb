@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { Footer, TopNav } from "@/components/design-system";
 import { CancelTripButton } from "@/components/features/bookings/cancel-trip-button";
 import { RefreshWhilePending } from "@/components/features/bookings/refresh-while-pending";
-import { PriceBreakdownList } from "@/components/features/price-breakdown-list";
+import { PriceBreakdownList } from "@/components/features/reservation/price-breakdown-list";
 import { requireSession } from "@/lib/auth/get-session";
 import { statusLabel } from "@/lib/bookings/trips";
 import { getRepositories } from "@/lib/repositories";

@@ -1,8 +1,8 @@
 import { notFound } from "next/navigation";
 import { getRepositories } from "@/lib/repositories";
 import { TopNav, Footer, RatingDisplay, HostCard } from "@/components/design-system";
-import { ListingGallery } from "@/components/features/listing-gallery";
-import { ReviewsGrid } from "@/components/features/reviews-grid";
+import { ListingGallery } from "@/components/features/listing/listing-gallery";
+import { ReviewsGrid } from "@/components/features/listing/reviews-grid";
 
 export default async function ExperienceDetailPage({ params }: Readonly<{ params: Promise<{ id: string }> }>) {
   const { id } = await params;

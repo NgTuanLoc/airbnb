@@ -1,5 +1,5 @@
-import { ok } from "@/lib/api/envelope";
-import { jsonError, parseBody, unauthorized, withErrorEnvelope } from "@/lib/api/request";
+import { ok } from "@/lib/api-routes/envelope";
+import { jsonError, parseBody, unauthorized, withErrorEnvelope } from "@/lib/api-routes/request";
 import { sessionFromRequest } from "@/lib/auth/session";
 import { getRepositories } from "@/lib/repositories";
 import { createWishlistSchema } from "@/lib/wishlists/schemas";

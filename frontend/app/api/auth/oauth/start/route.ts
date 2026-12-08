@@ -1,6 +1,6 @@
 import { z } from "zod";
-import { ok } from "@/lib/api/envelope";
-import { jsonError, parseBody, unauthorized, withErrorEnvelope } from "@/lib/api/request";
+import { ok } from "@/lib/api-routes/envelope";
+import { jsonError, parseBody, unauthorized, withErrorEnvelope } from "@/lib/api-routes/request";
 import { clientIp } from "@/lib/auth/client-ip";
 import { getAuthGateway } from "@/lib/auth/gateway";
 import { safeNextPath } from "@/lib/auth/next-path";

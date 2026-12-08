@@ -1,5 +1,5 @@
 import { TopNav, Footer } from "@/components/design-system";
-import { ExperienceListings } from "@/components/features/experience-listings";
+import { ExperienceListings } from "@/components/features/catalog/experience-listings";
 
 export default function ExperiencesPage() {
   return (

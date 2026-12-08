@@ -1,6 +1,6 @@
 "use client";
 
-import { CategoryStrip } from "../category-strip";
+import { CategoryStrip } from "@/components/features/catalog/category-strip";
 
 export interface FilterBarProps {
   categories: readonly string[];

@@ -1,7 +1,7 @@
 import { describe, expect, test, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 
-vi.mock("@/components/features/search/search-results", () => ({
+vi.mock("@/components/features/search-results/search-results", () => ({
   SearchResults: ({ location }: { location: string }) => <div data-testid="search-results">{location}</div>,
 }));
 

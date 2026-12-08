@@ -1,5 +1,5 @@
-import { ok } from "@/lib/api/envelope";
-import { jsonError, withErrorEnvelope } from "@/lib/api/request";
+import { ok } from "@/lib/api-routes/envelope";
+import { jsonError, withErrorEnvelope } from "@/lib/api-routes/request";
 import { bookingRefusal, bookingRequestSchema, nightsBetweenDates } from "@/lib/bookings/schemas";
 import { getRepositories } from "@/lib/repositories";
 import { calculatePriceBreakdown } from "@/lib/reservation/pricing";

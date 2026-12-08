@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { BookingCalendar } from "@/components/features/booking-calendar";
+import { BookingCalendar } from "@/components/features/reservation/booking-calendar";
 
 export interface DatePanelProps {
   checkIn: Date | null;

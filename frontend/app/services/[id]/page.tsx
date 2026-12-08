@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { getRepositories } from "@/lib/repositories";
 import { TopNav, Footer, RatingDisplay } from "@/components/design-system";
-import { ListingGallery } from "@/components/features/listing-gallery";
+import { ListingGallery } from "@/components/features/listing/listing-gallery";
 
 export default async function ServiceDetailPage({ params }: Readonly<{ params: Promise<{ id: string }> }>) {
   const { id } = await params;

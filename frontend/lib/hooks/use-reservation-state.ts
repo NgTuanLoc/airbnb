@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import type { GuestCounts } from "@/components/features/guest-stepper";
+import type { GuestCounts } from "@/components/features/reservation/guest-stepper";
 import { useListingAvailability } from "@/lib/hooks/use-listing-availability";
 import { isStayFree } from "@/lib/reservation/availability";
 import { toIsoDate } from "@/lib/reservation/dates";

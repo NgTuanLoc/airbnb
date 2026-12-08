@@ -1,5 +1,5 @@
-import { ok } from "@/lib/api/envelope";
-import { jsonError, parseBody, unauthorized, withErrorEnvelope } from "@/lib/api/request";
+import { ok } from "@/lib/api-routes/envelope";
+import { jsonError, parseBody, unauthorized, withErrorEnvelope } from "@/lib/api-routes/request";
 import { sessionFromRequest } from "@/lib/auth/session";
 import { PAYMENT_ERRORS, type PaymentError } from "@/lib/bookings/payment";
 import { bookingRefusal, bookingRequestSchema, nightsBetweenDates } from "@/lib/bookings/schemas";

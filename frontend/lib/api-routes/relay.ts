@@ -1,4 +1,4 @@
-import { traceHeaders } from "@/lib/api/trace";
+import { traceHeaders } from "@/lib/api-routes/trace";
 import { clientIp } from "@/lib/auth/client-ip";
 import { cookieValue } from "@/lib/auth/session";
 

@@ -1,6 +1,6 @@
 import type { z } from "zod";
 import { envelopeSchema } from "@/lib/api-client/schemas";
-import { traceHeaders } from "@/lib/api/trace";
+import { traceHeaders } from "@/lib/api-routes/trace";
 
 const REQUEST_TIMEOUT_MS = 5_000;
 

@@ -6,7 +6,7 @@ vi.mock("@/components/design-system", async (importOriginal) => ({
   TopNav: () => <header>nav</header>,
 }));
 vi.mock("@/components/features/search-bar/sticky-home-search", () => ({ StickyHomeSearch: () => null }));
-vi.mock("@/components/features/home-listings", () => ({ HomeListings: () => <section>listings</section> }));
+vi.mock("@/components/features/catalog/home-listings", () => ({ HomeListings: () => <section>listings</section> }));
 
 import Home from "./page";
 

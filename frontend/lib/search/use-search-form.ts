@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import type { GuestCounts } from "@/components/features/guest-stepper";
+import type { GuestCounts } from "@/components/features/reservation/guest-stepper";
 import { toIsoDate } from "@/lib/reservation/dates";
 
 const NO_GUESTS: GuestCounts = { adults: 0, children: 0 };
