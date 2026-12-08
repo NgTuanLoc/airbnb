@@ -55,7 +55,7 @@ The dashboard is at <http://localhost:9000>. Sign in as `admin` with the passwor
 - **Test code:** these get test rules and no coverage expectations:
   - the .NET test projects
   - in the frontend, `*.test.ts(x)`, the `test-*.ts(x)` helpers, `vitest.setup.ts` and `e2e/`
-- **Build:** the .NET builds use the SDK pinned by `backend/global.json` and write to `tools/sonar/.local/artifacts`.
+- **Build:** the .NET builds use the SDK pinned by the repo's `global.json` and write to `tools/sonar/.local/artifacts`.
   A running `aspire run` or your IDE's builds aren't touched.
 
 ## Rules

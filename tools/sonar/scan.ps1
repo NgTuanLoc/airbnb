@@ -194,11 +194,11 @@ function Invoke-DotnetScan([string] $Token) {
     }
     if ($reports) { $begin += "/d:sonar.cs.vscoveragexml.reportsPaths=$($reports -join ',')" }
 
-    # begin, the builds and end run in .local/dotnet: .sonarqube/ stays out of the repo, and the copy of backend's
-    # global.json picks the SDK and test runner every solution pins (the repo root may resolve a newer, preview SDK).
+    # begin, the builds and end run in .local/dotnet: .sonarqube/ stays out of the repo, and the copy of the repo's
+    # global.json picks the SDK and test runner every solution uses (without one, a newer preview SDK may be resolved).
     Remove-Item $work -Recurse -Force -ErrorAction SilentlyContinue
     New-Item -ItemType Directory -Force $work | Out-Null
-    Copy-Item (Join-Path $root 'backend/global.json') $work
+    Copy-Item (Join-Path $root 'global.json') $work
     Push-Location $work
     try {
         & $scanner @begin
