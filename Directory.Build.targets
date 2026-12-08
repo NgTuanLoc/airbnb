@@ -1,0 +1,11 @@
+<Project>
+  <!-- Azure.Functions.Sdk generates the Functions project's extension payload only when that project is the one restored
+       (AZFW0108): this generates it after restoring anything that references it (the tests) and, through
+       Directory.Solution.targets, a solution. Directory.Solution.targets imports this file: keep it to what a solution can run. -->
+  <Target Name="_RecursiveGenerateFunctionsExtensionProject" AfterTargets="Restore">
+    <MSBuild Projects="@(ProjectReference)" Targets="_RecursiveGenerateFunctionsExtensionProject"
+             SkipNonexistentProjects="true" SkipNonexistentTargets="true" />
+    <MSBuild Projects="@(ProjectReference)" Targets="GenerateFunctionsExtensionProject"
+             SkipNonexistentProjects="true" SkipNonexistentTargets="true" />
+  </Target>
+</Project>

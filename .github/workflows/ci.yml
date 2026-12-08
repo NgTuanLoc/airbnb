@@ -42,7 +42,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: 10.0.x
+          dotnet-version: 11.0.x
       - run: |
           dotnet test --project tests/Airbnb.UnitTests
           dotnet test --project tests/Airbnb.ArchitectureTests
@@ -58,7 +58,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: 10.0.x
+          dotnet-version: 11.0.x
       - run: dotnet test --project tests/Airbnb.Notifications.Tests
 
   payments:
@@ -70,7 +70,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: 10.0.x
+          dotnet-version: 11.0.x
       # The payment service, then the fake payment provider beside it in the same solution.
       - run: |
           dotnet test --project tests/Airbnb.Payments.Tests
@@ -85,7 +85,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: 10.0.x
+          dotnet-version: 11.0.x
       - run: dotnet test --project tests/Airbnb.Chat.Tests
 
   assistant:
@@ -97,7 +97,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: 10.0.x
+          dotnet-version: 11.0.x
       - run: dotnet test --project tests/Airbnb.Assistant.Tests
 
   apphost:
@@ -114,11 +114,11 @@ jobs:
           cache-dependency-path: frontend/package-lock.json
       - uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: 10.0.x
+          dotnet-version: 11.0.x
       - run: npm ci
         working-directory: frontend
       # Aspire runs the photo-processor Azure Function with the Core Tools' `func` host.
       - run: npm i -g azure-functions-core-tools@4 --unsafe-perm true
       # The AppHost takes DCP and the dashboard from the Aspire CLI's bundle (keep it on the AppHost's Aspire version).
-      - run: dotnet tool install -g Aspire.Cli --version 17.0.0
+      - run: dotnet tool install -g Aspire.Cli --version 17.0.1
       - run: dotnet test --project tests/Airbnb.AppHost.Tests

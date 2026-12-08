@@ -1,0 +1,4 @@
+<Project>
+  <!-- A solution restore runs no project's Restore target: see Directory.Build.targets. -->
+  <Import Project="Directory.Build.targets" />
+</Project>

@@ -34,8 +34,8 @@ $ErrorActionPreference = 'Stop'
 
 # Pinned versions (README: Upgrading). A new image recreates the server: its embedded database can't be upgraded.
 $SonarQubeImage = 'sonarqube:26.10.0.133078-community'
-$DotnetScannerVersion = '12.0.0'
-$NpmScannerVersion = '5.0.2'
+$DotnetScannerVersion = '12.1.0'
+$NpmScannerVersion = '5.1.0'
 
 $root = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
 $local = Join-Path $PSScriptRoot '.local'

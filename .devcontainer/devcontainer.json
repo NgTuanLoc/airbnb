@@ -2,7 +2,7 @@
 // Aspire forwards each resource's port to the host by itself (it detects Dev Containers and Codespaces).
 {
   "name": "Airbnb",
-  "image": "mcr.microsoft.com/devcontainers/dotnet:2-10.0-noble",
+  "image": "mcr.microsoft.com/devcontainers/dotnet:3-11.0",
   "features": {
     // Aspire's containers run in here, so bind mounts (the Keycloak realm) resolve to paths inside this container.
     "ghcr.io/devcontainers/features/docker-in-docker:2": {},
@@ -19,8 +19,8 @@
     "source=airbnb-next-${devcontainerId},target=${containerWorkspaceFolder}/frontend/.next,type=volume",
     "source=airbnb-user-secrets-${devcontainerId},target=/home/vscode/.microsoft,type=volume"
   ],
-  // The Aspire CLI version follows Aspire.AppHost.Sdk in backend/src/Airbnb.AppHost.
-  "postCreateCommand": "sudo chown vscode frontend/node_modules frontend/.next ~/.microsoft && npm ci --prefix frontend && dotnet tool install -g Aspire.Cli --version 17.0.0 && npm i -g azure-functions-core-tools@4 --unsafe-perm true",
+  // The Aspire CLI version follows the Aspire.Hosting.AppHost package (Directory.Packages.props).
+  "postCreateCommand": "sudo chown vscode frontend/node_modules frontend/.next ~/.microsoft && npm ci --prefix frontend && dotnet tool install -g Aspire.Cli --version 17.0.1 && npm i -g azure-functions-core-tools@4 --unsafe-perm true",
   "hostRequirements": { "cpus": 4 },
   "customizations": {
     "vscode": {

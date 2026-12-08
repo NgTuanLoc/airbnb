@@ -1,9 +1,7 @@
-<Project Sdk="Microsoft.NET.Sdk">
-
-  <PropertyGroup>
-    <OutputType>Exe</OutputType>
-    <AzureFunctionsVersion>v4</AzureFunctionsVersion>
-  </PropertyGroup>
+<!-- Azure.Functions.Sdk, not the Microsoft.Azure.Functions.Worker.Sdk package: the package refuses .NET 11.
+     Its version is in global.json (msbuild-sdks), since the extensions project it generates names it without one.
+     It sets OutputType and AzureFunctionsVersion (v4) itself. -->
+<Project Sdk="Azure.Functions.Sdk">
 
   <ItemGroup>
     <InternalsVisibleTo Include="Airbnb.UnitTests" />
@@ -14,7 +12,6 @@
     <PackageReference Include="Aspire.Azure.Storage.Blobs" />
     <PackageReference Include="Microsoft.Azure.Functions.Worker" />
     <PackageReference Include="Microsoft.Azure.Functions.Worker.Extensions.Storage.Blobs" />
-    <PackageReference Include="Microsoft.Azure.Functions.Worker.Sdk" />
     <PackageReference Include="SkiaSharp" />
     <PackageReference Include="SkiaSharp.NativeAssets.Linux.NoDependencies" />
   </ItemGroup>
