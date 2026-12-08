@@ -12,6 +12,7 @@
     <File Path="README.md" />
   </Folder>
   <Folder Name="/backend/">
+    <File Path="backend/CLAUDE.md" />
     <File Path="backend/dotnet-tools.json" />
   </Folder>
   <Folder Name="/backend/src/">
@@ -63,18 +64,22 @@
   </Folder>
   <Folder Name="/services/" />
   <Folder Name="/services/assistant/">
+    <File Path="services/assistant/CLAUDE.md" />
     <Project Path="services/assistant/src/Airbnb.Assistant/Airbnb.Assistant.csproj" />
     <Project Path="services/assistant/tests/Airbnb.Assistant.Tests/Airbnb.Assistant.Tests.csproj" />
   </Folder>
   <Folder Name="/services/chat/">
+    <File Path="services/chat/CLAUDE.md" />
     <Project Path="services/chat/src/Airbnb.Chat/Airbnb.Chat.csproj" />
     <Project Path="services/chat/tests/Airbnb.Chat.Tests/Airbnb.Chat.Tests.csproj" />
   </Folder>
   <Folder Name="/services/notifications/">
+    <File Path="services/notifications/CLAUDE.md" />
     <Project Path="services/notifications/src/Airbnb.Notifications/Airbnb.Notifications.csproj" />
     <Project Path="services/notifications/tests/Airbnb.Notifications.Tests/Airbnb.Notifications.Tests.csproj" />
   </Folder>
   <Folder Name="/services/payments/">
+    <File Path="services/payments/CLAUDE.md" />
     <Project Path="services/payments/src/Airbnb.PaymentProvider/Airbnb.PaymentProvider.csproj" />
     <Project Path="services/payments/src/Airbnb.Payments/Airbnb.Payments.csproj" />
     <Project Path="services/payments/tests/Airbnb.PaymentProvider.Tests/Airbnb.PaymentProvider.Tests.csproj" />

@@ -8,7 +8,7 @@ credentials live in Docker volumes and the gitignored `tools/sonar/.local/`.
 
 - Docker, running, with about 3 GB of memory to spare for the server
 - PowerShell 7.2+ (`pwsh`, on Windows, macOS or Linux)
-- The repo's own: .NET 10 SDK, Node.js 22.12+
+- The repo's own: .NET 11 SDK, Node.js 22.12+
 
 Nothing to install globally and no Java: the script installs the pinned SonarScanner for .NET into
 `tools/sonar/.local/tools`, runs SonarScanner for NPM through `npx`, and both scanners download a JRE from the server.
