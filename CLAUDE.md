@@ -23,7 +23,7 @@ Monorepo. The root solution, `Airbnb.slnx`, holds every .NET project (the backen
 
 Every .NET project, backend and services, takes these from the repo root:
 - `global.json`: the SDK (11.0.100, rolling forward to the latest feature band), the test runner (Microsoft.Testing.Platform) and, under `msbuild-sdks`, the `Azure.Functions.Sdk` version (the photo processor's generated extensions project names that SDK without one).
-- `Directory.Build.props`: `net11.0`, nullable, implicit usings, warnings as errors (so xUnit tests pass `TestContext.Current.CancellationToken`).
+- `Directory.Build.props`: `net11.0`, nullable, implicit usings, warnings as errors (so xUnit tests pass `TestContext.Current.CancellationToken`), and runtime async (`runtime-async=on`: .NET 11 runs async methods itself, without compiler-generated state machines).
 - `Directory.Packages.props`: every package version, and nowhere else (Central Package Management with transitive pinning).
 - `Directory.Build.targets`, imported for solutions by `Directory.Solution.targets`: generates the photo processor's Functions extension payload on restore (AZFW0108).
 - `backend/dotnet-tools.json`: `dotnet-ef`.
