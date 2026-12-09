@@ -68,14 +68,9 @@ reportgenerator -reports:"TestResults/*.cobertura.xml" -targetdir:TestResults/re
 ## AppHost
 
 - **Project:** plain `Microsoft.NET.Sdk` with `Aspire.Hosting.AppHost`. Projects are added by path (`AddDotnetProject`, `AddAzureFunctionsProject(name, path)`, no `ProjectReference`s), and DCP and the dashboard come from the Aspire CLI's bundle, so `aspire run`, the smoke test and CI's `apphost` job need the CLI (17.0.1) installed. The csproj sets `ASPIRE_SUPPRESS_CLI_RUN_HOOK`, so `dotnet run` and Visual Studio's F5 start the AppHost itself instead of `cmd /C aspire.cmd run` (which VS can't debug).
-- **Layout** (`src/Airbnb.AppHost`): `AppHost.cs` is only the composition and the cross-links; each area is an extension method in its own file:
-  - `Infrastructure.cs`: Postgres, Redis, the broker, Kafka, MongoDB, Mailpit, `PhotoStorage`
-  - `Services.cs`: `Keys` (the generated shared secrets); payments and its fake provider, chat, gateway, notifications, assistant (each service's CLAUDE.md describes its wiring)
-  - `Api.cs`: migrations, API, Acme SSO, photo processor, social providers
-  - `Frontend.cs`: `AddFrontend`, `BrowserUrls`
-  - `LoadTest.cs` (k6) and `Analytics.cs` (Umami): run mode only
-  - `LocalCluster.cs`: the local Kubernetes switches (below)
-  - `Conventions.cs`: `AddGeneratedKey`, `AsHttpApi` (health check + Scalar link), `WithAdminCommand` (a POST dashboard command with the key in `X-Admin-Key`, or the header the service names)
+- **Layout** (`src/Airbnb.AppHost`): two files, like Aspire's own templates:
+  - `AppHost.cs`: every resource, top to bottom (backing services, shared secrets, payments, chat + gateway, the API, the photo processor, the frontend, the assistant, notifications, sign-in, then the run-mode-only Umami and k6). `isCluster` (publish mode) switches what can't run on the local cluster (below).
+  - `Extensions.cs`: what isn't a resource. `Conventions`: `AddGeneratedKey`, `AsHttpApi` (health check + Scalar link), `WithAdminCommand` (a POST dashboard command with the key in `X-Admin-Key`, or the header the service names). `LocalCluster`: the local Kubernetes ports and publisher fixes, and the `Job` workload.
 - **Frontend:** `AddNextJsApp`: `next dev` under `aspire run`, a standalone image (`output: "standalone"`, `frontend/.dockerignore`, Node 24) in the cluster; port 3000, `DATA_SOURCE` from `Frontend:DataSource`, default `api`.
 - **APIs:** the API runs on its `http` launch profile only. Every HTTP API (`api`, `payments`, `payment-provider`, `chat`, `notifications`, `assistant`) serves `/openapi/v1.json` and Scalar at `/scalar` in Development, and its dashboard link opens `/scalar` (`AsHttpApi`). Browser URLs under `aspire run` are each endpoint's `PrimaryBrowserOrigin`.
 - **Rate limits:** in run mode the AppHost sets `RateLimiting__ReadsPerMinute`, `RateLimiting__WritesPerMinute` and `RateLimiting__ViewsPerMinute` to 100000 on the API, because all k6 traffic shares one IP (and all the smoke test's, loopback).
@@ -95,7 +90,7 @@ reportgenerator -reports:"TestResults/*.cobertura.xml" -targetdir:TestResults/re
   - probe schemes are upper-cased (`WithKubernetesProbeSchemes`: the publisher writes `http`, Kubernetes wants `HTTP`)
   - `deploy-local.ps1` deletes `aspire-output` first (deploy never removes a template the AppHost stopped making)
   - a Job pulls the Ollama model, and the assistant gets `Aspire__OllamaSharp__Endpoint`/`SelectedModel` because the publisher renames `ConnectionStrings__assistant-model` to `…assistant_model`
-- **Browser-facing services** are LoadBalancers, which Docker Desktop opens on localhost: frontend 3000, gateway 5000, Keycloak 8080, Mailpit 8025, the Aspire dashboard 18888 (`OnLocalClusterPort` checks the port is the endpoint's). So the browser URLs services hand out (`BrowserUrls`: OAuth redirects, email links, the chat hub) are fixed there.
+- **Browser-facing services** are LoadBalancers, which Docker Desktop opens on localhost: frontend 3000, gateway 5000, Keycloak 8080, Mailpit 8025, the Aspire dashboard 18888 (`OnLocalClusterPort` checks the port is the endpoint's). So the browser URLs services hand out (`frontendUrl`/`gatewayUrl` in `AppHost.cs`: OAuth redirects, email links, the chat hub) are fixed there.
 - **Keycloak** is `http://kubernetes.docker.internal:8080` for both the browser (Docker Desktop's hosts entry, 127.0.0.1) and the API pod (a host alias to Docker Desktop's host gateway, 192.168.65.254), since the API requires the discovery issuer to equal its authority.
 - **Start order and probes:** services start in any order there and restart until their dependencies answer. Each HTTP API's pod has readiness on `/health` and liveness on `/alive` (restart after 5 minutes without an answer, long enough for a slow start) (`WithHttpProbe` in `AsHttpApi`), so ServiceDefaults maps both endpoints in every environment (they answer only `Healthy`/`Unhealthy`, and no LoadBalancer routes to them).
 

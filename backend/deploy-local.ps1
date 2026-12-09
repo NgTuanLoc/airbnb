@@ -1,4 +1,4 @@
-# Deploys the AppHost to Docker Desktop's Kubernetes cluster (src/Airbnb.AppHost/LocalCluster.cs), then prints where
+# Deploys the AppHost to Docker Desktop's Kubernetes cluster (src/Airbnb.AppHost: isCluster in AppHost.cs, LocalCluster in Extensions.cs), then prints where
 # to open it. Run from anywhere: pwsh backend/deploy-local.ps1. Remove it with: helm uninstall airbnb -n airbnb
 $ErrorActionPreference = "Stop"
 

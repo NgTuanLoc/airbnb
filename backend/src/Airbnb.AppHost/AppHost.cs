@@ -1,46 +1,398 @@
+using System.Net.Http.Json;
 using Airbnb.AppHost;
+using Aspire.Hosting.Azure;
+using Aspire.Hosting.Yarp.Transforms;
 
-// The whole app: `aspire run` runs it locally with the dashboard; `aspire deploy` puts it on the local Kubernetes
-// cluster (LocalCluster.cs). Each part is set up in its own file:
-//   Infrastructure.cs  Postgres, Redis, the AMQP broker, Kafka, MongoDB, Mailpit, Blob Storage
-//   Services.cs        the shared keys, payments and its fake provider, chat + gateway, notifications, the assistant
-//   Api.cs             migrations, the API, Acme SSO (Keycloak), the photo processor
-//   Frontend.cs        the Next.js app and the URLs a browser uses
-//   Analytics.cs       Umami web analytics (aspire run only)
-//   LoadTest.cs        k6 (aspire run only)
+// The whole app, top to bottom. `aspire run` runs it locally with the dashboard; `aspire deploy` puts it on Docker
+// Desktop's Kubernetes cluster, where `isCluster` (publish mode) switches what can't run there (Extensions.cs has the
+// cluster plumbing). Containers are persistent, so `aspire run` keeps their data between runs.
 var builder = DistributedApplication.CreateBuilder(args);
+var isCluster = builder.IsLocalCluster();
 var cluster = builder.AddLocalCluster();
 
-var infra = builder.AddInfrastructure();
-var keys = Keys.Generate(builder);
+// ---- Backing services ----
 
-var payments = builder.AddPayments(infra, keys);
-var chat = builder.AddChat(infra, keys);
-var gateway = builder.AddGateway(chat);
+var postgres = builder.AddPostgres("postgres")
+    .WithDataVolume()
+    .WithLifetime(ContainerLifetime.Persistent)
+    .WithPgWeb();
+var db = postgres.AddDatabase("airbnb");
 
-var migrations = builder.AddMigrations(infra);
-var api = builder.AddApi(infra, keys, migrations, payments);
-builder.AddPhotoProcessor(infra.Storage);
+var redis = builder.AddRedis("redis")
+    .WithLifetime(ContainerLifetime.Persistent);
 
-var frontend = builder.AddFrontend(api, chat, keys);
-var assistant = builder.AddAssistant();
-var notifications = builder.AddNotifications(infra, keys);
+// Listing views (Insights module): the listing-views topic, browsable in Kafka UI. A data volume, so the log outlives
+// runs and "Rebuild view stats" has history to replay.
+var kafka = builder.AddKafka("kafka")
+    .WithKafkaUI(ui => ui.WithLifetime(ContainerLifetime.Persistent))
+    .WithDataVolume()
+    .WithLifetime(ContainerLifetime.Persistent);
 
-// What needs the browser's URLs, and the frontend <-> service links that run both ways.
-var urls = BrowserUrls.For(frontend, gateway);
-builder.AddAcmeSso(keys, api, urls);
-// Identity providers send the browser back to the frontend's callback route, which hands the code to the API.
-api.WithEnvironment("Identity__External__RedirectBaseUrl", ReferenceExpression.Create($"{urls.Frontend}/api/auth/callback"));
-// Emails link to the frontend.
-notifications.WithEnvironment("Notifications__FrontendUrl", urls.Frontend);
+// The chat service's store, browsable in Mongo Express. GLIBC_TUNABLES: MongoDB 8's tcmalloc breaks on Linux 6.19+'s
+// rseq changes (SERVER-121912) and the image hands rseq to tcmalloc (rseq=0); rseq=1 keeps it in glibc.
+var mongo = builder.AddMongoDB("mongo")
+    .WithEnvironment("GLIBC_TUNABLES", "glibc.pthread.rseq=1")
+    .WithDataVolume()
+    .WithLifetime(ContainerLifetime.Persistent)
+    .WithMongoExpress(express => express.WithLifetime(ContainerLifetime.Persistent));
+
+// A fake inbox with a web UI: the notification service's emails land here.
+var mailpit = builder.AddMailPit("mailpit")
+    .WithLifetime(ContainerLifetime.Persistent)
+    .OnLocalClusterPort(LocalCluster.MailpitPort);
+
+// Wolverine's AMQP broker, the "messaging" connection: LavinMQ by default, RabbitMQ with Messaging:Broker = RabbitMQ.
+// Both speak AMQP 0-9-1, so the services never know which one they got. LavinMQ takes fixed ports 5672 and 15672 (UI).
+var broker = builder.Configuration["Messaging:Broker"] ?? "LavinMQ";
+IResourceBuilder<IResourceWithConnectionString> messaging = broker.ToLowerInvariant() switch
+{
+    "lavinmq" => builder.AddLavinMQ("messaging").WithLifetime(ContainerLifetime.Persistent),
+    "rabbitmq" => builder.AddRabbitMQ("messaging").WithManagementPlugin().WithLifetime(ContainerLifetime.Persistent),
+    _ => throw new InvalidOperationException($"Messaging:Broker must be LavinMQ or RabbitMQ, not '{broker}'"),
+};
+
+// Host photos (originals and processed): the `blobs` connection. `aspire run`: Aspire's Azure Storage emulator. The
+// cluster has no Azure to provision an account in, so it runs Azurite itself, with an account key generated for it
+// (letters and digits: 64 of them are valid base64, which Azurite and the storage SDKs expect).
+IResourceBuilder<IResourceWithConnectionString> blobs;
+IResourceBuilder<IResource> storageServer;
+IResourceBuilder<AzureStorageResource>? azureStorage = null;
+if (!isCluster)
+{
+    azureStorage = builder.AddAzureStorage("storage")
+        .RunAsEmulator(azurite => azurite.WithDataVolume().WithLifetime(ContainerLifetime.Persistent));
+    blobs = azureStorage.AddBlobs("blobs");
+    storageServer = azureStorage;
+}
+else
+{
+    var account = LocalCluster.StorageAccount;
+    var accountKey = builder.AddGeneratedKey("storage-account-key", minLength: 64);
+    var azurite = builder.AddContainer("storage", "mcr.microsoft.com/azure-storage/azurite", "3.35.0")
+        .WithArgs("azurite", "--blobHost", "0.0.0.0", "--queueHost", "0.0.0.0", "--tableHost", "0.0.0.0", "--skipApiVersionCheck")
+        .WithEnvironment("AZURITE_ACCOUNTS", ReferenceExpression.Create($"{account}:{accountKey}"))
+        .WithEndpoint(targetPort: 10000, name: "blob", scheme: "http")
+        .WithEndpoint(targetPort: 10001, name: "queue", scheme: "http")
+        .WithEndpoint(targetPort: 10002, name: "table", scheme: "http")
+        .WithVolume("storage-data", "/data");
+    blobs = builder.AddConnectionString("blobs", ReferenceExpression.Create(
+        $"DefaultEndpointsProtocol=http;AccountName={account};AccountKey={accountKey};"
+        + $"BlobEndpoint={azurite.GetEndpoint("blob")}/{account};"
+        + $"QueueEndpoint={azurite.GetEndpoint("queue")}/{account};"
+        + $"TableEndpoint={azurite.GetEndpoint("table")}/{account};"));
+    storageServer = azurite;
+}
+
+// ---- Shared secrets: generated once (user secrets) and passed to both sides ----
+
+var paymentsServiceKey = builder.AddGeneratedKey("payments-service-key");
+var chatServiceKey = builder.AddGeneratedKey("chat-service-key");
+var chatTokenKey = builder.AddGeneratedKey("chat-token-key");
+var bookingsQuoteKey = builder.AddGeneratedKey("bookings-quote-key"); // only the Next server may send a host-listing quote
+var insightsAdminKey = builder.AddGeneratedKey("insights-admin-key");
+var notificationsAdminKey = builder.AddGeneratedKey("notifications-admin-key");
+var acmeClientSecret = builder.AddGeneratedKey("sso-acme-client-secret");
+var paymentProviderKey = builder.AddGeneratedKey("payment-provider-key"); // the payment service's API key at the provider
+var paymentWebhookSecret = builder.AddGeneratedKey("payment-webhook-secret"); // what the provider signs webhooks with
+
+// ---- Payments (services/payments) ----
+
+// The fake payment provider, a stand-in for Stripe. Its commands do what the real one's dashboard and the guest's bank
+// would: resend a webhook (a duplicate the payment service must ignore) and dispute a charge.
+var paymentProvider = builder.AddDotnetProject("payment-provider", "../../../services/payments/src/Airbnb.PaymentProvider", o => o.LaunchProfileName = "http")
+    .WithEnvironment("Provider__ApiKey", paymentProviderKey)
+    .WithEnvironment("Provider__WebhookSecret", paymentWebhookSecret)
+    .AsHttpApi()
+    .WithAdminCommand("/events/resend-latest", "Resend the latest webhook", paymentProviderKey, keyHeader: "X-Api-Key", options: new HttpCommandOptions
+    {
+        Description = "Send the most recent webhook again, with the same event id: the payment service changes nothing",
+        IconName = "ArrowRepeatAll",
+    })
+    // The booking id is an argument: a field in the dashboard, or `aspire resource payment-provider dispute --bookingId "…"`.
+    .WithAdminCommand("/disputes", "Dispute a payment", paymentProviderKey, commandName: "dispute", keyHeader: "X-Api-Key", options: new HttpCommandOptions
+    {
+        Description = "Play the guest's bank contesting a booking's succeeded charge",
+        IconName = "Warning",
+        Arguments = [new InteractionInput { Name = "bookingId", Label = "Booking id", InputType = InputType.Text, Required = true, MaxLength = 40 }],
+        PrepareRequest = context =>
+        {
+            context.Request.Content = JsonContent.Create(new { reference = context.Arguments.GetString("bookingId") });
+            return Task.CompletedTask;
+        },
+    });
+
+// The monolith charges, reads and voids payments over HTTP with a shared key; the service refunds cancelled bookings
+// it hears about on the broker, and announces outcomes there ("payments" exchange) for Bookings.
+var paymentsDb = postgres.AddDatabase("paymentsdb", "payments");
+var payments = builder.AddDotnetProject("payments", "../../../services/payments/src/Airbnb.Payments", o => o.LaunchProfileName = "http")
+    .WithReference(paymentsDb).WaitFor(paymentsDb)
+    .WithReference(messaging).WaitFor(messaging)
+    .WithReference(paymentProvider).WaitFor(paymentProvider)
+    .WithEnvironment("Payments__ServiceKey", paymentsServiceKey)
+    .WithEnvironment("Payments__ProviderKey", paymentProviderKey)
+    .WithEnvironment("Payments__WebhookSecret", paymentWebhookSecret)
+    .AsHttpApi();
+paymentProvider.WithEnvironment("Provider__WebhookUrl", ReferenceExpression.Create($"{payments.GetEndpoint("http")}/webhooks/provider"));
+
+// ---- Chat (services/chat) and the gateway ----
+
+// Two instances that reach each other's connections through the Redis backplane. The only service the browser talks
+// to directly: through the gateway, with a token the API signs. The Next server starts conversations with its key.
+var chatDb = mongo.AddDatabase("chatdb", "chat");
+var chat = builder.AddDotnetProject("chat", "../../../services/chat/src/Airbnb.Chat", o => o.LaunchProfileName = "http")
+    .WithReference(chatDb).WaitFor(chatDb)
+    .WithReference(redis).WaitFor(redis)
+    .WithEnvironment("Chat__ServiceKey", chatServiceKey)
+    .WithEnvironment("Chat__TokenKey", chatTokenKey)
+    .WithReplicas(2)
+    .AsHttpApi();
+
+// One address for what the browser reaches, routed by path (WebSockets included); only chat so far. A browser's hub
+// URL carries its chat token (WebSockets take no headers) and Information logs carry full URLs, so it logs at Warning.
+// (One Default: the image has no appsettings.json, and Helm can't address a variable named after a dotted category.)
+var gateway = builder.AddYarp("gateway")
+    .WithConfiguration(yarp => yarp.AddRoute("/chat/{**catch-all}", chat).WithTransformPathRemovePrefix("/chat"))
+    .WithEnvironment("Logging__LogLevel__Default", "Warning")
+    .OnLocalClusterPort(LocalCluster.GatewayPort);
+
+// ---- The API (src/Airbnb.Api) ----
+
+// Applies every module's migrations and seeds empty tables, then exits. In the cluster it runs as a Job.
+var migrations = builder.AddDotnetProject("migrations", "../Airbnb.MigrationService")
+    .WithReference(db).WaitFor(db)
+    .RunsOnceOnLocalCluster();
+
+// The http profile only: an HTTPS endpoint would need a dev certificate, which CI runners don't have.
+var api = builder.AddDotnetProject("api", "../Airbnb.Api", o => o.LaunchProfileName = "http")
+    .WithReference(db).WaitFor(db)
+    .WithReference(redis).WaitFor(redis)
+    .WithReference(messaging).WaitFor(messaging)
+    .WithReference(blobs).WaitFor(storageServer)
+    .WithReference(kafka).WaitFor(kafka)
+    .WithReference(payments).WaitFor(payments)
+    .WaitForCompletion(migrations)
+    .WithEnvironment("Payments__ServiceKey", paymentsServiceKey)
+    .WithEnvironment("Identity__ChatToken__SigningKey", chatTokenKey)
+    .WithEnvironment("Bookings__QuoteKey", bookingsQuoteKey)
+    .WithEnvironment("Insights__AdminKey", insightsAdminKey)
+    .AsHttpApi()
+    .WithAdminCommand("/api/insights/rebuild", "Rebuild view stats", insightsAdminKey, new HttpCommandOptions
+    {
+        Description = "Wipe the listing view counts and recount them from the start of the Kafka topic",
+        ConfirmationMessage = "Wipe the view counts and replay every view from Kafka?",
+        IconName = "ArrowSync",
+    });
+
+// k6's traffic comes from one container IP and the smoke test's from loopback, so `aspire run` raises the per-IP limits.
+if (builder.ExecutionContext.IsRunMode)
+{
+    api.WithEnvironment("RateLimiting__ReadsPerMinute", "100000")
+        .WithEnvironment("RateLimiting__WritesPerMinute", "100000")
+        .WithEnvironment("RateLimiting__ViewsPerMinute", "100000");
+}
+
+// Real Google and GitHub sign-in, once both credentials are in this project's user secrets (README). Only then: an unset
+// parameter would hold every `aspire run` at a prompt.
+foreach (var provider in new[] { "Google", "GitHub" })
+{
+    if (string.IsNullOrWhiteSpace(builder.Configuration[$"Identity:{provider}:ClientId"])
+        || string.IsNullOrWhiteSpace(builder.Configuration[$"Identity:{provider}:ClientSecret"]))
+    {
+        continue;
+    }
+    var name = provider.ToLowerInvariant();
+    api.WithEnvironment($"Identity__External__{provider}__ClientId",
+            builder.AddParameterFromConfiguration($"{name}-client-id", $"Identity:{provider}:ClientId"))
+        .WithEnvironment($"Identity__External__{provider}__ClientSecret",
+            builder.AddParameterFromConfiguration($"{name}-client-secret", $"Identity:{provider}:ClientSecret", secret: true));
+}
+
+// Blob-triggered on each original the API stores. `aspire run` hosts it through the Functions integration (needs the
+// Core Tools, `func`, on the PATH); the cluster runs its container image against the cluster's Azurite.
+if (azureStorage is not null)
+{
+    builder.AddAzureFunctionsProject("photo-processor", "../Airbnb.Functions/Airbnb.Functions.csproj")
+        .WithHostStorage(azureStorage)
+        .WithReference(blobs)
+        .WaitFor(storageServer);
+}
+else
+{
+    builder.AddDotnetProject("photo-processor", "../Airbnb.Functions")
+        .WithEnvironment("FUNCTIONS_WORKER_RUNTIME", "dotnet-isolated")
+        .WithEnvironment("AzureWebJobsStorage", blobs.Resource.ConnectionStringExpression)
+        .WithReference(blobs)
+        .WaitFor(storageServer);
+}
+
+// ---- The frontend (frontend/) ----
+
+// Port 3000 so Playwright (baseURL localhost:3000, reuseExistingServer) can run e2e against it. `aspire run` starts
+// `next dev`; the cluster runs Next's standalone server from a generated image, on Node 24 like CI.
+var frontend = builder.AddNextJsApp("frontend", "../../../frontend")
+    .WithDockerfileBaseImage("node:24-slim", "node:24-alpine")
+    .WithHttpEndpoint(port: LocalCluster.FrontendPort, env: "PORT")
+    .WithReference(api).WaitFor(api)
+    .WithEnvironment("DATA_SOURCE", builder.Configuration["Frontend:DataSource"] ?? "api")
+    .WithEnvironment("BOOKINGS_QUOTE_KEY", bookingsQuoteKey)
+    // Next starts conversations straight on the chat service (the browser reaches the hub through the gateway).
+    .WithEnvironment("CHAT_HTTP", chat.GetEndpoint("http"))
+    .WithEnvironment("CHAT_SERVICE_KEY", chatServiceKey)
+    .OnLocalClusterPort(LocalCluster.FrontendPort);
+
+// The URLs a browser uses, which services hand out (email links, OAuth redirects, the chat hub). `aspire run`: each
+// endpoint's browser origin (localhost, even for a container). The cluster: the ports Docker Desktop opens.
+var frontendUrl = isCluster
+    ? ReferenceExpression.Create($"{LocalCluster.FrontendUrl}")
+    : ReferenceExpression.Create($"{frontend.GetEndpoint("http").PrimaryBrowserOrigin}");
+var gatewayUrl = isCluster
+    ? ReferenceExpression.Create($"{LocalCluster.GatewayUrl}")
+    : ReferenceExpression.Create($"{gateway.GetEndpoint("http").PrimaryBrowserOrigin}");
+
+// ---- The assistant (services/assistant) ----
+
+// A local model on Ollama, downloaded once into the data volume (about 2 GB for the default). Assistant:Model swaps it;
+// Assistant:Gpu=true uses an NVIDIA GPU (it fails to start without one). Open WebUI chats with the same models.
+var ollama = builder.AddOllama("ollama")
+    .WithOpenWebUI(ui => ui.WithLifetime(ContainerLifetime.Persistent).WithImageTag("v0.12.4"))
+    .WithDataVolume()
+    .WithLifetime(ContainerLifetime.Persistent);
+if (bool.TryParse(builder.Configuration["Assistant:Gpu"], out var useGpu) && useGpu)
+{
+    ollama.WithGPUSupport();
+}
+var modelName = builder.Configuration["Assistant:Model"] ?? "qwen2.5:3b";
+var model = ollama.AddModel("assistant-model", modelName);
+ollama.PullsModelOnLocalCluster(modelName); // Aspire downloads it under `aspire run`; in the cluster a Job asks Ollama to
+
 // The assistant's tools read the catalog through the frontend's public API, where seed and host listings both live.
-assistant.WithEnvironment("Assistant__CatalogUrl", frontend.GetEndpoint("http"));
-frontend.WithEnvironment("CHAT_HUB_URL", ReferenceExpression.Create($"{urls.Gateway}/chat/hub"))
+var assistant = builder.AddDotnetProject("assistant", "../../../services/assistant/src/Airbnb.Assistant", o => o.LaunchProfileName = "http")
+    .WithReference(model).WaitFor(model)
+    .WithEnvironment("Assistant__CatalogUrl", frontend.GetEndpoint("http"))
+    .AsHttpApi();
+// The cluster publisher renames ConnectionStrings__assistant-model to ..._assistant_model, which the client doesn't
+// read; it falls back to the Aspire:OllamaSharp section.
+if (isCluster)
+{
+    assistant.WithEnvironment("Aspire__OllamaSharp__Endpoint", ollama.GetEndpoint("http"))
+        .WithEnvironment("Aspire__OllamaSharp__SelectedModel", modelName);
+}
+
+// ---- Notifications (services/notifications) ----
+
+// Hears about bookings only through the broker and emails guests through Mailpit (with links to the frontend).
+var notificationsDb = postgres.AddDatabase("notificationsdb", "notifications");
+var notifications = builder.AddDotnetProject("notifications", "../../../services/notifications/src/Airbnb.Notifications", o => o.LaunchProfileName = "http")
+    .WithReference(notificationsDb).WaitFor(notificationsDb)
+    .WithReference(messaging).WaitFor(messaging)
+    .WithReference(mailpit).WaitFor(mailpit)
+    .WithEnvironment("Notifications__AdminKey", notificationsAdminKey)
+    .WithEnvironment("Notifications__FrontendUrl", frontendUrl)
+    .AsHttpApi()
+    .WithAdminCommand("/reminders/send-due", "Send due reminders now", notificationsAdminKey, new HttpCommandOptions
+    {
+        Description = "Email every guest whose review reminder is still waiting, whatever their check-out date",
+        IconName = "Mail",
+    })
+    // Shows a message on every open page (the frontend relays the service's Server-Sent Events). The message is an
+    // argument: a field in the dashboard, or `aspire resource notifications broadcast --message "…"`.
+    .WithAdminCommand("/broadcasts", "Broadcast a message", notificationsAdminKey, commandName: "broadcast", options: new HttpCommandOptions
+    {
+        Description = "Show a message on every page open on the site, right away",
+        IconName = "Megaphone",
+        // The service's limit too (BroadcastEndpoints.MaxLength).
+        Arguments = [new InteractionInput { Name = "message", Label = "Message", InputType = InputType.Text, Required = true, MaxLength = 500 }],
+        PrepareRequest = context =>
+        {
+            context.Request.Content = JsonContent.Create(new { text = context.Arguments.GetString("message") });
+            return Task.CompletedTask;
+        },
+    });
+
+frontend.WithEnvironment("CHAT_HUB_URL", ReferenceExpression.Create($"{gatewayUrl}/chat/hub"))
     .WithEnvironment("ASSISTANT_HTTP", assistant.GetEndpoint("http"))
     .WithEnvironment("NOTIFICATIONS_HTTP", notifications.GetEndpoint("http"));
 
-builder.AddAnalytics(infra, frontend);
-builder.AddLoadTest(api);
+// ---- Sign-in ----
+
+// Identity providers send the browser back to the frontend's callback route, which hands the code to the API.
+api.WithEnvironment("Identity__External__RedirectBaseUrl", ReferenceExpression.Create($"{frontendUrl}/api/auth/callback"));
+
+// Enterprise SSO demo: Keycloak plays Acme Corp's identity provider for @acme.test emails (alex@acme.test). The realm
+// file reads its client secret and redirect URI from the environment, so the secret is generated, not committed. The
+// realm is bind-mounted under `aspire run` and baked into a derived image in the cluster (no host folders there).
+var keycloak = builder.AddKeycloak("keycloak")
+    .WithLifetime(ContainerLifetime.Persistent)
+    .WithEnvironment("ACME_CLIENT_SECRET", acmeClientSecret)
+    .WithEnvironment("ACME_REDIRECT_URI", ReferenceExpression.Create($"{frontendUrl}/api/auth/callback/sso-acme"));
+ReferenceExpression keycloakUrl;
+if (!isCluster)
+{
+    keycloak.WithRealmImport("./Realms");
+    keycloakUrl = ReferenceExpression.Create($"{keycloak.GetEndpoint("http")}");
+}
+else
+{
+    var image = keycloak.Resource.Annotations.OfType<ContainerImageAnnotation>().Single();
+    keycloak.WithDockerfile("./Realms")
+        .WithBuildArg("KEYCLOAK_IMAGE", $"{image.Registry}/{image.Image}:{image.Tag}")
+        .WithKeycloakOverHttp(LocalCluster.KeycloakUrl);
+    keycloakUrl = ReferenceExpression.Create($"{LocalCluster.KeycloakUrl}");
+}
+
+// The browser and the API reach Keycloak at the same URL, so the issuer the API checks is the one tokens carry.
+api.WithEnvironment("Identity__External__Sso__acme__Name", "Acme Corp")
+    .WithEnvironment("Identity__External__Sso__acme__Domains__0", "acme.test")
+    .WithEnvironment("Identity__External__Sso__acme__Authority", ReferenceExpression.Create($"{keycloakUrl}/realms/acme"))
+    .WithEnvironment("Identity__External__Sso__acme__ClientId", "airbnb")
+    .WithEnvironment("Identity__External__Sso__acme__ClientSecret", acmeClientSecret)
+    .WithEnvironment("Identity__External__Sso__acme__RequireHttpsMetadata", "false")
+    .ReachesKeycloak();
+
+// ---- `aspire run` only: web analytics and the load test (both need this machine) ----
+
+if (builder.ExecutionContext.IsRunMode)
+{
+    // Umami (cookieless page views) in its own database; login admin / umami. Add the site there (domain localhost)
+    // and put its website id in user secrets as Umami:WebsiteId: the frontend loads the tracker once it has one.
+    var umami = builder.AddUmami("umami")
+        .WithPostgreSQL(postgres.AddDatabase("umamidb"));
+    frontend.WithEnvironment("UMAMI_URL", umami.GetEndpoint("http"));
+    if (builder.Configuration["Umami:WebsiteId"] is { Length: > 0 } websiteId)
+    {
+        frontend.WithEnvironment("UMAMI_WEBSITE_ID", websiteId);
+    }
+
+    // k6 (perf/k6/load.js), started from the dashboard's Start button (or `aspire resource k6 start`). The password is
+    // kept in user secrets: the k6 user registered once must log in again. Each run writes perf/k6/reports
+    // (gitignored): index.html (load.js's summary) and dashboard.html (k6's charts); k6 runs as non-root, hence the
+    // open mode off Windows. No vus/duration here: they'd replace the script's scenarios.
+    var k6Password = builder.AddResource(
+        ParameterResourceBuilderExtensions.CreateDefaultPasswordParameter(builder, "k6-user-password", special: false));
+    var reports = Directory.CreateDirectory(Path.Combine(builder.AppHostDirectory, "../../perf/k6/reports")).FullName;
+    if (!OperatingSystem.IsWindows())
+    {
+        File.SetUnixFileMode(reports, (UnixFileMode)0b111_111_111);
+    }
+    var k6 = builder.AddK6("k6")
+        .WithBindMount("../../perf/k6", "/scripts", isReadOnly: true)
+        .WithBindMount(reports, "/reports")
+        .WithScript("/scripts/load.js")
+        .WithEnvironment("API_URL", api.GetEndpoint("http"))
+        .WithEnvironment("K6_USER_PASSWORD", k6Password)
+        .WithEnvironment("K6_WEB_DASHBOARD", "true")
+        .WithEnvironment("K6_WEB_DASHBOARD_HOST", "0.0.0.0")
+        .WithEnvironment("K6_WEB_DASHBOARD_EXPORT", "/reports/dashboard.html")
+        .WithHttpEndpoint(targetPort: 5665, name: "dashboard")
+        .WithUrlForEndpoint("dashboard", url => url.DisplayText = "Live dashboard (while running)")
+        .WaitFor(api)
+        .WithExplicitStart();
+    builder.AddContainer("k6-report", "nginx", "1.29-alpine")
+        .WithBindMount(reports, "/usr/share/nginx/html", isReadOnly: true)
+        .WithHttpEndpoint(targetPort: 80)
+        .WithUrlForEndpoint("http", url => url.DisplayText = "Last run's report")
+        .WithParentRelationship(k6);
+}
 
 builder.UsePersistentVolumes(cluster);
 await builder.Build().RunAsync();
