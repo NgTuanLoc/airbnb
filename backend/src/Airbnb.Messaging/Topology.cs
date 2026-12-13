@@ -1,12 +1,14 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using RabbitMQ.Client;
+using RabbitMQ.Client.Exceptions;
 
 namespace Airbnb.Messaging;
 
 // Declares, at startup, every exchange (fanout, durable) and queue the registrations name, with each queue's retry
 // queues (<queue>.retry.<n>: held for the n-th delay, then dead-lettered back to <queue>) and its error queue
-// (<queue>.error). Main queues take no arguments, as the Wolverine version declared them, so existing ones are reused.
+// (<queue>.error). A main queue that already exists is used as it is: the Wolverine version declared them with its own
+// dead-letter exchange, and redeclaring one with other arguments is refused (PRECONDITION_FAILED). New ones take none.
 internal sealed class Topology(IServiceProvider services, MessageRegistry registry) : IHostedService
 {
     public static string RetryQueue(string queue, int attempt) => $"{queue}.retry.{attempt}";
@@ -16,14 +18,18 @@ internal sealed class Topology(IServiceProvider services, MessageRegistry regist
     public async Task StartAsync(CancellationToken cancellationToken)
     {
         // Resolved here, not injected: connecting is part of starting, not of building the host.
-        await using var channel = await services.GetRequiredService<IConnection>().CreateChannelAsync(cancellationToken: cancellationToken);
+        var connection = services.GetRequiredService<IConnection>();
+        await using var channel = await connection.CreateChannelAsync(cancellationToken: cancellationToken);
         foreach (var exchange in registry.Exchanges)
         {
             await channel.ExchangeDeclareAsync(exchange, ExchangeType.Fanout, durable: true, autoDelete: false, cancellationToken: cancellationToken);
         }
         foreach (var queue in registry.Queues.Values)
         {
-            await DeclareAsync(channel, queue.Queue, null, cancellationToken);
+            if (!await ExistsAsync(connection, queue.Queue, cancellationToken))
+            {
+                await DeclareAsync(channel, queue.Queue, null, cancellationToken);
+            }
             if (queue.BindTo is not null)
             {
                 await channel.QueueBindAsync(queue.Queue, queue.BindTo, "", cancellationToken: cancellationToken);
@@ -42,6 +48,21 @@ internal sealed class Topology(IServiceProvider services, MessageRegistry regist
     }
 
     public Task StopAsync(CancellationToken cancellationToken) => Task.CompletedTask;
+
+    // On a channel of its own: a passive declare of a missing queue closes its channel.
+    private static async Task<bool> ExistsAsync(IConnection connection, string queue, CancellationToken cancellationToken)
+    {
+        await using var probe = await connection.CreateChannelAsync(cancellationToken: cancellationToken);
+        try
+        {
+            await probe.QueueDeclarePassiveAsync(queue, cancellationToken);
+            return true;
+        }
+        catch (OperationInterruptedException exception) when (exception.ShutdownReason?.ReplyCode == Constants.NotFound)
+        {
+            return false;
+        }
+    }
 
     private static Task DeclareAsync(IChannel channel, string queue, IDictionary<string, object?>? arguments, CancellationToken cancellationToken) =>
         channel.QueueDeclareAsync(queue, durable: true, exclusive: false, autoDelete: false, arguments, cancellationToken: cancellationToken);

@@ -172,6 +172,25 @@ public sealed class ConsumerTests(InfrastructureFixture infrastructure)
     }
 
     [Fact]
+    public async Task A_queue_that_exists_with_other_arguments_is_reused()
+    {
+        var host = await MessagingTestHost.CreateAsync(infrastructure,
+            (messaging, name) => messaging.Consume<TestMessage, ScriptedHandler>("test-message", name, bindTo: name, Quick));
+        await using var _ = host;
+        using var channel = await host.ChannelAsync();
+        // As the Wolverine version declared its queues: with its native dead-letter exchange.
+        await channel.QueueDeclareAsync(host.Name, durable: true, exclusive: false, autoDelete: false,
+            new Dictionary<string, object?> { ["x-dead-letter-exchange"] = "wolverine-dead-letter-queue" }, cancellationToken: Ct);
+        var script = Script.For();
+
+        await host.Host.StartAsync(Ct);
+        await PublishAsync(channel, host.Name, script.Value);
+        await EventuallyAsync(() => script.Calls > 0, TimeSpan.FromSeconds(5));
+
+        Assert.Equal(1, script.Calls);
+    }
+
+    [Fact]
     public void Registering_two_policies_for_one_queue_throws()
     {
         var builder = Host.CreateApplicationBuilder();
