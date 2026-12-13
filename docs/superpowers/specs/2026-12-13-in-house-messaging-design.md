@@ -85,10 +85,11 @@ EF Core relational (already used everywhere).
 - The destination comes from registration (`Publish<BookingConfirmed>("booking-confirmed").ToExchange("bookings")`); publishing an
   unregistered type throws.
 - `OutboxRelay<TDbContext>`, a background service per publishing DbContext, sends committed rows to the broker:
-  `SELECT … ORDER BY created_at LIMIT 100 FOR UPDATE SKIP LOCKED` in a transaction, publish each with publisher
+  in a transaction holding `pg_try_advisory_xact_lock` on the table, `SELECT … ORDER BY created_at LIMIT 100`, publish each with publisher
   confirms, delete the rows that were confirmed, commit. It polls every 500 ms (`Messaging:OutboxPollInterval`): a
-  query on a nearly empty table, simpler than wiring a SaveChanges interceptor through Aspire's `AddNpgsqlDbContext`. SKIP LOCKED keeps
-  it correct with several instances. A broker that's down leaves the rows for the next pass.
+  query on a nearly empty table, simpler than wiring a SaveChanges interceptor through Aspire's `AddNpgsqlDbContext`. The lock lets
+  one instance relay at a time, so events keep their order with several instances (the others skip the pass; found
+  when two relays on one database reordered booking-confirmed and booking-cancelled). A broker that's down leaves the rows for the next pass.
 
 ### Consuming
 
@@ -169,6 +170,6 @@ In `Airbnb.Api.Tests` (they already run Postgres and the broker in Testcontainer
 - The old `reviews.review-submitted` queue is left on existing brokers (unused); deleting it isn't required.
 
 - Exact class layout inside `Airbnb.Messaging`, and where each app's registrations live.
-- Whether the relay uses raw SQL or EF for the `SKIP LOCKED` read (raw SQL is expected: EF has no `SKIP LOCKED`).
+- Whether the relay reads with raw SQL or LINQ.
 - Retry and test timings, as long as production schedules match the ones above.
 - Order of the work, as long as each step leaves the build green.

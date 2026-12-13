@@ -1,3 +1,4 @@
+using Airbnb.Messaging;
 using Airbnb.SharedKernel.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Design;
@@ -11,6 +12,7 @@ internal sealed class ReviewsDbContext(DbContextOptions<ReviewsDbContext> option
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.HasDefaultSchema(ReviewsModule.Schema);
+        modelBuilder.AddOutbox();
 
         modelBuilder.Entity<Review>(review =>
         {

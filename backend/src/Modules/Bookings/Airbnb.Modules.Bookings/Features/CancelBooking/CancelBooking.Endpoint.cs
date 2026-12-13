@@ -7,7 +7,6 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
-using Wolverine.EntityFrameworkCore;
 
 namespace Airbnb.Modules.Bookings;
 
@@ -23,10 +22,10 @@ internal static partial class CancelBooking
             var guestId = user.FindFirstValue(ClaimTypes.NameIdentifier)!;
             for (var attempt = 1; attempt <= MaxAttempts; attempt++)
             {
-                // A fresh scope per attempt: an outbox whose save lost the race still holds its unsent event.
+                // A fresh scope per attempt: a context whose save lost the race still holds its unsent event.
                 await using var scope = scopes.CreateAsyncScope();
-                var outbox = scope.ServiceProvider.GetRequiredService<IDbContextOutbox<BookingsDbContext>>();
-                if (await TryCancelAsync(outbox, id, guestId, payments, time, cancellationToken) is { } result)
+                var db = scope.ServiceProvider.GetRequiredService<BookingsDbContext>();
+                if (await TryCancelAsync(db, id, guestId, payments, time, cancellationToken) is { } result)
                 {
                     return result;
                 }

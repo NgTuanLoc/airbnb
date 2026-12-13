@@ -1,4 +1,5 @@
 using System.Diagnostics.CodeAnalysis;
+using Airbnb.Messaging;
 using Airbnb.Modules.Bookings.Contracts;
 using Airbnb.Modules.Bookings.Data;
 using Airbnb.Modules.Bookings.Payments;
@@ -35,6 +36,13 @@ public static class BookingsModule
         builder.Services.AddHostedService<PaymentReconciler>();
         return builder;
     }
+
+    // The module's outbox and the events it publishes to the "bookings" fanout exchange, for whoever listens (the
+    // notification and payment services). Here because the DbContext is internal.
+    public static MessagingBuilder AddBookingsMessaging(this MessagingBuilder messaging) =>
+        messaging.AddOutbox<BookingsDbContext>()
+            .PublishToExchange<BookingConfirmed>("booking-confirmed", "bookings")
+            .PublishToExchange<BookingCancelled>("booking-cancelled", "bookings");
 
     public static IHostApplicationBuilder AddBookingsModuleDatabase(this IHostApplicationBuilder builder) =>
         builder.AddModuleDbContext<BookingsDbContext>(Schema, BookingsDbContext.SeedAsync);

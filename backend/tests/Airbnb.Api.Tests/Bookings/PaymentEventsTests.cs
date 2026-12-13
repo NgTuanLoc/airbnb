@@ -17,7 +17,7 @@ public sealed class PaymentEventsTests(InfrastructureFixture infrastructure)
 
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
 
-    // Publishes the way the payment service's Wolverine does: to the payments exchange, the identity as the AMQP type,
+    // Publishes the way the payment service does: to the payments exchange, the message name as the AMQP type,
     // camelCase JSON, persistent.
     private async Task PublishAsync(string type, object message)
     {

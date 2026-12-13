@@ -18,8 +18,8 @@ public sealed class ReviewSubmittedHandlerTests
         var listings = new FakeStats();
         var experiences = new FakeStats();
 
-        await StaysReviewSubmittedHandler.HandleAsync(Review(ReviewSubjectType.Stay, "l3"), listings, Ct);
-        await ExperiencesReviewSubmittedHandler.HandleAsync(Review(ReviewSubjectType.Stay, "l3"), experiences, Ct);
+        await new StaysReviewSubmittedHandler(listings).HandleAsync(Review(ReviewSubjectType.Stay, "l3"), Ct);
+        await new ExperiencesReviewSubmittedHandler(experiences).HandleAsync(Review(ReviewSubjectType.Stay, "l3"), Ct);
 
         Assert.Equal(["r1 l3 4"], listings.Applied);
         Assert.Empty(experiences.Applied);
@@ -31,8 +31,8 @@ public sealed class ReviewSubmittedHandlerTests
         var listings = new FakeStats();
         var experiences = new FakeStats();
 
-        await StaysReviewSubmittedHandler.HandleAsync(Review(ReviewSubjectType.Experience, "e2"), listings, Ct);
-        await ExperiencesReviewSubmittedHandler.HandleAsync(Review(ReviewSubjectType.Experience, "e2"), experiences, Ct);
+        await new StaysReviewSubmittedHandler(listings).HandleAsync(Review(ReviewSubjectType.Experience, "e2"), Ct);
+        await new ExperiencesReviewSubmittedHandler(experiences).HandleAsync(Review(ReviewSubjectType.Experience, "e2"), Ct);
 
         Assert.Empty(listings.Applied);
         Assert.Equal(["r1 e2 4"], experiences.Applied);

@@ -4,7 +4,7 @@ using Aspire.Hosting.Testing;
 
 namespace Airbnb.AppHost.Tests;
 
-// Messaging:Broker picks the AMQP broker Wolverine uses; the API only ever sees the "messaging" connection.
+// Messaging:Broker picks the AMQP broker Airbnb.Messaging uses; the API only ever sees the "messaging" connection.
 // These build the app model without starting anything.
 public sealed class MessagingBrokerTests
 {

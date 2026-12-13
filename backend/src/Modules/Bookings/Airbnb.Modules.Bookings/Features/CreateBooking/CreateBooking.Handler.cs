@@ -10,7 +10,6 @@ using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Npgsql;
-using Wolverine.EntityFrameworkCore;
 
 namespace Airbnb.Modules.Bookings;
 
@@ -35,7 +34,7 @@ internal static partial class CreateBooking
     // provider processes it or the payment service doesn't answer. Then the payment service's event settles it, or
     // the PaymentReconciler as a backup.
     internal sealed class Handler(
-        IDbContextOutbox<BookingsDbContext> outbox, IListingLookup listings, PaymentsClient payments, TimeProvider time, IConfiguration configuration)
+        BookingsDbContext db, IListingLookup listings, PaymentsClient payments, TimeProvider time, IConfiguration configuration)
     {
         private const int MaxInsertAttempts = 3;
 
@@ -135,7 +134,7 @@ internal static partial class CreateBooking
                 Status = BookingStatus.Pending,
                 CreatedAt = time.GetUtcNow(),
             };
-            outbox.DbContext.Bookings.Add(booking);
+            db.Bookings.Add(booking);
             if (!await TrySaveAsync(cancellationToken))
             {
                 return TypedResults.Conflict(ApiResponse.Fail(Taken));
@@ -145,10 +144,10 @@ internal static partial class CreateBooking
             switch (charge.Status)
             {
                 case ChargeStatus.Succeeded:
-                    await PaymentOutcomes.ConfirmAsync(outbox, booking, time, cancellationToken);
+                    await PaymentOutcomes.ConfirmAsync(db, booking, time, cancellationToken);
                     break;
                 case ChargeStatus.Declined:
-                    await PaymentOutcomes.DeclineAsync(outbox, booking, cancellationToken);
+                    await PaymentOutcomes.DeclineAsync(db, booking, cancellationToken);
                     break;
                 case ChargeStatus.InvalidCard:
                     // Nothing was charged and nothing is worth keeping: the guest fixes a typo and books again.
@@ -183,7 +182,7 @@ internal static partial class CreateBooking
                 try
                 {
                     // A failed statement rolls back and leaves the entity Added, so saving again re-inserts it.
-                    await outbox.DbContext.SaveChangesAsync(cancellationToken);
+                    await db.SaveChangesAsync(cancellationToken);
                     return true;
                 }
                 catch (Exception exception) when (IsDeadlock(exception) && attempt < MaxInsertAttempts)
@@ -199,6 +198,6 @@ internal static partial class CreateBooking
         }
 
         private Task<int> ReleaseAsync(Booking booking, CancellationToken cancellationToken) =>
-            outbox.DbContext.Bookings.Where(b => b.Id == booking.Id && b.Status == BookingStatus.Pending).ExecuteDeleteAsync(cancellationToken);
+            db.Bookings.Where(b => b.Id == booking.Id && b.Status == BookingStatus.Pending).ExecuteDeleteAsync(cancellationToken);
     }
 }

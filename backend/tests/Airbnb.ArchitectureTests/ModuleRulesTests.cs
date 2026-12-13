@@ -59,7 +59,7 @@ public sealed class ModuleRulesTests
 
     public static TheoryData<string> ContractNames => new(Contracts.Keys.ToArray());
 
-    // A module may use SharedKernel and other modules' Contracts, never another module's implementation or a host.
+    // A module may use SharedKernel, Airbnb.Messaging (its outbox) and other modules' Contracts, never another module's implementation or a host.
     // Exact assembly names: a namespace-prefix rule can't tell Airbnb.Modules.Stays from Airbnb.Modules.Stays.Contracts.
     [Theory]
     [MemberData(nameof(ModuleNames))]
@@ -69,6 +69,7 @@ public sealed class ModuleRulesTests
             .Select(reference => reference.Name!)
             .Where(name => name.StartsWith("Airbnb.", StringComparison.Ordinal)
                 && name != "Airbnb.SharedKernel"
+                && name != "Airbnb.Messaging"
                 && !name.EndsWith(".Contracts", StringComparison.Ordinal))
             .ToArray();
 

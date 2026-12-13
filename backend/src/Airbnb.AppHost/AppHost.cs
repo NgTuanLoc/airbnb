@@ -41,7 +41,7 @@ var mailpit = builder.AddMailPit("mailpit")
     .WithLifetime(ContainerLifetime.Persistent)
     .OnLocalClusterPort(LocalCluster.MailpitPort);
 
-// Wolverine's AMQP broker, the "messaging" connection: LavinMQ by default, RabbitMQ with Messaging:Broker = RabbitMQ.
+// The AMQP broker (Airbnb.Messaging), the "messaging" connection: LavinMQ by default, RabbitMQ with Messaging:Broker = RabbitMQ.
 // Both speak AMQP 0-9-1, so the services never know which one they got. LavinMQ takes fixed ports 5672 and 15672 (UI).
 var broker = builder.Configuration["Messaging:Broker"] ?? "LavinMQ";
 IResourceBuilder<IResourceWithConnectionString> messaging = broker.ToLowerInvariant() switch

@@ -166,6 +166,8 @@ public sealed class ConsumerTests(InfrastructureFixture infrastructure)
         await host.Host.StopAsync(Ct);
 
         Assert.Equal(1, script.Calls);
+        // The broker's count can lag a moment behind its confirms.
+        await EventuallyAsync(() => CountAsync(channel, $"{host.Name}.error").Result == 2, TimeSpan.FromSeconds(5));
         Assert.Equal(2u, await CountAsync(channel, $"{host.Name}.error"));
     }
 

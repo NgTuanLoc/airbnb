@@ -1,41 +1,46 @@
 using Airbnb.Api.Tests.Infrastructure;
-using Airbnb.Modules.Reviews.Contracts;
-using Microsoft.Extensions.DependencyInjection;
-using Wolverine;
-using Wolverine.Configuration;
-using Wolverine.Runtime;
+using RabbitMQ.Client;
+using RabbitMQ.Client.Exceptions;
 
 namespace Airbnb.Api.Tests.Reviews;
 
-// Pins the messaging topology the flow tests can't see: without the RabbitMQ route Wolverine would still deliver
-// ReviewSubmitted locally in memory, and non-durable local handler queues would lose rating updates on a crash.
+// Pins the topology the flow tests can't see: ReviewSubmitted goes to the "reviews" fanout exchange, and each module's
+// rating handler reads its own durable queue, so one failing never blocks or re-runs the other, and a crash loses neither.
 public sealed class ReviewMessagingTopologyTests(InfrastructureFixture infrastructure)
 {
+    private static CancellationToken Ct => TestContext.Current.CancellationToken;
+
     [Fact]
-    public async Task ReviewSubmitted_is_routed_only_to_the_rabbitmq_queue()
+    public async Task Each_rating_handler_has_its_own_durable_queue()
     {
         await using var factory = new ApiFactory(infrastructure);
         using var client = factory.CreateClient();
+        await using var connection = await new ConnectionFactory { Uri = new Uri(infrastructure.MessagingConnectionString) }
+            .CreateConnectionAsync(Ct);
 
-        using var scope = factory.Services.CreateScope();
-        var envelopes = scope.ServiceProvider.GetRequiredService<IMessageBus>()
-            .PreviewSubscriptions(new ReviewSubmitted("r1", ReviewSubjectType.Stay, "l1", 5, DateTimeOffset.UtcNow));
-
-        var envelope = Assert.Single(envelopes);
-        Assert.Equal("rabbitmq://queue/reviews.review-submitted", envelope.Destination?.ToString());
+        foreach (var queue in new[] { "stays.review-submitted", "experiences.review-submitted" })
+        {
+            await using var channel = await connection.CreateChannelAsync(cancellationToken: Ct);
+            // Passive: fails (closing the channel) unless the API declared it. Redeclaring it durable with no arguments
+            // succeeds only if that's what it is.
+            await channel.QueueDeclarePassiveAsync(queue, Ct);
+            await channel.QueueDeclareAsync(queue, durable: true, exclusive: false, autoDelete: false, cancellationToken: Ct);
+        }
+        await using (var channel = await connection.CreateChannelAsync(cancellationToken: Ct))
+        {
+            await channel.ExchangeDeclarePassiveAsync("reviews", Ct);
+        }
     }
 
-    [Theory]
-    [InlineData("local://airbnb.api.messaging.staysreviewsubmittedhandler")]
-    [InlineData("local://airbnb.api.messaging.experiencesreviewsubmittedhandler")]
-    public async Task Each_separated_handler_queue_is_durable(string uri)
+    [Fact]
+    public async Task The_old_shared_queue_is_not_declared()
     {
         await using var factory = new ApiFactory(infrastructure);
         using var client = factory.CreateClient();
+        await using var connection = await new ConnectionFactory { Uri = new Uri(infrastructure.MessagingConnectionString) }
+            .CreateConnectionAsync(Ct);
+        await using var channel = await connection.CreateChannelAsync(cancellationToken: Ct);
 
-        var endpoints = factory.Services.GetRequiredService<IWolverineRuntime>().Options.Transports.AllEndpoints();
-
-        var endpoint = Assert.Single(endpoints, endpoint => endpoint.Uri.ToString().TrimEnd('/') == uri);
-        Assert.Equal(EndpointMode.Durable, endpoint.Mode);
+        await Assert.ThrowsAsync<OperationInterruptedException>(() => channel.QueueDeclarePassiveAsync("reviews.review-submitted", Ct));
     }
 }

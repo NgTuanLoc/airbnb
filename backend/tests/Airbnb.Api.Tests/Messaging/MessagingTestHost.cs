@@ -36,15 +36,19 @@ public sealed class MessagingTestHost : IAsyncDisposable
     private readonly InfrastructureFixture _infrastructure;
     private IConnection? _connection;
 
-    private MessagingTestHost(InfrastructureFixture infrastructure, IHost host, string name)
+    private MessagingTestHost(InfrastructureFixture infrastructure, IHost host, string name, string database)
     {
         _infrastructure = infrastructure;
         Host = host;
         Name = name;
+        Database = database;
     }
 
     // Unique per host: use it for exchanges and queues.
     public string Name { get; }
+
+    // The database name: another host given it shares the outbox (two instances of one app).
+    public string Database { get; }
 
     public IHost Host { get; }
 
@@ -52,19 +56,19 @@ public sealed class MessagingTestHost : IAsyncDisposable
         InfrastructureFixture infrastructure,
         Action<MessagingBuilder, string> configure,
         string? brokerConnectionString = null,
-        IEnumerable<KeyValuePair<string, string?>>? settings = null)
+        IEnumerable<KeyValuePair<string, string?>>? settings = null,
+        string? database = null,
+        string? name = null)
     {
-        var name = $"test-{Guid.NewGuid():N}";
-        var database = new NpgsqlConnectionStringBuilder(infrastructure.PostgresConnectionString)
-        {
-            Database = $"messaging_{Guid.NewGuid():N}",
-        }.ConnectionString;
+        name ??= $"test-{Guid.NewGuid():N}";
+        database ??= $"messaging_{Guid.NewGuid():N}";
+        var connectionString = new NpgsqlConnectionStringBuilder(infrastructure.PostgresConnectionString) { Database = database }.ConnectionString;
 
         var builder = Microsoft.Extensions.Hosting.Host.CreateApplicationBuilder();
         builder.Configuration["ConnectionStrings:messaging"] = brokerConnectionString ?? infrastructure.MessagingConnectionString;
         builder.Configuration["Messaging:OutboxPollInterval"] = "00:00:00.100";
         builder.Configuration.AddInMemoryCollection(settings ?? []);
-        builder.Services.AddDbContext<TestDbContext>(options => options.UseNpgsql(database));
+        builder.Services.AddDbContext<TestDbContext>(options => options.UseNpgsql(connectionString));
         configure(builder.AddMessaging(), name);
 
         var host = builder.Build();
@@ -72,7 +76,7 @@ public sealed class MessagingTestHost : IAsyncDisposable
         {
             await scope.ServiceProvider.GetRequiredService<TestDbContext>().Database.EnsureCreatedAsync();
         }
-        return new MessagingTestHost(infrastructure, host, name);
+        return new MessagingTestHost(infrastructure, host, name, database);
     }
 
     public async Task<T> WithDbAsync<T>(Func<TestDbContext, Task<T>> action)

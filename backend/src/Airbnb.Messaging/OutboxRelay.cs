@@ -10,7 +10,8 @@ using RabbitMQ.Client;
 namespace Airbnb.Messaging;
 
 // Sends a context's committed outbox rows to the broker, oldest first, and deletes each batch once the broker has
-// confirmed it. SKIP LOCKED lets several instances relay at once; a broker that's down leaves the rows for the next pass.
+// confirmed it. One relay per outbox at a time (a transaction-scoped advisory lock), so with several instances events
+// still leave in order; the others skip the pass. A broker that's down leaves the rows for the next pass.
 public sealed partial class OutboxRelay<TDbContext>(
     IServiceProvider services, IConfiguration configuration, ILogger<OutboxRelay<TDbContext>> logger) : BackgroundService
     where TDbContext : DbContext
@@ -63,15 +64,17 @@ public sealed partial class OutboxRelay<TDbContext>(
     {
         await using var scope = services.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<TDbContext>();
-        var schema = db.Model.FindEntityType(typeof(OutboxMessage))!.GetSchema();
-        var table = schema is null ? $"\"{Outbox.Table}\"" : $"\"{schema}\".\"{Outbox.Table}\"";
+        // The lock's key: the table's qualified name, so each module's outbox has its own relay.
+        var table = db.Model.FindEntityType(typeof(OutboxMessage))!.GetSchemaQualifiedTableName();
 
         await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
-#pragma warning disable EF1002 // The table name comes from the model, not from input.
-        var rows = await db.Set<OutboxMessage>()
-            .FromSqlRaw($"SELECT * FROM {table} ORDER BY \"CreatedAt\" LIMIT {BatchSize} FOR UPDATE SKIP LOCKED")
-            .ToListAsync(cancellationToken);
-#pragma warning restore EF1002
+        if (!await db.Database.SqlQuery<bool>($"SELECT pg_try_advisory_xact_lock(hashtext({table})) AS \"Value\"").SingleAsync(cancellationToken))
+        {
+            return 0;
+        }
+        var rows = await db.Set<OutboxMessage>().OrderBy(m => m.CreatedAt).Take(BatchSize).ToListAsync(cancellationToken);
+        // From here on a stop doesn't interrupt: a batch half published and never deleted would all go out again from the
+        // next relay. A batch is at most BatchSize confirmed publishes, well inside the host's shutdown timeout.
         foreach (var row in rows)
         {
             using var activity = MessagingTelemetry.Source.StartActivity($"{row.Name} publish", ActivityKind.Producer, row.TraceParent);
@@ -85,11 +88,11 @@ public sealed partial class OutboxRelay<TDbContext>(
                 Headers = traceParent is null ? null : new Dictionary<string, object?> { [MessagingTelemetry.TraceParentHeader] = traceParent },
             };
             // Awaited with confirmation tracking on: returns once the broker has the message, throws if it refused it.
-            await channel.BasicPublishAsync(row.Exchange, row.RoutingKey, mandatory: false, properties, Encoding.UTF8.GetBytes(row.Body), cancellationToken);
+            await channel.BasicPublishAsync(row.Exchange, row.RoutingKey, mandatory: false, properties, Encoding.UTF8.GetBytes(row.Body), CancellationToken.None);
         }
         db.Set<OutboxMessage>().RemoveRange(rows);
-        await db.SaveChangesAsync(cancellationToken);
-        await transaction.CommitAsync(cancellationToken);
+        await db.SaveChangesAsync(CancellationToken.None);
+        await transaction.CommitAsync(CancellationToken.None);
         return rows.Count;
     }
 

@@ -4,7 +4,6 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
-using Wolverine.EntityFrameworkCore;
 
 namespace Airbnb.Modules.Bookings.Payments;
 
@@ -61,8 +60,8 @@ internal sealed class PaymentReconciler(
     private async Task SettleAsync(string id, CancellationToken cancellationToken)
     {
         await using var scope = scopes.CreateAsyncScope();
-        var outbox = scope.ServiceProvider.GetRequiredService<IDbContextOutbox<BookingsDbContext>>();
-        var booking = await outbox.DbContext.Bookings.SingleOrDefaultAsync(b => b.Id == id && b.Status == BookingStatus.Pending, cancellationToken);
+        var db = scope.ServiceProvider.GetRequiredService<BookingsDbContext>();
+        var booking = await db.Bookings.SingleOrDefaultAsync(b => b.Id == id && b.Status == BookingStatus.Pending, cancellationToken);
         if (booking is null)
         {
             return;
@@ -84,20 +83,20 @@ internal sealed class PaymentReconciler(
         {
             // Disputed was taken all the same: the dispute is a matter of its own.
             case "succeeded" or "disputed":
-                await PaymentOutcomes.ConfirmAsync(outbox, booking, time, cancellationToken);
+                await PaymentOutcomes.ConfirmAsync(db, booking, time, cancellationToken);
                 break;
             case "declined" or "voided" or "refunded":
-                await PaymentOutcomes.DeclineAsync(outbox, booking, cancellationToken);
+                await PaymentOutcomes.DeclineAsync(db, booking, cancellationToken);
                 break;
             case null when answered && age >= MissingAfter:
                 // The charge never reached the service, and every attempt has long finished.
-                await PaymentOutcomes.DeclineAsync(outbox, booking, cancellationToken);
+                await PaymentOutcomes.DeclineAsync(db, booking, cancellationToken);
                 break;
             case var _ when age >= GiveUpAfter:
                 // Still processing, or the service won't say: void first, so a late success can't charge for nothing.
                 if (await payments.VoidAsync(id, cancellationToken))
                 {
-                    await PaymentOutcomes.DeclineAsync(outbox, booking, cancellationToken);
+                    await PaymentOutcomes.DeclineAsync(db, booking, cancellationToken);
                 }
                 break;
         }

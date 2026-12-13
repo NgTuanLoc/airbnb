@@ -1,3 +1,4 @@
+using Airbnb.Messaging;
 using Airbnb.SharedKernel.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Design;
@@ -14,6 +15,7 @@ internal sealed class BookingsDbContext(DbContextOptions<BookingsDbContext> opti
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.HasDefaultSchema(BookingsModule.Schema);
+        modelBuilder.AddOutbox();
         modelBuilder.Entity<Booking>(booking =>
         {
             booking.ToTable("bookings");

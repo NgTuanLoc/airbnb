@@ -5,7 +5,7 @@ using Airbnb.SharedKernel;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.EntityFrameworkCore;
-using Wolverine.EntityFrameworkCore;
+using Airbnb.Messaging;
 
 namespace Airbnb.Modules.Bookings;
 
@@ -17,9 +17,9 @@ internal static partial class CancelBooking
     // Null when the booking request or the reconciler settled the booking meanwhile: the caller starts over and cancels
     // what it became (a confirmed booking whose payment the void already stopped, or a declined one).
     private static async Task<Results<Ok<ApiResponse<BookingDto>>, NotFound<ApiResponse<object>>, Conflict<ApiResponse<object>>, JsonHttpResult<ApiResponse<object>>>?> TryCancelAsync(
-        IDbContextOutbox<BookingsDbContext> outbox, string id, string guestId, PaymentsClient payments, TimeProvider time, CancellationToken cancellationToken)
+        BookingsDbContext db, string id, string guestId, PaymentsClient payments, TimeProvider time, CancellationToken cancellationToken)
     {
-        var booking = await outbox.DbContext.Bookings.SingleOrDefaultAsync(b => b.Id == id && b.GuestId == guestId, cancellationToken);
+        var booking = await db.Bookings.SingleOrDefaultAsync(b => b.Id == id && b.GuestId == guestId, cancellationToken);
         if (booking is null)
         {
             return TypedResults.NotFound(ApiResponse.Fail(GetBooking.NotFoundMessage));
@@ -50,13 +50,13 @@ internal static partial class CancelBooking
         {
             // The cancellation and its BookingCancelled event commit together (outbox). A pending booking was never
             // announced, so its cancellation isn't either.
-            await outbox.PublishAsync(new BookingCancelled(
+            db.Publish(new BookingCancelled(
                 booking.Id, booking.ListingId, booking.ListingTitle, booking.GuestName, booking.GuestEmail,
                 booking.CheckIn, booking.CheckOut, booking.CancelledAt.Value));
         }
         try
         {
-            await outbox.SaveChangesAndFlushMessagesAsync(cancellationToken);
+            await db.SaveChangesAsync(cancellationToken);
         }
         catch (DbUpdateConcurrencyException)
         {

@@ -3,7 +3,7 @@ using Airbnb.Modules.Reviews.Contracts;
 using Airbnb.Modules.Reviews.Data;
 using Airbnb.Modules.Stays.Contracts;
 using Microsoft.Extensions.Caching.Hybrid;
-using Wolverine.EntityFrameworkCore;
+using Airbnb.Messaging;
 
 namespace Airbnb.Modules.Reviews;
 
@@ -13,7 +13,7 @@ internal static partial class SubmitReview
     internal const string DefaultAvatar = "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=120&q=80";
 
     internal sealed class Handler(
-        IDbContextOutbox<ReviewsDbContext> outbox,
+        ReviewsDbContext db,
         IListingLookup listings,
         IExperienceLookup experiences,
         TimeProvider time,
@@ -43,10 +43,10 @@ internal static partial class SubmitReview
                 CreatedAt = time.GetUtcNow(),
             };
 
-            outbox.DbContext.Reviews.Add(review);
-            await outbox.PublishAsync(new ReviewSubmitted(review.Id, subjectType, review.SubjectId, review.Rating, review.CreatedAt));
+            db.Reviews.Add(review);
+            db.Publish(new ReviewSubmitted(review.Id, subjectType, review.SubjectId, review.Rating, review.CreatedAt));
             // One Postgres transaction for the review row and the outgoing event, then the event is relayed.
-            await outbox.SaveChangesAndFlushMessagesAsync(cancellationToken);
+            await db.SaveChangesAsync(cancellationToken);
             // After the commit, so a concurrent read can't re-cache the list without the new review.
             await cache.RemoveByTagAsync(ReviewsModule.CacheTag, cancellationToken);
 

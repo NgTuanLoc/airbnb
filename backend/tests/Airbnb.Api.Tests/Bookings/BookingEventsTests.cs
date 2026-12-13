@@ -54,7 +54,7 @@ public sealed class BookingEventsTests(InfrastructureFixture infrastructure)
                 var body = JsonDocument.Parse(result.Body).RootElement;
                 if (matches(body))
                 {
-                    // Wolverine sends the message identity as AMQP's standard type property.
+                    // The message name travels as AMQP's standard type property.
                     var type = result.BasicProperties.Type!;
                     found.Add((type, body));
                 }

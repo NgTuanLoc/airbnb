@@ -1,3 +1,5 @@
+using Airbnb.Messaging;
+using Airbnb.Modules.Reviews.Contracts;
 using Airbnb.Modules.Reviews.Data;
 using Airbnb.SharedKernel.Persistence;
 using Microsoft.AspNetCore.Routing;
@@ -20,6 +22,12 @@ public static class ReviewsModule
         builder.Services.AddScoped<SubmitReview.Handler>();
         return builder;
     }
+
+    // The module's outbox and ReviewSubmitted on the "reviews" fanout exchange (each rating handler has its own queue).
+    // Here because the DbContext is internal.
+    public static MessagingBuilder AddReviewsMessaging(this MessagingBuilder messaging) =>
+        messaging.AddOutbox<ReviewsDbContext>()
+            .PublishToExchange<ReviewSubmitted>("review-submitted", "reviews");
 
     public static IHostApplicationBuilder AddReviewsModuleDatabase(this IHostApplicationBuilder builder) =>
         builder.AddModuleDbContext<ReviewsDbContext>(Schema, ReviewsDbContext.SeedAsync);

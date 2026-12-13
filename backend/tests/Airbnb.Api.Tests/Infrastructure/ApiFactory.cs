@@ -1,7 +1,5 @@
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
-using Microsoft.AspNetCore.TestHost;
-using Wolverine;
 
 namespace Airbnb.Api.Tests.Infrastructure;
 
@@ -25,16 +23,8 @@ public sealed class ApiFactory(
             // Off unless a test asks for it: it settles every pending booking in the shared database.
             .UseSetting("Bookings:Payments:ReconcilerEnabled", "false")
             // The API refuses to start without it; booking tests answer with FakePaymentService.
-            .UseSetting("Payments:ServiceKey", FakePaymentService.ServiceKey);
-
-        // Wolverine can't start without a reachable Postgres; tests that point the API at a dead database switch it off.
-        if (!withMessaging)
-        {
-            builder.ConfigureTestServices(services =>
-            {
-                services.DisableAllWolverineMessagePersistence();
-                services.DisableAllExternalWolverineTransports();
-            });
-        }
+            .UseSetting("Payments:ServiceKey", FakePaymentService.ServiceKey)
+            // Tests that point the API at a dead database switch messaging off: no relays, consumers or topology.
+            .UseSetting("Messaging:Enabled", withMessaging ? "true" : "false");
     }
 }

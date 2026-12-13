@@ -1,7 +1,7 @@
 using Airbnb.Modules.Bookings.Contracts;
 using Airbnb.Modules.Bookings.Data;
 using Microsoft.EntityFrameworkCore;
-using Wolverine.EntityFrameworkCore;
+using Airbnb.Messaging;
 
 namespace Airbnb.Modules.Bookings.Payments;
 
@@ -10,31 +10,31 @@ namespace Airbnb.Modules.Bookings.Payments;
 // false and the booking as it now is.
 internal static class PaymentOutcomes
 {
-    public static async Task<bool> ConfirmAsync(IDbContextOutbox<BookingsDbContext> outbox, Booking booking, TimeProvider time, CancellationToken cancellationToken)
+    public static async Task<bool> ConfirmAsync(BookingsDbContext db, Booking booking, TimeProvider time, CancellationToken cancellationToken)
     {
         booking.Status = BookingStatus.Confirmed;
-        await outbox.PublishAsync(new BookingConfirmed(
+        db.Publish(new BookingConfirmed(
             booking.Id, booking.ListingId, booking.ListingTitle, booking.GuestName, booking.GuestEmail,
             booking.CheckIn, booking.CheckOut, booking.Adults, booking.Children, booking.Total, time.GetUtcNow()));
-        return await SaveAsync(outbox, booking, cancellationToken);
+        return await SaveAsync(db, booking, cancellationToken);
     }
 
-    public static Task<bool> DeclineAsync(IDbContextOutbox<BookingsDbContext> outbox, Booking booking, CancellationToken cancellationToken)
+    public static Task<bool> DeclineAsync(BookingsDbContext db, Booking booking, CancellationToken cancellationToken)
     {
         booking.Status = BookingStatus.Declined;
-        return SaveAsync(outbox, booking, cancellationToken);
+        return SaveAsync(db, booking, cancellationToken);
     }
 
-    private static async Task<bool> SaveAsync(IDbContextOutbox<BookingsDbContext> outbox, Booking booking, CancellationToken cancellationToken)
+    private static async Task<bool> SaveAsync(BookingsDbContext db, Booking booking, CancellationToken cancellationToken)
     {
         try
         {
-            await outbox.SaveChangesAndFlushMessagesAsync(cancellationToken);
+            await db.SaveChangesAsync(cancellationToken);
             return true;
         }
         catch (DbUpdateConcurrencyException)
         {
-            await outbox.DbContext.Entry(booking).ReloadAsync(cancellationToken);
+            await db.Entry(booking).ReloadAsync(cancellationToken);
             return false;
         }
     }

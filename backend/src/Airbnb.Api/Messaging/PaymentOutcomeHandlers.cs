@@ -1,24 +1,22 @@
+using Airbnb.Messaging;
 using Airbnb.Modules.Bookings.Contracts;
-using Wolverine.Attributes;
 
 namespace Airbnb.Api.Messaging;
 
 // The payment service's events on its "payments" fanout exchange (its own records; these are the monolith's copies,
-// matched by identity and camelCase JSON): a payment left processing settles the booking waiting on it.
-[MessageIdentity("payment-succeeded")]
+// matched by name and camelCase JSON): a payment left processing settles the booking waiting on it.
 public sealed record PaymentSucceeded(string BookingId);
 
-[MessageIdentity("payment-declined")]
 public sealed record PaymentDeclined(string BookingId, string? DeclineReason);
 
-public static class PaymentSucceededHandler
+internal sealed class PaymentSucceededHandler(IBookingPayments bookings) : IMessageHandler<PaymentSucceeded>
 {
-    public static Task HandleAsync(PaymentSucceeded message, IBookingPayments bookings, CancellationToken cancellationToken) =>
+    public Task HandleAsync(PaymentSucceeded message, CancellationToken cancellationToken) =>
         bookings.SettleAsync(message.BookingId, paid: true, cancellationToken);
 }
 
-public static class PaymentDeclinedHandler
+internal sealed class PaymentDeclinedHandler(IBookingPayments bookings) : IMessageHandler<PaymentDeclined>
 {
-    public static Task HandleAsync(PaymentDeclined message, IBookingPayments bookings, CancellationToken cancellationToken) =>
+    public Task HandleAsync(PaymentDeclined message, CancellationToken cancellationToken) =>
         bookings.SettleAsync(message.BookingId, paid: false, cancellationToken);
 }
