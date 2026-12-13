@@ -13,10 +13,10 @@ Its own solution (`Airbnb.Payments.slnx`) with two apps: the service (`src/Airbn
   - processing or no answer → 202, with the payment still `processing` (the charge may exist)
   - a 4xx refusal → the claim is released and 503 `processor_error`
   - the same booking again → the stored outcome (`processing` → 202); a different amount → 409 `idempotency_conflict`
-- A payment leaves `processing` only through `Data/Settlement.TrySettleAsync`: one conditional update plus `payment-succeeded` / `payment-declined` through Wolverine's EF Core outbox, so it's announced once, whichever path wins (the charge's answer, the webhook or a refresh).
+- A payment leaves `processing` only through `Data/Settlement.TrySettleAsync`: one conditional update plus `payment-succeeded` / `payment-declined` through the outbox (`db.Publish`, `Airbnb.Messaging`), so it's announced once, whichever path wins (the charge's answer, the webhook or a refresh).
 - `GET /payments/{id}` refreshes a processing payment from the provider first (2 s at most): that's how lost webhooks are recovered, through the API's reconciler.
-- `POST /payments/{id}/void` is one upsert: succeeded or processing → voided, and with no payment yet a `voided` row stays behind, so a late retry gets 409 `payment_voided`. It queues a durable `RefundPayment` in the same transaction.
-- `RefundPayment` and `booking-cancelled` (queue `payments.bookings`) refund at the provider (`Handlers/Refunds.cs`; the provider refuses while a charge is still processing, so Wolverine retries), then succeeded → refunded.
+- `POST /payments/{id}/void` is one upsert: succeeded or processing → voided, and with no payment yet a `voided` row stays behind, so a late retry gets 409 `payment_voided`. It queues a `RefundPayment` (queue `payments.refunds`, through the outbox) in the same transaction.
+- `RefundPayment` and `booking-cancelled` (queue `payments.bookings`) refund at the provider (`Handlers/Refunds.cs`; the provider refuses while a charge is still processing, so the message is retried: `RetryPolicy.Long`, then `<queue>.error`), then succeeded → refunded.
 - `Payments:ProviderKey` and `Payments:WebhookSecret` are required at startup.
 
 ## Webhooks (`Webhooks/`)

@@ -1,6 +1,6 @@
 <Project>
-  <!-- One version of every package for all the .NET projects in the repo: the backend and the services. So Wolverine,
-       EF Core and Aspire are the same on both sides of the broker, and an update is one edit. -->
+  <!-- One version of every package for all the .NET projects in the repo: the backend and the services. So EF Core,
+       Aspire and the RabbitMQ client are the same on both sides of the broker, and an update is one edit. -->
   <PropertyGroup>
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
     <!-- Pins transitive packages to the versions below, so EF Core stays on one version across the Npgsql provider and the design tools. -->
@@ -68,19 +68,6 @@
 
   <ItemGroup Label="Messaging">
     <PackageVersion Include="Aspire.RabbitMQ.Client" Version="17.0.1" />
-    <PackageVersion Include="WolverineFx" Version="6.67.1" />
-    <PackageVersion Include="WolverineFx.EntityFrameworkCore" Version="6.67.1" />
-    <PackageVersion Include="WolverineFx.Postgresql" Version="6.67.1" />
-    <PackageVersion Include="WolverineFx.RabbitMQ" Version="6.67.1" />
-    <PackageVersion Include="WolverineFx.RuntimeCompilation" Version="6.67.1" />
-  </ItemGroup>
-
-  <!-- Roslyn: EF Core Design 11 (pulled in by WolverineFx.EntityFrameworkCore too) brings 5.9.0, while Wolverine's runtime
-       compiler (JasperFx.RuntimeCompiler) gets the lowest these metapackages it allows, 5.0.0, which want every Roslyn
-       package at exactly 5.0.0 (NU1608). At 5.9.0 they want what EF brings: one Roslyn in every graph. -->
-  <ItemGroup Label="Roslyn">
-    <PackageVersion Include="Microsoft.CodeAnalysis" Version="5.9.0" />
-    <PackageVersion Include="Microsoft.CodeAnalysis.Scripting" Version="5.9.0" />
   </ItemGroup>
 
   <ItemGroup Label="Persistence">

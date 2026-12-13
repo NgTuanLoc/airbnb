@@ -46,17 +46,23 @@ reportgenerator -reports:"TestResults/*.cobertura.xml" -targetdir:TestResults/re
   - `Data/<Name>DbContext.cs` registered through `SharedKernel.Persistence.ModuleDatabase.AddModuleDbContext`, `Data/Migrations/`, `Data/Seed/*.json`.
   - Folders don't change namespaces: everything is in the module's root namespace, except Stays' `Listings`/`Cities` and Identity's `External`, kept because EF's model snapshots name entity types by namespace.
 - Register a new module in `Airbnb.Api/Program.cs`, `Airbnb.MigrationService/Program.cs`, the tests' `InfrastructureFixture`, and `ModuleRulesTests`.
-- Cross-module calls go through `*.Contracts` projects (interfaces and records, referencing nothing of ours). A module references SharedKernel and other modules' Contracts only; `ModuleRulesTests` checks exact assembly names.
+- Cross-module calls go through `*.Contracts` projects (interfaces and records, referencing nothing of ours). A module references SharedKernel, `Airbnb.Messaging` and other modules' Contracts only; `ModuleRulesTests` checks exact assembly names.
 - **Migrations:** `dotnet tool restore`, then `dotnet ef migrations add <Name> --project src/Modules/<M>/Airbnb.Modules.<M> --startup-project src/Modules/<M>/Airbnb.Modules.<M> --output-dir Data/Migrations`. The MigrationService applies them and each DbContext's `UseAsyncSeeding` fills empty tables.
 - **Seed data** is generated, not hand-edited: change `frontend/lib/data/*.ts`, then `npm run seed:export` in `frontend/` (CI runs `npm run seed:check`).
 - **Caching:** queries are cached through `HybridCache` with keys prefixed by the module name and tagged with the module's cache tag.
 
 ## Messaging
 
-- Wolverine runs only public handler types, so message handlers live in `Airbnb.Api/Messaging/` and call a module through its Contracts interface; register each such interface with `options.CodeGeneration.AlwaysUseServiceLocationFor<T>()` in `Program.cs`.
-- The review command doesn't use a handler: `SubmitReview` writes through `IDbContextOutbox<ReviewsDbContext>` (review row + event in one transaction).
+- **The bus:** `src/Airbnb.Messaging` (ours, over `Aspire.RabbitMQ.Client` and EF Core; spec `docs/superpowers/specs/2026-12-13-in-house-messaging-design.md`), shared with the notification and payment services. Registrations are in each app's `Program.cs` (`AddMessaging()`), a module's own in its module class (`AddReviewsMessaging`, `AddBookingsMessaging`: the DbContexts are internal).
+  - **Publishing:** `db.Publish(message)` adds a row to the context's `outbox_messages` table (`modelBuilder.AddOutbox()`), committed with the next `SaveChanges`; `SaveChangesAndCommitAsync` also commits an open transaction. `OutboxRelay<T>` sends committed rows every 500 ms (`Messaging:OutboxPollInterval`), one instance at a time per outbox (an advisory lock, so events keep their order), and deletes them once the broker confirms. A message type must be registered (`PublishToExchange<T>(name, exchange)` / `PublishToQueue`).
+  - **Wire format:** camelCase JSON (`MessageJson`); AMQP `type` = the message name (`booking-confirmed`), set at registration, not on the record, so Contracts stay plain; `message_id`; a `traceparent` header (spans on the `Airbnb.Messaging` source).
+  - **Consuming:** a handler is an `IMessageHandler<T>` (internal is fine), resolved in its own scope per message. `Consume<T, THandler>(name, queue, bindTo, retries)`: one handler per type per queue; a message two modules need goes to a fanout exchange with a queue each (`ReviewSubmitted` → `reviews` → `stays.review-submitted`, `experiences.review-submitted`). Handlers live in `Airbnb.Api/Messaging/` and reach a module through its Contracts interface.
+  - **Retries:** a failure goes to `<queue>.retry.<n>` (a TTL queue that dead-letters back), then `<queue>.error` with `x-exception-type`/`x-exception-message` headers. The API retries only transient `NpgsqlException`s (100 ms, 500 ms, 2 s); the services use `RetryPolicy.Long`. Topology (exchanges, queues, retry and error queues) is declared at startup.
+  - **Delivery is at least once:** every handler must tolerate the same message twice.
+  - `Messaging:Enabled=false` (`ApiFactory(withMessaging: false)`) keeps publishing rows but starts no relay, consumer or topology.
+- The review command doesn't use a handler: `SubmitReview` adds the review and `db.Publish(new ReviewSubmitted(…))` (one transaction).
 - Consumers apply a review once per review id: `SharedKernel.Persistence.ReviewStatistics.ApplyOnceAsync` records it in the module's `applied_reviews` table and runs one atomic `UPDATE` in the same transaction, then the module invalidates its cache tag. Raw SQL quotes the PascalCase column names (`"ReviewCount"`).
-- **Broker:** the AppHost picks it with `Messaging:Broker` (`LavinMQ` by default via `CommunityToolkit.Aspire.Hosting.LavinMQ`, which binds host ports 5672/15672; or `RabbitMQ`; anything else fails at startup), always as the resource and connection `messaging`, so the API (`UseRabbitMqUsingNamedConnection("messaging")`: plain AMQP 0-9-1) never knows which. `MessagingBrokerTests` check the switch.
+- **Broker:** the AppHost picks it with `Messaging:Broker` (`LavinMQ` by default via `CommunityToolkit.Aspire.Hosting.LavinMQ`, which binds host ports 5672/15672; or `RabbitMQ`; anything else fails at startup), always as the resource and connection `messaging`, so the apps (`AddMessaging()`: plain AMQP 0-9-1) never know which. `MessagingBrokerTests` check the switch.
 
 ## Integration tests
 
@@ -118,7 +124,7 @@ reportgenerator -reports:"TestResults/*.cobertura.xml" -targetdir:TestResults/re
 - Prices come from Stays via `IListingLookup.FindForBookingAsync`, except `hl-` host listings, which take a `quote` from the Next server until host listings move to the backend. `hl-` quotes are honoured only with `X-Quote-Key` = `Bookings:QuoteKey` (Aspire secret parameter `bookings-quote-key`, passed to the frontend as `BOOKINGS_QUOTE_KEY`).
 - Guest name/email are snapshots.
 - Endpoints: `POST /api/bookings`, `GET /api/bookings/mine|hosting|{id}`, `POST /api/bookings/{id}/cancel`, public `GET /api/bookings/availability?listingId=`.
-- **Events** (the notification and payment services consume them): Bookings publishes `BookingConfirmed` / `BookingCancelled` (`Airbnb.Modules.Bookings.Contracts`, `[MessageIdentity("booking-confirmed" | "booking-cancelled")]`, camelCase JSON via `UseSystemTextJsonForSerialization`) through `IDbContextOutbox<BookingsDbContext>` to the fanout exchange `bookings`. The booking stores `ListingTitle` (from `ListingBookingInfo.Title`, or the Next quote's optional `title`, else empty). `BookingEventsTests` bind a throwaway queue to `bookings`.
+- **Events** (the notification and payment services consume them): Bookings publishes `BookingConfirmed` / `BookingCancelled` (`Airbnb.Modules.Bookings.Contracts`, named `booking-confirmed` / `booking-cancelled` in `BookingsModule.AddBookingsMessaging`, camelCase JSON) through the Bookings outbox to the fanout exchange `bookings`. The booking stores `ListingTitle` (from `ListingBookingInfo.Title`, or the Next quote's optional `title`, else empty). `BookingEventsTests` bind a throwaway queue to `bookings`.
 
 ### Payments (the booking side)
 

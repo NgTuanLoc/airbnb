@@ -6,8 +6,8 @@ Monorepo: a Next.js frontend, an ASP.NET Core modular monolith, and four microse
 |---|---|---|
 | `frontend/` | Web app | Next.js 16, React 19, TypeScript, Tailwind v4 |
 | `backend/` | API, the photo-processor function, and the Aspire AppHost that runs everything | ASP.NET Core (.NET 11) modular monolith, Aspire 17, PostgreSQL, Redis, Kafka, Azure Functions |
-| `services/notifications/` | Booking emails, review reminders, site announcements | .NET 11, Wolverine, PostgreSQL, MailKit, Server-Sent Events |
-| `services/payments/` | Card payments, and the fake payment provider they go through | .NET 11, Wolverine, PostgreSQL, signed webhooks |
+| `services/notifications/` | Booking emails, review reminders, site announcements | .NET 11, Airbnb.Messaging (RabbitMQ client), PostgreSQL, MailKit, Server-Sent Events |
+| `services/payments/` | Card payments, and the fake payment provider they go through | .NET 11, Airbnb.Messaging (RabbitMQ client), PostgreSQL, signed webhooks |
 | `services/chat/` | Guest–host messages | .NET 11, SignalR, MongoDB, Redis, YARP |
 | `services/assistant/` | The smart chat box | .NET 11, Microsoft.Extensions.AI, Ollama |
 | `docs/` | Specs, plans and the architecture diagrams (`docs/architecture/`) | Markdown, HTML |
@@ -65,7 +65,7 @@ dotnet test --solution ../Airbnb.slnx   # every .NET test project, backend and s
 
 - Read API (all under `/api`, try them in `/scalar`): `GET /listings`, `/listings/{id}`, `/cities`, `/experiences`, `/experiences/{id}`, `/services`, `/services/{id}`, `/hosts/{id}`, `/reviews?subjectId=…`. Data is seeded from the frontend mock (`npm run seed:export` in `frontend/` regenerates it).
 - Write API: `POST /api/reviews` with `{ subjectType: "stay" | "experience", subjectId, authorName, rating (1–5), body }` → 201 with the review. The listing's or experience's rating and review count update a moment later, via the message broker (LavinMQ by default); the trace shows up in the dashboard. Try it in `/scalar`.
-- Message broker: Wolverine's review events go through the `messaging` resource, LavinMQ by default (its management UI is on http://localhost:15672, guest/guest). Both brokers speak AMQP 0-9-1, so switching changes nothing in the API: set `Messaging:Broker` to `RabbitMQ` in `src/Airbnb.AppHost/appsettings.json` to use RabbitMQ again. Integration tests follow the `MESSAGING_BROKER` environment variable the same way (LavinMQ unless it is `RabbitMQ`).
+- Message broker: the review and booking events (our own small bus, `backend/src/Airbnb.Messaging`) go through the `messaging` resource, LavinMQ by default (its management UI is on http://localhost:15672, guest/guest). Both brokers speak AMQP 0-9-1, so switching changes nothing in the API: set `Messaging:Broker` to `RabbitMQ` in `src/Airbnb.AppHost/appsettings.json` to use RabbitMQ again. Integration tests follow the `MESSAGING_BROKER` environment variable the same way (LavinMQ unless it is `RabbitMQ`).
 
 ### The services
 

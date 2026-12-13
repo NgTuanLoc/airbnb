@@ -6,7 +6,7 @@ namespace Airbnb.Messaging;
 
 // Declares, at startup, every exchange (fanout, durable) and queue the registrations name, with each queue's retry
 // queues (<queue>.retry.<n>: held for the n-th delay, then dead-lettered back to <queue>) and its error queue
-// (<queue>.error). Main queues take no arguments, as Wolverine declared them, so existing ones are reused.
+// (<queue>.error). Main queues take no arguments, as the Wolverine version declared them, so existing ones are reused.
 internal sealed class Topology(IServiceProvider services, MessageRegistry registry) : IHostedService
 {
     public static string RetryQueue(string queue, int attempt) => $"{queue}.retry.{attempt}";
