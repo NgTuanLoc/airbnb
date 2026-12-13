@@ -19,6 +19,9 @@ internal sealed partial class MessageConsumers(IServiceProvider services, Messag
     private const ushort Prefetch = 10;
     private const string AttemptHeader = "x-attempt";
 
+    // Deliveries being handled: stopping waits for them, so a handler that finishes still gets its ack.
+    private int _inFlight;
+
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
         if (registry.Queues.Count == 0)
@@ -37,7 +40,18 @@ internal sealed partial class MessageConsumers(IServiceProvider services, Messag
                 channels.Add(channel);
                 await channel.BasicQosAsync(0, Prefetch, global: false, stoppingToken);
                 var consumer = new AsyncEventingBasicConsumer(channel);
-                consumer.ReceivedAsync += (_, delivery) => HandleAsync(channel, queue, delivery, stoppingToken);
+                consumer.ReceivedAsync += async (_, delivery) =>
+                {
+                    Interlocked.Increment(ref _inFlight);
+                    try
+                    {
+                        await HandleAsync(channel, queue, delivery, stoppingToken);
+                    }
+                    finally
+                    {
+                        Interlocked.Decrement(ref _inFlight);
+                    }
+                };
                 await channel.BasicConsumeAsync(queue.Queue, autoAck: false, consumer, stoppingToken);
             }
             await Task.Delay(Timeout.Infinite, stoppingToken);
@@ -48,6 +62,11 @@ internal sealed partial class MessageConsumers(IServiceProvider services, Messag
         }
         finally
         {
+            // ponytail: polls; bounded by the host's shutdown timeout, which stops waiting for this service.
+            while (Volatile.Read(ref _inFlight) > 0)
+            {
+                await Task.Delay(20, CancellationToken.None);
+            }
             foreach (var channel in channels)
             {
                 await channel.DisposeAsync();
@@ -60,11 +79,11 @@ internal sealed partial class MessageConsumers(IServiceProvider services, Messag
         var name = delivery.BasicProperties.Type;
         if (name is null || !queue.Handlers.TryGetValue(name, out var handler))
         {
-            await ParkAsync(channel, queue, delivery, new InvalidOperationException($"'{queue.Queue}' has no handler for '{name}'."), cancellationToken);
+            await ParkAsync(channel, queue, delivery, new InvalidOperationException($"'{queue.Queue}' has no handler for '{name}'."));
         }
         else if (Deserialize(delivery, handler) is not { } message)
         {
-            await ParkAsync(channel, queue, delivery, new JsonException($"'{name}' body isn't a {handler.MessageType.Name}."), cancellationToken);
+            await ParkAsync(channel, queue, delivery, new JsonException($"'{name}' body isn't a {handler.MessageType.Name}."));
         }
         else
         {
@@ -76,10 +95,11 @@ internal sealed partial class MessageConsumers(IServiceProvider services, Messag
             }
             catch (Exception exception) when (!cancellationToken.IsCancellationRequested)
             {
-                await RetryOrParkAsync(channel, queue, delivery, exception, cancellationToken);
+                await RetryOrParkAsync(channel, queue, delivery, exception);
             }
         }
-        await channel.BasicAckAsync(delivery.DeliveryTag, multiple: false, cancellationToken);
+        // The outcome is decided: the ack goes out even while stopping, or the broker would hand the message over again.
+        await channel.BasicAckAsync(delivery.DeliveryTag, multiple: false, CancellationToken.None);
     }
 
     private static object? Deserialize(BasicDeliverEventArgs delivery, MessageHandlerRegistration handler)
@@ -94,27 +114,27 @@ internal sealed partial class MessageConsumers(IServiceProvider services, Messag
         }
     }
 
-    private async Task RetryOrParkAsync(IChannel channel, QueueRegistration queue, BasicDeliverEventArgs delivery, Exception exception, CancellationToken cancellationToken)
+    private async Task RetryOrParkAsync(IChannel channel, QueueRegistration queue, BasicDeliverEventArgs delivery, Exception exception)
     {
         var attempt = Attempt(delivery) + 1;
         if (attempt > queue.Retries.Delays.Count || !queue.Retries.ShouldRetry(exception))
         {
-            await ParkAsync(channel, queue, delivery, exception, cancellationToken);
+            await ParkAsync(channel, queue, delivery, exception);
             return;
         }
         LogRetrying(exception, delivery.BasicProperties.MessageId, delivery.BasicProperties.Type, queue.Queue, attempt);
         var properties = Copy(delivery);
         properties.Headers![AttemptHeader] = attempt;
-        await channel.BasicPublishAsync("", Topology.RetryQueue(queue.Queue, attempt), mandatory: false, properties, delivery.Body, cancellationToken);
+        await channel.BasicPublishAsync("", Topology.RetryQueue(queue.Queue, attempt), mandatory: false, properties, delivery.Body, CancellationToken.None);
     }
 
-    private async Task ParkAsync(IChannel channel, QueueRegistration queue, BasicDeliverEventArgs delivery, Exception exception, CancellationToken cancellationToken)
+    private async Task ParkAsync(IChannel channel, QueueRegistration queue, BasicDeliverEventArgs delivery, Exception exception)
     {
         LogParked(exception, delivery.BasicProperties.MessageId, delivery.BasicProperties.Type, queue.Queue);
         var properties = Copy(delivery);
         properties.Headers!["x-exception-type"] = exception.GetType().FullName;
         properties.Headers["x-exception-message"] = exception.Message;
-        await channel.BasicPublishAsync("", Topology.ErrorQueue(queue.Queue), mandatory: false, properties, delivery.Body, cancellationToken);
+        await channel.BasicPublishAsync("", Topology.ErrorQueue(queue.Queue), mandatory: false, properties, delivery.Body, CancellationToken.None);
     }
 
     private static string? TraceParent(BasicDeliverEventArgs delivery) =>

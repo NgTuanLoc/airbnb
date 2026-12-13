@@ -26,24 +26,35 @@ public sealed class Script
     // The trace the handler last ran in.
     public ActivityTraceId? TraceId { get; private set; }
 
-    public static Script For(int failures = 0)
+    // Set: the handler signals Started, then waits for the gate before returning.
+    public TaskCompletionSource? Gate { get; init; }
+
+    public TaskCompletionSource Started { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+    public static Script For(int failures = 0, TaskCompletionSource? gate = null)
     {
-        var script = new Script(failures);
+        var script = new Script(failures) { Gate = gate };
         Scripts[script.Value] = script;
         return script;
     }
 
-    internal static Task RunAsync(string value)
+    internal static async Task RunAsync(string value)
     {
         if (!Scripts.TryGetValue(value, out var script))
         {
-            return Task.CompletedTask;
+            return;
         }
         script.TraceId = Activity.Current?.TraceId;
         Interlocked.Increment(ref script._calls);
-        return Interlocked.Decrement(ref script._failuresLeft) >= 0
-            ? Task.FromException(new InvalidOperationException("scripted failure"))
-            : Task.CompletedTask;
+        script.Started.TrySetResult();
+        if (script.Gate is not null)
+        {
+            await script.Gate.Task;
+        }
+        if (Interlocked.Decrement(ref script._failuresLeft) >= 0)
+        {
+            throw new InvalidOperationException("scripted failure");
+        }
     }
 }
 
@@ -98,6 +109,25 @@ public sealed class ConsumerTests(InfrastructureFixture infrastructure)
         await host.Host.StopAsync(Ct);
 
         Assert.Equal(1, script.Calls);
+        Assert.Equal(0u, await CountAsync(channel, host.Name));
+    }
+
+    [Fact]
+    public async Task A_handler_that_finishes_while_stopping_is_acked()
+    {
+        await using var host = await StartAsync(Quick);
+        using var channel = await host.ChannelAsync();
+        var gate = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var script = Script.For(gate: gate);
+
+        await PublishAsync(channel, host.Name, script.Value);
+        await script.Started.Task.WaitAsync(TimeSpan.FromSeconds(5), Ct);
+        var stopping = host.Host.StopAsync(Ct);
+        await Task.Delay(200, Ct);
+        gate.SetResult();
+        await stopping;
+
+        // Acked, so not back in the queue for a second run.
         Assert.Equal(0u, await CountAsync(channel, host.Name));
     }
 
