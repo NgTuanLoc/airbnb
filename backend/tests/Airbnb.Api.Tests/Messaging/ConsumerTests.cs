@@ -1,0 +1,176 @@
+using System.Collections.Concurrent;
+using System.Text;
+using Airbnb.Api.Tests.Infrastructure;
+using Airbnb.Messaging;
+using Microsoft.Extensions.Hosting;
+using RabbitMQ.Client;
+
+namespace Airbnb.Api.Tests.Messaging;
+
+// What the handler does with one message (fail the first few times), and how often it ran. Each has a unique Value,
+// which the test sends as the message.
+public sealed class Script
+{
+    private static readonly ConcurrentDictionary<string, Script> Scripts = new();
+    private int _failuresLeft;
+    private int _calls;
+
+    private Script(int failures) => _failuresLeft = failures;
+
+    public string Value { get; } = Guid.NewGuid().ToString();
+
+    public int Calls => _calls;
+
+    public static Script For(int failures = 0)
+    {
+        var script = new Script(failures);
+        Scripts[script.Value] = script;
+        return script;
+    }
+
+    internal static Task RunAsync(string value)
+    {
+        if (!Scripts.TryGetValue(value, out var script))
+        {
+            return Task.CompletedTask;
+        }
+        Interlocked.Increment(ref script._calls);
+        return Interlocked.Decrement(ref script._failuresLeft) >= 0
+            ? Task.FromException(new InvalidOperationException("scripted failure"))
+            : Task.CompletedTask;
+    }
+}
+
+public sealed class ScriptedHandler : IMessageHandler<TestMessage>
+{
+    public Task HandleAsync(TestMessage message, CancellationToken cancellationToken) => Script.RunAsync(message.Value);
+}
+
+public sealed class ConsumerTests(InfrastructureFixture infrastructure)
+{
+    private static readonly RetryPolicy Quick = new([TimeSpan.FromMilliseconds(100), TimeSpan.FromMilliseconds(200)], _ => true);
+
+    private static CancellationToken Ct => TestContext.Current.CancellationToken;
+
+    private async Task<MessagingTestHost> StartAsync(RetryPolicy retries)
+    {
+        var host = await MessagingTestHost.CreateAsync(infrastructure,
+            (messaging, name) => messaging.Consume<TestMessage, ScriptedHandler>("test-message", name, bindTo: name, retries));
+        await host.Host.StartAsync(Ct);
+        return host;
+    }
+
+    private static Task PublishAsync(IChannel channel, string exchange, string? type, string body) =>
+        channel.BasicPublishAsync(exchange, "", mandatory: false, new BasicProperties { Type = type, MessageId = Guid.NewGuid().ToString() },
+            Encoding.UTF8.GetBytes(body), Ct).AsTask();
+
+    private static Task PublishAsync(IChannel channel, string exchange, string value) =>
+        PublishAsync(channel, exchange, "test-message", $$"""{"value":"{{value}}"}""");
+
+    private static async Task EventuallyAsync(Func<bool> condition, TimeSpan timeout)
+    {
+        var deadline = DateTime.UtcNow + timeout;
+        while (!condition() && DateTime.UtcNow < deadline)
+        {
+            await Task.Delay(50, Ct);
+        }
+    }
+
+    // Ready messages; with the host stopped, an unacked one would be back among them.
+    private static async Task<uint> CountAsync(IChannel channel, string queue) =>
+        (await channel.QueueDeclarePassiveAsync(queue, Ct)).MessageCount;
+
+    [Fact]
+    public async Task Handler_gets_the_message_and_it_is_acked()
+    {
+        await using var host = await StartAsync(Quick);
+        using var channel = await host.ChannelAsync();
+        var script = Script.For();
+
+        await PublishAsync(channel, host.Name, script.Value);
+        await EventuallyAsync(() => script.Calls > 0, TimeSpan.FromSeconds(5));
+        await host.Host.StopAsync(Ct);
+
+        Assert.Equal(1, script.Calls);
+        Assert.Equal(0u, await CountAsync(channel, host.Name));
+    }
+
+    [Fact]
+    public async Task Failing_handler_is_retried_on_schedule_then_parked()
+    {
+        await using var host = await StartAsync(Quick);
+        using var channel = await host.ChannelAsync();
+        var script = Script.For(failures: int.MaxValue);
+
+        await PublishAsync(channel, host.Name, script.Value);
+        var parked = await MessagingTestHost.GetAsync(channel, $"{host.Name}.error", TimeSpan.FromSeconds(10));
+        await host.Host.StopAsync(Ct);
+
+        Assert.NotNull(parked);
+        Assert.Equal(3, script.Calls);
+        Assert.Equal(typeof(InvalidOperationException).FullName,
+            Encoding.UTF8.GetString((byte[])parked.BasicProperties.Headers!["x-exception-type"]!));
+        Assert.Equal(0u, await CountAsync(channel, host.Name));
+        Assert.Equal(0u, await CountAsync(channel, $"{host.Name}.retry.1"));
+        Assert.Equal(0u, await CountAsync(channel, $"{host.Name}.retry.2"));
+    }
+
+    [Fact]
+    public async Task Handler_that_recovers_is_not_parked()
+    {
+        await using var host = await StartAsync(Quick);
+        using var channel = await host.ChannelAsync();
+        var script = Script.For(failures: 1);
+
+        await PublishAsync(channel, host.Name, script.Value);
+        await EventuallyAsync(() => script.Calls >= 2, TimeSpan.FromSeconds(5));
+        await Task.Delay(500, Ct);
+        await host.Host.StopAsync(Ct);
+
+        Assert.Equal(2, script.Calls);
+        Assert.Equal(0u, await CountAsync(channel, $"{host.Name}.error"));
+    }
+
+    [Fact]
+    public async Task Non_retryable_exception_goes_straight_to_the_error_queue()
+    {
+        await using var host = await StartAsync(Quick with { ShouldRetry = _ => false });
+        using var channel = await host.ChannelAsync();
+        var script = Script.For(failures: int.MaxValue);
+
+        await PublishAsync(channel, host.Name, script.Value);
+        var parked = await MessagingTestHost.GetAsync(channel, $"{host.Name}.error", TimeSpan.FromSeconds(5));
+        await Task.Delay(500, Ct);
+
+        Assert.NotNull(parked);
+        Assert.Equal(1, script.Calls);
+    }
+
+    [Fact]
+    public async Task Unknown_type_or_bad_body_goes_to_the_error_queue()
+    {
+        await using var host = await StartAsync(Quick);
+        using var channel = await host.ChannelAsync();
+        var script = Script.For();
+
+        await PublishAsync(channel, host.Name, "nope", """{"value":"x"}""");
+        await PublishAsync(channel, host.Name, "test-message", "not json");
+        await PublishAsync(channel, host.Name, script.Value);
+        await EventuallyAsync(() => script.Calls > 0, TimeSpan.FromSeconds(5));
+        await host.Host.StopAsync(Ct);
+
+        Assert.Equal(1, script.Calls);
+        Assert.Equal(2u, await CountAsync(channel, $"{host.Name}.error"));
+    }
+
+    [Fact]
+    public void Registering_two_policies_for_one_queue_throws()
+    {
+        var builder = Host.CreateApplicationBuilder();
+        builder.Configuration["ConnectionStrings:messaging"] = infrastructure.MessagingConnectionString;
+        var messaging = builder.AddMessaging().Consume<TestMessage, ScriptedHandler>("test-message", "q", bindTo: null, Quick);
+
+        Assert.Throws<InvalidOperationException>(() =>
+            messaging.Consume<TestMessage, ScriptedHandler>("test-message", "q", bindTo: null, RetryPolicy.Long));
+    }
+}
