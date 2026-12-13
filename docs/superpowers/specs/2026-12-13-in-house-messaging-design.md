@@ -58,7 +58,7 @@ service's `PaymentEventsListener` publish and read exactly that.
 ### The project
 
 `backend/src/Airbnb.Messaging`, a class library referenced by `Airbnb.Api`, the modules that publish (Bookings,
-Reviews), `Airbnb.Notifications` and `Airbnb.Payments`. The Contracts projects don't reference it: they reference
+Reviews), `Airbnb.Notifications` and `Airbnb.Payments`. `ModuleRulesTests` allows modules to reference `Airbnb.Messaging` (infrastructure, like SharedKernel). The Contracts projects don't reference it: they reference
 nothing of ours (`ModuleRulesTests`), so they lose their Wolverine attributes and become plain records. Not in
 `ServiceDefaults`, so chat and assistant don't take RabbitMQ and EF Core dependencies they don't use. Packages:
 `Aspire.RabbitMQ.Client` (the `messaging` connection, health check and tracing hooks Aspire already provides) and
@@ -86,8 +86,8 @@ EF Core relational (already used everywhere).
   unregistered type throws.
 - `OutboxRelay<TDbContext>`, a background service per publishing DbContext, sends committed rows to the broker:
   `SELECT … ORDER BY created_at LIMIT 100 FOR UPDATE SKIP LOCKED` in a transaction, publish each with publisher
-  confirms, delete the rows that were confirmed, commit. It runs when a SaveChanges interceptor signals that rows were
-  added (so events go out within milliseconds) and otherwise every 2 s (catching what a crash left). SKIP LOCKED keeps
+  confirms, delete the rows that were confirmed, commit. It polls every 500 ms (`Messaging:OutboxPollInterval`): a
+  query on a nearly empty table, simpler than wiring a SaveChanges interceptor through Aspire's `AddNpgsqlDbContext`. SKIP LOCKED keeps
   it correct with several instances. A broker that's down leaves the rows for the next pass.
 
 ### Consuming
