@@ -1,3 +1,4 @@
+using Airbnb.Messaging;
 using Airbnb.Notifications.Contracts;
 using Airbnb.Notifications.Data;
 using Airbnb.Notifications.Email;
@@ -5,16 +6,15 @@ using Airbnb.Notifications.Reminders;
 
 namespace Airbnb.Notifications.Handlers;
 
-// Each handler claims its email and sends it inside one transaction: an SMTP failure rolls the claim back and Wolverine
+// Each handler claims its email and sends it inside one transaction: an SMTP failure rolls the claim back and the message
 // retries the message; a duplicate delivery finds the claim and does nothing.
 
 public sealed record NotificationsSettings(Uri Frontend);
 
-public static class BookingConfirmedHandler
+internal sealed class BookingConfirmedHandler(
+    NotificationsDbContext db, SmtpEmailSender sender, NotificationsSettings settings, TimeProvider time) : IMessageHandler<BookingConfirmed>
 {
-    public static async Task Handle(
-        BookingConfirmed booking, NotificationsDbContext db, SmtpEmailSender sender, NotificationsSettings settings,
-        TimeProvider time, CancellationToken cancellationToken)
+    public async Task HandleAsync(BookingConfirmed booking, CancellationToken cancellationToken)
     {
         await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
         if (!await db.TryClaimAsync(booking.BookingId, EmailKinds.Confirmed, time.GetUtcNow(), cancellationToken))
@@ -47,11 +47,10 @@ public static class BookingConfirmedHandler
     }
 }
 
-public static class BookingCancelledHandler
+internal sealed class BookingCancelledHandler(
+    NotificationsDbContext db, SmtpEmailSender sender, NotificationsSettings settings, TimeProvider time) : IMessageHandler<BookingCancelled>
 {
-    public static async Task Handle(
-        BookingCancelled booking, NotificationsDbContext db, SmtpEmailSender sender, NotificationsSettings settings,
-        TimeProvider time, CancellationToken cancellationToken)
+    public async Task HandleAsync(BookingCancelled booking, CancellationToken cancellationToken)
     {
         await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
         if (!await db.TryClaimAsync(booking.BookingId, EmailKinds.Cancelled, time.GetUtcNow(), cancellationToken))

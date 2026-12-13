@@ -6,10 +6,10 @@ Its own solution (`Airbnb.Notifications.slnx`); the SDK, build settings and pack
 
 ## Booking emails
 
-- The backend's Bookings module publishes `booking-confirmed` / `booking-cancelled` to the fanout exchange `bookings` (`backend/CLAUDE.md`, Bookings). The service has its own copies of both records and listens on `notifications.bookings` bound to `bookings` (durable inbox, Wolverine storage in its `notifications` database, schema `wolverine`; AppHost database resource `notificationsdb`).
+- The backend's Bookings module publishes `booking-confirmed` / `booking-cancelled` to the fanout exchange `bookings` (`backend/CLAUDE.md`, Bookings). The service has its own copies of both records and listens on `notifications.bookings` bound to `bookings` (`Airbnb.Messaging`, registered in `Program.cs`; its database is the AppHost resource `notificationsdb`).
 - It claims each email in `sent_emails` with `INSERT … ON CONFLICT DO NOTHING` inside the handler's transaction before sending with MailKit to the `mailpit` connection (`Endpoint=smtp://…`).
 - It records the review reminder in `pending_reminders` (due check-out + 1 day 10:00 UTC, in the same transaction; a cancellation marks it), which `DueReminderSweep` sends once due (`Notifications:ReminderSweepInterval`, default 1 minute).
-- Retries: 1 s, 3 s, 10 s, then scheduled 1/5/30 minutes, then the error queue.
+- Retries (`RetryPolicy.Long`): 1 s, 3 s, 10 s, 1/5/30 minutes (retry queues `notifications.bookings.retry.<n>`), then `notifications.bookings.error`. Delivery is at least once: the claim makes a repeat harmless.
 - `POST /reminders/send-due` (`X-Admin-Key` = `Notifications:AdminKey`, 404 without one) sends every waiting reminder; the AppHost exposes it as **Send due reminders now**.
 
 ## Broadcasts (`Broadcasts/`)
@@ -22,5 +22,5 @@ Its own solution (`Airbnb.Notifications.slnx`); the SDK, build settings and pack
 
 ## Code and tests
 
-- Handler-facing types are public (Wolverine compiles its handlers elsewhere), and the Aspire-registered DbContext needs `AlwaysUseServiceLocationFor`.
+- Handlers implement `IMessageHandler<T>` (internal, constructor-injected, one scope per message).
 - The AppHost smoke test books `l14` and finds the email in Mailpit.

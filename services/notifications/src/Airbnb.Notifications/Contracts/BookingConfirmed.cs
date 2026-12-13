@@ -1,10 +1,7 @@
-using Wolverine.Attributes;
-
 namespace Airbnb.Notifications.Contracts;
 
-// This service's own copy of the monolith's event: matched on the wire by its identity and its camelCase JSON, never by
+// This service's own copy of the monolith's event: matched on the wire by its name and its camelCase JSON, never by
 // a shared assembly. Only the fields this service reads need to stay in step.
-[MessageIdentity("booking-confirmed")]
 public sealed record BookingConfirmed(
     string BookingId,
     string ListingId,
