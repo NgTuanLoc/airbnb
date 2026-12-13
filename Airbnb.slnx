@@ -19,6 +19,7 @@
     <Project Path="backend/src/Airbnb.Api/Airbnb.Api.csproj" />
     <Project Path="backend/src/Airbnb.AppHost/Airbnb.AppHost.csproj" />
     <Project Path="backend/src/Airbnb.Functions/Airbnb.Functions.csproj" />
+    <Project Path="backend/src/Airbnb.Messaging/Airbnb.Messaging.csproj" />
     <Project Path="backend/src/Airbnb.MigrationService/Airbnb.MigrationService.csproj" />
     <Project Path="backend/src/Airbnb.ServiceDefaults/Airbnb.ServiceDefaults.csproj" />
     <Project Path="backend/src/Airbnb.SharedKernel/Airbnb.SharedKernel.csproj" />

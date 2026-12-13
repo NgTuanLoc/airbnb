@@ -22,6 +22,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\Airbnb.Api\Airbnb.Api.csproj" />
+    <ProjectReference Include="..\..\src\Airbnb.Messaging\Airbnb.Messaging.csproj" />
     <!-- Aliased: the Functions app has its own Program, which would clash with the API's. -->
     <ProjectReference Include="..\..\src\Airbnb.Functions\Airbnb.Functions.csproj" Aliases="functions" />
   </ItemGroup>
