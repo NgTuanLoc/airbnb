@@ -1,7 +1,9 @@
 using System.Collections.Concurrent;
+using System.Diagnostics;
 using System.Text;
 using Airbnb.Api.Tests.Infrastructure;
 using Airbnb.Messaging;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using RabbitMQ.Client;
 
@@ -21,6 +23,9 @@ public sealed class Script
 
     public int Calls => _calls;
 
+    // The trace the handler last ran in.
+    public ActivityTraceId? TraceId { get; private set; }
+
     public static Script For(int failures = 0)
     {
         var script = new Script(failures);
@@ -34,6 +39,7 @@ public sealed class Script
         {
             return Task.CompletedTask;
         }
+        script.TraceId = Activity.Current?.TraceId;
         Interlocked.Increment(ref script._calls);
         return Interlocked.Decrement(ref script._failuresLeft) >= 0
             ? Task.FromException(new InvalidOperationException("scripted failure"))
@@ -172,5 +178,37 @@ public sealed class ConsumerTests(InfrastructureFixture infrastructure)
 
         Assert.Throws<InvalidOperationException>(() =>
             messaging.Consume<TestMessage, ScriptedHandler>("test-message", "q", bindTo: null, RetryPolicy.Long));
+    }
+
+    [Fact]
+    public async Task Handler_runs_in_the_publishers_trace()
+    {
+        using var source = new ActivitySource("Airbnb.Api.Tests.Messaging");
+        using var listener = new ActivityListener
+        {
+            ShouldListenTo = s => s.Name is "Airbnb.Messaging" || s == source,
+            Sample = (ref ActivityCreationOptions<ActivityContext> _) => ActivitySamplingResult.AllDataAndRecorded,
+        };
+        ActivitySource.AddActivityListener(listener);
+        await using var host = await MessagingTestHost.CreateAsync(infrastructure, (messaging, name) => messaging
+            .AddOutbox<TestDbContext>()
+            .PublishToExchange<TestMessage>("test-message", name)
+            .Consume<TestMessage, ScriptedHandler>("test-message", name, bindTo: name, Quick));
+        await host.Host.StartAsync(Ct);
+        var script = Script.For();
+
+        ActivityTraceId publisherTrace;
+        using (var request = source.StartActivity("request"))
+        {
+            publisherTrace = request!.TraceId;
+            await host.WithDbAsync(db =>
+            {
+                db.Publish(new TestMessage(script.Value));
+                return db.SaveChangesAsync(Ct);
+            });
+        }
+        await EventuallyAsync(() => script.Calls > 0, TimeSpan.FromSeconds(5));
+
+        Assert.Equal(publisherTrace, script.TraceId);
     }
 }

@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Text;
 using System.Text.Json;
 using Microsoft.Extensions.DependencyInjection;
@@ -69,6 +70,7 @@ internal sealed partial class MessageConsumers(IServiceProvider services, Messag
         {
             try
             {
+                using var activity = MessagingTelemetry.Source.StartActivity($"{name} process", ActivityKind.Consumer, TraceParent(delivery));
                 await using var scope = services.CreateAsyncScope();
                 await handler.Handle(scope.ServiceProvider, message, cancellationToken);
             }
@@ -114,6 +116,11 @@ internal sealed partial class MessageConsumers(IServiceProvider services, Messag
         properties.Headers["x-exception-message"] = exception.Message;
         await channel.BasicPublishAsync("", Topology.ErrorQueue(queue.Queue), mandatory: false, properties, delivery.Body, cancellationToken);
     }
+
+    private static string? TraceParent(BasicDeliverEventArgs delivery) =>
+        delivery.BasicProperties.Headers?.TryGetValue(MessagingTelemetry.TraceParentHeader, out var value) == true && value is byte[] bytes
+            ? Encoding.UTF8.GetString(bytes)
+            : null;
 
     private static int Attempt(BasicDeliverEventArgs delivery) =>
         delivery.BasicProperties.Headers?.TryGetValue(AttemptHeader, out var value) == true && value is not null

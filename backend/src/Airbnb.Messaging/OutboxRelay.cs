@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Text;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -73,13 +74,15 @@ public sealed partial class OutboxRelay<TDbContext>(
 #pragma warning restore EF1002
         foreach (var row in rows)
         {
+            using var activity = MessagingTelemetry.Source.StartActivity($"{row.Name} publish", ActivityKind.Producer, row.TraceParent);
+            var traceParent = activity?.Id ?? row.TraceParent;
             var properties = new BasicProperties
             {
                 Type = row.Name,
                 MessageId = row.Id.ToString(),
                 ContentType = "application/json",
                 DeliveryMode = DeliveryModes.Persistent,
-                Headers = row.TraceParent is null ? null : new Dictionary<string, object?> { ["traceparent"] = row.TraceParent },
+                Headers = traceParent is null ? null : new Dictionary<string, object?> { [MessagingTelemetry.TraceParentHeader] = traceParent },
             };
             // Awaited with confirmation tracking on: returns once the broker has the message, throws if it refused it.
             await channel.BasicPublishAsync(row.Exchange, row.RoutingKey, mandatory: false, properties, Encoding.UTF8.GetBytes(row.Body), cancellationToken);
