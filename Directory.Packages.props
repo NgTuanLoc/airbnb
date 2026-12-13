@@ -62,6 +62,8 @@
   <ItemGroup Label="Identity">
     <PackageVersion Include="Microsoft.IdentityModel.JsonWebTokens" Version="8.25.0" />
     <PackageVersion Include="Microsoft.IdentityModel.Protocols.OpenIdConnect" Version="8.25.0" />
+    <!-- IdentityModel 8.25.0 brings 10.0.2: at least 11.0.1, the fix for CVE-2026-128145 (GHSA-jhxf-6qff-p2jg, .NET DoS). -->
+    <PackageVersion Include="Microsoft.Bcl.Cryptography" Version="11.0.1" />
   </ItemGroup>
 
   <ItemGroup Label="Messaging">
