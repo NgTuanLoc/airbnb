@@ -1,3 +1,4 @@
+using Airbnb.Messaging;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Design;
 
@@ -64,6 +65,7 @@ public sealed class PaymentsDbContext(DbContextOptions<PaymentsDbContext> option
             webhookEvent.Property(e => e.EventId).HasMaxLength(64);
             webhookEvent.Property(e => e.Type).HasMaxLength(64);
         });
+        modelBuilder.AddOutbox();
     }
 
     // Records a webhook's event id. False when it was recorded before: the insert waits on a concurrent delivery's row

@@ -1,3 +1,4 @@
+using Airbnb.Messaging;
 using Airbnb.Payments.Contracts;
 using Airbnb.Payments.Data;
 using Airbnb.Payments.Provider;
@@ -5,22 +6,28 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Airbnb.Payments.Handlers;
 
-// Give back whatever the provider took for a booking: queued (durably) by a void.
+// Give back whatever the provider took for a booking: queued (on payments.refunds, through the outbox) by a void.
 public sealed record RefundPayment(string BookingId);
 
 // Compensation, at the provider: a guest cancelled a confirmed booking (booking-cancelled), or the monolith voided the
 // payment (RefundPayment). The provider refunds a succeeded charge and has nothing to give back otherwise. While the
-// charge is still processing there, or the provider can't be reached, the call throws and Wolverine retries (1 s, 3 s,
-// 10 s, then 1, 5 and 30 minutes). Repeats change nothing.
-public static class RefundHandler
+// charge is still processing there, or the provider can't be reached, the call throws and the message is retried
+// (1 s, 3 s, 10 s, then 1, 5 and 30 minutes). Repeats change nothing.
+internal sealed class BookingCancelledRefund(ProviderClient provider, PaymentsDbContext db, TimeProvider time) : IMessageHandler<BookingCancelled>
 {
-    public static Task Handle(BookingCancelled booking, ProviderClient provider, PaymentsDbContext db, TimeProvider time, CancellationToken cancellationToken) =>
-        RefundAsync(booking.BookingId, provider, db, time, cancellationToken);
+    public Task HandleAsync(BookingCancelled message, CancellationToken cancellationToken) =>
+        Refunds.RefundAsync(message.BookingId, provider, db, time, cancellationToken);
+}
 
-    public static Task Handle(RefundPayment refund, ProviderClient provider, PaymentsDbContext db, TimeProvider time, CancellationToken cancellationToken) =>
-        RefundAsync(refund.BookingId, provider, db, time, cancellationToken);
+internal sealed class RefundPaymentHandler(ProviderClient provider, PaymentsDbContext db, TimeProvider time) : IMessageHandler<RefundPayment>
+{
+    public Task HandleAsync(RefundPayment message, CancellationToken cancellationToken) =>
+        Refunds.RefundAsync(message.BookingId, provider, db, time, cancellationToken);
+}
 
-    private static async Task RefundAsync(string bookingId, ProviderClient provider, PaymentsDbContext db, TimeProvider time, CancellationToken cancellationToken)
+internal static class Refunds
+{
+    public static async Task RefundAsync(string bookingId, ProviderClient provider, PaymentsDbContext db, TimeProvider time, CancellationToken cancellationToken)
     {
         await provider.RefundAsync(bookingId, cancellationToken);
         // A voided payment stays voided: that's what the booking side asked for.

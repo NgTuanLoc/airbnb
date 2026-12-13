@@ -32,6 +32,16 @@ public static class Outbox
     public static void AddOutbox(this ModelBuilder modelBuilder) =>
         modelBuilder.Entity<OutboxMessage>().ToTable(Table);
 
+    // Saves, and commits the open transaction if there is one: what a caller that began one to publish atomically needs.
+    public static async Task SaveChangesAndCommitAsync(this DbContext db, CancellationToken cancellationToken)
+    {
+        await db.SaveChangesAsync(cancellationToken);
+        if (db.Database.CurrentTransaction is not null)
+        {
+            await db.Database.CommitTransactionAsync(cancellationToken);
+        }
+    }
+
     // Adds the message to the context: it commits, or rolls back, with the next SaveChanges.
     public static void Publish<T>(this DbContext db, T message) where T : notnull
     {

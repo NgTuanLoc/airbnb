@@ -51,7 +51,7 @@ public sealed class PaymentsFixture : IAsyncLifetime
             .UseSetting("Payments:ProviderAttemptTimeout", "00:00:01")
             .ConfigureTestServices(services =>
                 services.AddHttpClient("payment-provider").ConfigurePrimaryHttpMessageHandler(() => Provider)));
-        // Starts the host: migrations, Wolverine's tables, the queue and its binding to the bookings exchange.
+        // Starts the host: migrations, then the exchanges, the queues and their bindings.
         Service.CreateClient().Dispose();
     }
 
@@ -62,7 +62,7 @@ public sealed class PaymentsFixture : IAsyncLifetime
         return client;
     }
 
-    // Publishes the way the monolith's Wolverine does: to the bookings exchange, the identity as the AMQP type, camelCase JSON.
+    // Publishes the way the monolith does: to the bookings exchange, the identity as the AMQP type, camelCase JSON.
     public async Task PublishAsync(string type, object message, CancellationToken ct)
     {
         await using var connection = await new ConnectionFactory { Uri = new Uri(MessagingConnectionString) }.CreateConnectionAsync(ct);

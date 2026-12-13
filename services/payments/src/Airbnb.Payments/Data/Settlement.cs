@@ -1,7 +1,7 @@
 using Airbnb.Payments.Contracts;
 using Airbnb.Payments.Handlers;
 using Microsoft.EntityFrameworkCore;
-using Wolverine.EntityFrameworkCore;
+using Airbnb.Messaging;
 
 namespace Airbnb.Payments.Data;
 
@@ -12,14 +12,14 @@ public static class Settlement
 {
     // Status is succeeded or declined. Joins the caller's transaction if one is open, and commits it either way.
     // True when this call moved the payment.
-    public static async Task<bool> TrySettleAsync(this IDbContextOutbox<PaymentsDbContext> outbox, string bookingId, string status,
+    public static async Task<bool> TrySettleAsync(this PaymentsDbContext db, string bookingId, string status,
         string? declineReason, DateTimeOffset now, CancellationToken cancellationToken)
     {
-        if (outbox.DbContext.Database.CurrentTransaction is null)
+        if (db.Database.CurrentTransaction is null)
         {
-            await outbox.DbContext.Database.BeginTransactionAsync(cancellationToken);
+            await db.Database.BeginTransactionAsync(cancellationToken);
         }
-        var moved = await outbox.DbContext.Payments
+        var moved = await db.Payments
             .Where(p => p.BookingId == bookingId && p.Status == PaymentStatus.Processing)
             .ExecuteUpdateAsync(set => set
                 .SetProperty(p => p.Status, status)
@@ -27,19 +27,19 @@ public static class Settlement
                 .SetProperty(p => p.UpdatedAt, now), cancellationToken) == 1;
         if (moved && status == PaymentStatus.Succeeded)
         {
-            await outbox.PublishAsync(new PaymentSucceeded(bookingId));
+            db.Publish(new PaymentSucceeded(bookingId));
         }
         else if (moved)
         {
-            await outbox.PublishAsync(new PaymentDeclined(bookingId, declineReason));
+            db.Publish(new PaymentDeclined(bookingId, declineReason));
         }
-        else if (status == PaymentStatus.Succeeded && await IsGivenUpAsync(outbox.DbContext, bookingId, cancellationToken))
+        else if (status == PaymentStatus.Succeeded && await IsGivenUpAsync(db, bookingId, cancellationToken))
         {
             // The money was taken after this side gave up on the charge: give it back. The void's own refund may have
             // come too early to find it (the charge was still on its way to the provider).
-            await outbox.PublishAsync(new RefundPayment(bookingId));
+            db.Publish(new RefundPayment(bookingId));
         }
-        await outbox.SaveChangesAndFlushMessagesAsync(cancellationToken);
+        await db.SaveChangesAndCommitAsync(cancellationToken);
         return moved;
     }
 

@@ -2,7 +2,7 @@ using System.Text.Json;
 using Airbnb.Payments.Api;
 using Airbnb.Payments.Data;
 using Microsoft.EntityFrameworkCore;
-using Wolverine.EntityFrameworkCore;
+using Airbnb.Messaging;
 
 namespace Airbnb.Payments.Webhooks;
 
@@ -23,7 +23,7 @@ public static class WebhookEndpoint
 
     public static void MapProviderWebhooks(this IEndpointRouteBuilder app) => app.MapPost("/webhooks/provider", ReceiveAsync);
 
-    private static async Task<IResult> ReceiveAsync(HttpRequest request, IDbContextOutbox<PaymentsDbContext> outbox, IConfiguration configuration,
+    private static async Task<IResult> ReceiveAsync(HttpRequest request, PaymentsDbContext db, IConfiguration configuration,
         TimeProvider time, ILoggerFactory loggers, CancellationToken ct)
     {
         // The raw bytes, before anything parses them: the signature covers exactly what was sent.
@@ -40,7 +40,7 @@ public static class WebhookEndpoint
             return Results.BadRequest(new ErrorDto("invalid_event", "The webhook isn't an event"));
         }
 
-        await ApplyAsync(outbox, id, type, providerEvent.Data?.Object, time.GetUtcNow(), loggers.CreateLogger(typeof(WebhookEndpoint)), ct);
+        await ApplyAsync(db, id, type, providerEvent.Data?.Object, time.GetUtcNow(), loggers.CreateLogger(typeof(WebhookEndpoint)), ct);
         return Results.Ok();
     }
 
@@ -77,20 +77,19 @@ public static class WebhookEndpoint
     }
 
     // One transaction: the event's receipt, the payment's change and (for a settlement) its announcement.
-    private static async Task ApplyAsync(IDbContextOutbox<PaymentsDbContext> outbox, string eventId, string type, ProviderEventCharge? charge,
+    private static async Task ApplyAsync(PaymentsDbContext db, string eventId, string type, ProviderEventCharge? charge,
         DateTimeOffset now, ILogger logger, CancellationToken ct)
     {
-        var db = outbox.DbContext;
         await db.Database.BeginTransactionAsync(ct);
         if (await db.TryRecordEventAsync(eventId, type, now, ct) && charge?.Reference is { } bookingId)
         {
             switch (type)
             {
                 case "charge.succeeded":
-                    await outbox.TrySettleAsync(bookingId, PaymentStatus.Succeeded, null, now, ct);
+                    await db.TrySettleAsync(bookingId, PaymentStatus.Succeeded, null, now, ct);
                     return;
                 case "charge.failed":
-                    await outbox.TrySettleAsync(bookingId, PaymentStatus.Declined, charge.DeclineReason, now, ct);
+                    await db.TrySettleAsync(bookingId, PaymentStatus.Declined, charge.DeclineReason, now, ct);
                     return;
                 case "charge.refunded":
                     await MoveAsync(db, bookingId, PaymentStatus.Succeeded, PaymentStatus.Refunded, now, ct);
@@ -104,7 +103,7 @@ public static class WebhookEndpoint
             }
         }
         // Commits the receipt (and any change); a repeated event wrote nothing.
-        await outbox.SaveChangesAndFlushMessagesAsync(ct);
+        await db.SaveChangesAndCommitAsync(ct);
     }
 
     private static async Task<bool> MoveAsync(PaymentsDbContext db, string bookingId, string from, string to, DateTimeOffset now, CancellationToken ct) =>

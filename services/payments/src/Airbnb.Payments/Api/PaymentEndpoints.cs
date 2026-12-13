@@ -5,7 +5,7 @@ using Airbnb.Payments.Data;
 using Airbnb.Payments.Handlers;
 using Airbnb.Payments.Provider;
 using Microsoft.EntityFrameworkCore;
-using Wolverine.EntityFrameworkCore;
+using Airbnb.Messaging;
 
 namespace Airbnb.Payments.Api;
 
@@ -35,15 +35,14 @@ public static class PaymentEndpoints
 
     // A payment still processing is refreshed from the provider first. That recovers a webhook that never arrived (the
     // provider gave up, or this service was down): the monolith's reconciler reads every pending booking's payment.
-    private static async Task<IResult> ReadAsync(string bookingId, IDbContextOutbox<PaymentsDbContext> outbox, ProviderClient provider,
+    private static async Task<IResult> ReadAsync(string bookingId, PaymentsDbContext db, ProviderClient provider,
         TimeProvider time, ILoggerFactory loggers, CancellationToken ct)
     {
-        var db = outbox.DbContext;
         if (await db.Payments.AsNoTracking().SingleOrDefaultAsync(p => p.BookingId == bookingId, ct) is not { } payment)
         {
             return Results.NotFound();
         }
-        if (payment.Status == PaymentStatus.Processing && await TryRefreshAsync(outbox, provider, bookingId, time, loggers, ct))
+        if (payment.Status == PaymentStatus.Processing && await TryRefreshAsync(db, provider, bookingId, time, loggers, ct))
         {
             payment = await db.Payments.AsNoTracking().SingleAsync(p => p.BookingId == bookingId, ct);
         }
@@ -52,7 +51,7 @@ public static class PaymentEndpoints
 
     // Settles the payment as the provider now has it. False when nothing changed: still processing there, the
     // provider has no answer within RefreshTimeout, or another path settled it first.
-    private static async Task<bool> TryRefreshAsync(IDbContextOutbox<PaymentsDbContext> outbox, ProviderClient provider, string bookingId,
+    private static async Task<bool> TryRefreshAsync(PaymentsDbContext db, ProviderClient provider, string bookingId,
         TimeProvider time, ILoggerFactory loggers, CancellationToken ct)
     {
         ProviderCharge? charge;
@@ -71,15 +70,14 @@ public static class PaymentEndpoints
             }
         }
         return charge is { Status: PaymentStatus.Succeeded or PaymentStatus.Declined }
-            && await outbox.TrySettleAsync(bookingId, charge.Status, charge.DeclineReason, time.GetUtcNow(), ct);
+            && await db.TrySettleAsync(bookingId, charge.Status, charge.DeclineReason, time.GetUtcNow(), ct);
     }
 
     // The booking id is the idempotency key, here and at the provider: a repeated request gets the stored outcome, never
     // a second charge.
     private static async Task<IResult> ChargeAsync(
-        ChargeRequest request, IDbContextOutbox<PaymentsDbContext> outbox, ProviderClient provider, TimeProvider time, CancellationToken ct)
+        ChargeRequest request, PaymentsDbContext db, ProviderClient provider, TimeProvider time, CancellationToken ct)
     {
-        var db = outbox.DbContext;
         if (string.IsNullOrWhiteSpace(request.BookingId) || request.BookingId.Length > 40 || request.Amount is <= 0 or > MaxAmount)
         {
             return Results.BadRequest(new ErrorDto("invalid_request", "A booking id and an amount are required"));
@@ -117,7 +115,7 @@ public static class PaymentEndpoints
         {
             case { Kind: ChargeAnswerKind.Charged, Charge: { Status: PaymentStatus.Succeeded or PaymentStatus.Declined } charge }:
                 // Only from processing: if the webhook got here first, or the monolith voided it meanwhile, that stands.
-                await outbox.TrySettleAsync(request.BookingId, charge.Status, charge.DeclineReason, time.GetUtcNow(), ct);
+                await db.TrySettleAsync(request.BookingId, charge.Status, charge.DeclineReason, time.GetUtcNow(), ct);
                 break;
             case { Kind: ChargeAnswerKind.Refused }:
                 // Nothing was charged: release the claim so a retry can try again.
@@ -139,17 +137,16 @@ public static class PaymentEndpoints
     // Compensation: the monolith gave up on the booking. Repeats are fine; a void before any charge blocks later ones.
     // Whatever the provider took goes back: the refund is queued in the same transaction (durably), and its handler
     // keeps asking while the charge is still processing there.
-    private static async Task<IResult> VoidAsync(string bookingId, IDbContextOutbox<PaymentsDbContext> outbox, TimeProvider time, CancellationToken ct)
+    private static async Task<IResult> VoidAsync(string bookingId, PaymentsDbContext db, TimeProvider time, CancellationToken ct)
     {
         if (string.IsNullOrWhiteSpace(bookingId) || bookingId.Length > 40)
         {
             return Results.NotFound();
         }
-        var db = outbox.DbContext;
         await db.Database.BeginTransactionAsync(ct);
         await db.VoidAsync(bookingId, time.GetUtcNow(), ct);
-        await outbox.PublishAsync(new RefundPayment(bookingId));
-        await outbox.SaveChangesAndFlushMessagesAsync(ct);
+        db.Publish(new RefundPayment(bookingId));
+        await db.SaveChangesAndCommitAsync(ct);
         return Results.Ok(PaymentDto.From(await db.Payments.AsNoTracking().SingleAsync(p => p.BookingId == bookingId, ct)));
     }
 

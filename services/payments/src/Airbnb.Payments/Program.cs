@@ -1,16 +1,12 @@
-using System.Text.Json;
+using Airbnb.Messaging;
 using Airbnb.Payments.Api;
 using Airbnb.Payments.Contracts;
 using Airbnb.Payments.Data;
+using Airbnb.Payments.Handlers;
 using Airbnb.Payments.Provider;
 using Airbnb.Payments.Webhooks;
 using Microsoft.EntityFrameworkCore;
 using Scalar.AspNetCore;
-using Wolverine;
-using Wolverine.EntityFrameworkCore;
-using Wolverine.ErrorHandling;
-using Wolverine.Postgresql;
-using Wolverine.RabbitMQ;
 
 // The payment service (docs/superpowers/specs/2026-10-28-payment-service-design.md, and
 // 2026-11-05-payment-webhooks-design.md): the monolith charges, reads and voids payments over HTTP; cancellations
@@ -36,30 +32,17 @@ builder.Services.AddSingleton<ProviderClient>();
 // Its own database. No retrying execution strategy: the charge's claim/update steps must each run once.
 builder.AddNpgsqlDbContext<PaymentsDbContext>("paymentsdb", settings => settings.DisableRetry = true);
 
-builder.UseWolverine(options =>
-{
-    const string PaymentsExchange = "payments";
-
-    options.UseSystemTextJsonForSerialization(json => json.PropertyNamingPolicy = JsonNamingPolicy.CamelCase);
-    options.PersistMessagesWithPostgresql(builder.Configuration.GetConnectionString("paymentsdb")!, "wolverine");
-    // A payment's status change and its event commit together (IDbContextOutbox).
-    options.UseEntityFrameworkCoreTransactions();
-
-    // Its own queue on the monolith's "bookings" fanout exchange, for the refunds.
-    options.UseRabbitMqUsingNamedConnection("messaging").AutoProvision();
-    options.ListenToRabbitQueue("payments.bookings", queue => queue.BindExchange("bookings")).UseDurableInbox();
-    // Outcomes go to the "payments" fanout exchange for whoever listens (the monolith's Bookings).
-    options.PublishMessage<PaymentSucceeded>().ToRabbitExchange(PaymentsExchange, exchange => exchange.ExchangeType = ExchangeType.Fanout).UseDurableOutbox();
-    options.PublishMessage<PaymentDeclined>().ToRabbitExchange(PaymentsExchange, exchange => exchange.ExchangeType = ExchangeType.Fanout).UseDurableOutbox();
-    options.CodeGeneration.AlwaysUseServiceLocationFor<PaymentsDbContext>();
-    // A void's RefundPayment commits with the void, and survives a restart until the provider has refunded.
-    options.Policies.UseDurableLocalQueues();
-
-    options.Policies.OnAnyException()
-        .RetryWithCooldown(TimeSpan.FromSeconds(1), TimeSpan.FromSeconds(3), TimeSpan.FromSeconds(10))
-        .Then.ScheduleRetry(TimeSpan.FromMinutes(1), TimeSpan.FromMinutes(5), TimeSpan.FromMinutes(30))
-        .Then.MoveToErrorQueue();
-});
+// Messaging (backend/src/Airbnb.Messaging, the "messaging" AMQP connection). A payment's status change and its event
+// commit together (the outbox). Outcomes go to the "payments" fanout exchange for whoever listens (the monolith's
+// Bookings); cancellations arrive on this service's own queue on the monolith's "bookings" exchange. A void's
+// RefundPayment commits with the void and waits on the payments.refunds queue until the provider has refunded.
+builder.AddMessaging()
+    .AddOutbox<PaymentsDbContext>()
+    .PublishToExchange<PaymentSucceeded>("payment-succeeded", "payments")
+    .PublishToExchange<PaymentDeclined>("payment-declined", "payments")
+    .PublishToQueue<RefundPayment>("refund-payment", "payments.refunds")
+    .Consume<BookingCancelled, BookingCancelledRefund>("booking-cancelled", "payments.bookings", bindTo: "bookings", RetryPolicy.Long)
+    .Consume<RefundPayment, RefundPaymentHandler>("refund-payment", "payments.refunds", bindTo: null, RetryPolicy.Long);
 
 var app = builder.Build();
 

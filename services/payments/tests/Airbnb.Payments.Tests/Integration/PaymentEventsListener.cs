@@ -43,7 +43,7 @@ public sealed class PaymentEventsListener : IAsyncDisposable
             var body = JsonDocument.Parse(result.Body).RootElement;
             if (body.TryGetProperty("bookingId", out var id) && id.GetString() == bookingId)
             {
-                // Wolverine sends the message identity as AMQP's standard type property.
+                // The message name travels as AMQP's standard type property.
                 found.Add((result.BasicProperties.Type!, body));
             }
         }

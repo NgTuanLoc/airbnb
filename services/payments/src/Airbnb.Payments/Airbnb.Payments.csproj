@@ -9,15 +9,12 @@
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
     <PackageReference Include="Scalar.AspNetCore" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" PrivateAssets="all" />
-    <PackageReference Include="WolverineFx.EntityFrameworkCore" />
-    <PackageReference Include="WolverineFx.Postgresql" />
-    <PackageReference Include="WolverineFx.RabbitMQ" />
-    <PackageReference Include="WolverineFx.RuntimeCompilation" />
   </ItemGroup>
 
   <ItemGroup>
     <!-- Platform plumbing only (telemetry, health, resilience); nothing of the monolith's domain. -->
     <ProjectReference Include="..\..\..\..\backend\src\Airbnb.ServiceDefaults\Airbnb.ServiceDefaults.csproj" />
+    <ProjectReference Include="..\..\..\..\backend\src\Airbnb.Messaging\Airbnb.Messaging.csproj" />
   </ItemGroup>
 
 </Project>
