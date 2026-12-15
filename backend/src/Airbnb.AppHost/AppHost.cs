@@ -167,7 +167,7 @@ var migrations = builder.AddDotnetProject("migrations", "../Airbnb.MigrationServ
 // waits for the migrations.
 if (!isCluster)
 {
-    builder.AddDataAPIBuilder("dab", 5050, "./dab-config.json")
+    builder.AddDataAPIBuilder("dab", 5050, Path.Combine(builder.AppHostDirectory, "dab-config.json"))
         .WithImageTag("2.1.7")
         .WithReference(db)
         .WaitForCompletion(migrations);
