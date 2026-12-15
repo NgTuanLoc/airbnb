@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "airbnb-db": {
+      "type": "http",
+      "url": "http://localhost:5050/mcp"
+    }
+  }
+}

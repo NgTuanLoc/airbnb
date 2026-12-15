@@ -18,6 +18,16 @@ var postgres = builder.AddPostgres("postgres")
     .WithPgWeb();
 var db = postgres.AddDatabase("airbnb");
 
+// Claude's read-only view of the database: Data API builder's MCP endpoint at http://localhost:5050/mcp (.mcp.json).
+// dab-config.json lists the tables it shows; identity, outboxes and offsets stay out.
+if (!isCluster)
+{
+    builder.AddDataAPIBuilder("dab", 5050, "./dab-config.json")
+        .WithImageTag("2.1.7")
+        .WithReference(db)
+        .WaitFor(db);
+}
+
 var redis = builder.AddRedis("redis")
     .WithLifetime(ContainerLifetime.Persistent);
 
