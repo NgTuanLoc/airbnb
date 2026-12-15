@@ -80,6 +80,7 @@ reportgenerator -reports:"TestResults/*.cobertura.xml" -targetdir:TestResults/re
 - **Frontend:** `AddNextJsApp`: `next dev` under `aspire run`, a standalone image (`output: "standalone"`, `frontend/.dockerignore`, Node 24) in the cluster; port 3000, `DATA_SOURCE` from `Frontend:DataSource`, default `api`.
 - **APIs:** the API runs on its `http` launch profile only. Every HTTP API (`api`, `payments`, `payment-provider`, `chat`, `notifications`, `assistant`) serves `/openapi/v1.json` and Scalar at `/scalar` in Development, and its dashboard link opens `/scalar` (`AsHttpApi`). Browser URLs under `aspire run` are each endpoint's `PrimaryBrowserOrigin`.
 - **Rate limits:** in run mode the AppHost sets `RateLimiting__ReadsPerMinute`, `RateLimiting__WritesPerMinute` and `RateLimiting__ViewsPerMinute` to 100000 on the API, because all k6 traffic shares one IP (and all the smoke test's, loopback).
+- **Database MCP for Claude:** the `dab` resource (Data API builder 2.1.7, `src/Airbnb.AppHost/dab-config.json`, run mode only) serves a read-only MCP endpoint over the `airbnb` database at `http://localhost:5050/mcp`, which the root `.mcp.json` names `airbnb-db`. PostgreSQL has no auto-discovery of tables in DAB yet, so a new table is listed in `dab-config.json` by hand.
 - **Smoke test:** `tests/Airbnb.AppHost.Tests` starts the whole AppHost, so it needs Docker and port 3000 free; CI runs it in its own `apphost` job.
 
 ## Local Kubernetes
