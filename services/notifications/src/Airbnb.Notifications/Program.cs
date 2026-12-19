@@ -40,6 +40,7 @@ await using (var scope = app.Services.CreateAsyncScope())
     await scope.ServiceProvider.GetRequiredService<NotificationsDbContext>().Database.MigrateAsync();
 }
 
+app.UseDefaultExceptionHandler();
 app.MapDefaultEndpoints();
 
 // The API reference: /scalar (the dashboard links there), over /openapi/v1.json.

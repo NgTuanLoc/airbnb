@@ -31,6 +31,19 @@ public sealed class ChargeTests
         Assert.Equal((status, reason), (charge.GetProperty("status").GetString(), charge.GetProperty("declineReason").GetString()));
     }
 
+    // An error no endpoint handles has one shape, from ServiceDefaults' exception handler.
+    [Fact]
+    public async Task An_unreadable_body_gets_a_problem_response()
+    {
+        await using var app = new ProviderApp();
+        using var client = app.Client();
+
+        using var response = await client.PostAsync("/charges", new StringContent("{not json", Encoding.UTF8, "application/json"), Ct);
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
+    }
+
     [Fact]
     public async Task The_same_reference_returns_the_same_charge()
     {

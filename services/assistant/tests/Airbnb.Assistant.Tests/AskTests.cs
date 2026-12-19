@@ -1,4 +1,5 @@
 using System.Net;
+using System.Text;
 using System.Text.Json;
 using Microsoft.Extensions.AI;
 using static Airbnb.Assistant.Tests.Asking;
@@ -19,6 +20,19 @@ public sealed class AskTests
 
     private static string TextOf(List<JsonElement> events) =>
         string.Concat(events.Where(e => TypeOf(e) == "text").Select(e => e.GetProperty("text").GetString()));
+
+    // An error no endpoint handles has one shape, from ServiceDefaults' exception handler.
+    [Fact]
+    public async Task An_unreadable_body_gets_a_problem_response()
+    {
+        await using var factory = new AssistantFactory(new ScriptedChatClient());
+        using var client = factory.CreateClient();
+
+        using var response = await client.PostAsync("/ask", new StringContent("{not json", Encoding.UTF8, "application/json"), Ct);
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
+    }
 
     [Fact]
     public async Task Streams_the_answer_as_text_events_then_done()

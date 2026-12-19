@@ -35,6 +35,7 @@ var app = builder.Build();
 
 await app.Services.GetRequiredService<ChatStore>().EnsureIndexesAsync(CancellationToken.None);
 
+app.UseDefaultExceptionHandler();
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapDefaultEndpoints();

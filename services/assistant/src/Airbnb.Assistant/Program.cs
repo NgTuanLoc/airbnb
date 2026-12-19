@@ -49,6 +49,7 @@ var app = builder.Build();
 
 // The browser's IP from X-Forwarded-For, trusted only from loopback proxies (the default): the Next server.
 app.UseForwardedHeaders(new ForwardedHeadersOptions { ForwardedHeaders = ForwardedHeaders.XForwardedFor });
+app.UseDefaultExceptionHandler();
 app.UseRateLimiter();
 app.MapDefaultEndpoints();
 

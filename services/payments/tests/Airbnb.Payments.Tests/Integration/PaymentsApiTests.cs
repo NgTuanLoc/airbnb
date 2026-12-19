@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Http.Json;
+using System.Text;
 using Microsoft.AspNetCore.Hosting;
 using Npgsql;
 
@@ -33,6 +34,16 @@ public sealed class PaymentsApiTests(PaymentsFixture fixture)
     }
 
     private Task<PaymentEventsListener> ListenAsync() => PaymentEventsListener.StartAsync(fixture.MessagingConnectionString);
+
+    // An error no endpoint handles has one shape, from ServiceDefaults' exception handler.
+    [Fact]
+    public async Task An_unreadable_body_gets_a_problem_response()
+    {
+        using var response = await fixture.Client().PostAsync("/payments", new StringContent("{not json", Encoding.UTF8, "application/json"), Ct);
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
+    }
 
     [Fact]
     public async Task A_good_card_is_charged_and_announced()

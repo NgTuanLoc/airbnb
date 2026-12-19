@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Net;
 using System.Net.Http.Json;
 using System.Net.ServerSentEvents;
+using System.Text;
 using System.Text.Json;
 using Airbnb.Notifications.Broadcasts;
 using Microsoft.AspNetCore.Hosting;
@@ -15,6 +16,18 @@ public sealed class BroadcastTests(ServiceFixture fixture)
     private static readonly TimeSpan ReadTimeout = TimeSpan.FromSeconds(30);
 
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
+
+    // An error no endpoint handles has one shape, from ServiceDefaults' exception handler.
+    [Fact]
+    public async Task An_unreadable_body_gets_a_problem_response()
+    {
+        using var client = fixture.Service.CreateClient();
+
+        using var response = await client.PostAsync("/broadcasts", new StringContent("{not json", Encoding.UTF8, "application/json"), Ct);
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
+    }
 
     [Fact]
     public async Task A_broadcast_reaches_every_open_page()

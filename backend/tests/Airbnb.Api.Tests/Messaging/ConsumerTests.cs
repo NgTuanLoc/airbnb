@@ -5,6 +5,7 @@ using Airbnb.Api.Tests.Infrastructure;
 using Airbnb.Messaging;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
 using RabbitMQ.Client;
 
 namespace Airbnb.Api.Tests.Messaging;
@@ -96,6 +97,38 @@ public sealed class ConsumerTests(InfrastructureFixture infrastructure)
     // Ready messages; with the host stopped, an unacked one would be back among them.
     private static async Task<uint> CountAsync(IChannel channel, string queue) =>
         (await channel.QueueDeclarePassiveAsync(queue, Ct)).MessageCount;
+
+    [Fact]
+    public async Task A_consumer_the_broker_cancels_is_an_error_in_the_log()
+    {
+        using var logs = new LogCapture();
+        await using var host = await MessagingTestHost.CreateAsync(infrastructure,
+            (messaging, name) => messaging.Consume<TestMessage, ScriptedHandler>("test-message", name, bindTo: name, Quick), logs: logs);
+        await host.Host.StartAsync(Ct);
+        using var channel = await host.ChannelAsync();
+        var script = Script.For();
+        await PublishAsync(channel, host.Name, script.Value);
+        await EventuallyAsync(() => script.Calls > 0, TimeSpan.FromSeconds(5));
+
+        await channel.QueueDeleteAsync(host.Name, cancellationToken: Ct);
+        bool IsLogged() => logs.Entries.Any(e => e.Level == LogLevel.Error && e.Message.Contains(host.Name, StringComparison.Ordinal));
+        await EventuallyAsync(IsLogged, TimeSpan.FromSeconds(5));
+
+        Assert.True(IsLogged());
+    }
+
+    [Fact]
+    public async Task Stopping_logs_no_cancelled_consumer()
+    {
+        using var logs = new LogCapture();
+        await using var host = await MessagingTestHost.CreateAsync(infrastructure,
+            (messaging, name) => messaging.Consume<TestMessage, ScriptedHandler>("test-message", name, bindTo: name, Quick), logs: logs);
+        await host.Host.StartAsync(Ct);
+
+        await host.Host.StopAsync(Ct);
+
+        Assert.DoesNotContain(logs.Entries, e => e.Level == LogLevel.Error);
+    }
 
     [Fact]
     public async Task Handler_gets_the_message_and_it_is_acked()

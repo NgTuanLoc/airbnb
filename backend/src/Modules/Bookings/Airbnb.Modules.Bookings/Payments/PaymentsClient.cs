@@ -69,7 +69,8 @@ internal sealed class PaymentsClient(IHttpClientFactory httpClients, IConfigurat
                         return new ChargeResult(ChargeStatus.Unknown);
                 }
             }
-            catch (Exception exception) when (exception is HttpRequestException or OperationCanceledException && !cancellationToken.IsCancellationRequested)
+            // Any exception: the resilience handler gives up with its own types (a timeout, an open circuit).
+            catch (Exception exception) when (!cancellationToken.IsCancellationRequested)
             {
                 logger.LogWarning(exception, "Charging booking {BookingId}: attempt {Attempt} got no answer", bookingId, attempt);
             }
@@ -99,7 +100,7 @@ internal sealed class PaymentsClient(IHttpClientFactory httpClients, IConfigurat
             using var response = await httpClients.CreateClient(Name).SendAsync(request, cancellationToken);
             return response.IsSuccessStatusCode || response.StatusCode == HttpStatusCode.NotFound;
         }
-        catch (Exception exception) when (exception is HttpRequestException or OperationCanceledException && !cancellationToken.IsCancellationRequested)
+        catch (Exception exception) when (!cancellationToken.IsCancellationRequested)
         {
             logger.LogWarning(exception, "Voiding booking {BookingId}'s payment got no answer", bookingId);
             return false;

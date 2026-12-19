@@ -52,6 +52,15 @@ internal sealed partial class MessageConsumers(IServiceProvider services, Messag
                         Interlocked.Decrement(ref _inFlight);
                     }
                 };
+                consumer.UnregisteredAsync += (_, _) =>
+                {
+                    // Also raised when the channel closes: then the client reconnects and consumes again by itself.
+                    if (consumer.ShutdownReason is null && !stoppingToken.IsCancellationRequested)
+                    {
+                        LogCancelled(queue.Queue);
+                    }
+                    return Task.CompletedTask;
+                };
                 await channel.BasicConsumeAsync(queue.Queue, autoAck: false, consumer, stoppingToken);
             }
             await Task.Delay(Timeout.Infinite, stoppingToken);
@@ -155,6 +164,10 @@ internal sealed partial class MessageConsumers(IServiceProvider services, Messag
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "Message {MessageId} ({Name}) failed on {Queue}; retry {Attempt} scheduled")]
     private partial void LogRetrying(Exception exception, string? messageId, string? name, string queue, int attempt);
+
+    // ponytail: only logged; consume again here if queues ever get deleted under a running service.
+    [LoggerMessage(Level = LogLevel.Error, Message = "The broker cancelled the consumer of {Queue} (was the queue deleted?): nothing reads it until this service restarts")]
+    private partial void LogCancelled(string queue);
 
     [LoggerMessage(Level = LogLevel.Error, Message = "Message {MessageId} ({Name}) moved from {Queue} to its error queue")]
     private partial void LogParked(Exception exception, string? messageId, string? name, string queue);

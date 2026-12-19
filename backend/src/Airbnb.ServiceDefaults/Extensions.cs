@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Microsoft.Extensions.Http.Resilience;
@@ -19,6 +20,10 @@ public static class Extensions
     private const string HealthEndpointPath = "/health";
     private const string AlivenessEndpointPath = "/alive";
 
+    // One Information line or more per request, SQL statement and HTTP call: the traces show those already.
+    private static readonly string[] ChattyCategories =
+        ["Microsoft.AspNetCore", "Microsoft.EntityFrameworkCore.Database.Command", "System.Net.Http.HttpClient"];
+
     public static TBuilder AddServiceDefaults<TBuilder>(this TBuilder builder) where TBuilder : IHostApplicationBuilder
     {
         builder.ConfigureOpenTelemetry();
@@ -26,6 +31,9 @@ public static class Extensions
         builder.AddDefaultHealthChecks();
 
         builder.Services.AddServiceDiscovery();
+
+        // The body of UseDefaultExceptionHandler's answers.
+        builder.Services.AddProblemDetails();
 
         // Every response names its trace: X-Trace-Id.
         builder.Services.AddTransient<IStartupFilter, TraceIdStartupFilter>();
@@ -45,6 +53,15 @@ public static class Extensions
 
     public static TBuilder ConfigureOpenTelemetry<TBuilder>(this TBuilder builder) where TBuilder : IHostApplicationBuilder
     {
+        // Put first, so a service's own Logging:LogLevel setting for the same category wins.
+        builder.Services.Configure<LoggerFilterOptions>(options =>
+        {
+            foreach (var category in ChattyCategories)
+            {
+                options.Rules.Insert(0, new LoggerFilterRule(null, category, LogLevel.Warning, null));
+            }
+        });
+
         builder.Logging.AddOpenTelemetry(logging =>
         {
             logging.IncludeFormattedMessage = true;
@@ -94,6 +111,20 @@ public static class Extensions
             .AddCheck("self", () => HealthCheckResult.Healthy(), ["live"]);
 
         return builder;
+    }
+
+    // An error nothing else handled: logged, and answered with a problem response that names its trace and gives no
+    // details, in Development too. Call it before the middleware it should cover.
+    public static WebApplication UseDefaultExceptionHandler(this WebApplication app)
+    {
+        app.UseExceptionHandler(new ExceptionHandlerOptions
+        {
+            // A malformed request (an unparsable JSON body, "?page=abc") is the client's fault: keep its 400.
+            StatusCodeSelector = exception => exception is BadHttpRequestException badRequest
+                ? badRequest.StatusCode
+                : StatusCodes.Status500InternalServerError,
+        });
+        return app;
     }
 
     public static WebApplication MapDefaultEndpoints(this WebApplication app)

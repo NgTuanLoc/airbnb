@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Http.Json;
+using System.Text;
 using System.Text.Json;
 using MongoDB.Bson;
 using MongoDB.Driver;
@@ -22,6 +23,18 @@ public sealed class ConversationTests(ChatFixture fixture)
         using var response = await client.PostAsJsonAsync("/conversations", Start(NewListingId(), NewUserId(), NewUserId()), Ct);
 
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+    }
+
+    // An error no endpoint handles has one shape, from ServiceDefaults' exception handler.
+    [Fact]
+    public async Task An_unreadable_body_gets_a_problem_response()
+    {
+        using var client = fixture.Client();
+
+        using var response = await client.PostAsync("/conversations", new StringContent("{not json", Encoding.UTF8, "application/json"), Ct);
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
     }
 
     [Fact]

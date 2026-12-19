@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
 using Npgsql;
 using RabbitMQ.Client;
 
@@ -58,7 +59,8 @@ public sealed class MessagingTestHost : IAsyncDisposable
         string? brokerConnectionString = null,
         IEnumerable<KeyValuePair<string, string?>>? settings = null,
         string? database = null,
-        string? name = null)
+        string? name = null,
+        ILoggerProvider? logs = null)
     {
         name ??= $"test-{Guid.NewGuid():N}";
         database ??= $"messaging_{Guid.NewGuid():N}";
@@ -69,6 +71,10 @@ public sealed class MessagingTestHost : IAsyncDisposable
         builder.Configuration["Messaging:OutboxPollInterval"] = "00:00:00.100";
         builder.Configuration.AddInMemoryCollection(settings ?? []);
         builder.Services.AddDbContext<TestDbContext>(options => options.UseNpgsql(connectionString));
+        if (logs is not null)
+        {
+            builder.Logging.AddProvider(logs);
+        }
         configure(builder.AddMessaging(), name);
 
         var host = builder.Build();

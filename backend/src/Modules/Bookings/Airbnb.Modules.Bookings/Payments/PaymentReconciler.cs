@@ -73,8 +73,9 @@ internal sealed class PaymentReconciler(
         {
             status = await payments.StatusAsync(id, cancellationToken);
         }
-        catch (Exception exception) when (exception is HttpRequestException or OperationCanceledException && !cancellationToken.IsCancellationRequested)
+        catch (Exception exception) when (!cancellationToken.IsCancellationRequested)
         {
+            logger.LogWarning(exception, "Asking for booking {BookingId}'s payment got no answer", id);
             (status, answered) = (null, false);
         }
 

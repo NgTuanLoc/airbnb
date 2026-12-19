@@ -20,6 +20,8 @@ using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// Registered before AddServiceDefaults so it is chosen ahead of the default ProblemDetails JSON writer.
+builder.Services.AddSingleton<IProblemDetailsWriter, EnvelopeProblemDetailsWriter>();
 builder.AddServiceDefaults();
 builder.Services.AddSingleton(TimeProvider.System);
 builder.AddNpgsqlDataSource("airbnb");
@@ -33,9 +35,6 @@ builder.Services.AddHybridCache(options => options.DefaultEntryOptions = new Hyb
     LocalCacheExpiration = TimeSpan.FromMinutes(1),
 });
 
-// Registered before AddProblemDetails so it is chosen ahead of the default ProblemDetails JSON writer.
-builder.Services.AddSingleton<IProblemDetailsWriter, EnvelopeProblemDetailsWriter>();
-builder.Services.AddProblemDetails();
 builder.Services.AddApiRateLimiting(builder.Configuration);
 builder.Services.AddOpenApi();
 
@@ -74,13 +73,7 @@ var app = builder.Build();
 
 app.UseForwardedHeaders();
 
-// A malformed request (an unparsable JSON body, "?page=abc") is the client's fault: keep its 400 instead of the default 500.
-app.UseExceptionHandler(new ExceptionHandlerOptions
-{
-    StatusCodeSelector = exception => exception is BadHttpRequestException badRequest
-        ? badRequest.StatusCode
-        : StatusCodes.Status500InternalServerError,
-});
+app.UseDefaultExceptionHandler();
 app.UseStatusCodePages();
 app.UseAuthentication();
 app.UseAuthorization();
