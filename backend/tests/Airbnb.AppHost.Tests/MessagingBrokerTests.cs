@@ -27,6 +27,18 @@ public sealed class MessagingBrokerTests
         Assert.IsType<RabbitMQServerResource>(await MessagingResourceAsync("--Messaging:Broker=RabbitMQ"));
     }
 
+    [Theory]
+    [InlineData("LavinMQ")]
+    [InlineData("RabbitMQ")]
+    public async Task Waiting_messages_outlive_the_brokers_container(string broker)
+    {
+        var messaging = await MessagingResourceAsync($"--Messaging:Broker={broker}");
+
+        var mount = Assert.Single(messaging.Annotations.OfType<ContainerMountAnnotation>());
+        Assert.Equal(ContainerMountType.Volume, mount.Type);
+        Assert.Equal($"/var/lib/{broker.ToLowerInvariant()}", mount.Target);
+    }
+
     [Fact]
     public async Task An_unknown_broker_fails_at_startup()
     {
