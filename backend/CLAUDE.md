@@ -33,6 +33,8 @@ reportgenerator -reports:"TestResults/*.cobertura.xml" -targetdir:TestResults/re
   - `/health`, `/alive`, `/openapi/v1.json` and `/scalar` keep their standard formats.
   - Framework errors are reshaped by `Airbnb.Api/Errors/EnvelopeProblemDetailsWriter`; 5xx messages never carry details.
   - Integration tests pin error bodies with `Envelope.Error(response, message)`.
+- **Unexpected errors:** `UseDefaultExceptionHandler` (ServiceDefaults; the API and every service call it) logs them and answers with a problem response: its `traceId`, no details even in Development, and a malformed request keeps its 400. The API's writer, registered before `AddServiceDefaults`, turns that into the envelope.
+- **Log levels:** ServiceDefaults keeps `Microsoft.AspNetCore`, EF Core's SQL and `HttpClient` at Warning (the traces show them); a `Logging:LogLevel` setting for the same category overrides it. Tests read logs with `LogCapture`.
 - **Trace ids:** every response of every .NET service carries `X-Trace-Id` (ServiceDefaults' `TraceIdStartupFilter`, first in the pipeline, so rate-limit and error responses have it too; ASP.NET Core continues a caller's `traceparent`).
 - **Validation:** request records are `public` but nested inside `internal` slice classes, and each module calls `services.AddValidation()` in its own `AddXModule`: the .NET validation generator ignores `internal` types and only registers types for `AddValidation()` calls in the same assembly.
 - **Proxies and rate limits:** `UseForwardedHeaders` trusts loopback proxies only (the Next server in Aspire); the rate limiter partitions by the forwarded browser IP. Behind another proxy, configure `KnownProxies`/`KnownNetworks`.
@@ -138,6 +140,7 @@ The payment service itself: `services/payments/CLAUDE.md`.
   - 202 (the provider is processing it) or no answer → 202 pending
 - The API refuses to start without `Payments:ServiceKey` (`ApiFactory` sets it).
 - The payment service's `payment-succeeded` / `payment-declined` events (fanout exchange `payments`, the API's queue `bookings.payments`, handlers in `Airbnb.Api/Messaging/PaymentOutcomeHandlers.cs` → `IBookingPayments` in Bookings' Contracts) confirm or decline a pending booking and leave any other as it is.
+- Any exception from a payment call counts as no answer, not only `HttpRequestException`: the resilience handler gives up with Polly's own types (`PaymentOutageTests`).
 - `Payments/PaymentReconciler` is the backup for events that never arrive (`Bookings:Payments:ReconcileInterval` 2 minutes, `ReconcilerEnabled`, off in `ApiFactory`). It settles pending bookings: succeeded or disputed → confirm, declined/voided/refunded → decline, 404 after 2 minutes → decline, unknown after 15 → void then decline.
 - `Booking.Status` is an EF concurrency token, so the request, the event and the reconciler can't each settle one booking.
 - Cancelling a pending booking voids first (503 if the service is down) and publishes nothing. A cancel whose save loses to a confirm starts over in a fresh scope (the old outbox still holds its unsent event) and cancels the now-confirmed booking.

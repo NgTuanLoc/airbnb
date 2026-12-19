@@ -5,6 +5,7 @@ import { safeNextPath } from "@/lib/auth/next-path";
 import { oauthErrorCode, type OAuthErrorCode } from "@/lib/auth/oauth-errors";
 import { ACCOUNT_SECURITY_PATH, clearedFlowCookie, flowFromRequest, type OAuthFlow } from "@/lib/auth/oauth-flow";
 import { revokePreviousSession, sessionCookie } from "@/lib/auth/session";
+import { logError } from "@/lib/observability/log";
 
 /** A 303 to a same-site path, always clearing the flow cookie: a flow is over once its callback arrives. */
 function redirect(location: string, sessionToken?: string): Response {
@@ -44,7 +45,7 @@ export const GET = withErrorEnvelope(async (request: Request, { params }: { para
       { clientIp: clientIp(request) },
     );
   } catch (error) {
-    console.error("Completing an external sign-in failed", error);
+    logError("Completing an external sign-in failed", error);
     return failure(flow, "failed", provider);
   }
   if (!result.ok) return failure(flow, oauthErrorCode(result.code), provider);

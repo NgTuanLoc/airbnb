@@ -80,7 +80,10 @@ How it fits together:
 - **Errors and traces:** every `app/api/**/route.ts` export is wrapped in `withErrorEnvelope` (`lib/api-routes/request.ts`), which also runs each request in a trace of its own (`lib/api-routes/trace.ts`, AsyncLocalStorage).
   - The response's `x-trace-id` header and the envelope's `traceId` (`ok()`/`fail()`) name it.
   - Every call to a backend service passes it on as a W3C `traceparent` (`traceHeaders()`; keep adding it to new backend fetches), so the id finds the API's and the services' spans in the Aspire dashboard's Traces.
-  - Next exports no spans of its own, and its error log line names the trace too.
+  - Under `aspire run`, `instrumentation.ts` starts OpenTelemetry's `NodeSDK` (configured by the `OTEL_*` variables Aspire sets): Next's spans go to the dashboard, the trace id is Next's own, and page renders pass theirs on too. Without them (`npm run dev`, tests) nothing is exported and `trace.ts` makes the id up.
+  - Log server errors with `logError(message, error)` (`lib/observability/log.ts`), not `console.error`: it also sends them to the dashboard's Structured logs. `onRequestError` does that for failed page renders, with the code the error page shows.
+  - `app/error.tsx` replaces a page that failed to render, `app/global-error.tsx` the root layout, `app/not-found.tsx` unknown addresses.
+  - Browser errors (`instrumentation-client.ts` and the error pages, through `reportError`) are posted to `/api/client-errors`, which logs them: at most 10 a visit and 60 a minute, no query strings.
 - `lib/api-routes/relay.ts` (`relayToApi`) forwards to the backend with the browser IP and, unless `session: false`, the session's bearer.
 
 ## Sessions and data ownership

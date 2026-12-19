@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { logError } from "@/lib/observability/log";
 import type { User } from "@/lib/types";
 import { clientIp } from "./client-ip";
 import { getAuthGateway, type RequestContext } from "./gateway";
@@ -65,7 +66,7 @@ export async function userForToken(token: string, context?: RequestContext): Pro
   try {
     return await getAuthGateway().me(token, context);
   } catch (error) {
-    console.error("Reading the session failed", error);
+    logError("Reading the session failed", error);
     return null;
   }
 }
@@ -77,6 +78,6 @@ export async function revokePreviousSession(request: Request, newToken: string):
   try {
     await getAuthGateway().logout(oldToken, { clientIp: clientIp(request) });
   } catch (error) {
-    console.error("Revoking the previous session failed", error);
+    logError("Revoking the previous session failed", error);
   }
 }

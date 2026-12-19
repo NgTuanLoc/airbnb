@@ -1,4 +1,5 @@
 import { LISTING_ID_PATTERN, weeklyViewsSchema } from "@/lib/insights/views";
+import { logError } from "@/lib/observability/log";
 import type { ListingViewsRepository } from "../listing-views-repository";
 import { apiFetch } from "./api-fetch";
 
@@ -14,7 +15,7 @@ export function createHttpListingViewsRepository(baseUrl: string): ListingViewsR
       try {
         return await apiFetch(baseUrl, `/api/listings/${listingId}/views`, weeklyViewsSchema);
       } catch (error) {
-        console.error(`Reading the views of ${listingId} failed`, error);
+        logError(`Reading the views of ${listingId} failed`, error);
         return null;
       }
     },

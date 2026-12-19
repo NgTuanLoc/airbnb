@@ -1,6 +1,7 @@
 import { withErrorEnvelope } from "@/lib/api-routes/request";
 import { traceHeaders } from "@/lib/api-routes/trace";
 import { broadcastsEnabled } from "@/lib/notifications/config";
+import { logError } from "@/lib/observability/log";
 
 // no-transform keeps the response out of compression, which would hold events back until a buffer filled.
 const EVENT_STREAM_HEADERS = { "content-type": "text/event-stream", "cache-control": "no-cache, no-transform" };
@@ -26,9 +27,9 @@ export const GET = withErrorEnvelope(async (request: Request) => {
       signal: request.signal,
     });
     if (upstream.ok && upstream.body) return new Response(upstream.body, { headers: EVENT_STREAM_HEADERS });
-    console.error(`The notification service's event stream answered ${upstream.status}`);
+    logError(`The notification service's event stream answered ${upstream.status}`);
   } catch (error) {
-    if (!request.signal.aborted) console.error("Couldn't reach the notification service's event stream", error);
+    if (!request.signal.aborted) logError("Couldn't reach the notification service's event stream", error);
   }
   return new Response(RETRY_LATER, { headers: EVENT_STREAM_HEADERS });
 });
