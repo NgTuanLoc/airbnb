@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 
 const store = vi.hoisted(() => ({ token: "tok_abc" as string | undefined }));
 vi.mock("next/headers", () => ({
+  headers: async () => new Headers({ "x-forwarded-for": "10.0.0.1, 203.0.113.7" }),
   cookies: async () => ({ get: (name: string) => (name === "session" && store.token ? { value: store.token } : undefined) }),
 }));
 
@@ -47,6 +48,12 @@ describe("createHttpBookingRepository", () => {
     expect(lastCall().init.headers).toMatchObject({ authorization: "Bearer tok_abc" });
     expect(await repo.listForHost("h1")).toEqual([booking]);
     expect(lastCall().url).toBe(`${BASE}/api/bookings/hosting`);
+  });
+
+  test("passes the visitor's IP on, so the API limits each visitor and not the whole site", async () => {
+    fetchSpy.mockResolvedValueOnce(okReply([booking]));
+    await repo.listForUser("g1");
+    expect(lastCall().init.headers).toMatchObject({ "x-forwarded-for": "203.0.113.7" });
   });
 
   test("findById maps 404 to null", async () => {

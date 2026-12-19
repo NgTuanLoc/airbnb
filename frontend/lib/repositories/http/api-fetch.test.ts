@@ -1,6 +1,9 @@
 // @vitest-environment node
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { z } from "zod";
+
+vi.mock("next/headers", () => ({ headers: async () => new Headers({ "x-forwarded-for": "10.0.0.1, 203.0.113.7" }) }));
+
 import { apiFetch } from "./api-fetch";
 
 const BASE = "http://backend.test";
@@ -20,6 +23,12 @@ describe("apiFetch", () => {
 
     await expect(apiFetch(BASE, "/api/things/a", itemSchema)).resolves.toEqual({ id: "a" });
     expect(String(fetchMock.mock.calls[0][0])).toBe("http://backend.test/api/things/a");
+  });
+
+  test("passes the visitor's IP on, so the API limits each visitor and not the whole site", async () => {
+    const fetchMock = stubResponse(200, { success: true, data: { id: "a" } });
+    await apiFetch(BASE, "/api/things/a", itemSchema);
+    expect(fetchMock.mock.calls[0][1].headers).toMatchObject({ "x-forwarded-for": "203.0.113.7" });
   });
 
   test("requests bypass the Next data cache and carry a timeout signal", async () => {

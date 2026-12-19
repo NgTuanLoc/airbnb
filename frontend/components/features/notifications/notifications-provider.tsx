@@ -32,7 +32,9 @@ export function useNotifications(): Notifications | null {
 
 /**
  * Site announcements, live from the notification service over Server-Sent Events (the Aspire dashboard's "Broadcast a
- * message"). One stream for the whole visit: the provider sits in the root layout, so it survives moving between pages.
+ * message"). The provider sits in the root layout, so the stream survives moving between pages. Only a tab on screen has
+ * one: a browser opens at most 6 connections to a site over HTTP/1.1, all its tabs together, so a stream per tab would
+ * leave none for anything else.
  */
 export function NotificationsProvider({ enabled, children }: Readonly<{ enabled: boolean; children: React.ReactNode }>) {
   return enabled ? <LiveNotifications>{children}</LiveNotifications> : children;
@@ -45,12 +47,15 @@ function LiveNotifications({ children }: Readonly<{ children: React.ReactNode }>
   const [panelOpen, setPanelOpen] = useState(false);
 
   useEffect(() => {
-    // EventSource reconnects by itself, sending the last id it saw, so a dropped connection misses nothing.
-    const source = new EventSource(BROADCAST_STREAM);
+    let source: EventSource | null = null;
+    // The newest id this tab got. A stream opened on coming back sends what the tab missed as "recent": if newer, it's news.
+    let newest = 0;
+    let returning = false;
     function receive(event: MessageEvent<string>): Broadcast | null {
       const parsed = broadcastSchema.safeParse(parseJson(event.data));
       if (!parsed.success) return null;
       const broadcast = parsed.data;
+      newest = Math.max(newest, broadcast.id);
       setBroadcasts((list) =>
         list.some((listed) => listed.id === broadcast.id)
           ? list
@@ -58,13 +63,36 @@ function LiveNotifications({ children }: Readonly<{ children: React.ReactNode }>
       );
       return broadcast;
     }
-    // What was sent before the page opened only fills the bell; news also pops up.
-    source.addEventListener("recent", receive);
-    source.addEventListener("broadcast", (event) => {
-      const broadcast = receive(event);
-      if (broadcast) setNews(broadcast);
-    });
-    return () => source.close();
+    function open() {
+      // EventSource reconnects by itself, sending the last id it saw, so a dropped connection misses nothing.
+      source = new EventSource(BROADCAST_STREAM);
+      // What was sent before the page opened only fills the bell; news, and what was sent while away, also pops up.
+      source.addEventListener("recent", (event) => {
+        const seen = newest;
+        const broadcast = receive(event);
+        if (returning && broadcast && broadcast.id > seen) setNews(broadcast);
+      });
+      source.addEventListener("broadcast", (event) => {
+        const broadcast = receive(event);
+        if (broadcast) setNews(broadcast);
+      });
+    }
+    function close() {
+      if (!source) return;
+      source.close();
+      source = null;
+      returning = true;
+    }
+    function followVisibility() {
+      if (document.visibilityState === "hidden") close();
+      else if (!source) open();
+    }
+    followVisibility();
+    document.addEventListener("visibilitychange", followVisibility);
+    return () => {
+      document.removeEventListener("visibilitychange", followVisibility);
+      close();
+    };
   }, []);
 
   const changePanel = useCallback(

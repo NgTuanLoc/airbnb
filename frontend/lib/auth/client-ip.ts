@@ -1,3 +1,5 @@
+import { headers } from "next/headers";
+
 /**
  * The browser's IP from the incoming request, to forward to the backend's rate limiter. It is the LAST
  * x-forwarded-for entry: the first is client-controlled and spoofable, the last is appended by the nearest proxy.
@@ -10,4 +12,13 @@ export function clientIpFromHeader(value: string | null): string | undefined {
 
 export function clientIp(request: Request): string | undefined {
   return clientIpFromHeader(request.headers.get("x-forwarded-for"));
+}
+
+/**
+ * The visitor's IP as a header for a call to the API, from a page or a route handler: without it, the API's rate limiter
+ * sees every visitor as this server and they share one budget.
+ */
+export async function forwardedFor(): Promise<Record<string, string>> {
+  const ip = clientIpFromHeader((await headers()).get("x-forwarded-for"));
+  return ip ? { "x-forwarded-for": ip } : {};
 }

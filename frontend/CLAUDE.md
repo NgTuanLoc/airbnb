@@ -89,7 +89,7 @@ How it fits together:
 ## Sessions and data ownership
 
 - Auth goes through `getAuthGateway()` (`lib/auth/gateway.ts`): mock accounts in mock mode (any valid email/password logs in), the backend Identity module in api mode. Either way an httpOnly `session` cookie holds the gateway's token. In api mode a backend outage while reading a session reads as logged out.
-- `lib/auth/client-ip.ts` forwards the LAST `x-forwarded-for` entry as the browser IP (assumes a proxy in front of Next appends it).
+- `lib/auth/client-ip.ts` forwards the LAST `x-forwarded-for` entry as the browser IP (assumes a proxy in front of Next appends it). Add `forwardedFor()` to every new call to the API: without it all visitors share one rate limit.
 - Wishlists are frontend in-memory mocks in both `DATA_SOURCE` modes; bookings are too in mock mode, but the backend Bookings module serves them in api mode.
 - Client code reads the session and wishlist hearts from `SessionProvider` / `WishlistHeartsProvider` (in `app/providers.tsx`) via `useSessionState()` / `useWishlistHearts()`, which return null outside the providers.
 
@@ -138,7 +138,7 @@ On when `assistantEnabled()` in `lib/assistant/config.ts`: api mode with `ASSIST
 ## Announcements
 
 On when `broadcastsEnabled()` in `lib/notifications/config.ts`: api mode with `NOTIFICATIONS_HTTP`.
-- **Stream:** `NotificationsProvider` (root layout, `enabled` from the server) opens one `EventSource` on `GET /api/notifications/stream` (`BROADCAST_STREAM`) for the whole visit and keeps the last 20 (deduplicated by id). `recent` events (sent before the page opened) only fill the list; `broadcast` events (news) also pop up.
+- **Stream:** `NotificationsProvider` (root layout, `enabled` from the server) opens one `EventSource` on `GET /api/notifications/stream` (`BROADCAST_STREAM`) while its tab is on screen (a browser allows a site 6 connections over HTTP/1.1, all tabs together; on coming back, what the tab missed pops up) and keeps the last 20 (deduplicated by id). `recent` events (sent before the page opened) only fill the list; `broadcast` events (news) also pop up.
 - **The route** relays the notification service's `/events` (forwarding `Last-Event-ID`, `cache-control: no-cache, no-transform` so nothing buffers it, closed with the browser's request). It answers 204 when off (EventSource stops for good) and `retry: 15000` with no events when the service is unreachable.
 - **Bell:** `NotificationBell` (in `TopNav`, at every width; nothing outside the provider) shows the unread count (ids above the `notifications:last-read` id in localStorage; `9+` on the badge, the full count in its name), swings on news (`bell-ring`), and opens a panel (a disclosure: `useLightDismiss`, shared with `AccountMenu`) listing them with `timeAgo`. Opening or closing the panel reads everything; the ones that were unread keep a "New" dot while it's open.
 - **Toast:** `BroadcastToast` (rendered by the provider) is a white card under the nav. Its Rausch timer bar runs 8 s in CSS (`toast-timer`, paused on hover and focus) and its `animationend` dismisses it, as do its button and Escape. While the panel is open the card stays hidden, but its always-present `<output>` still reads the news once.

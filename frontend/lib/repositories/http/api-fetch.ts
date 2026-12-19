@@ -1,6 +1,7 @@
 import type { z } from "zod";
 import { envelopeSchema } from "@/lib/api-client/schemas";
 import { traceHeaders } from "@/lib/api-routes/trace";
+import { forwardedFor } from "@/lib/auth/client-ip";
 
 const REQUEST_TIMEOUT_MS = 5_000;
 
@@ -14,10 +15,11 @@ export async function apiFetch<T extends z.ZodType>(
   path: string,
   schema: T,
 ): Promise<z.infer<T> | null> {
+  const forwarded = await forwardedFor();
   let response: Response;
   try {
     response = await fetch(new URL(path, baseUrl), {
-      headers: traceHeaders(),
+      headers: { ...traceHeaders(), ...forwarded },
       cache: "no-store",
       signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
     });

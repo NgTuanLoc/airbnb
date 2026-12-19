@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { envelopeSchema } from "@/lib/api-client/schemas";
 import { traceHeaders } from "@/lib/api-routes/trace";
+import { forwardedFor } from "@/lib/auth/client-ip";
 import { dataSource } from "@/lib/data-source";
 import { PHOTOS_FAILED, PHOTOS_PROCESSING, uploadedPhotoId } from "./uploaded-photos";
 
@@ -20,7 +21,7 @@ export type PhotoStatus = z.infer<typeof photoStatusSchema>;
 export async function fetchPhotoStatus(baseUrl: string, token: string, id: string): Promise<PhotoStatus | null> {
   const path = `/api/photos/${id}`;
   const response = await fetch(new URL(path, baseUrl), {
-    headers: { authorization: `Bearer ${token}`, ...traceHeaders() },
+    headers: { authorization: `Bearer ${token}`, ...traceHeaders(), ...(await forwardedFor()) },
     cache: "no-store",
     signal: AbortSignal.timeout(STATUS_TIMEOUT_MS),
   });

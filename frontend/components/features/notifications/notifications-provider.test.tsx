@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
-import { render, screen, userEvent } from "@/lib/test-utils";
+import { act, render, screen, userEvent } from "@/lib/test-utils";
 import { FakeEventSource, installFakeEventSource, stream } from "@/lib/notifications/test-event-source";
 import { NotificationsProvider, useNotifications } from "./notifications-provider";
 
@@ -45,6 +45,60 @@ describe("NotificationsProvider", () => {
     expect(stream().url).toBe("/api/notifications/stream");
     unmount();
     expect(stream().closed).toBe(true);
+  });
+
+  describe("in a tab nobody is looking at", () => {
+    // A browser opens at most 6 connections to a site over HTTP/1.1, all tabs together: a stream per tab used them up.
+    function show(visibility: "visible" | "hidden") {
+      vi.spyOn(document, "visibilityState", "get").mockReturnValue(visibility);
+      act(() => void document.dispatchEvent(new Event("visibilitychange")));
+    }
+
+    afterEach(() => vi.restoreAllMocks());
+
+    test("the stream closes, and opens again when the tab is back", () => {
+      renderLive();
+      const first = stream();
+
+      show("hidden");
+      expect(first.closed).toBe(true);
+
+      show("visible");
+      expect(stream()).not.toBe(first);
+      expect(stream().closed).toBe(false);
+    });
+
+    test("a tab opened in the background waits until it's looked at", () => {
+      vi.spyOn(document, "visibilityState", "get").mockReturnValue("hidden");
+      renderLive();
+      expect(FakeEventSource.last).toBeNull();
+
+      show("visible");
+      stream().send("recent", { id: 1, text: "Sent before" });
+      expect(listed()).toEqual(["Sent before"]);
+      expect(screen.queryByRole("button", { name: "Dismiss announcement" })).not.toBeInTheDocument();
+    });
+
+    test("what was sent meanwhile pops up on coming back; what was listed before doesn't", () => {
+      renderLive();
+      stream().send("recent", { id: 1, text: "Before" });
+
+      show("hidden");
+      show("visible");
+      stream().send("recent", { id: 1, text: "Before" });
+      expect(screen.queryByRole("button", { name: "Dismiss announcement" })).not.toBeInTheDocument();
+
+      stream().send("recent", { id: 2, text: "Meanwhile" });
+      expect(screen.getByRole("button", { name: "Dismiss announcement" })).toBeInTheDocument();
+      expect(listed()).toEqual(["Meanwhile", "Before"]);
+    });
+
+    test("being told it's visible twice opens one stream", () => {
+      renderLive();
+      const first = stream();
+      show("visible");
+      expect(stream()).toBe(first);
+    });
   });
 
   test("lists what was sent before the page opened, newest first, without popping it up", () => {
