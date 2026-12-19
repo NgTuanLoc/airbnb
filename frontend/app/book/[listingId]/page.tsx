@@ -34,7 +34,8 @@ export default async function BookPage({
   const user = await requireSession(`/book/${listingId}?${new URLSearchParams(query)}`);
 
   const parsed = bookingRequestSchema.safeParse({ listingId, ...query });
-  if (!parsed.success) redirect(`/rooms/${listingId}`);
+  // With the dates, so the listing's reservation card says what's wrong with them.
+  if (!parsed.success) redirect(`/rooms/${listingId}?${new URLSearchParams(query)}`);
   const listing = await getRepositories().listings.findById(listingId);
   if (!listing) notFound();
   const request = parsed.data;

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Button, buttonClassName } from "@/components/design-system";
 import { BookingCalendar } from "./booking-calendar";
 import { GuestStepper } from "./guest-stepper";
+import { MAX_NIGHTS_MESSAGE } from "@/lib/bookings/schemas";
 import { useReservationState, type ReservationState } from "@/lib/hooks/use-reservation-state";
 
 export interface ReservationCardProps {
@@ -35,6 +36,10 @@ export function ReservationCard({ pricePerNight, maxGuests, listingId, state }: 
       <div className="mt-4 border-t border-hairline pt-2">
         <GuestStepper value={s.guests} onChange={s.setGuests} maxGuests={maxGuests} />
       </div>
+
+      <p role="status" className="mt-4 text-body-sm text-error empty:hidden">
+        {s.isTooLong && `${MAX_NIGHTS_MESSAGE}. Pick an earlier check-out.`}
+      </p>
 
       {s.bookHref ? (
         <Link href={s.bookHref} className={`${buttonClassName()} mt-4 w-full`}>

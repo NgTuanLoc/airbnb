@@ -3,6 +3,7 @@ import type { Listing } from "@/lib/types";
 import { cardSchema } from "./payment";
 
 export const MAX_NIGHTS = 30;
+export const MAX_NIGHTS_MESSAGE = `Stays can be at most ${MAX_NIGHTS} nights`;
 const MS_PER_DAY = 86_400_000;
 
 function isRealDate(value: string): boolean {
@@ -41,7 +42,7 @@ export const bookingRequestSchema = z
     if (nights <= 0) {
       ctx.addIssue({ code: "custom", path: ["checkOut"], message: "Check-out must be after check-in" });
     } else if (nights > MAX_NIGHTS) {
-      ctx.addIssue({ code: "custom", path: ["checkOut"], message: `Stays can be at most ${MAX_NIGHTS} nights` });
+      ctx.addIssue({ code: "custom", path: ["checkOut"], message: MAX_NIGHTS_MESSAGE });
     }
   });
 

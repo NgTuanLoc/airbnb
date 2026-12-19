@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import type { GuestCounts } from "@/components/features/reservation/guest-stepper";
+import { MAX_NIGHTS } from "@/lib/bookings/schemas";
 import { useListingAvailability } from "@/lib/hooks/use-listing-availability";
 import { isStayFree } from "@/lib/reservation/availability";
 import { toIsoDate } from "@/lib/reservation/dates";
@@ -20,6 +21,8 @@ export interface ReservationState {
   blockedRanges: Stay[];
   breakdown: ReturnType<typeof calculatePriceBreakdown> | null;
   bookHref: string | null;
+  /** The picked dates are longer than a booking can be. */
+  isTooLong: boolean;
 }
 
 const startOfMonth = (date: Date) => new Date(date.getFullYear(), date.getMonth(), 1);
@@ -50,7 +53,8 @@ export function useReservationState(listingId: string, pricePerNight: number, ma
   }
 
   const nights = checkIn && checkOut ? nightsBetween(checkIn, checkOut) : 0;
-  const breakdown = nights > 0 ? calculatePriceBreakdown(pricePerNight, nights) : null;
+  const isTooLong = nights > MAX_NIGHTS;
+  const breakdown = nights > 0 && !isTooLong ? calculatePriceBreakdown(pricePerNight, nights) : null;
   const bookHref =
     breakdown && checkIn && checkOut
       ? `/book/${listingId}?${new URLSearchParams({
@@ -61,5 +65,5 @@ export function useReservationState(listingId: string, pricePerNight: number, ma
         })}`
       : null;
 
-  return { month, setMonth, checkIn, checkOut, guests, setGuests, select, blockedRanges, breakdown, bookHref };
+  return { month, setMonth, checkIn, checkOut, guests, setGuests, select, blockedRanges, breakdown, bookHref, isTooLong };
 }

@@ -55,6 +55,13 @@ describe("BookPage", () => {
     ).rejects.toThrow("NEXT_HTTP_ERROR_FALLBACK;404");
   });
 
+  test("dates that can't be booked go back to the listing with them, where the card says why", async () => {
+    const query = { checkIn: daysFromToday(40), checkOut: daysFromToday(80), adults: "1" };
+    await expect(BookPage(props("l1", query))).rejects.toMatchObject({
+      digest: expect.stringContaining(`/rooms/l1?${new URLSearchParams(query)}`),
+    });
+  });
+
   test("booking your own listing redirects back to it", async () => {
     const listing = await getRepositories().hostListings.create("u-ana@example.com", hostListingInputSchema.parse(validInput));
     await expect(

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { Button, buttonClassName } from "@/components/design-system";
+import { MAX_NIGHTS_MESSAGE } from "@/lib/bookings/schemas";
 import type { ReservationState } from "@/lib/hooks/use-reservation-state";
 
 const short = (date: Date) => date.toLocaleDateString("en-US", { month: "short", day: "numeric" });
@@ -25,7 +26,7 @@ export function ReservationBar({ pricePerNight, state }: Readonly<{ pricePerNigh
         <p className="text-title-sm text-ink">
           ${pricePerNight} <span className="text-body-sm text-muted">night</span>
         </p>
-        <p className="text-body-sm text-muted">{dates}</p>
+        <p className="text-body-sm text-muted">{state.isTooLong ? MAX_NIGHTS_MESSAGE : dates}</p>
       </div>
       {state.bookHref ? (
         <Link href={state.bookHref} className={buttonClassName()}>Reserve</Link>

@@ -17,6 +17,22 @@ describe("ReservationCard", () => {
     expect(screen.getByRole("button", { name: /^reserve$/i })).toBeDisabled();
   });
 
+  test("says why a stay over 30 nights can't be reserved, until shorter dates are picked", async () => {
+    render(<ReservationCard pricePerNight={220} maxGuests={4} listingId="l1" />);
+    await userEvent.click(screen.getByRole("button", { name: "20" }));
+    await userEvent.click(screen.getByRole("button", { name: "Next month" }));
+    await userEvent.click(screen.getByRole("button", { name: "20" }));
+
+    expect(screen.getByRole("status")).toHaveTextContent("Stays can be at most 30 nights");
+    expect(screen.getByRole("button", { name: /^reserve$/i })).toBeDisabled();
+    expect(screen.queryByText(/total/i)).not.toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole("button", { name: "20" }));
+    await userEvent.click(screen.getByRole("button", { name: "22" }));
+    expect(screen.getByRole("status")).toBeEmptyDOMElement();
+    expect(screen.getByRole("link", { name: /^reserve$/i })).toBeInTheDocument();
+  });
+
   test("enables Reserve and shows a total once a date range is selected", async () => {
     render(<ReservationCard pricePerNight={220} maxGuests={4} listingId="l1" />);
     // Pick two days in the currently displayed month (1 and 6 are safe future-or-disabled?
