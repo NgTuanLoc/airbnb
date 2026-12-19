@@ -211,7 +211,7 @@ public sealed class BookingEmailTests(ServiceFixture fixture)
         Assert.Equal(1, await fixture.ScalarAsync($"""SELECT count(*) FROM sent_emails WHERE "BookingId" = '{refusedId}'""", Ct));
     }
 
-    private Task InsertDueReminderAsync(string bookingId, string email) =>
+    private Task<long> InsertDueReminderAsync(string bookingId, string email) =>
         fixture.ScalarAsync($"""
             INSERT INTO pending_reminders ("BookingId", "ListingId", "ListingTitle", "GuestName", "GuestEmail", "CheckOut", "DueAt", "Cancelled")
             VALUES ('{bookingId}', 'l7', 'Seaside villa', 'Ana', '{email}', DATE '2026-01-01', TIMESTAMPTZ '2026-01-02 10:00:00+00', false)

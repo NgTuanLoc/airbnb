@@ -45,6 +45,7 @@ public static class ReviewReminders
 
     // "Send due reminders now" (an AppHost dashboard command): every reminder still waiting, whatever its date, so the
     // flow can be tried without waiting for a real check-out. Without a configured key the endpoint doesn't exist.
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Sonar", "S107", Justification = "Minimal API parameters: each is injected or bound, none is passed by a caller")]
     public static void MapSendDue(this IEndpointRouteBuilder app) =>
         app.MapPost("/reminders/send-due", async Task<IResult> (
             IConfiguration configuration, NotificationsDbContext db, SmtpEmailSender sender, NotificationsSettings settings,

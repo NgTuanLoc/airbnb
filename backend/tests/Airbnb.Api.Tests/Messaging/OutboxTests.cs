@@ -71,7 +71,7 @@ public sealed class OutboxTests(InfrastructureFixture infrastructure)
     {
         await using var host = await HostAsync();
         using var channel = await host.ChannelAsync();
-        var queue = await host.BindQueueAsync(channel, host.Name);
+        var queue = await MessagingTestHost.BindQueueAsync(channel, host.Name);
         await host.Host.StartAsync(Ct);
 
         await host.WithDbAsync(db =>
@@ -98,7 +98,7 @@ public sealed class OutboxTests(InfrastructureFixture infrastructure)
             (messaging, name) => messaging.AddOutbox<TestDbContext>().PublishToExchange<TestMessage>("test-message", name),
             database: first.Database, name: first.Name);
         using var channel = await first.ChannelAsync();
-        var queue = await first.BindQueueAsync(channel, first.Name);
+        var queue = await MessagingTestHost.BindQueueAsync(channel, first.Name);
         await first.Host.StartAsync(Ct);
         await second.Host.StartAsync(Ct);
 
@@ -125,7 +125,7 @@ public sealed class OutboxTests(InfrastructureFixture infrastructure)
     {
         await using var stopping = await HostAsync();
         using var channel = await stopping.ChannelAsync();
-        var queue = await stopping.BindQueueAsync(channel, stopping.Name);
+        var queue = await MessagingTestHost.BindQueueAsync(channel, stopping.Name);
         var sent = Enumerable.Range(0, 300).Select(i => i.ToString(System.Globalization.CultureInfo.InvariantCulture)).ToList();
         await stopping.WithDbAsync(db =>
         {

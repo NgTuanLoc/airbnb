@@ -24,7 +24,8 @@ public sealed class ReviewMessagingTopologyTests(InfrastructureFixture infrastru
             // Passive: fails (closing the channel) unless the API declared it. Redeclaring it durable with no arguments
             // succeeds only if that's what it is.
             await channel.QueueDeclarePassiveAsync(queue, Ct);
-            await channel.QueueDeclareAsync(queue, durable: true, exclusive: false, autoDelete: false, cancellationToken: Ct);
+            var declared = await channel.QueueDeclareAsync(queue, durable: true, exclusive: false, autoDelete: false, cancellationToken: Ct);
+            Assert.Equal(queue, declared.QueueName);
         }
         await using (var channel = await connection.CreateChannelAsync(cancellationToken: Ct))
         {

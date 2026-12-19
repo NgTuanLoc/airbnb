@@ -37,9 +37,9 @@ export function ReservationCard({ pricePerNight, maxGuests, listingId, state }: 
         <GuestStepper value={s.guests} onChange={s.setGuests} maxGuests={maxGuests} />
       </div>
 
-      <p role="status" className="mt-4 text-body-sm text-error empty:hidden">
+      <output className="block text-body-sm text-error not-empty:mt-4">
         {s.isTooLong && `${MAX_NIGHTS_MESSAGE}. Pick an earlier check-out.`}
-      </p>
+      </output>
 
       {s.bookHref ? (
         <Link href={s.bookHref} className={`${buttonClassName()} mt-4 w-full`}>

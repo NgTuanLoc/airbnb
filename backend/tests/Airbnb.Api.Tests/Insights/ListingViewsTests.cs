@@ -123,7 +123,7 @@ public sealed class ListingViewsTests(InfrastructureFixture infrastructure)
         // No headers either: a trace context would tie each view, forever, to the guest's request telemetry.
         Assert.True(found.Message.Headers is null || found.Message.Headers.Count == 0,
             $"Unexpected headers: {string.Join(", ", found.Message.Headers?.Select(h => h.Key) ?? [])}");
-        var value = JsonDocument.Parse(found.Message.Value).RootElement;
+        var value = JsonElement.Parse(found.Message.Value);
         Assert.Equal(["listingId", "viewedAt"], value.EnumerateObject().Select(p => p.Name).ToArray());
         Assert.Equal(listing, value.GetProperty("listingId").GetString());
     }

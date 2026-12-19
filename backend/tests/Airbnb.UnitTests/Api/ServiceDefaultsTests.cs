@@ -58,7 +58,7 @@ public sealed class ServiceDefaultsTests
 
         Assert.Equal(HttpStatusCode.InternalServerError, response.StatusCode);
         Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
-        Assert.Contains(response.Headers.GetValues("X-Trace-Id").Single(), JsonDocument.Parse(body).RootElement.GetProperty("traceId").GetString());
+        Assert.Contains(response.Headers.GetValues("X-Trace-Id").Single(), JsonElement.Parse(body).GetProperty("traceId").GetString());
         Assert.DoesNotContain("hunter2", body);
     }
 }

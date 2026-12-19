@@ -22,7 +22,7 @@ public sealed class OllamaClientTests
 
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
         {
-            Requests.Enqueue(JsonDocument.Parse(await request.Content!.ReadAsStringAsync(cancellationToken)).RootElement.Clone());
+            Requests.Enqueue(JsonElement.Parse(await request.Content!.ReadAsStringAsync(cancellationToken)));
             await Task.Delay(Delay, cancellationToken);
             var lines = pieces
                 .Select(piece => JsonSerializer.Serialize(new { model = "qwen2.5:0.5b", created_at = "2030-04-20T09:00:00Z", message = new { role = "assistant", content = piece }, done = false }))

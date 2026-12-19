@@ -105,7 +105,7 @@ export function PhotoLightbox({ photos, title, startIndex, onClose }: Readonly<P
           <section
             ref={trackRef}
             onScroll={onScroll}
-            onScrollEnd={onScrollEnd}
+            onScrollEnd={onScrollEnd} // NOSONAR: React 19 supports it; the rule's property list is older
             // A scrollable region must be reachable by keyboard; focused, it scrolls with the arrow keys too.
             tabIndex={0} // NOSONAR: see above (axe: scrollable-region-focusable)
             aria-roledescription="carousel"

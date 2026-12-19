@@ -61,7 +61,7 @@ public static class Asking
     public static async Task<List<JsonElement>> EventsAsync(HttpResponseMessage response, CancellationToken ct)
     {
         var body = await response.Content.ReadAsStringAsync(ct);
-        return [.. body.Split('\n', StringSplitOptions.RemoveEmptyEntries).Select(line => JsonDocument.Parse(line).RootElement)];
+        return [.. body.Split('\n', StringSplitOptions.RemoveEmptyEntries).Select(line => JsonElement.Parse(line))];
     }
 
     public static string TypeOf(JsonElement e) => e.GetProperty("type").GetString()!;

@@ -103,7 +103,7 @@ public sealed class MessagingTestHost : IAsyncDisposable
     }
 
     // A fresh queue bound to the exchange, which is declared as Airbnb.Messaging declares it.
-    public async Task<string> BindQueueAsync(IChannel channel, string exchange)
+    public static async Task<string> BindQueueAsync(IChannel channel, string exchange)
     {
         var ct = TestContext.Current.CancellationToken;
         await channel.ExchangeDeclareAsync(exchange, ExchangeType.Fanout, durable: true, cancellationToken: ct);

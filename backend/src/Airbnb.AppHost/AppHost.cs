@@ -1,7 +1,10 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Net.Http.Json;
 using Airbnb.AppHost;
 using Aspire.Hosting.Azure;
 using Aspire.Hosting.Yarp.Transforms;
+
+[assembly: SuppressMessage("Sonar", "S3776", Justification = "The app model reads top to bottom in one file; its branches are the few differences between aspire run and the cluster")]
 
 // The whole app, top to bottom. `aspire run` runs it locally with the dashboard; `aspire deploy` puts it on Docker
 // Desktop's Kubernetes cluster, where `isCluster` (publish mode) switches what can't run there (Extensions.cs has the
@@ -67,10 +70,11 @@ if (!isCluster)
 }
 else
 {
+    const string anyAddress = "0.0.0.0";
     var account = LocalCluster.StorageAccount;
     var accountKey = builder.AddGeneratedKey("storage-account-key", minLength: 64);
     var azurite = builder.AddContainer("storage", "mcr.microsoft.com/azure-storage/azurite", "3.35.0")
-        .WithArgs("azurite", "--blobHost", "0.0.0.0", "--queueHost", "0.0.0.0", "--tableHost", "0.0.0.0", "--skipApiVersionCheck")
+        .WithArgs("azurite", "--blobHost", anyAddress, "--queueHost", anyAddress, "--tableHost", anyAddress, "--skipApiVersionCheck")
         .WithEnvironment("AZURITE_ACCOUNTS", ReferenceExpression.Create($"{account}:{accountKey}"))
         .WithEndpoint(targetPort: 10000, name: "blob", scheme: "http")
         .WithEndpoint(targetPort: 10001, name: "queue", scheme: "http")

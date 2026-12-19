@@ -33,6 +33,7 @@ public sealed partial class OutboxRelay<TDbContext>(
                         stoppingToken);
                     while (await RelayBatchAsync(channel, stoppingToken) == BatchSize)
                     {
+                        // A full batch: more may be waiting.
                     }
                 }
                 catch (Exception exception) when (!stoppingToken.IsCancellationRequested)

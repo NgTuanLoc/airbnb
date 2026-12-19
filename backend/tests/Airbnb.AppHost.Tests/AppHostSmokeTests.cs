@@ -130,7 +130,7 @@ public sealed partial class AppHostSmokeTests
 
         var events = (await asked.Content.ReadAsStringAsync(ct))
             .Split('\n', StringSplitOptions.RemoveEmptyEntries)
-            .Select(line => JsonDocument.Parse(line).RootElement)
+            .Select(line => JsonElement.Parse(line))
             .ToList();
         Assert.Contains(events, e => e.GetProperty("type").GetString() == "text" && !string.IsNullOrWhiteSpace(e.GetProperty("text").GetString()));
         Assert.Equal("done", events[^1].GetProperty("type").GetString());

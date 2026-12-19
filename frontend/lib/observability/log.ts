@@ -18,11 +18,11 @@ export function recordError(message: string, error?: unknown): void {
 
 function exceptionAttributes(error: unknown): Attributes {
   if (error === undefined) return {};
-  if (typeof error !== "object" || error === null) return { "exception.message": String(error) };
+  if (typeof error !== "object" || error === null) return { "exception.message": String(error) }; // NOSONAR: a primitive, never an object
   const { name, message, stack } = error as Partial<Error>;
   return {
     ...(name && { "exception.type": name }),
-    "exception.message": message ?? String(error),
+    "exception.message": message ?? String(error), // NOSONAR: only a label; the console prints the object itself
     ...(stack && { "exception.stacktrace": stack }),
   };
 }
