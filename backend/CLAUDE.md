@@ -63,8 +63,8 @@ reportgenerator -reports:"TestResults/*.cobertura.xml" -targetdir:TestResults/re
   - **Delivery is at least once:** every handler must tolerate the same message twice.
   - `Messaging:Enabled=false` (`ApiFactory(withMessaging: false)`) keeps publishing rows but starts no relay, consumer or topology.
 - The review command doesn't use a handler: `SubmitReview` adds the review and `db.Publish(new ReviewSubmitted(…))` (one transaction).
-- Consumers apply a review once per review id: `SharedKernel.Persistence.ReviewStatistics.ApplyOnceAsync` records it in the module's `applied_reviews` table and runs one atomic `UPDATE` in the same transaction, then the module invalidates its cache tag. Raw SQL quotes the PascalCase column names (`"ReviewCount"`).
-- **Broker:** the AppHost picks it with `Messaging:Broker` (`LavinMQ` by default via `CommunityToolkit.Aspire.Hosting.LavinMQ`, which binds host ports 5672/15672; or `RabbitMQ`; anything else fails at startup), always as the resource and connection `messaging`, so the apps (`AddMessaging()`: plain AMQP 0-9-1) never know which. `MessagingBrokerTests` check the switch.
+- Consumers apply a review once per review id: `SharedKernel.Persistence.ReviewStatistics.ApplyOnceAsync` records it in the module's `applied_reviews` table and runs one atomic `UPDATE` in the same transaction, then the module invalidates its cache tag. The stored `Rating` is the unrounded average (`HasRatingPrecision()`); the DTO projections round it to 2 decimals. Raw SQL quotes the PascalCase column names (`"ReviewCount"`).
+- **Broker:** the AppHost picks it with `Messaging:Broker` (`LavinMQ` by default via `CommunityToolkit.Aspire.Hosting.LavinMQ`, which binds host ports 5672/15672; or `RabbitMQ`; anything else fails at startup), always as the resource and connection `messaging`, so the apps (`AddMessaging()`: plain AMQP 0-9-1) never know which. A data volume keeps waiting messages (retries, error queues) when the container is replaced. `MessagingBrokerTests` check the switch and the volume.
 
 ## Integration tests
 

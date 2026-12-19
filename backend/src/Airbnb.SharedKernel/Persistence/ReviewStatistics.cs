@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace Airbnb.SharedKernel.Persistence;
 
@@ -24,9 +25,13 @@ public static class ReviewStatistics
         return modelBuilder;
     }
 
+    // The running average, kept unrounded: rounded to the 2 decimals shown, it never moves once a single review changes it
+    // by less than half a hundredth. Round it where it's read.
+    public static PropertyBuilder<decimal> HasRatingPrecision(this PropertyBuilder<decimal> rating) => rating.HasPrecision(18, 16);
+
     // Adds one review to a row's "Rating" and "ReviewCount", at most once per review id, in one transaction.
     // A single UPDATE computes both columns from the row's current values, so concurrent reviews can't lose updates,
-    // and raw SQL keeps the intermediate sum out of the numeric(3,2) rating type (EF's ExecuteUpdate overflows there).
+    // and raw SQL keeps the intermediate sum out of the rating column's type (EF's ExecuteUpdate overflows there).
     public static async Task ApplyOnceAsync(
         DbContext db, string schema, string table, string reviewId, string subjectId, int rating, CancellationToken cancellationToken)
     {
@@ -46,7 +51,7 @@ public static class ReviewStatistics
             $$"""
             UPDATE {{schema}}.{{table}}
             SET "ReviewCount" = "ReviewCount" + 1,
-                "Rating" = round(("Rating" * "ReviewCount" + {0}) / ("ReviewCount" + 1), 2)
+                "Rating" = ("Rating" * "ReviewCount" + {0}) / ("ReviewCount" + 1)
             WHERE "Id" = {1}
             """,
             [rating, subjectId],

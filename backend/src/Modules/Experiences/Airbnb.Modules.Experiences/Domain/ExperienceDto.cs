@@ -24,7 +24,7 @@ internal sealed record ExperienceDto(
         e.Photos,
         e.PricePerPerson,
         e.DurationHours,
-        e.Rating,
+        Math.Round(e.Rating, 2),
         e.ReviewCount,
         e.IsNew,
         e.HostId,

@@ -22,7 +22,7 @@ internal sealed class ExperiencesDbContext(DbContextOptions<ExperiencesDbContext
             experience.ComplexProperty(e => e.Location);
             experience.Property(e => e.PricePerPerson).HasPrecision(10, 2);
             experience.Property(e => e.DurationHours).HasPrecision(4, 1);
-            experience.Property(e => e.Rating).HasPrecision(3, 2);
+            experience.Property(e => e.Rating).HasRatingPrecision();
         });
     }
 

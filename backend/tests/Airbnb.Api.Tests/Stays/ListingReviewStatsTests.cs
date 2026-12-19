@@ -3,6 +3,7 @@ using System.Text.Json;
 using Airbnb.Api.Tests.Infrastructure;
 using Airbnb.Modules.Stays.Contracts;
 using Microsoft.Extensions.DependencyInjection;
+using Npgsql;
 
 namespace Airbnb.Api.Tests.Stays;
 
@@ -51,14 +52,37 @@ public sealed class ListingReviewStatsTests(InfrastructureFixture infrastructure
         // Same rating each time, so the expected average doesn't depend on the order the UPDATEs run in.
         await Task.WhenAll(Enumerable.Range(0, 5).Select(_ => ApplyAsync(factory, NewReviewId(), "l9", rating: 5)));
 
-        var expected = before;
-        for (var i = 0; i < 5; i++)
+        var after = await GetListingAsync(client, "l9");
+        var average = (before.Rating * before.ReviewCount + 5 * 5) / (before.ReviewCount + 5);
+        Assert.Equal((before.ReviewCount + 5, Math.Round(average, 2, MidpointRounding.AwayFromZero)), after);
+    }
+
+    [Fact]
+    public async Task A_rating_follows_many_reviews_that_each_move_it_a_little()
+    {
+        await using var factory = new ApiFactory(infrastructure);
+        using var client = factory.CreateClient();
+        await SetRatingAsync("l9", 4.85m, 200);
+
+        // Each moves the average by less than the two decimals shown.
+        for (var i = 0; i < 100; i++)
         {
-            expected = (expected.ReviewCount + 1, ExpectedRating(expected, 5));
+            await ApplyAsync(factory, NewReviewId(), "l9", rating: 5);
         }
 
-        var after = await GetListingAsync(client, "l9");
-        Assert.Equal(expected, after);
+        // (4.85 * 200 + 5 * 100) / 300
+        Assert.Equal((300, 4.90m), await GetListingAsync(client, "l9"));
+    }
+
+    private async Task SetRatingAsync(string listingId, decimal rating, int reviewCount)
+    {
+        await using var connection = new NpgsqlConnection(infrastructure.PostgresConnectionString);
+        await connection.OpenAsync(Ct);
+        await using var command = new NpgsqlCommand("""UPDATE stays.listings SET "Rating" = @rating, "ReviewCount" = @count WHERE "Id" = @id""", connection);
+        command.Parameters.AddWithValue("rating", rating);
+        command.Parameters.AddWithValue("count", reviewCount);
+        command.Parameters.AddWithValue("id", listingId);
+        Assert.Equal(1, await command.ExecuteNonQueryAsync(Ct));
     }
 
     [Fact]

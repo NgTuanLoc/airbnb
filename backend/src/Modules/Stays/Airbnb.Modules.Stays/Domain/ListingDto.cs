@@ -28,7 +28,7 @@ internal sealed record ListingDto(
         new LocationDto(l.Location.City, l.Location.Country, l.Location.Lat, l.Location.Lng),
         l.Photos,
         l.PricePerNight,
-        l.Rating,
+        Math.Round(l.Rating, 2),
         l.ReviewCount,
         l.IsGuestFavorite,
         l.HostId,
