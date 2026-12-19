@@ -149,6 +149,8 @@ All shared domain types live in `lib/types.ts`: `Listing`, `Host`, `Review`, `Ci
 
 ## Pages
 
+All are rendered per request: the root layout awaits `connection()`, because the server's settings don't exist at build time.
+
 - `/`: homepage: `TopNav` + `StickyHomeSearch` + `HomeListings` + `CityLinkGrid` + `Footer`
 - `/s/[location]`: search results (list, filters, map)
 - `/rooms/[id]`: listing detail. A server component: fetches listing/host/reviews from repositories, then full-width bands: the map, things to know, up to four experiences and four other stays in the same city (hidden when there are none)
