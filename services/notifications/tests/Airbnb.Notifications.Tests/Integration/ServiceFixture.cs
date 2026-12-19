@@ -37,6 +37,8 @@ public sealed class ServiceFixture : IAsyncLifetime
     public ServiceFixture() =>
         _mailpit = new ContainerBuilder("axllent/mailpit:v1.32.0")
             .WithPortBinding(_smtpHostPort, SmtpPort)
+            // A mailbox that's gone: the server answers 550 to anything@gone.example.com.
+            .WithEnvironment("MP_SMTP_ALLOWED_RECIPIENTS", @"@example\.com$")
             .WithPortBinding(MailpitHttpPort, assignRandomHostPort: true)
             .WithWaitStrategy(Wait.ForUnixContainer().UntilInternalTcpPortIsAvailable(SmtpPort))
             .Build();

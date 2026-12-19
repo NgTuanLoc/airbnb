@@ -193,6 +193,30 @@ public sealed class BookingEmailTests(ServiceFixture fixture)
         Assert.Single(await SettledEmailsAsync(email));
     }
 
+    [Theory]
+    // The server refuses it (550): the mailbox closed since the booking.
+    [InlineData("guest@gone.example.com")]
+    // Not an address an email can be made for, though registration takes it.
+    [InlineData("a..b@example.com")]
+    public async Task A_reminder_nobody_can_get_is_given_up_and_holds_up_no_other(string refused)
+    {
+        var email = NewEmail();
+        var refusedId = $"a_{Guid.NewGuid():N}";
+        await InsertDueReminderAsync(refusedId, refused);
+        await InsertDueReminderAsync($"b_{Guid.NewGuid():N}", email);
+
+        Assert.Single(await WaitForEmailsAsync(email, 1));
+
+        // Claimed, so no later sweep tries it again.
+        Assert.Equal(1, await fixture.ScalarAsync($"""SELECT count(*) FROM sent_emails WHERE "BookingId" = '{refusedId}'""", Ct));
+    }
+
+    private Task InsertDueReminderAsync(string bookingId, string email) =>
+        fixture.ScalarAsync($"""
+            INSERT INTO pending_reminders ("BookingId", "ListingId", "ListingTitle", "GuestName", "GuestEmail", "CheckOut", "DueAt", "Cancelled")
+            VALUES ('{bookingId}', 'l7', 'Seaside villa', 'Ana', '{email}', DATE '2026-01-01', TIMESTAMPTZ '2026-01-02 10:00:00+00', false)
+            """, Ct);
+
     [Fact]
     public async Task Smtp_outage_longer_than_the_quick_retries_still_sends_once()
     {

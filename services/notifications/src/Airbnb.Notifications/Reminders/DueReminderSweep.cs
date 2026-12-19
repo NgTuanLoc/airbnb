@@ -24,7 +24,7 @@ public sealed class DueReminderSweep(IServiceScopeFactory scopes, IConfiguration
                 var time = services.GetRequiredService<TimeProvider>();
                 await ReviewReminders.SendWaitingAsync(
                     services.GetRequiredService<NotificationsDbContext>(), services.GetRequiredService<SmtpEmailSender>(),
-                    services.GetRequiredService<NotificationsSettings>(), time, dueBy: time.GetUtcNow(), stoppingToken);
+                    services.GetRequiredService<NotificationsSettings>(), time, logger, dueBy: time.GetUtcNow(), stoppingToken);
             }
             catch (Exception exception) when (exception is not OperationCanceledException)
             {
