@@ -23,7 +23,7 @@ Every .NET project takes its SDK, build settings and package versions from the r
 - Node.js 24
 - .NET 11 SDK (pinned by `global.json`)
 - Docker Desktop (Aspire containers and the integration tests)
-- Aspire CLI, on the AppHost's Aspire version: `dotnet tool install -g aspire.cli --version 17.0.1`
+- Aspire CLI, on the AppHost's Aspire version: `dotnet tool install -g aspire.cli --version 17.0.2`
 - Azure Functions Core Tools v4 (Aspire runs the photo-processor function with `func`): `npm i -g azure-functions-core-tools@4`
 - ReportGenerator (optional, for backend coverage summaries): `dotnet tool install -g dotnet-reportgenerator-globaltool`
 

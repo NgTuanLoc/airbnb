@@ -8,25 +8,25 @@
   </PropertyGroup>
 
   <ItemGroup Label="Aspire hosting">
-    <PackageVersion Include="Aspire.Hosting.AppHost" Version="17.0.1" />
-    <PackageVersion Include="Aspire.Hosting.Dotnet" Version="17.0.1" />
-    <PackageVersion Include="Aspire.Hosting.JavaScript" Version="17.0.1" />
-    <PackageVersion Include="Aspire.Hosting.Kafka" Version="17.0.1" />
-    <PackageVersion Include="Aspire.Hosting.MongoDB" Version="17.0.1" />
+    <PackageVersion Include="Aspire.Hosting.AppHost" Version="17.0.2" />
+    <PackageVersion Include="Aspire.Hosting.Dotnet" Version="17.0.2" />
+    <PackageVersion Include="Aspire.Hosting.JavaScript" Version="17.0.2" />
+    <PackageVersion Include="Aspire.Hosting.Kafka" Version="17.0.2" />
+    <PackageVersion Include="Aspire.Hosting.MongoDB" Version="17.0.2" />
     <PackageVersion Include="CommunityToolkit.Aspire.Hosting.Azure.DataApiBuilder" Version="17.0.0" />
     <PackageVersion Include="CommunityToolkit.Aspire.Hosting.k6" Version="17.0.0" />
     <PackageVersion Include="CommunityToolkit.Aspire.Hosting.LavinMQ" Version="17.0.0" />
     <PackageVersion Include="CommunityToolkit.Aspire.Hosting.MailPit" Version="17.0.0" />
     <PackageVersion Include="CommunityToolkit.Aspire.Hosting.Ollama" Version="17.0.0" />
     <PackageVersion Include="CommunityToolkit.Aspire.Hosting.Umami" Version="17.0.0" />
-    <PackageVersion Include="Aspire.Hosting.Keycloak" Version="17.0.1-preview.1.26602.2" />
-    <PackageVersion Include="Aspire.Hosting.PostgreSQL" Version="17.0.1" />
-    <PackageVersion Include="Aspire.Hosting.RabbitMQ" Version="17.0.1" />
-    <PackageVersion Include="Aspire.Hosting.Redis" Version="17.0.1" />
-    <PackageVersion Include="Aspire.Hosting.Azure.Functions" Version="17.0.1" />
-    <PackageVersion Include="Aspire.Hosting.Azure.Storage" Version="17.0.1" />
-    <PackageVersion Include="Aspire.Hosting.Yarp" Version="17.0.1" />
-    <PackageVersion Include="Aspire.Hosting.Kubernetes" Version="17.0.1" />
+    <PackageVersion Include="Aspire.Hosting.Keycloak" Version="17.0.2-preview.1.26615.6" />
+    <PackageVersion Include="Aspire.Hosting.PostgreSQL" Version="17.0.2" />
+    <PackageVersion Include="Aspire.Hosting.RabbitMQ" Version="17.0.2" />
+    <PackageVersion Include="Aspire.Hosting.Redis" Version="17.0.2" />
+    <PackageVersion Include="Aspire.Hosting.Azure.Functions" Version="17.0.2" />
+    <PackageVersion Include="Aspire.Hosting.Azure.Storage" Version="17.0.2" />
+    <PackageVersion Include="Aspire.Hosting.Yarp" Version="17.0.2" />
+    <PackageVersion Include="Aspire.Hosting.Kubernetes" Version="17.0.2" />
   </ItemGroup>
 
   <ItemGroup Label="Service defaults">
@@ -40,8 +40,8 @@
   </ItemGroup>
 
   <ItemGroup Label="HTTP APIs">
-    <PackageVersion Include="Aspire.Npgsql" Version="17.0.1" />
-    <PackageVersion Include="Aspire.StackExchange.Redis.DistributedCaching" Version="17.0.1" />
+    <PackageVersion Include="Aspire.Npgsql" Version="17.0.2" />
+    <PackageVersion Include="Aspire.StackExchange.Redis.DistributedCaching" Version="17.0.2" />
     <PackageVersion Include="Microsoft.AspNetCore.OpenApi" Version="11.0.0" />
     <PackageVersion Include="Microsoft.Extensions.Caching.Hybrid" Version="11.0.1" />
     <PackageVersion Include="Microsoft.Extensions.Resilience" Version="11.0.1" />
@@ -49,11 +49,11 @@
   </ItemGroup>
 
   <ItemGroup Label="Insights">
-    <PackageVersion Include="Aspire.Confluent.Kafka" Version="17.0.1" />
+    <PackageVersion Include="Aspire.Confluent.Kafka" Version="17.0.2" />
   </ItemGroup>
 
   <ItemGroup Label="Media">
-    <PackageVersion Include="Aspire.Azure.Storage.Blobs" Version="17.0.1" />
+    <PackageVersion Include="Aspire.Azure.Storage.Blobs" Version="17.0.2" />
     <PackageVersion Include="Microsoft.Azure.Functions.Worker" Version="2.52.0" />
     <PackageVersion Include="Microsoft.Azure.Functions.Worker.Extensions.Storage.Blobs" Version="6.8.3" />
     <PackageVersion Include="SkiaSharp" Version="4.159.0" />
@@ -68,11 +68,11 @@
   </ItemGroup>
 
   <ItemGroup Label="Messaging">
-    <PackageVersion Include="Aspire.RabbitMQ.Client" Version="17.0.1" />
+    <PackageVersion Include="Aspire.RabbitMQ.Client" Version="17.0.2" />
   </ItemGroup>
 
   <ItemGroup Label="Persistence">
-    <PackageVersion Include="Aspire.Npgsql.EntityFrameworkCore.PostgreSQL" Version="17.0.1" />
+    <PackageVersion Include="Aspire.Npgsql.EntityFrameworkCore.PostgreSQL" Version="17.0.2" />
     <PackageVersion Include="Microsoft.EntityFrameworkCore.Design" Version="11.0.0" />
     <PackageVersion Include="Microsoft.EntityFrameworkCore.Relational" Version="11.0.0" />
     <PackageVersion Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="11.0.0" />
@@ -85,7 +85,7 @@
   <!-- SignalR: at least 11.0.0, the first 11.0 release with the fixes for CVE-2026-70159 and CVE-2026-114147
        (GHSA-wr8v-9x5q-ggcm, in the Redis backplane and the shared framework: the runtime must be 11.0.0 or later too). -->
   <ItemGroup Label="Chat">
-    <PackageVersion Include="Aspire.MongoDB.Driver" Version="17.0.1" />
+    <PackageVersion Include="Aspire.MongoDB.Driver" Version="17.0.2" />
     <PackageVersion Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="11.0.0" />
     <PackageVersion Include="Microsoft.AspNetCore.SignalR.StackExchangeRedis" Version="11.0.0" />
   </ItemGroup>
@@ -97,7 +97,7 @@
   </ItemGroup>
 
   <ItemGroup Label="Tests">
-    <PackageVersion Include="Aspire.Hosting.Testing" Version="17.0.1" />
+    <PackageVersion Include="Aspire.Hosting.Testing" Version="17.0.2" />
     <!-- At least 11.0.0-rc.2: the fix for CVE-2026-70159 (SignalR DoS). -->
     <PackageVersion Include="Microsoft.AspNetCore.SignalR.Client" Version="11.0.0" />
     <PackageVersion Include="Microsoft.AspNetCore.Mvc.Testing" Version="11.0.0" />
