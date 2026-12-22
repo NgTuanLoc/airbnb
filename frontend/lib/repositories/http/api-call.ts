@@ -61,7 +61,8 @@ export async function apiCall<T extends z.ZodType>(
 
 /** Names the call and the API's reason. */
 export function apiError(result: ApiResult<unknown>, method: string, path: string): Error {
-  return new Error(`${method} ${path} failed with ${result.status}${result.error ? `: ${result.error}` : ""}`);
+  const reason = result.error ? `: ${result.error}` : "";
+  return new Error(`${method} ${path} failed with ${result.status}${reason}`);
 }
 
 /** The data of a 2xx answer; anything else throws. */

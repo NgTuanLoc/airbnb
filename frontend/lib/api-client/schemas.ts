@@ -1,22 +1,20 @@
 import { z } from "zod";
-import {
-  BookingDto,
-  CityDto,
-  ExperienceDto,
-  HostDto,
-  ListingDto,
-  PageMeta,
-  QuoteDto,
-  ReviewDto as GeneratedReviewDto,
-  ServiceDto,
-  StayDto,
-  UserDto,
-  WishlistDto,
-} from "./generated";
+import { BookingDto, ExperienceDto, ListingDto, PageMeta, ReviewDto as GeneratedReviewDto, ServiceDto } from "./generated";
 
 // The API's wire schemas are generated from its OpenAPI document (./generated: `npm run api:generate`). Here: the
 // envelope around any of them, the values the contract types only as strings, and what only the Next server serves
 // until the backend does (host listings' city and status, wishlists).
+
+export {
+  CityDto as citySchema,
+  ExperienceDto as experienceSchema,
+  HostDto as hostSchema,
+  QuoteDto as quoteSchema,
+  ServiceDto as serviceSchema,
+  StayDto as staySchema,
+  UserDto as userSchema,
+  WishlistDto as wishlistSchema,
+} from "./generated";
 
 /** The backend's `{ success, data?, error?, meta?, code? }` envelope around any payload schema. */
 export function envelopeSchema<T extends z.ZodType>(data: T) {
@@ -38,29 +36,13 @@ export const listingSchema = ListingDto.extend({
 
 export const listingsEnvelopeSchema = envelopeSchema(z.array(listingSchema));
 
-export const experienceSchema = ExperienceDto;
-
 export const experiencesEnvelopeSchema = envelopeSchema(z.array(ExperienceDto));
 
-export const serviceSchema = ServiceDto;
-
 export const servicesEnvelopeSchema = envelopeSchema(z.array(ServiceDto));
-
-export const hostSchema = HostDto;
-
-export const citySchema = CityDto;
 
 /** The backend's review shape; the HTTP repository maps it to the frontend `Review`. */
 export const reviewDtoSchema = GeneratedReviewDto.extend({ subjectType: z.enum(["stay", "experience"]) });
 
 export type ReviewDto = z.infer<typeof reviewDtoSchema>;
 
-export const userSchema = UserDto;
-
 export const bookingSchema = BookingDto.extend({ status: z.enum(["pending", "confirmed", "declined", "cancelled"]) });
-
-export const staySchema = StayDto;
-
-export const quoteSchema = QuoteDto;
-
-export const wishlistSchema = WishlistDto;

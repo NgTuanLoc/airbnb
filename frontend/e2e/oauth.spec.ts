@@ -20,6 +20,8 @@ test("Continue with SSO says when a work email's domain has no single sign-on", 
 });
 
 test("enterprise SSO signs a work account in on the company's login page and comes back to next", async ({ page }) => {
+  // Keycloak starts on its button, so under a plain `aspire run` nothing answers this login; the AppHost smoke test
+  // starts it and says so with E2E_KEYCLOAK.
   test.skip(!process.env.E2E_KEYCLOAK, "Keycloak isn't running");
   await page.goto("/login/sso?next=%2Ftrips");
   await page.waitForLoadState("networkidle");
