@@ -2,3 +2,7 @@
 *.delivery.json
 *.delivery-pending.json
 .archify-delivery-lock.json
+# finalize's receipts and browser check: the same local paths.
+*.finalize.json
+*.finalize-summary.json
+*.browser-check.json

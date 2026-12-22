@@ -2,7 +2,7 @@
   "schema_version": 1,
   "diagram_type": "sequence",
   "meta": {
-    "title": "Smart chat box: one question to the assistant (api mode)",
+    "title": "Smart chat box: one question to the assistant",
     "output": "docs/architecture/assistant.html",
     "locale": "en",
     "quality_profile": "showcase",
@@ -12,66 +12,265 @@
       "url": "https://github.com/NgTuanLoc/airbnb.git",
       "provider": "github",
       "link_mode": "web",
-      "revision": "2869d45e8ce696402f1244b695cbc4690415a985"
+      "revision": "df9318be690b4327d597a059f44f4221e0be9bab"
     }
   },
   "participants": [
     {
-      "id": "browser", "type": "external", "label": "Browser", "sublabel": "AssistantChatBox (Ask)",
-      "explanation": "The conversation lives in the root layout, so it survives navigation. Each answer goes back into the history with a \"Places shown: Title (id), …\" line, so a follow-up such as \"is the first one free?\" can look the place up.",
+      "id": "browser",
+      "type": "external",
+      "label": "Browser",
+      "sublabel": "AssistantChatBox (Ask)",
+      "explanation": "The conversation lives in the root layout, so it survives navigation. Each answer goes back into the history with a \"Places shown: Title (id), …\" line, so a follow-up such as \"is the first one free?\" can look the place up. The answer is a POST, so the page reads its server-sent events with fetch rather than EventSource.",
       "sources": [
-        { "path": "frontend/components/features/assistant/assistant-chat-box.tsx", "line": 29, "end_line": 33, "label": "Places shown line" },
-        { "path": "frontend/components/features/assistant/assistant-chat-box.tsx", "line": 73, "end_line": 100, "label": "history, ask, events" },
-        { "path": "frontend/lib/assistant/client.ts", "line": 10, "end_line": 39, "label": "NDJSON read line by line" }
+        {
+          "path": "frontend/components/features/assistant/assistant-chat-box.tsx",
+          "line": 28,
+          "end_line": 33,
+          "label": "Places shown line"
+        },
+        {
+          "path": "frontend/components/features/assistant/assistant-chat-box.tsx",
+          "line": 70,
+          "end_line": 110,
+          "label": "history, ask, events"
+        },
+        {
+          "path": "frontend/lib/assistant/client.ts",
+          "line": 10,
+          "end_line": 58,
+          "label": "SSE frames read with fetch"
+        }
       ]
     },
     {
-      "id": "next", "type": "frontend", "label": "Next.js server", "sublabel": "relay + catalog API",
-      "explanation": "Plays two roles: it relays the question (404 in mock mode, 503 without ASSISTANT_HTTP), and its public catalog routes are the assistant's data, with the same search and booking rules the site uses.",
+      "id": "next",
+      "type": "frontend",
+      "label": "Next.js server",
+      "sublabel": "relay",
+      "explanation": "Relays the question with the browser's IP (for the assistant's rate limit) and never the session, then streams the answer back unchanged. 503 without ASSISTANT_HTTP.",
       "sources": [
-        { "path": "frontend/app/api/assistant/route.ts", "line": 12, "end_line": 17, "label": "relay, no session, 180 s" },
-        { "path": "frontend/lib/api/relay.ts", "line": 14, "end_line": 36, "label": "relayToApi: browser IP" },
-        { "path": "frontend/app/api/listings/[id]/quote/route.ts", "line": 11, "label": "quote route (booking rules)" }
+        {
+          "path": "frontend/app/api/assistant/route.ts",
+          "line": 11,
+          "end_line": 15,
+          "label": "relay, no session, 180 s"
+        },
+        {
+          "path": "frontend/lib/api-routes/relay.ts",
+          "line": 15,
+          "end_line": 46,
+          "label": "relayToApi: browser IP"
+        }
       ]
     },
     {
-      "id": "assistant", "type": "backend", "label": "Assistant service", "sublabel": "POST /ask, stateless",
+      "id": "assistant",
+      "type": "backend",
+      "label": "Assistant service",
+      "sublabel": "POST /ask, stateless",
       "sources": [
-        { "path": "services/assistant/src/Airbnb.Assistant/Ask/AskEndpoint.cs", "line": 23, "end_line": 63, "label": "prompt, stream, events" },
-        { "path": "services/assistant/src/Airbnb.Assistant/Tools/CatalogTools.cs", "line": 32, "end_line": 41, "label": "three tools" },
-        { "path": "services/assistant/src/Airbnb.Assistant/Ask/Prompt.cs", "line": 12, "end_line": 37, "label": "date, rules, facets, guide" }
+        {
+          "path": "services/assistant/src/Airbnb.Assistant/Ask/AskEndpoint.cs",
+          "line": 23,
+          "end_line": 73,
+          "label": "prompt, stream, SSE frames"
+        },
+        {
+          "path": "services/assistant/src/Airbnb.Assistant/Tools/CatalogTools.cs",
+          "line": 32,
+          "end_line": 41,
+          "label": "three tools"
+        },
+        {
+          "path": "services/assistant/src/Airbnb.Assistant/Ask/Prompt.cs",
+          "line": 12,
+          "end_line": 37,
+          "label": "date, rules, facets, guide"
+        }
       ]
     },
     {
-      "id": "ollama", "type": "external", "label": "Ollama", "sublabel": "qwen2.5:3b by default",
+      "id": "api",
+      "type": "backend",
+      "label": "API",
+      "sublabel": "public catalog",
+      "explanation": "The tools read the API's public endpoints, with the same search rules and price math as the site: seed and host listings alike, no session.",
       "sources": [
-        { "path": "backend/src/Airbnb.AppHost/Services.cs", "line": 148, "end_line": 157, "label": "Ollama + model" },
-        { "path": "services/assistant/src/Airbnb.Assistant/Program.cs", "line": 24, "label": "OllamaSharp chat client + tools" }
+        {
+          "path": "services/assistant/src/Airbnb.Assistant/Tools/CatalogClient.cs",
+          "line": 44,
+          "end_line": 96,
+          "label": "CatalogClient: search, get, quote, facets"
+        },
+        {
+          "path": "backend/src/Modules/Stays/Airbnb.Modules.Stays/Features/SearchListings/SearchListings.Endpoint.cs",
+          "line": 10,
+          "label": "GET /api/listings"
+        },
+        {
+          "path": "backend/src/Modules/Bookings/Airbnb.Modules.Bookings/Features/GetQuote/GetQuote.Endpoint.cs",
+          "line": 10,
+          "label": "GET /api/listings/{id}/quote"
+        }
+      ]
+    },
+    {
+      "id": "ollama",
+      "type": "external",
+      "label": "Ollama",
+      "sublabel": "qwen2.5:3b by default",
+      "explanation": "With Assistant:Dummy=true the AppHost adds no Ollama, and the service answers every question with a fixed text, a word at a time.",
+      "sources": [
+        {
+          "path": "backend/src/Airbnb.AppHost/AppHost.cs",
+          "line": 270,
+          "end_line": 304,
+          "label": "Ollama + model, or dummy"
+        },
+        {
+          "path": "services/assistant/src/Airbnb.Assistant/Program.cs",
+          "line": 23,
+          "end_line": 32,
+          "label": "OllamaSharp or the dummy client"
+        }
       ]
     }
   ],
   "segments": [
-    { "from": 150, "to": 345, "label": "Ask" },
-    { "from": 355, "to": 625, "label": "Answer with tools" },
-    { "from": 635, "to": 790, "label": "Stream back" }
+    {
+      "from": 150,
+      "to": 345,
+      "label": "Ask"
+    },
+    {
+      "from": 355,
+      "to": 625,
+      "label": "Answer with tools"
+    },
+    {
+      "from": 635,
+      "to": 790,
+      "label": "Stream back"
+    }
   ],
   "messages": [
-    { "id": "ask", "from": "browser", "to": "next", "y": 160, "label": "POST /api/assistant", "variant": "emphasis", "note": "≤ 10 messages, listingId on a listing page" },
-    { "id": "relay", "from": "next", "to": "assistant", "y": 215, "label": "POST /ask", "note": "browser IP forwarded, no session" },
-    { "id": "facets", "from": "assistant", "to": "next", "y": 270, "label": "GET /api/listings", "note": "cities, categories for the prompt (5 min)" },
-    { "id": "facetsBack", "from": "next", "to": "assistant", "y": 325, "label": "catalog", "variant": "return" },
-
-    { "id": "chat", "from": "assistant", "to": "ollama", "y": 365, "label": "prompt + history + tools", "variant": "emphasis", "note": "≤ 400 tokens, 2 min, temperature 0.2" },
-    { "id": "toolCall", "from": "ollama", "to": "assistant", "y": 420, "label": "call search_listings", "variant": "return" },
-    { "id": "lookup", "from": "assistant", "to": "next", "y": 448, "label": "GET /api/listings?city…", "note": "get_listing, quote_stay: /api/listings/{id}" },
-    { "id": "lookupBack", "from": "next", "to": "assistant", "y": 503, "label": "listings JSON", "variant": "return" },
-    { "id": "toolResult", "from": "assistant", "to": "ollama", "y": 531, "label": "tool result", "note": "at most 4 tool rounds" },
-    { "id": "tokens", "from": "ollama", "to": "assistant", "y": 586, "label": "answer, streamed", "variant": "return" },
-
-    { "id": "text", "from": "assistant", "to": "next", "y": 645, "label": "NDJSON text events", "variant": "emphasis" },
-    { "id": "textRelay", "from": "next", "to": "browser", "y": 673, "label": "same stream", "variant": "return", "note": "plain text: bold and # stripped" },
-    { "id": "cards", "from": "assistant", "to": "next", "y": 728, "label": "listings (≤ 3), done", "variant": "emphasis" },
-    { "id": "cardsRelay", "from": "next", "to": "browser", "y": 756, "label": "cards, done", "variant": "return", "note": "the answer is announced once" }
+    {
+      "id": "ask",
+      "from": "browser",
+      "to": "next",
+      "y": 160,
+      "label": "POST /api/assistant",
+      "variant": "emphasis",
+      "note": "≤ 10 messages, listingId on a listing page"
+    },
+    {
+      "id": "relay",
+      "from": "next",
+      "to": "assistant",
+      "y": 215,
+      "label": "POST /ask",
+      "note": "browser IP forwarded, no session"
+    },
+    {
+      "id": "facets",
+      "from": "assistant",
+      "to": "api",
+      "y": 270,
+      "label": "GET /api/listings",
+      "note": "cities, categories for the prompt (5 min)"
+    },
+    {
+      "id": "facetsBack",
+      "from": "api",
+      "to": "assistant",
+      "y": 325,
+      "label": "catalog",
+      "variant": "return"
+    },
+    {
+      "id": "chat",
+      "from": "assistant",
+      "to": "ollama",
+      "y": 365,
+      "label": "prompt + history + tools",
+      "variant": "emphasis",
+      "note": "≤ 400 tokens, 2 min, temperature 0.2"
+    },
+    {
+      "id": "toolCall",
+      "from": "ollama",
+      "to": "assistant",
+      "y": 420,
+      "label": "call search_listings",
+      "variant": "return"
+    },
+    {
+      "id": "lookup",
+      "from": "assistant",
+      "to": "api",
+      "y": 448,
+      "label": "GET /api/listings?…",
+      "note": "get_listing, quote_stay: /api/listings/{id}"
+    },
+    {
+      "id": "lookupBack",
+      "from": "api",
+      "to": "assistant",
+      "y": 503,
+      "label": "listings JSON",
+      "variant": "return"
+    },
+    {
+      "id": "toolResult",
+      "from": "assistant",
+      "to": "ollama",
+      "y": 531,
+      "label": "tool result",
+      "note": "at most 4 tool rounds"
+    },
+    {
+      "id": "tokens",
+      "from": "ollama",
+      "to": "assistant",
+      "y": 586,
+      "label": "answer, streamed",
+      "variant": "return"
+    },
+    {
+      "id": "text",
+      "from": "assistant",
+      "to": "next",
+      "y": 645,
+      "label": "SSE text events",
+      "variant": "emphasis"
+    },
+    {
+      "id": "textRelay",
+      "from": "next",
+      "to": "browser",
+      "y": 673,
+      "label": "same stream",
+      "variant": "return",
+      "note": "plain text: bold and # stripped"
+    },
+    {
+      "id": "cards",
+      "from": "assistant",
+      "to": "next",
+      "y": 728,
+      "label": "listings (≤ 3), done",
+      "variant": "emphasis"
+    },
+    {
+      "id": "cardsRelay",
+      "from": "next",
+      "to": "browser",
+      "y": 756,
+      "label": "cards, done",
+      "variant": "return",
+      "note": "the answer is announced once"
+    }
   ],
   "cards": [
     {
@@ -98,7 +297,7 @@
       "title": "Small models",
       "items": [
         "City and category filters are matched to the catalog's own names; a category that finds nothing is dropped and the model told",
-        "Assistant:Model swaps the model; Assistant:Gpu=true uses an NVIDIA GPU"
+        "Assistant:Model swaps the model; Assistant:Gpu=true uses an NVIDIA GPU; Assistant:Dummy=true runs without one"
       ]
     }
   ]

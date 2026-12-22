@@ -1,8 +1,9 @@
 # Architecture diagrams
 
 Standalone HTML pages: open one in a browser, no server needed. Start at [overview.html](overview.html) and click a
-component to open the diagrams behind it. Every diagram links its claims to source lines on GitHub at commit
-`2869d45` (`meta.repository.revision` in each source).
+component to open the diagrams behind it. Every diagram links its claims to source lines on GitHub at the commit
+in its source's `meta.repository.revision`: `2869d45` for most, `df9318b` for the assistant (refreshed for its
+server-sent events, the dummy model and the tools reading the API).
 
 | Diagram | Type | Shows |
 | --- | --- | --- |
