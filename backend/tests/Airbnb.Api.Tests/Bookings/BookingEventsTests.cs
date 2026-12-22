@@ -7,7 +7,7 @@ using static Airbnb.Api.Tests.Bookings.BookingRequests;
 
 namespace Airbnb.Api.Tests.Bookings;
 
-// What the notification service (and anyone else) hears from Bookings: events on the "bookings" fanout exchange.
+// What the notification service (and anyone else) hears from Bookings: events on the "booking-events" exchange.
 // Each test binds its own throwaway queue, so it sees every event published after it starts listening.
 public sealed class BookingEventsTests(InfrastructureFixture infrastructure)
 {
@@ -29,9 +29,9 @@ public sealed class BookingEventsTests(InfrastructureFixture infrastructure)
             var connection = await new ConnectionFactory { Uri = new Uri(connectionString) }.CreateConnectionAsync(Ct);
             var channel = await connection.CreateChannelAsync(cancellationToken: Ct);
             // The API declares the exchange at startup; declaring it here too (same settings) makes the order irrelevant.
-            await channel.ExchangeDeclareAsync("bookings", ExchangeType.Fanout, durable: true, cancellationToken: Ct);
+            await channel.ExchangeDeclareAsync("booking-events", ExchangeType.Topic, durable: true, cancellationToken: Ct);
             var queue = (await channel.QueueDeclareAsync(exclusive: true, cancellationToken: Ct)).QueueName;
-            await channel.QueueBindAsync(queue, "bookings", routingKey: "", cancellationToken: Ct);
+            await channel.QueueBindAsync(queue, "booking-events", routingKey: "#", cancellationToken: Ct);
             return new Listener(connection, channel, queue);
         }
 

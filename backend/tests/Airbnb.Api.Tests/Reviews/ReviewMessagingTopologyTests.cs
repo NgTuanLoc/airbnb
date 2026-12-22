@@ -4,7 +4,7 @@ using RabbitMQ.Client.Exceptions;
 
 namespace Airbnb.Api.Tests.Reviews;
 
-// Pins the topology the flow tests can't see: ReviewSubmitted goes to the "reviews" fanout exchange, and each module's
+// Pins the topology the flow tests can't see: ReviewSubmitted goes to the "review-events" exchange, and each module's
 // rating handler reads its own durable queue, so one failing never blocks or re-runs the other, and a crash loses neither.
 public sealed class ReviewMessagingTopologyTests(InfrastructureFixture infrastructure)
 {
@@ -29,7 +29,7 @@ public sealed class ReviewMessagingTopologyTests(InfrastructureFixture infrastru
         }
         await using (var channel = await connection.CreateChannelAsync(cancellationToken: Ct))
         {
-            await channel.ExchangeDeclarePassiveAsync("reviews", Ct);
+            await channel.ExchangeDeclarePassiveAsync("review-events", Ct);
         }
     }
 

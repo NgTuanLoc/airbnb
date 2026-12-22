@@ -6,6 +6,7 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using RabbitMQ.Client;
 using RabbitMQ.Client.Events;
+using RabbitMQ.Client.Exceptions;
 
 namespace Airbnb.Messaging;
 
@@ -32,6 +33,7 @@ internal sealed partial class MessageConsumers(IServiceProvider services, Messag
         var channels = new List<IChannel>();
         try
         {
+            var consuming = new List<Task>();
             foreach (var queue in registry.Queues.Values)
             {
                 var channel = await connection.CreateChannelAsync(
@@ -39,31 +41,10 @@ internal sealed partial class MessageConsumers(IServiceProvider services, Messag
                     stoppingToken);
                 channels.Add(channel);
                 await channel.BasicQosAsync(0, Prefetch, global: false, stoppingToken);
-                var consumer = new AsyncEventingBasicConsumer(channel);
-                consumer.ReceivedAsync += async (_, delivery) =>
-                {
-                    Interlocked.Increment(ref _inFlight);
-                    try
-                    {
-                        await HandleAsync(channel, queue, delivery, stoppingToken);
-                    }
-                    finally
-                    {
-                        Interlocked.Decrement(ref _inFlight);
-                    }
-                };
-                consumer.UnregisteredAsync += (_, _) =>
-                {
-                    // Also raised when the channel closes: then the client reconnects and consumes again by itself.
-                    if (consumer.ShutdownReason is null && !stoppingToken.IsCancellationRequested)
-                    {
-                        LogCancelled(queue.Queue);
-                    }
-                    return Task.CompletedTask;
-                };
-                await channel.BasicConsumeAsync(queue.Queue, autoAck: false, consumer, stoppingToken);
+                consuming.Add(ConsumeAsync(connection, channel, queue, stoppingToken));
             }
-            await Task.Delay(Timeout.Infinite, stoppingToken);
+            // Until stopping, unless a queue can't be declared again (ConsumeAsync): that fails the service.
+            await await Task.WhenAny(consuming);
         }
         catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
         {
@@ -80,6 +61,43 @@ internal sealed partial class MessageConsumers(IServiceProvider services, Messag
             {
                 await channel.DisposeAsync();
             }
+        }
+    }
+
+    // Consumes the queue until stopping. Deleting the queue makes the broker cancel the consumer: then the queue is declared
+    // again (bindings, retry and error queues too) and a new consumer takes over.
+    private async Task ConsumeAsync(IConnection connection, IChannel channel, QueueRegistration queue, CancellationToken stoppingToken)
+    {
+        while (!stoppingToken.IsCancellationRequested)
+        {
+            var cancelled = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            var consumer = new AsyncEventingBasicConsumer(channel);
+            consumer.ReceivedAsync += async (_, delivery) =>
+            {
+                Interlocked.Increment(ref _inFlight);
+                try
+                {
+                    await HandleAsync(channel, queue, delivery, stoppingToken);
+                }
+                finally
+                {
+                    Interlocked.Decrement(ref _inFlight);
+                }
+            };
+            consumer.UnregisteredAsync += (_, _) =>
+            {
+                // Also raised when the channel closes: then the client reconnects and consumes again by itself.
+                if (consumer.ShutdownReason is null && !stoppingToken.IsCancellationRequested)
+                {
+                    cancelled.TrySetResult();
+                }
+                return Task.CompletedTask;
+            };
+            await channel.BasicConsumeAsync(queue.Queue, autoAck: false, consumer, stoppingToken);
+            await cancelled.Task.WaitAsync(stoppingToken);
+            LogCancelled(queue.Queue);
+            // ponytail: one try; if the broker drops out right here, the service fails and its restart declares everything.
+            await Topology.DeclareAsync(connection, queue, stoppingToken);
         }
     }
 
@@ -134,7 +152,7 @@ internal sealed partial class MessageConsumers(IServiceProvider services, Messag
         LogRetrying(exception, delivery.BasicProperties.MessageId, delivery.BasicProperties.Type, queue.Queue, attempt);
         var properties = Copy(delivery);
         properties.Headers![AttemptHeader] = attempt;
-        await channel.BasicPublishAsync("", Topology.RetryQueue(queue.Queue, attempt), mandatory: false, properties, delivery.Body, CancellationToken.None);
+        await SendCopyAsync(channel, queue, Topology.RetryQueue(queue.Queue, attempt), properties, delivery.Body);
     }
 
     private async Task ParkAsync(IChannel channel, QueueRegistration queue, BasicDeliverEventArgs delivery, Exception exception)
@@ -143,7 +161,23 @@ internal sealed partial class MessageConsumers(IServiceProvider services, Messag
         var properties = Copy(delivery);
         properties.Headers!["x-exception-type"] = exception.GetType().FullName;
         properties.Headers["x-exception-message"] = exception.Message;
-        await channel.BasicPublishAsync("", Topology.ErrorQueue(queue.Queue), mandatory: false, properties, delivery.Body, CancellationToken.None);
+        await SendCopyAsync(channel, queue, Topology.ErrorQueue(queue.Queue), properties, delivery.Body);
+    }
+
+    // To a retry or error queue, before the original is acked. Mandatory, so a queue deleted under the service hands the
+    // copy back instead of dropping it: the queue's topology is declared again and the copy sent once more. Should that
+    // come back too, the exception leaves the original unacked, and the broker redelivers it when the channel closes.
+    private async Task SendCopyAsync(IChannel channel, QueueRegistration queue, string to, BasicProperties properties, ReadOnlyMemory<byte> body)
+    {
+        try
+        {
+            await channel.BasicPublishAsync("", to, mandatory: true, properties, body, CancellationToken.None);
+        }
+        catch (PublishReturnException)
+        {
+            await Topology.DeclareAsync(services.GetRequiredService<IConnection>(), queue, CancellationToken.None);
+            await channel.BasicPublishAsync("", to, mandatory: true, properties, body, CancellationToken.None);
+        }
     }
 
     private static string? TraceParent(BasicDeliverEventArgs delivery) =>
@@ -165,8 +199,7 @@ internal sealed partial class MessageConsumers(IServiceProvider services, Messag
     [LoggerMessage(Level = LogLevel.Warning, Message = "Message {MessageId} ({Name}) failed on {Queue}; retry {Attempt} scheduled")]
     private partial void LogRetrying(Exception exception, string? messageId, string? name, string queue, int attempt);
 
-    // ponytail: only logged; consume again here if queues ever get deleted under a running service.
-    [LoggerMessage(Level = LogLevel.Error, Message = "The broker cancelled the consumer of {Queue} (was the queue deleted?): nothing reads it until this service restarts")]
+    [LoggerMessage(Level = LogLevel.Warning, Message = "The broker cancelled the consumer of {Queue} (was the queue deleted?): declaring it again")]
     private partial void LogCancelled(string queue);
 
     [LoggerMessage(Level = LogLevel.Error, Message = "Message {MessageId} ({Name}) moved from {Queue} to its error queue")]

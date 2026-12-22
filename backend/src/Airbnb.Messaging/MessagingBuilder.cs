@@ -40,9 +40,10 @@ public sealed class MessagingBuilder
         _enabled = enabled;
     }
 
+    // To a topic exchange, with the name as the routing key: a queue bound there gets only the types it consumes.
     public MessagingBuilder PublishToExchange<T>(string name, string exchange)
     {
-        _registry.AddRoute(typeof(T), name, exchange, routingKey: "");
+        _registry.AddRoute(typeof(T), name, exchange, routingKey: name);
         return this;
     }
 
@@ -62,7 +63,8 @@ public sealed class MessagingBuilder
         return this;
     }
 
-    // THandler handles name on queue, bound to the fanout exchange bindTo (or fed through the default exchange when null).
+    // THandler handles name on queue, bound to the exchange bindTo by that name (or fed through the default exchange when
+    // null).
     // Every type a queue consumes shares the queue's retry policy.
     public MessagingBuilder Consume<T, THandler>(string name, string queue, string? bindTo, RetryPolicy retries)
         where T : notnull

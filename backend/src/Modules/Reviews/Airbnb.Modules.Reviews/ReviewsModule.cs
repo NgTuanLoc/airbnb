@@ -23,11 +23,11 @@ public static class ReviewsModule
         return builder;
     }
 
-    // The module's outbox and ReviewSubmitted on the "reviews" fanout exchange (each rating handler has its own queue).
+    // The module's outbox and ReviewSubmitted on the "review-events" exchange (each rating handler has its own queue).
     // Here because the DbContext is internal.
     public static MessagingBuilder AddReviewsMessaging(this MessagingBuilder messaging) =>
         messaging.AddOutbox<ReviewsDbContext>()
-            .PublishToExchange<ReviewSubmitted>("review-submitted", "reviews");
+            .PublishToExchange<ReviewSubmitted>("review-submitted", "review-events");
 
     public static IHostApplicationBuilder AddReviewsModuleDatabase(this IHostApplicationBuilder builder) =>
         builder.AddModuleDbContext<ReviewsDbContext>(Schema, ReviewsDbContext.SeedAsync);

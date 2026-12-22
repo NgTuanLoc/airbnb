@@ -25,13 +25,13 @@ builder.Services.AddSingleton(new NotificationsSettings(new Uri(builder.Configur
 // Its own database. No retrying execution strategy: handlers open their own transactions.
 builder.AddNpgsqlDbContext<NotificationsDbContext>("notificationsdb", settings => settings.DisableRetry = true);
 
-// Its own queue, bound to the monolith's "bookings" fanout exchange: the monolith doesn't know this service exists.
+// Its own queue, bound to the monolith's "booking-events" exchange: the monolith doesn't know this service exists.
 // camelCase JSON and the message names are the whole contract with it. Hiccups get quick retries; a longer SMTP or
 // database outage gets retries minutes apart (RetryPolicy.Long), so an email is delayed rather than dropped. Each
 // failed attempt rolls its claim back, so a retry never sends twice.
 builder.AddMessaging()
-    .Consume<BookingConfirmed, BookingConfirmedHandler>("booking-confirmed", "notifications.bookings", bindTo: "bookings", RetryPolicy.Long)
-    .Consume<BookingCancelled, BookingCancelledHandler>("booking-cancelled", "notifications.bookings", bindTo: "bookings", RetryPolicy.Long);
+    .Consume<BookingConfirmed, BookingConfirmedHandler>("booking-confirmed", "notifications.bookings", bindTo: "booking-events", RetryPolicy.Long)
+    .Consume<BookingCancelled, BookingCancelledHandler>("booking-cancelled", "notifications.bookings", bindTo: "booking-events", RetryPolicy.Long);
 
 var app = builder.Build();
 

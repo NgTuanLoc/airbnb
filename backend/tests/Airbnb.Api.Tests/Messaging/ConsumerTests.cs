@@ -78,12 +78,13 @@ public sealed class ConsumerTests(InfrastructureFixture infrastructure)
         return host;
     }
 
-    private static Task PublishAsync(IChannel channel, string exchange, string? type, string body) =>
-        channel.BasicPublishAsync(exchange, "", mandatory: false, new BasicProperties { Type = type, MessageId = Guid.NewGuid().ToString() },
+    // Straight to the queue (the default exchange), as PublishToQueue sends: these tests are about consuming, not routing.
+    private static Task PublishAsync(IChannel channel, string queue, string? type, string body) =>
+        channel.BasicPublishAsync("", queue, mandatory: false, new BasicProperties { Type = type, MessageId = Guid.NewGuid().ToString() },
             Encoding.UTF8.GetBytes(body), Ct).AsTask();
 
-    private static Task PublishAsync(IChannel channel, string exchange, string value) =>
-        PublishAsync(channel, exchange, "test-message", $$"""{"value":"{{value}}"}""");
+    private static Task PublishAsync(IChannel channel, string queue, string value) =>
+        PublishAsync(channel, queue, "test-message", $$"""{"value":"{{value}}"}""");
 
     private static async Task EventuallyAsync(Func<bool> condition, TimeSpan timeout)
     {
@@ -99,22 +100,80 @@ public sealed class ConsumerTests(InfrastructureFixture infrastructure)
         (await channel.QueueDeclarePassiveAsync(queue, Ct)).MessageCount;
 
     [Fact]
-    public async Task A_consumer_the_broker_cancels_is_an_error_in_the_log()
+    public async Task A_queue_gets_only_the_types_it_consumes()
     {
-        using var logs = new LogCapture();
-        await using var host = await MessagingTestHost.CreateAsync(infrastructure,
-            (messaging, name) => messaging.Consume<TestMessage, ScriptedHandler>("test-message", name, bindTo: name, Quick), logs: logs);
+        await using var host = await MessagingTestHost.CreateAsync(infrastructure, (messaging, name) => messaging
+            .AddOutbox<TestDbContext>()
+            .PublishToExchange<OtherMessage>("other-message", name)
+            .PublishToExchange<TestMessage>("test-message", name)
+            .Consume<TestMessage, ScriptedHandler>("test-message", name, bindTo: name, Quick));
         await host.Host.StartAsync(Ct);
         using var channel = await host.ChannelAsync();
         var script = Script.For();
-        await PublishAsync(channel, host.Name, script.Value);
+
+        // Relayed in order: other-message reaches the broker first.
+        await host.WithDbAsync(db =>
+        {
+            db.Publish(new OtherMessage("for someone else"));
+            db.Publish(new TestMessage(script.Value));
+            return db.SaveChangesAsync(Ct);
+        });
         await EventuallyAsync(() => script.Calls > 0, TimeSpan.FromSeconds(5));
 
-        await channel.QueueDeleteAsync(host.Name, cancellationToken: Ct);
-        bool IsLogged() => logs.Entries.Any(e => e.Level == LogLevel.Error && e.Message.Contains(host.Name, StringComparison.Ordinal));
-        await EventuallyAsync(IsLogged, TimeSpan.FromSeconds(5));
+        Assert.Equal(1, script.Calls);
+        Assert.Null(await MessagingTestHost.GetAsync(channel, $"{host.Name}.error", TimeSpan.FromSeconds(1)));
+    }
 
-        Assert.True(IsLogged());
+    [Fact]
+    public async Task A_consumer_the_broker_cancels_consumes_again()
+    {
+        await using var host = await StartAsync(Quick);
+        using var channel = await host.ChannelAsync();
+        var before = Script.For();
+        await PublishAsync(channel, host.Name, before.Value);
+        await EventuallyAsync(() => before.Calls > 0, TimeSpan.FromSeconds(5));
+
+        // Deleting the queue cancels its consumer. What's sent before the queue is back is dropped, so send until handled.
+        await channel.QueueDeleteAsync(host.Name, cancellationToken: Ct);
+        var after = Script.For();
+        var deadline = DateTime.UtcNow + TimeSpan.FromSeconds(10);
+        while (after.Calls == 0 && DateTime.UtcNow < deadline)
+        {
+            await PublishAsync(channel, host.Name, after.Value);
+            await Task.Delay(200, Ct);
+        }
+
+        Assert.True(after.Calls > 0, "nothing consumes the queue any more");
+    }
+
+    [Fact]
+    public async Task A_failed_message_is_retried_when_its_retry_queue_was_deleted()
+    {
+        await using var host = await StartAsync(Quick);
+        using var channel = await host.ChannelAsync();
+        await channel.QueueDeleteAsync($"{host.Name}.retry.1", cancellationToken: Ct);
+        var script = Script.For(failures: 1);
+
+        await PublishAsync(channel, host.Name, script.Value);
+        await EventuallyAsync(() => script.Calls >= 2, TimeSpan.FromSeconds(5));
+
+        Assert.Equal(2, script.Calls);
+    }
+
+    [Fact]
+    public async Task A_failed_message_is_parked_when_its_error_queue_was_deleted()
+    {
+        await using var host = await StartAsync(Quick with { ShouldRetry = _ => false });
+        using var channel = await host.ChannelAsync();
+        await channel.QueueDeleteAsync($"{host.Name}.error", cancellationToken: Ct);
+        var script = Script.For(failures: int.MaxValue);
+
+        await PublishAsync(channel, host.Name, script.Value);
+        await EventuallyAsync(() => script.Calls > 0, TimeSpan.FromSeconds(5));
+        // Stopping waits for the handler, its parking included. Reading a missing queue throws.
+        await host.Host.StopAsync(Ct);
+
+        Assert.NotNull(await MessagingTestHost.GetAsync(channel, $"{host.Name}.error", TimeSpan.FromSeconds(5)));
     }
 
     [Fact]

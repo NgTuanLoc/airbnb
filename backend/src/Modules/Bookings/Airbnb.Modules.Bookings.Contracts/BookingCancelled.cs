@@ -1,6 +1,6 @@
 namespace Airbnb.Modules.Bookings.Contracts;
 
-// Published on the "bookings" fanout exchange when a guest cancels.
+// Published on the "booking-events" exchange when a guest cancels.
 public sealed record BookingCancelled(
     string BookingId,
     string ListingId,

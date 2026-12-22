@@ -3,7 +3,7 @@ using RabbitMQ.Client;
 
 namespace Airbnb.Payments.Tests.Integration;
 
-// What Bookings hears from this service: events on the "payments" fanout exchange. Each listener binds its own
+// What Bookings hears from this service: events on the "payment-events" exchange. Each listener binds its own
 // throwaway queue, so it sees every event published after it starts.
 public sealed class PaymentEventsListener : IAsyncDisposable
 {
@@ -21,9 +21,9 @@ public sealed class PaymentEventsListener : IAsyncDisposable
         var connection = await new ConnectionFactory { Uri = new Uri(connectionString) }.CreateConnectionAsync(Ct);
         var channel = await connection.CreateChannelAsync(cancellationToken: Ct);
         // The service declares the exchange at startup; declaring it here too (same settings) makes the order irrelevant.
-        await channel.ExchangeDeclareAsync("payments", ExchangeType.Fanout, durable: true, cancellationToken: Ct);
+        await channel.ExchangeDeclareAsync("payment-events", ExchangeType.Topic, durable: true, cancellationToken: Ct);
         var queue = (await channel.QueueDeclareAsync(exclusive: true, cancellationToken: Ct)).QueueName;
-        await channel.QueueBindAsync(queue, "payments", routingKey: "", cancellationToken: Ct);
+        await channel.QueueBindAsync(queue, "payment-events", routingKey: "#", cancellationToken: Ct);
         return new PaymentEventsListener(connection, channel, queue);
     }
 

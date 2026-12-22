@@ -11,7 +11,7 @@ using Scalar.AspNetCore;
 // The payment service (docs/superpowers/specs/2026-10-28-payment-service-design.md, and
 // 2026-11-05-payment-webhooks-design.md): the monolith charges, reads and voids payments over HTTP; cancellations
 // arrive as events and are refunded. The charges themselves go to the payment provider, which reports outcomes by
-// webhook; each outcome is announced on the "payments" exchange.
+// webhook; each outcome is announced on the "payment-events" exchange.
 var builder = WebApplication.CreateBuilder(args);
 
 // Bad settings fail at startup: without them nothing can be charged, or no webhook trusted.
@@ -33,15 +33,15 @@ builder.Services.AddSingleton<ProviderClient>();
 builder.AddNpgsqlDbContext<PaymentsDbContext>("paymentsdb", settings => settings.DisableRetry = true);
 
 // Messaging (backend/src/Airbnb.Messaging, the "messaging" AMQP connection). A payment's status change and its event
-// commit together (the outbox). Outcomes go to the "payments" fanout exchange for whoever listens (the monolith's
-// Bookings); cancellations arrive on this service's own queue on the monolith's "bookings" exchange. A void's
+// commit together (the outbox). Outcomes go to the "payment-events" exchange for whoever listens (the monolith's
+// Bookings); cancellations arrive on this service's own queue on the monolith's "booking-events" exchange. A void's
 // RefundPayment commits with the void and waits on the payments.refunds queue until the provider has refunded.
 builder.AddMessaging()
     .AddOutbox<PaymentsDbContext>()
-    .PublishToExchange<PaymentSucceeded>("payment-succeeded", "payments")
-    .PublishToExchange<PaymentDeclined>("payment-declined", "payments")
+    .PublishToExchange<PaymentSucceeded>("payment-succeeded", "payment-events")
+    .PublishToExchange<PaymentDeclined>("payment-declined", "payment-events")
     .PublishToQueue<RefundPayment>("refund-payment", "payments.refunds")
-    .Consume<BookingCancelled, BookingCancelledRefund>("booking-cancelled", "payments.bookings", bindTo: "bookings", RetryPolicy.Long)
+    .Consume<BookingCancelled, BookingCancelledRefund>("booking-cancelled", "payments.bookings", bindTo: "booking-events", RetryPolicy.Long)
     .Consume<RefundPayment, RefundPaymentHandler>("refund-payment", "payments.refunds", bindTo: null, RetryPolicy.Long);
 
 var app = builder.Build();

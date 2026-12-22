@@ -55,7 +55,7 @@ public sealed class ServiceFixture : IAsyncLifetime
         await _broker.StartAsync();
         await _mailpit.StartAsync();
         Service = Factory(adminKey: AdminKey);
-        // Starts the host: migrations, then the queue and its binding to the bookings exchange.
+        // Starts the host: migrations, then the queue and its bindings to the booking-events exchange.
         Service.CreateClient().Dispose();
     }
 
@@ -77,14 +77,15 @@ public sealed class ServiceFixture : IAsyncLifetime
             configure?.Invoke(builder);
         });
 
-    // Publishes the way the monolith does: to the bookings exchange, the message name as the AMQP type, camelCase JSON.
+    // Publishes the way the monolith does: to the booking-events exchange, the message name as the AMQP type and the routing key,
+    // camelCase JSON.
     public async Task PublishAsync(string type, object message, CancellationToken ct)
     {
         await using var connection = await new ConnectionFactory { Uri = new Uri(MessagingConnectionString) }.CreateConnectionAsync(ct);
         await using var channel = await connection.CreateChannelAsync(cancellationToken: ct);
         var body = JsonSerializer.SerializeToUtf8Bytes(message, JsonSerializerOptions.Web);
         var properties = new BasicProperties { Type = type, MessageId = Guid.NewGuid().ToString(), ContentType = "application/json", Persistent = true };
-        await channel.BasicPublishAsync("bookings", routingKey: "", mandatory: false, properties, body, ct);
+        await channel.BasicPublishAsync("booking-events", routingKey: type, mandatory: false, properties, body, ct);
     }
 
     public async Task<List<MailpitMessage>> EmailsToAsync(string address, CancellationToken ct)

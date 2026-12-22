@@ -37,12 +37,12 @@ public static class BookingsModule
         return builder;
     }
 
-    // The module's outbox and the events it publishes to the "bookings" fanout exchange, for whoever listens (the
+    // The module's outbox and the events it publishes to the "booking-events" exchange, for whoever listens (the
     // notification and payment services). Here because the DbContext is internal.
     public static MessagingBuilder AddBookingsMessaging(this MessagingBuilder messaging) =>
         messaging.AddOutbox<BookingsDbContext>()
-            .PublishToExchange<BookingConfirmed>("booking-confirmed", "bookings")
-            .PublishToExchange<BookingCancelled>("booking-cancelled", "bookings");
+            .PublishToExchange<BookingConfirmed>("booking-confirmed", "booking-events")
+            .PublishToExchange<BookingCancelled>("booking-cancelled", "booking-events");
 
     public static IHostApplicationBuilder AddBookingsModuleDatabase(this IHostApplicationBuilder builder) =>
         builder.AddModuleDbContext<BookingsDbContext>(Schema, BookingsDbContext.SeedAsync);

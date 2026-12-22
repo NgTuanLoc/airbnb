@@ -3,7 +3,7 @@ using Airbnb.Modules.Bookings.Contracts;
 
 namespace Airbnb.Api.Messaging;
 
-// The payment service's events on its "payments" fanout exchange (its own records; these are the monolith's copies,
+// The payment service's events on its "payment-events" exchange (its own records; these are the monolith's copies,
 // matched by name and camelCase JSON): a payment left processing settles the booking waiting on it.
 public sealed record PaymentSucceeded(string BookingId);
 

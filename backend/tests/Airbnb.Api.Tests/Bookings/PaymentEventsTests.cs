@@ -6,7 +6,7 @@ using static Airbnb.Api.Tests.Bookings.BookingRequests;
 
 namespace Airbnb.Api.Tests.Bookings;
 
-// What Bookings hears from the payment service: payment-succeeded and payment-declined on the "payments" fanout
+// What Bookings hears from the payment service: payment-succeeded and payment-declined on the "payment-events"
 // exchange, which settle a booking left pending. The reconciler stays off (ApiFactory), so only the events settle; and
 // not beside PaymentFlowTests, whose reconciler would settle these pending bookings too.
 [Collection(PendingBookings.Collection)]
@@ -17,16 +17,17 @@ public sealed class PaymentEventsTests(InfrastructureFixture infrastructure)
 
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
 
-    // Publishes the way the payment service does: to the payments exchange, the message name as the AMQP type,
+    // Publishes the way the payment service does: to the payment-events exchange, the message name as the AMQP type and the
+    // routing key,
     // camelCase JSON, persistent.
     private async Task PublishAsync(string type, object message)
     {
         await using var connection = await new ConnectionFactory { Uri = new Uri(infrastructure.MessagingConnectionString) }.CreateConnectionAsync(Ct);
         await using var channel = await connection.CreateChannelAsync(cancellationToken: Ct);
-        await channel.ExchangeDeclareAsync("payments", ExchangeType.Fanout, durable: true, cancellationToken: Ct);
+        await channel.ExchangeDeclareAsync("payment-events", ExchangeType.Topic, durable: true, cancellationToken: Ct);
         var body = JsonSerializer.SerializeToUtf8Bytes(message, JsonSerializerOptions.Web);
         var properties = new BasicProperties { Type = type, MessageId = Guid.NewGuid().ToString(), ContentType = "application/json", Persistent = true };
-        await channel.BasicPublishAsync("payments", routingKey: "", mandatory: false, properties, body, Ct);
+        await channel.BasicPublishAsync("payment-events", routingKey: type, mandatory: false, properties, body, Ct);
     }
 
     private static async Task<string> PendingAsync(HttpClient client, string token)

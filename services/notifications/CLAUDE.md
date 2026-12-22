@@ -6,7 +6,7 @@ Its own solution (`Airbnb.Notifications.slnx`); the SDK, build settings and pack
 
 ## Booking emails
 
-- The backend's Bookings module publishes `booking-confirmed` / `booking-cancelled` to the fanout exchange `bookings` (`backend/CLAUDE.md`, Bookings). The service has its own copies of both records and listens on `notifications.bookings` bound to `bookings` (`Airbnb.Messaging`, registered in `Program.cs`; its database is the AppHost resource `notificationsdb`).
+- The backend's Bookings module publishes `booking-confirmed` / `booking-cancelled` to the exchange `booking-events`, routed by name (`backend/CLAUDE.md`, Bookings). The service has its own copies of both records and listens on `notifications.bookings` bound to `booking-events` by both names (`Airbnb.Messaging`, registered in `Program.cs`; its database is the AppHost resource `notificationsdb`).
 - It claims each email in `sent_emails` with `INSERT … ON CONFLICT DO NOTHING` inside the handler's transaction before sending with MailKit to the `mailpit` connection (`Endpoint=smtp://…`).
 - It records the review reminder in `pending_reminders` (due check-out + 1 day 10:00 UTC, in the same transaction; a cancellation marks it), which `DueReminderSweep` sends once due (`Notifications:ReminderSweepInterval`, default 1 minute).
 - A reminder whose address can't get email (unparsable, or the server's 5xx for the recipient) is given up: logged, and its claim kept. Any other refusal skips that one until the next sweep; an outage stops the sweep and leaves all of them waiting.

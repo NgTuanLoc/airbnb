@@ -44,5 +44,5 @@ A stand-in for Stripe, sharing nothing with the service but ServiceDefaults, in 
 
 ## Tests
 
-- The service's tests swap the `payment-provider` client's handler for `FakeProvider`, sign webhooks with `Integration/Webhook.cs` and listen on the `payments` exchange with `PaymentEventsListener`.
+- The service's tests swap the `payment-provider` client's handler for `FakeProvider`, sign webhooks with `Integration/Webhook.cs` and listen on the `payment-events` exchange with `PaymentEventsListener`.
 - The provider's tests catch its webhooks with `WebhookInbox` and move its clock with `MutableClock`.

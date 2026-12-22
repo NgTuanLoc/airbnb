@@ -12,6 +12,8 @@ namespace Airbnb.Api.Tests.Messaging;
 
 public sealed record TestMessage(string Value);
 
+public sealed record OtherMessage(string Value);
+
 public sealed class TestEntity
 {
     public int Id { get; set; }
@@ -102,13 +104,13 @@ public sealed class MessagingTestHost : IAsyncDisposable
         return await _connection.CreateChannelAsync(cancellationToken: TestContext.Current.CancellationToken);
     }
 
-    // A fresh queue bound to the exchange, which is declared as Airbnb.Messaging declares it.
+    // A fresh queue that gets every message on the exchange ("#"), which is declared as Airbnb.Messaging declares it.
     public static async Task<string> BindQueueAsync(IChannel channel, string exchange)
     {
         var ct = TestContext.Current.CancellationToken;
-        await channel.ExchangeDeclareAsync(exchange, ExchangeType.Fanout, durable: true, cancellationToken: ct);
+        await channel.ExchangeDeclareAsync(exchange, ExchangeType.Topic, durable: true, cancellationToken: ct);
         var queue = await channel.QueueDeclareAsync($"test-{Guid.NewGuid():N}", durable: false, exclusive: false, autoDelete: true, cancellationToken: ct);
-        await channel.QueueBindAsync(queue.QueueName, exchange, "", cancellationToken: ct);
+        await channel.QueueBindAsync(queue.QueueName, exchange, "#", cancellationToken: ct);
         return queue.QueueName;
     }
 

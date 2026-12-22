@@ -130,7 +130,7 @@ var paymentProvider = builder.AddDotnetProject("payment-provider", "../../../ser
     });
 
 // The monolith charges, reads and voids payments over HTTP with a shared key; the service refunds cancelled bookings
-// it hears about on the broker, and announces outcomes there ("payments" exchange) for Bookings.
+// it hears about on the broker, and announces outcomes there ("payment-events" exchange) for Bookings.
 var paymentsDb = postgres.AddDatabase("paymentsdb", "payments");
 var payments = builder.AddDotnetProject("payments", "../../../services/payments/src/Airbnb.Payments", o => o.LaunchProfileName = "http")
     .WithReference(paymentsDb).WaitFor(paymentsDb)

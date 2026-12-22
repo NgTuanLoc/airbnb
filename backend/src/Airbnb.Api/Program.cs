@@ -53,7 +53,7 @@ builder.AddInsightsModule();
 // Messaging (Airbnb.Messaging over the "messaging" AMQP connection: LavinMQ or RabbitMQ, chosen in the AppHost). A
 // review, or a booking change, and its event commit in one Postgres transaction (each module's outbox); a relay then
 // sends the event to the broker. Each handler reads its own durable queue with its own retries, so one failing never
-// blocks or re-runs another. The payment service announces each payment's outcome on its "payments" exchange;
+// blocks or re-runs another. The payment service announces each payment's outcome on its "payment-events" exchange;
 // Bookings settles from it. Transient database errors get three retries (100 ms, 500 ms, 2 s), anything else goes
 // straight to the queue's error queue (spec §3).
 var transientDatabaseErrors = new RetryPolicy(
@@ -62,10 +62,10 @@ var transientDatabaseErrors = new RetryPolicy(
 builder.AddMessaging()
     .AddReviewsMessaging()
     .AddBookingsMessaging()
-    .Consume<ReviewSubmitted, StaysReviewSubmittedHandler>("review-submitted", "stays.review-submitted", bindTo: "reviews", transientDatabaseErrors)
-    .Consume<ReviewSubmitted, ExperiencesReviewSubmittedHandler>("review-submitted", "experiences.review-submitted", bindTo: "reviews", transientDatabaseErrors)
-    .Consume<PaymentSucceeded, PaymentSucceededHandler>("payment-succeeded", "bookings.payments", bindTo: "payments", transientDatabaseErrors)
-    .Consume<PaymentDeclined, PaymentDeclinedHandler>("payment-declined", "bookings.payments", bindTo: "payments", transientDatabaseErrors);
+    .Consume<ReviewSubmitted, StaysReviewSubmittedHandler>("review-submitted", "stays.review-submitted", bindTo: "review-events", transientDatabaseErrors)
+    .Consume<ReviewSubmitted, ExperiencesReviewSubmittedHandler>("review-submitted", "experiences.review-submitted", bindTo: "review-events", transientDatabaseErrors)
+    .Consume<PaymentSucceeded, PaymentSucceededHandler>("payment-succeeded", "bookings.payments", bindTo: "payment-events", transientDatabaseErrors)
+    .Consume<PaymentDeclined, PaymentDeclinedHandler>("payment-declined", "bookings.payments", bindTo: "payment-events", transientDatabaseErrors);
 
 // The browser's IP arrives as X-Forwarded-For from the Next.js server; the defaults trust only loopback proxies,
 // which is where Aspire runs Next. Behind other proxies, add them to KnownProxies/KnownNetworks.
