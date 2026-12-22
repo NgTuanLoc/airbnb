@@ -2,6 +2,7 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { POST } from "./route";
 
+const ANSWER = 'event: text\ndata: {"type":"text","text":"Two cabins."}\n\nevent: done\ndata: {"type":"done"}\n\n';
 const question = { messages: [{ role: "user", text: "Cabins in Aspen?" }], listingId: null };
 
 function ask(cookie?: string): Request {
@@ -17,7 +18,7 @@ describe("POST /api/assistant", () => {
     vi.stubEnv("API_HTTP", "http://api.test");
     vi.stubEnv("ASSISTANT_HTTP", "http://assistant.test");
     fetchMock = vi.fn(async () =>
-      new Response('{"type":"text","text":"Two cabins."}\n{"type":"done"}\n', { headers: { "content-type": "application/x-ndjson" } }));
+      new Response(ANSWER, { headers: { "content-type": "text/event-stream" } }));
     vi.stubGlobal("fetch", fetchMock);
   });
 
@@ -37,8 +38,8 @@ describe("POST /api/assistant", () => {
     const response = await POST(ask("session=tok"));
 
     expect(response.status).toBe(200);
-    expect(response.headers.get("content-type")).toBe("application/x-ndjson");
-    expect(await response.text()).toBe('{"type":"text","text":"Two cabins."}\n{"type":"done"}\n');
+    expect(response.headers.get("content-type")).toBe("text/event-stream");
+    expect(await response.text()).toBe(ANSWER);
     const [url, init] = fetchMock.mock.calls[0] as [URL, RequestInit];
     expect(String(url)).toBe("http://assistant.test/ask");
     expect(init.method).toBe("POST");

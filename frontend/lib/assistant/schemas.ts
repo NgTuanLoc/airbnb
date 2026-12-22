@@ -22,7 +22,7 @@ export const foundListingSchema = z.object({
   rating: z.number(),
 });
 
-/** One line of the answer's NDJSON stream. */
+/** One event of the answer's stream (server-sent events). */
 export const assistantEventSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("text"), text: z.string() }),
   z.object({ type: z.literal("listings"), listings: z.array(foundListingSchema) }),

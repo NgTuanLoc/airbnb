@@ -7,7 +7,7 @@ Its own solution (`Airbnb.Assistant.slnx`); the SDK, build settings and package 
 ## Design
 
 - **Model:** the AppHost's Ollama model through `CommunityToolkit.Aspire.OllamaSharp` (`AddOllamaApiClient("assistant-model").AddChatClient().UseAssistantPipeline()`: Microsoft.Extensions.AI function invocation, at most 4 tool rounds). Stateless; no database.
-- **`POST /ask`:** takes `{ messages: [{ role, text }], listingId? }` (1–10 messages, the last one the user's, 1–1000 characters each; 400 `invalid_request` otherwise). It streams NDJSON events `text`, `listings` (up to 3, from the last search, never from the model's text), `done`, or `error` with a fixed message.
+- **`POST /ask`:** takes `{ messages: [{ role, text }], listingId? }` (1–10 messages, the last one the user's, 1–1000 characters each; 400 `invalid_request` otherwise). It streams server-sent events (`text/event-stream`, `Cache-Control: no-store, no-transform`; each frame `event: <type>` + `data: <JSON with the same type>`, flushed as written) `text`, `listings` (up to 3, from the last search, never from the model's text), `done`, or `error` with a fixed message.
 - **Limits:** `Assistant:QuestionsPerMinute` (10) per forwarded IP (loopback proxies only); 400 output tokens; 2 minutes per answer.
 - **Tools** (`Tools/CatalogTools.cs`: `search_listings`, `get_listing`, `quote_stay`) read the API's public catalog (`/api/listings`, `/api/listings/{id}`, `/api/listings/{id}/quote`; `Assistant:CatalogUrl` = the API; typed `CatalogClient`, 10 s).
   - A failed lookup tells the model "unavailable, don't guess" instead of failing the stream.

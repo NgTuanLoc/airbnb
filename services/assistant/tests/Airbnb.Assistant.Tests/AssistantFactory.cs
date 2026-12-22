@@ -59,11 +59,18 @@ public static class Asking
         listingId,
     };
 
-    // The NDJSON answer, one parsed event per line.
+    // The server-sent events of the answer: each frame's data, parsed, checked against the frame's event name.
     public static async Task<List<JsonElement>> EventsAsync(HttpResponseMessage response, CancellationToken ct)
     {
+        Assert.Equal("text/event-stream", response.Content.Headers.ContentType?.MediaType);
         var body = await response.Content.ReadAsStringAsync(ct);
-        return [.. body.Split('\n', StringSplitOptions.RemoveEmptyEntries).Select(line => JsonElement.Parse(line))];
+        return [.. body.Split("\n\n", StringSplitOptions.RemoveEmptyEntries).Select(frame =>
+        {
+            var lines = frame.Split('\n');
+            var data = JsonElement.Parse(Assert.Single(lines, l => l.StartsWith("data: ", StringComparison.Ordinal))["data: ".Length..]);
+            Assert.Contains($"event: {TypeOf(data)}", lines);
+            return data;
+        })];
     }
 
     public static string TypeOf(JsonElement e) => e.GetProperty("type").GetString()!;

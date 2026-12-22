@@ -21,30 +21,35 @@ export async function askAssistant(request: AskRequest, onEvent: (event: Assista
     throw new Error(reason);
   }
 
-  // NDJSON: one event per line, though the network may cut a line anywhere.
+  // Server-sent events (EventSource can't POST): a blank line ends each event, though the network may cut one anywhere.
   const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
   let buffered = "";
   for (;;) {
     const { value, done } = await reader.read();
     if (done) break;
-    buffered += value;
-    let newline = buffered.indexOf("\n");
-    while (newline >= 0) {
-      emit(buffered.slice(0, newline), onEvent);
-      buffered = buffered.slice(newline + 1);
-      newline = buffered.indexOf("\n");
+    buffered = (buffered + value).replaceAll("\r\n", "\n");
+    let end = buffered.indexOf("\n\n");
+    while (end >= 0) {
+      emit(buffered.slice(0, end), onEvent);
+      buffered = buffered.slice(end + 2);
+      end = buffered.indexOf("\n\n");
     }
   }
   emit(buffered, onEvent);
 }
 
-// A line that isn't an event this page knows is skipped rather than failing the answer.
-function emit(line: string, onEvent: (event: AssistantEvent) => void): void {
-  const trimmed = line.trim();
-  if (!trimmed) return;
+// An event's `data:` lines hold its JSON (the type is in it too); one this page doesn't know is skipped rather than
+// failing the answer.
+function emit(frame: string, onEvent: (event: AssistantEvent) => void): void {
+  const data = frame
+    .split("\n")
+    .filter((line) => line.startsWith("data:"))
+    .map((line) => line.slice(5).replace(/^ /, ""))
+    .join("\n");
+  if (!data) return;
   let json: unknown;
   try {
-    json = JSON.parse(trimmed);
+    json = JSON.parse(data);
   } catch {
     return;
   }

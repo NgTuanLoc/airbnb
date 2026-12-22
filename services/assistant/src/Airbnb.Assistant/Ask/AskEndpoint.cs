@@ -4,7 +4,7 @@ using Microsoft.Extensions.AI;
 
 namespace Airbnb.Assistant.Ask;
 
-// POST /ask: one answer, streamed as NDJSON while the model writes it (assistant spec: "The assistant service").
+// POST /ask: one answer, streamed as server-sent events while the model writes it (assistant spec: "The assistant service").
 public static class AskEndpoint
 {
     public const string RateLimitPolicy = "questions";
@@ -31,8 +31,9 @@ public static class AskEndpoint
             return;
         }
 
-        http.Response.ContentType = "application/x-ndjson";
-        http.Response.Headers.CacheControl = "no-store";
+        http.Response.ContentType = "text/event-stream";
+        // no-transform: nothing on the way (Next's compression) may hold the stream back to compress it.
+        http.Response.Headers.CacheControl = "no-store, no-transform";
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         timeout.CancelAfter(AnswerTimeout);
         try
@@ -44,28 +45,30 @@ public static class AskEndpoint
             var updates = chat.GetStreamingResponseAsync(messages, options, timeout.Token).Where(update => !string.IsNullOrEmpty(update.Text));
             await foreach (var update in updates)
             {
-                await WriteAsync(http, new { type = "text", text = update.Text }, timeout.Token);
+                await WriteAsync(http, "text", new { type = "text", text = update.Text }, timeout.Token);
             }
             if (found.Last.Count > 0)
             {
                 var listings = found.Last.Take(MaxCards).Select(l => new { id = l.Id, title = l.Title, city = l.Location.City, pricePerNight = l.PricePerNight, rating = l.Rating });
-                await WriteAsync(http, new { type = "listings", listings }, timeout.Token);
+                await WriteAsync(http, "listings", new { type = "listings", listings }, timeout.Token);
             }
-            await WriteAsync(http, new { type = "done" }, timeout.Token);
+            await WriteAsync(http, "done", new { type = "done" }, timeout.Token);
         }
         catch (Exception exception) when (!cancellationToken.IsCancellationRequested)
         {
             // The model failed or ran out of time. The answer so far stays with the guest; the question and the answer
             // stay out of the logs.
             logger.LogError(exception, "An answer failed");
-            await WriteAsync(http, new { type = "error", message = Failure }, CancellationToken.None);
+            await WriteAsync(http, "error", new { type = "error", message = Failure }, CancellationToken.None);
         }
     }
 
-    // One event per line, flushed straight away, so the guest sees the answer as it's written.
-    private static async Task WriteAsync(HttpContext http, object @event, CancellationToken cancellationToken)
+    // One server-sent event, flushed straight away, so the guest sees the answer as it's written. The JSON carries its
+    // type too, so a reader can go by either. Not TypedResults.ServerSentEvents: a failure partway must still send an
+    // error event, and an iterator can't yield from a catch.
+    private static async Task WriteAsync(HttpContext http, string type, object @event, CancellationToken cancellationToken)
     {
-        await http.Response.WriteAsync(JsonSerializer.Serialize(@event, Json) + "\n", cancellationToken);
+        await http.Response.WriteAsync($"event: {type}\ndata: {JsonSerializer.Serialize(@event, Json)}\n\n", cancellationToken);
         await http.Response.Body.FlushAsync(cancellationToken);
     }
 }

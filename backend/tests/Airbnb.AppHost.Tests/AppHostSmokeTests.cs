@@ -141,11 +141,13 @@ public sealed class AppHostSmokeTests
         using var asked = await web.PostAsJsonAsync("/api/assistant",
             new { messages = new[] { new { role = "user", text = "Hi! In one sentence, what can you help me with?" } }, listingId = (string?)null }, ct);
         Assert.True(asked.IsSuccessStatusCode, await asked.Content.ReadAsStringAsync(ct));
-        Assert.Equal("application/x-ndjson", asked.Content.Headers.ContentType?.MediaType);
+        Assert.Equal("text/event-stream", asked.Content.Headers.ContentType?.MediaType);
 
+        // Server-sent events: each frame's `data:` line holds one event.
         var events = (await asked.Content.ReadAsStringAsync(ct))
-            .Split('\n', StringSplitOptions.RemoveEmptyEntries)
-            .Select(line => JsonElement.Parse(line))
+            .Split('\n')
+            .Where(line => line.StartsWith("data: ", StringComparison.Ordinal))
+            .Select(line => JsonElement.Parse(line["data: ".Length..]))
             .ToList();
         Assert.Contains(events, e => e.GetProperty("type").GetString() == "text" && !string.IsNullOrWhiteSpace(e.GetProperty("text").GetString()));
         Assert.Equal("done", events[^1].GetProperty("type").GetString());
