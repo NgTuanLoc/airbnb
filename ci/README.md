@@ -16,7 +16,7 @@ integration tests start Testcontainers).
 ## Run it yourself
 
 ```sh
-sh ci/local-ci.sh             # what CI runs: frontend lint, types, seed check, tests, build; backend and every service's tests
+sh ci/local-ci.sh             # what CI runs: frontend lint, types, seed check, API schemas, tests, build; backend and every service's tests
 sh ci/local-ci.sh --apphost   # also the Aspire smoke test (stop `aspire run` first: it needs port 3000)
 sh ci/local-ci.sh --force     # run again even though this commit already passed
 ```

@@ -30,8 +30,12 @@ else
   artifacts="$root/ci/.local/artifacts"
   step() { printf '\n== %s\n' "$1"; }
 
-  step "frontend: lint, types, seed data, tests, build"
-  (cd frontend && npm run lint && npx tsc --noEmit && npm run seed:check && npm test && npm run build)
+  step "frontend: lint, types, seed data, API schemas, tests, build"
+  # API schemas: what the OpenAPI document generates (the backend's ApiContractTests check the document itself).
+  schemas=$(mktemp -d)
+  (cd frontend && npm run lint && npx tsc --noEmit && npm run seed:check \
+    && cp -r lib/api-client/generated "$schemas/" && npm run api:generate && diff -r "$schemas/generated" lib/api-client/generated \
+    && npm test && npm run build)
 
   step "backend: unit, architecture and integration tests"
   for project in Airbnb.UnitTests Airbnb.ArchitectureTests Airbnb.Api.Tests; do

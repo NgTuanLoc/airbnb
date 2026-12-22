@@ -31,6 +31,8 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     // Generated test coverage reports.
     "coverage/**",
+    // Generated from the API's OpenAPI document (npm run api:generate).
+    "lib/api-client/generated/**",
   ]),
 ]);
 

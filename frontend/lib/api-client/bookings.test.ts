@@ -8,6 +8,8 @@ const booking = {
   listingId: "l1",
   hostId: "h1",
   guestId: "g1",
+  guestName: "Ana",
+  guestEmail: "ana@example.com",
   checkIn: "2027-01-01",
   checkOut: "2027-01-03",
   guests: { adults: 2, children: 0 },

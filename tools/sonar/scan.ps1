@@ -232,6 +232,8 @@ function Invoke-FrontendScan([string] $Token) {
         # Gitignored files (node_modules, .next, coverage, ...) are skipped, and test files aren't sources.
         '-Dsonar.sources=.', '-Dsonar.tests=.',
         '-Dsonar.test.inclusions=**/*.test.ts,**/*.test.tsx,**/test-*.ts,**/test-*.tsx,vitest.setup.ts,e2e/**',
+        # Generated from the API's OpenAPI document (npm run api:generate).
+        '-Dsonar.exclusions=lib/api-client/generated/**',
         "-Dsonar.working.directory=$(Split-Path $reportTasks.frontend)"
     )
 

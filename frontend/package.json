@@ -11,6 +11,7 @@
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
     "e2e": "playwright test",
+    "api:generate": "orval",
     "seed:export": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/export-seed.mts",
     "seed:check": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/export-seed.mts --check"
   },
@@ -46,6 +47,7 @@
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
     "jsdom": "^29.1.1",
+    "orval": "8.53.0",
     "tailwindcss": "^4",
     "typescript": "^5",
     "vite-tsconfig-paths": "^6.1.1",

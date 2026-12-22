@@ -30,6 +30,8 @@ jobs:
       - run: npm run lint
       - run: npx tsc --noEmit
       - run: npm run seed:check
+      # The zod schemas are what the committed OpenAPI document generates (the backend's ApiContractTests check that one).
+      - run: cp -r lib/api-client/generated "$RUNNER_TEMP/generated" && npm run api:generate && diff -r "$RUNNER_TEMP/generated" lib/api-client/generated
       - run: npm test
       - run: npm run build
 

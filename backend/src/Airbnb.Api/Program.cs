@@ -17,6 +17,7 @@ using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.Extensions.Caching.Hybrid;
 using Npgsql;
 using Scalar.AspNetCore;
+using System.Text.Json.Serialization;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -38,7 +39,21 @@ builder.Services.AddHybridCache(options => options.DefaultEntryOptions = new Hyb
 });
 
 builder.Services.AddApiRateLimiting(builder.Configuration);
-builder.Services.AddOpenApi();
+// The OpenAPI document is the frontend's contract (its zod schemas are generated from it: ApiContractTests), so it says
+// what goes over the wire: numbers are only numbers (the web default also reads them from strings, which the document
+// then allows), and a property left out when null isn't required.
+builder.Services.ConfigureHttpJsonOptions(options => options.SerializerOptions.NumberHandling = JsonNumberHandling.Strict);
+builder.Services.AddOpenApi(options => options.AddSchemaTransformer((schema, context, _) =>
+{
+    var omittedWhenNull = context.JsonTypeInfo.Properties.Where(property =>
+        property.AttributeProvider?.GetCustomAttributes(typeof(JsonIgnoreAttribute), inherit: false)
+            is [JsonIgnoreAttribute { Condition: JsonIgnoreCondition.WhenWritingNull }]);
+    foreach (var property in omittedWhenNull)
+    {
+        schema.Required?.Remove(property.Name);
+    }
+    return Task.CompletedTask;
+}));
 
 builder.AddStaysModule();
 builder.AddHostsModule();
