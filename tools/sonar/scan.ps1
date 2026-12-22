@@ -204,8 +204,10 @@ function Invoke-DotnetScan([string] $Token) {
         & $scanner @begin
         Assert-ExitCode 'dotnet-sonarscanner begin'
         foreach ($solution in $solutions) {
-            # Its own output folder: no clash with a running Aspire stack's locked files or the IDE's builds.
-            dotnet build $solution.FullName --no-incremental --artifacts-path $artifacts -nologo -v q
+            # Its own output folder: no clash with a running Aspire stack's locked files or the IDE's builds. Four nodes: by
+            # default MSBuild starts one per CPU thread, each running the analyzers, which beside SonarQube ran a 32-thread
+            # machine out of memory.
+            dotnet build $solution.FullName --no-incremental --artifacts-path $artifacts -nologo -v q -m:4
             Assert-ExitCode "Building $($solution.Name)"
         }
         if (-not $SkipTests) {
@@ -240,8 +242,9 @@ function Invoke-FrontendScan([string] $Token) {
     Push-Location (Join-Path $root 'frontend')
     try {
         if (-not $SkipTests) {
-            # Vitest clears coverage/ first, so a report left over from an earlier run never stands in for this one.
-            npx vitest run --coverage --coverage.reporter=lcovonly
+            # Vitest clears coverage/ first, so a report left over from an earlier run never stands in for this one. Its
+            # workers are capped like the build's nodes.
+            npx vitest run --coverage --coverage.reporter=lcovonly --maxWorkers=8
             if ($LASTEXITCODE) { Write-Warning "Frontend tests failed (exit code $LASTEXITCODE)" }
         }
         # The npm scanner picks up coverage/lcov.info by itself; named here so both projects read the same way.
