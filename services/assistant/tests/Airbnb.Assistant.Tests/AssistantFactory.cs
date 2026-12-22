@@ -14,7 +14,8 @@ namespace Airbnb.Assistant.Tests;
 // fake Ollama endpoint behind the client Aspire's integration registers. The rest is real: the function-invocation
 // pipeline, the tools, the prompt, the stream.
 public sealed class AssistantFactory(
-    IChatClient? model = null, FakeCatalog? catalog = null, int questionsPerMinute = 1000, HttpMessageHandler? ollama = null)
+    IChatClient? model = null, FakeCatalog? catalog = null, int questionsPerMinute = 1000, HttpMessageHandler? ollama = null,
+    bool dummy = false)
     : WebApplicationFactory<Program>
 {
     public static readonly DateTimeOffset Today = new(2030, 4, 20, 9, 0, 0, TimeSpan.Zero);
@@ -26,7 +27,8 @@ public sealed class AssistantFactory(
         builder
             .UseSetting("ConnectionStrings:assistant-model", "Endpoint=http://ollama.test;Model=qwen2.5:0.5b")
             .UseSetting("Assistant:CatalogUrl", "http://catalog.test")
-            .UseSetting("Assistant:QuestionsPerMinute", questionsPerMinute.ToString());
+            .UseSetting("Assistant:QuestionsPerMinute", questionsPerMinute.ToString())
+            .UseSetting("Assistant:Dummy", dummy.ToString());
         builder.ConfigureTestServices(services =>
         {
             if (model is not null)

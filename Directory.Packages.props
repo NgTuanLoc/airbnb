@@ -65,6 +65,8 @@
     <PackageVersion Include="Microsoft.IdentityModel.Protocols.OpenIdConnect" Version="8.25.0" />
     <!-- IdentityModel 8.25.0 brings 10.0.2: at least 11.0.1, the fix for CVE-2026-128145 (GHSA-jhxf-6qff-p2jg, .NET DoS). -->
     <PackageVersion Include="Microsoft.Bcl.Cryptography" Version="11.0.1" />
+    <!-- Aspire's Kubernetes hosting brings 18.1.0: at least 18.1.2, the fix for GHSA-r5w3-c3gf-w53h (stack exhaustion). -->
+    <PackageVersion Include="YamlDotNet" Version="18.1.2" />
   </ItemGroup>
 
   <ItemGroup Label="Messaging">

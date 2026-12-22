@@ -267,31 +267,40 @@ var gatewayUrl = isCluster
 
 // ---- The assistant (services/assistant) ----
 
-// A local model on Ollama, downloaded once into the data volume (about 2 GB for the default). Assistant:Model swaps it;
-// Assistant:Gpu=true uses an NVIDIA GPU (it fails to start without one). Open WebUI chats with the same models.
-var ollama = builder.AddOllama("ollama")
-    .WithOpenWebUI(ui => ui.WithLifetime(ContainerLifetime.Persistent).WithImageTag("v0.12.4").WithExplicitStart())
-    .WithDataVolume()
-    .WithLifetime(ContainerLifetime.Persistent);
-if (bool.TryParse(builder.Configuration["Assistant:Gpu"], out var useGpu) && useGpu)
-{
-    ollama.WithGPUSupport();
-}
-var modelName = builder.Configuration["Assistant:Model"] ?? "qwen2.5:3b";
-var model = ollama.AddModel("assistant-model", modelName);
-ollama.PullsModelOnLocalCluster(modelName); // Aspire downloads it under `aspire run`; in the cluster a Job asks Ollama to
-
 // The assistant's tools read the catalog from the API's public endpoints: listings, the search and quotes.
 var assistant = builder.AddDotnetProject("assistant", "../../../services/assistant/src/Airbnb.Assistant", o => o.LaunchProfileName = "http")
-    .WithReference(model).WaitFor(model)
     .WithEnvironment("Assistant__CatalogUrl", api.GetEndpoint("http"))
     .AsHttpApi();
-// The cluster publisher renames ConnectionStrings__assistant-model to ..._assistant_model, which the client doesn't
-// read; it falls back to the Aspire:OllamaSharp section.
-if (isCluster)
+
+// Assistant:Dummy=true runs it without a model (no Ollama container, no download): every question gets a fixed answer,
+// streamed word by word, which is enough to check the stream end to end on a machine short of memory.
+if (bool.TryParse(builder.Configuration["Assistant:Dummy"], out var dummyModel) && dummyModel)
 {
-    assistant.WithEnvironment("Aspire__OllamaSharp__Endpoint", ollama.GetEndpoint("http"))
-        .WithEnvironment("Aspire__OllamaSharp__SelectedModel", modelName);
+    assistant.WithEnvironment("Assistant__Dummy", "true");
+}
+else
+{
+    // A local model on Ollama, downloaded once into the data volume (about 2 GB for the default). Assistant:Model swaps
+    // it; Assistant:Gpu=true uses an NVIDIA GPU (it fails to start without one). Open WebUI chats with the same models.
+    var ollama = builder.AddOllama("ollama")
+        .WithOpenWebUI(ui => ui.WithLifetime(ContainerLifetime.Persistent).WithImageTag("v0.12.4").WithExplicitStart())
+        .WithDataVolume()
+        .WithLifetime(ContainerLifetime.Persistent);
+    if (bool.TryParse(builder.Configuration["Assistant:Gpu"], out var useGpu) && useGpu)
+    {
+        ollama.WithGPUSupport();
+    }
+    var modelName = builder.Configuration["Assistant:Model"] ?? "qwen2.5:3b";
+    var model = ollama.AddModel("assistant-model", modelName);
+    ollama.PullsModelOnLocalCluster(modelName); // Aspire downloads it under `aspire run`; in the cluster a Job asks Ollama to pull it.
+    assistant.WithReference(model).WaitFor(model);
+    // The cluster publisher renames ConnectionStrings__assistant-model to ..._assistant_model, which the client doesn't
+    // read; it falls back to the Aspire:OllamaSharp section.
+    if (isCluster)
+    {
+        assistant.WithEnvironment("Aspire__OllamaSharp__Endpoint", ollama.GetEndpoint("http"))
+            .WithEnvironment("Aspire__OllamaSharp__SelectedModel", modelName);
+    }
 }
 
 // ---- Notifications (services/notifications) ----

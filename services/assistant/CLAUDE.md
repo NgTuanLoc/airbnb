@@ -19,6 +19,7 @@ Its own solution (`Airbnb.Assistant.slnx`); the SDK, build settings and package 
 ## AppHost
 
 - `AddOllama("ollama")` (persistent, data volume, Open WebUI, `WithGPUSupport()` when `Assistant:Gpu=true`) and `AddModel("assistant-model", Assistant:Model ?? "qwen2.5:3b")`; the `assistant` project waits for the model; the frontend gets `ASSISTANT_HTTP`.
+- **Without a model:** `aspire run -- --Assistant:Dummy=true` (or `Assistant:Dummy` in the AppHost's user secrets) adds no Ollama at all and sets `Assistant__Dummy` on the service, which then answers every question with `Ask/DummyChatClient.cs`'s fixed text, a word every 80 ms: enough to check the stream to the chat box without the model's memory. Pinned by `DummyAssistantTests` (AppHost) and `The_dummy_model_streams_a_fixed_answer_in_pieces`.
 - **Smoke test:** runs `--Assistant:Model=qwen2.5:0.5b`, waits for `assistant` to be healthy (the model downloads first), and checks only that an answer streams and ends with `done`.
 
 ## Tests

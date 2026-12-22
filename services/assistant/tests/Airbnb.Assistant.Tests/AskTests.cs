@@ -46,6 +46,20 @@ public sealed class AskTests
         Assert.Equal("You can cancel before check-in.", TextOf(events));
     }
 
+    // Without Ollama (Assistant:Dummy): a fixed answer, streamed in pieces like a model's, so the stream can be checked.
+    [Fact]
+    public async Task The_dummy_model_streams_a_fixed_answer_in_pieces()
+    {
+        await using var factory = new AssistantFactory(dummy: true);
+
+        var (events, status) = await AskAsync(factory, Question("How do I cancel?"));
+
+        Assert.Equal(HttpStatusCode.OK, status);
+        Assert.True(events.Count(e => TypeOf(e) == "text") > 5);
+        Assert.Equal("done", TypeOf(events[^1]));
+        Assert.StartsWith("This is a dummy answer", TextOf(events));
+    }
+
     [Fact]
     public async Task A_search_tool_call_reaches_the_catalog_with_the_filters()
     {

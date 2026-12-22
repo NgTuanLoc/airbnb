@@ -20,8 +20,16 @@ builder.Services.ConfigureHttpClientDefaults(http => http.RemoveAllResilienceHan
 #pragma warning restore EXTEXP0001
 builder.Services.AddSingleton(TimeProvider.System);
 
-// Aspire's Ollama client integration (connection "assistant-model"), with tools run between the model's turns.
-builder.AddOllamaApiClient("assistant-model").AddChatClient().UseAssistantPipeline();
+// Aspire's Ollama client integration (connection "assistant-model"), with tools run between the model's turns; or, with
+// Assistant:Dummy, a fixed answer instead of a model (no Ollama at all).
+if (builder.Configuration.GetValue<bool>("Assistant:Dummy"))
+{
+    builder.Services.AddChatClient(new DummyChatClient()).UseAssistantPipeline();
+}
+else
+{
+    builder.AddOllamaApiClient("assistant-model").AddChatClient().UseAssistantPipeline();
+}
 
 var catalogUrl = builder.Configuration["Assistant:CatalogUrl"]
     ?? throw new InvalidOperationException("Assistant:CatalogUrl is required: the API's address");
