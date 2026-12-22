@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Route } from "next";
 import Link from "next/link";
 import { Footer, TopNav, buttonClassName } from "@/components/design-system";
 import { EarningsEstimate } from "@/components/features/host/earnings-estimate";
@@ -27,7 +27,7 @@ export default async function HostPage() {
     const averagePrice = prices.length ? Math.round(prices.reduce((sum, p) => sum + p, 0) / prices.length) : 0;
     return { id: city.id, name: city.name, averagePrice };
   });
-  const cta = ownListings.length > 0
+  const cta: { href: Route; label: string } = ownListings.length > 0
     ? { href: "/host/listings", label: "Go to your listings" }
     : { href: "/host/listings/new", label: "Get started" };
 

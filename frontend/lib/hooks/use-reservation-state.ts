@@ -1,5 +1,6 @@
 "use client";
 
+import type { Route } from "next";
 import { useState } from "react";
 import type { GuestCounts } from "@/components/features/reservation/guest-stepper";
 import { MAX_NIGHTS } from "@/lib/bookings/schemas";
@@ -20,7 +21,7 @@ export interface ReservationState {
   select: (date: Date) => void;
   blockedRanges: Stay[];
   breakdown: ReturnType<typeof calculatePriceBreakdown> | null;
-  bookHref: string | null;
+  bookHref: Route | null;
   /** The picked dates are longer than a booking can be. */
   isTooLong: boolean;
 }
@@ -57,12 +58,12 @@ export function useReservationState(listingId: string, pricePerNight: number, ma
   const breakdown = nights > 0 && !isTooLong ? calculatePriceBreakdown(pricePerNight, nights) : null;
   const bookHref =
     breakdown && checkIn && checkOut
-      ? `/book/${listingId}?${new URLSearchParams({
+      ? (`/book/${listingId}?${new URLSearchParams({
           checkIn: toIsoDate(checkIn),
           checkOut: toIsoDate(checkOut),
           adults: String(guests.adults),
           children: String(guests.children),
-        })}`
+        })}` as Route)
       : null;
 
   return { month, setMonth, checkIn, checkOut, guests, setGuests, select, blockedRanges, breakdown, bookHref, isTooLong };

@@ -1,3 +1,4 @@
+import type { Route } from "next";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 
@@ -15,7 +16,7 @@ export function AuthNotice({ tone, children }: Readonly<{ tone: "error" | "succe
 }
 
 /** "Don't have an account? Sign up": the link between the log-in and sign-up pages, keeping ?next=. */
-export function AuthSwitch({ prompt, label, href }: Readonly<{ prompt?: string; label: string; href: string }>) {
+export function AuthSwitch({ prompt, label, href }: Readonly<{ prompt?: string; label: string; href: Route }>) {
   return (
     <p className="text-body-sm text-muted">
       {prompt && <>{prompt} </>}

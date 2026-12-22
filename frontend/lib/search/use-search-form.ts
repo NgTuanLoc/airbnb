@@ -1,5 +1,6 @@
 "use client";
 
+import type { Route } from "next";
 import { useState } from "react";
 import type { GuestCounts } from "@/components/features/reservation/guest-stepper";
 import { toIsoDate } from "@/lib/reservation/dates";
@@ -21,7 +22,7 @@ function guestsLabel(total: number): string {
 }
 
 /** The /s/... results URL for a search. Desktop and mobile search both build it here. */
-export function buildSearchUrl(destination: string, guests: GuestCounts, checkIn: Date | null, checkOut: Date | null): string {
+export function buildSearchUrl(destination: string, guests: GuestCounts, checkIn: Date | null, checkOut: Date | null): Route {
   const trimmed = destination.trim();
   const dest = trimmed ? encodeURIComponent(trimmed) : "anywhere";
   const params = new URLSearchParams();
@@ -30,7 +31,7 @@ export function buildSearchUrl(destination: string, guests: GuestCounts, checkIn
   if (checkIn) params.set("checkIn", toIsoDate(checkIn));
   if (checkOut) params.set("checkOut", toIsoDate(checkOut));
   const qs = params.toString();
-  return qs ? `/s/${dest}?${qs}` : `/s/${dest}`;
+  return (qs ? `/s/${dest}?${qs}` : `/s/${dest}`) as Route;
 }
 
 export interface SearchForm {
@@ -42,7 +43,7 @@ export interface SearchForm {
   setGuests: (value: GuestCounts) => void;
   selectDate: (date: Date) => void;
   clear: () => void;
-  url: string;
+  url: Route;
   whenLabel: string;
   whoLabel: string;
 }

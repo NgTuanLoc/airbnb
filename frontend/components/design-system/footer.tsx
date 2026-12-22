@@ -1,10 +1,11 @@
 // lucide-react v1 removed brand logos (Facebook/Instagram/Twitter) for trademark
 // reasons, so the social row uses evocative generic icons with brand aria-labels.
+import type { Route } from "next";
 import Link from "next/link";
 import { Globe, ThumbsUp, Camera, AtSign } from "lucide-react";
 
 // Links only where the app has the page; the rest are placeholders, so they read as text rather than dead links.
-const columns: { heading: string; items: { label: string; href?: string }[] }[] = [
+const columns: { heading: string; items: { label: string; href?: Route }[] }[] = [
   { heading: "Support", items: [{ label: "Help Center" }, { label: "AirCover" }, { label: "Cancellation options" }] },
   { heading: "Hosting", items: [{ label: "Airbnb your home", href: "/host" }, { label: "AirCover for Hosts" }, { label: "Hosting resources" }] },
   { heading: "Airbnb", items: [{ label: "Newsroom" }, { label: "New features" }, { label: "Careers" }] },

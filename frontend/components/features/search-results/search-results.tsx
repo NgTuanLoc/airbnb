@@ -1,5 +1,6 @@
 "use client";
 
+import type { Route } from "next";
 import { useState } from "react";
 import dynamic from "next/dynamic";
 import { useRouter, usePathname, useSearchParams } from "next/navigation";
@@ -34,7 +35,7 @@ export function SearchResults({ location }: Readonly<SearchResultsProps>) {
     const next = new URLSearchParams(searchParams.toString());
     mutate(next);
     const qs = next.toString();
-    router.push(qs ? `${pathname}?${qs}` : pathname);
+    router.push((qs ? `${pathname}?${qs}` : pathname) as Route);
   }
 
   function handleCategory(category: string) {

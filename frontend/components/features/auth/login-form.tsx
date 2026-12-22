@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import type { Route } from "next";
 import { useRouter } from "next/navigation";
 import { Button, TextInput } from "@/components/design-system";
 import { login } from "@/lib/api-client/auth";
@@ -9,7 +10,7 @@ import { useSessionState } from "./session-provider";
 
 type FieldErrors = Partial<Record<"email" | "password", string>>;
 
-export function LoginForm({ next = "/" }: Readonly<{ next?: string }>) {
+export function LoginForm({ next = "/" }: Readonly<{ next?: Route }>) {
   const router = useRouter();
   const session = useSessionState();
   const [email, setEmail] = useState("");
