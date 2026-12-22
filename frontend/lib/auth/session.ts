@@ -12,8 +12,9 @@ export function sessionCookie(token: string): string {
   return `${SESSION_COOKIE}=${token}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${SESSION_MAX_AGE_SECONDS}${secureFlag()}`;
 }
 
-export function clearedSessionCookie(): string {
-  return `${SESSION_COOKIE}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0${secureFlag()}`;
+/** The same cookie, for a Server Action's cookies().set. */
+export function sessionCookieOptions() {
+  return { path: "/", httpOnly: true, sameSite: "lax", maxAge: SESSION_MAX_AGE_SECONDS, secure: process.env.NODE_ENV === "production" } as const;
 }
 
 /** A cookie's value in a request's cookie header, if any. */
@@ -46,12 +47,11 @@ export async function userForToken(token: string, context?: RequestContext): Pro
   }
 }
 
-/** After a login or registration: revokes the session the request still carried, best-effort (never fails the login). */
-export async function revokePreviousSession(request: Request, newToken: string): Promise<void> {
-  const oldToken = cookieValue(request);
+/** After a login or registration: revokes the session the browser still had, best-effort (never fails the login). */
+export async function revokePreviousSession(oldToken: string | undefined, newToken: string, context?: RequestContext): Promise<void> {
   if (!oldToken || oldToken === newToken) return;
   try {
-    await getAuthGateway().logout(oldToken, { clientIp: clientIp(request) });
+    await getAuthGateway().logout(oldToken, context);
   } catch (error) {
     logError("Revoking the previous session failed", error);
   }

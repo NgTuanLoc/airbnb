@@ -1,11 +1,11 @@
 import { beforeEach, describe, expect, test, vi } from "vitest";
-import { render, screen, userEvent } from "@/lib/test-utils";
+import { render, screen, userEvent, waitFor } from "@/lib/test-utils";
 
 const push = vi.fn();
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
 
-const createBooking = vi.fn();
-vi.mock("@/lib/api-client/bookings", () => ({ createBooking: (input: unknown) => createBooking(input) }));
+const book = vi.fn();
+vi.mock("@/lib/bookings/actions", () => ({ book: (input: unknown) => book(input) }));
 
 import { ConfirmBookingButton } from "./confirm-booking-button";
 
@@ -19,32 +19,32 @@ async function fillCard(number = "4242 4242 4242 4242", expiry = "12/30", cvc = 
 
 beforeEach(() => {
   push.mockReset();
-  createBooking.mockReset();
+  book.mockReset();
 });
 
 describe("ConfirmBookingButton", () => {
   test("sends the card with the booking and goes to its confirmation", async () => {
-    createBooking.mockResolvedValue({ id: "b1", status: "confirmed" });
+    book.mockResolvedValue({ ok: true, data: { id: "b1", status: "confirmed" } });
     render(<ConfirmBookingButton request={request} />);
 
     await fillCard();
     await userEvent.click(screen.getByRole("button", { name: "Confirm and pay" }));
 
-    expect(createBooking).toHaveBeenCalledWith({
+    await waitFor(() => expect(push).toHaveBeenCalledWith("/trips/b1?confirmed=1"));
+    expect(book).toHaveBeenCalledWith({
       ...request,
       card: { number: "4242 4242 4242 4242", expMonth: 12, expYear: 2030, cvc: "123" },
     });
-    expect(push).toHaveBeenCalledWith("/trips/b1?confirmed=1");
   });
 
   test("a payment still processing goes to the trip without the celebration", async () => {
-    createBooking.mockResolvedValue({ id: "b2", status: "pending" });
+    book.mockResolvedValue({ ok: true, data: { id: "b2", status: "pending" } });
     render(<ConfirmBookingButton request={request} />);
 
     await fillCard("4000 0000 0000 0077");
     await userEvent.click(screen.getByRole("button", { name: "Confirm and pay" }));
 
-    expect(push).toHaveBeenCalledWith("/trips/b2");
+    await waitFor(() => expect(push).toHaveBeenCalledWith("/trips/b2"));
   });
 
   test("lists the test cards", () => {
@@ -61,23 +61,27 @@ describe("ConfirmBookingButton", () => {
     await userEvent.click(screen.getByRole("button", { name: "Confirm and pay" }));
 
     expect(await screen.findByRole("alert")).toHaveTextContent("Enter the expiry as MM/YY");
-    expect(createBooking).not.toHaveBeenCalled();
+    expect(book).not.toHaveBeenCalled();
   });
 
   test("disables the button while the booking is being created", async () => {
-    createBooking.mockReturnValue(new Promise(() => {}));
+    // Settled before the test ends: React holds every later transition until a pending action finishes.
+    let finish: (result: unknown) => void = () => {};
+    book.mockReturnValue(new Promise((resolve) => (finish = resolve)));
     render(<ConfirmBookingButton request={request} />);
 
     await fillCard();
     await userEvent.click(screen.getByRole("button", { name: "Confirm and pay" }));
-    await userEvent.click(screen.getByRole("button", { name: "Confirming…" }));
+    await userEvent.click(await screen.findByRole("button", { name: "Confirming…" }));
 
     expect(screen.getByRole("button", { name: "Confirming…" })).toBeDisabled();
-    expect(createBooking).toHaveBeenCalledOnce();
+    expect(book).toHaveBeenCalledOnce();
+    finish({ ok: false, error: "Your card was declined" });
+    expect(await screen.findByRole("button", { name: "Confirm and pay" })).toBeEnabled();
   });
 
   test("a failed booking refreshes the listing's availability", async () => {
-    createBooking.mockRejectedValueOnce(new Error("Those dates were just booked. Pick different dates."));
+    book.mockResolvedValueOnce({ ok: false, error: "Those dates were just booked. Pick different dates." });
     const { queryClient } = render(<ConfirmBookingButton request={request} />);
     const invalidate = vi.spyOn(queryClient, "invalidateQueries");
 
@@ -89,7 +93,7 @@ describe("ConfirmBookingButton", () => {
   });
 
   test("shows why the payment failed and lets the guest try again", async () => {
-    createBooking.mockRejectedValueOnce(new Error("Your card was declined"));
+    book.mockResolvedValueOnce({ ok: false, error: "Your card was declined" });
     render(<ConfirmBookingButton request={request} />);
 
     await fillCard("4000 0000 0000 0002");
@@ -97,6 +101,7 @@ describe("ConfirmBookingButton", () => {
 
     expect(await screen.findByRole("alert")).toHaveTextContent("Your card was declined");
     expect(screen.getByRole("button", { name: "Confirm and pay" })).toBeEnabled();
+    expect(screen.getByLabelText("Card number")).toHaveValue("4000 0000 0000 0002");
     expect(push).not.toHaveBeenCalled();
   });
 });

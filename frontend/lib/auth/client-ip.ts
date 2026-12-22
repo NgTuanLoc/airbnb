@@ -19,6 +19,11 @@ export function clientIp(request: Request): string | undefined {
  * sees every visitor as this server and they share one budget.
  */
 export async function forwardedFor(): Promise<Record<string, string>> {
-  const ip = clientIpFromHeader((await headers()).get("x-forwarded-for"));
+  const ip = await visitorIp();
   return ip ? { "x-forwarded-for": ip } : {};
+}
+
+/** The visitor's IP in a page or a Server Action. */
+export async function visitorIp(): Promise<string | undefined> {
+  return clientIpFromHeader((await headers()).get("x-forwarded-for"));
 }

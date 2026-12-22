@@ -70,13 +70,18 @@ npm run api:generate   # regenerate lib/api-client/generated from lib/api-client
   - `schemas.ts` names them for the app: the envelope, and the enums the document types only as strings (booking status, review subject, a listing's status).
 - `lib/hooks/`: TanStack Query wrappers (`useListings`, …).
 - `lib/auth/`: `session.ts` (session cookie: the gateway token), `gateway.ts` (`getAuthGateway`: `http-gateway.ts`), `client-ip.ts`, `get-session.ts` (server: `getSession`/`requireSession`/`getSessionToken`), `next-path.ts`, `oauth-flow.ts` (the `oauth_flow` cookie), `oauth-errors.ts` (callback error codes → fixed text), `sign-in-options.ts`.
-- `app/api/auth|wishlists|bookings/`: session-guarded route handlers (401 envelope without a session); `auth/oauth/start` (POST), `auth/callback/[provider]` (GET, a 303), `auth/connections/[provider]` (DELETE).
+- `lib/{auth,bookings,wishlists,host}/actions.ts`: the Server Actions, every change a page makes (sign-in, bookings, wishlists, host listings; only chat's `POST /api/chat/conversations` stays a route).
+  - Each checks the session itself (`getSession`) and its input: the shared Zod schemas, and `isSafeId` for an id that goes into an API path (an action's arguments are whatever a client sends).
+  - Each answers an `ActionResult` (`lib/action-result.ts`): production hides a thrown action's message, so a refusal is `{ ok: false, error }` with the words to show, and `act()` logs anything thrown and answers "Something went wrong. Try again.".
+  - One that changes the page it's called from ends with `refresh()` (`next/cache`).
+- `app/api/auth/`: `session` (GET, for `SessionProvider`) and `callback/[provider]` (GET, a 303); `app/api/wishlists` (GET, for the hearts). Session-guarded route handlers answer a 401 envelope without a session.
 - `lib/host/`: host listing options (cities, photo gallery, amenities), `hostListingInputSchema`, listing-input helpers.
 
 How it fits together:
 - Server code gets data only through `getRepositories()` and signs in through `getAuthGateway()`; ESLint forbids importing `lib/test/**` (the unit tests' fakes and fixtures) outside tests.
 - `lib/repositories/index.ts` and `lib/auth/gateway.ts` import `server-only` (aliased to an empty module in Vitest).
-- Server components (detail pages, the homepage's cities) call `getRepositories()` directly; client components fetch the Next `/api/*` route handlers, which call it too.
+- Server components (detail pages, the homepage's cities) call `getRepositories()` directly; client components read through the Next `/api/*` route handlers, which call it too, and change data through the Server Actions.
+- Components call an action through `useActionState`, dispatched in `startTransition` from `onSubmit` (after `preventDefault`) or `onClick`, not `<form action>`: React would clear the form's fields after the action, and before hydration a function action renders as one that throws (the login forms stay a plain GET). The wishlist hearts call theirs from TanStack mutations (optimistic updates) that throw the refusal.
 - **Errors and traces:** every `app/api/**/route.ts` export is wrapped in `withErrorEnvelope` (`lib/api-routes/request.ts`), which lets Next's own errors through (`unstable_rethrow`: redirects, a prerender stopping at request data) and runs each request in a trace of its own (`lib/api-routes/trace.ts`, AsyncLocalStorage).
   - The response's `x-trace-id` header and the envelope's `traceId` (`ok()`/`fail()`) name it.
   - Every call to a backend service passes it on as a W3C `traceparent` (`traceHeaders()`; keep adding it to new backend fetches), so the id finds the API's and the services' spans in the Aspire dashboard's Traces.
@@ -88,15 +93,15 @@ How it fits together:
 
 ## Sessions and data ownership
 
-- Auth goes through `getAuthGateway()` (`lib/auth/gateway.ts`), the backend Identity module. An httpOnly `session` cookie holds its token, and a backend outage while reading a session reads as logged out.
+- Auth goes through `getAuthGateway()` (`lib/auth/gateway.ts`), the backend Identity module. An httpOnly `session` cookie holds its token (set by the `logIn`/`register` actions, which revoke the session it replaces, and by the OAuth callback; cleared by `logOut`), and a backend outage while reading a session reads as logged out.
 - `lib/auth/client-ip.ts` forwards the LAST `x-forwarded-for` entry as the browser IP (assumes a proxy in front of Next appends it). Add `forwardedFor()` to every new call to the API: without it all visitors share one rate limit.
-- The backend's Wishlists and Bookings modules keep wishlists and bookings. The API checks a booking (listing, guests, dates, card) and prices it; `POST /api/bookings` passes its refusals on with their status and text.
+- The backend's Wishlists and Bookings modules keep wishlists and bookings. The API checks a booking (listing, guests, dates, card) and prices it; the `book` action passes its refusals on in their words.
 - Client code reads the session and wishlist hearts from `SessionProvider` / `WishlistHeartsProvider` (in `app/providers.tsx`) via `useSessionState()` / `useWishlistHearts()`, which return null outside the providers.
 
 ## Google, GitHub and enterprise SSO
 
 Spec: `docs/superpowers/specs/2026-10-15-oauth-sso-design.md`. The backend Identity module runs the OAuth flow; Next only relays it.
-- `POST /api/auth/oauth/start` (JSON; `provider: "sso"` + `email` picks the SSO connection by domain; `link: true` connects a provider to the signed-in account) returns the provider URL and sets the httpOnly `oauth_flow` cookie (the backend flow id, `next`, intent; `Path=/api/auth`, 10 minutes).
+- The `startOAuth` action (`lib/auth/actions.ts`; `provider: "sso"` + `email` picks the SSO connection by domain; `link: true` connects a provider to the signed-in account) answers the provider URL, which the page opens with `navigateTo`, and sets the httpOnly `oauth_flow` cookie (the backend flow id, `next`, intent; `Path=/api/auth`, 10 minutes). `disconnectProvider` removes a connected one.
 - Providers return to `/api/auth/callback/[provider]`, which sets the session or redirects to `/account/security?connected=…`. Failures redirect with `?error=<code>&provider=<key>`, and pages show fixed text per code (`lib/auth/oauth-errors.ts`), never a message from the URL.
 - Full-page navigations to a provider go through `navigateTo` (`lib/navigation.ts`) so component tests can mock it.
 
@@ -106,7 +111,7 @@ Any logged-in user can create listings (`/host/listings/new`): the API's Stays m
 - Host listings have `hl-` ids and `hostId` = the user id; the API's search (listed ones only) and listing pages have them.
 - Photos come from `PHOTO_OPTIONS` (a fixed Unsplash gallery: next/image only allows configured hosts) or are uploads stored as `/api/photos/<id>` (`lib/host/uploaded-photos.ts`):
   - `PhotoUploader` posts to `/api/host/photos` and polls `/api/host/photos/[id]`; `/api/photos/[id]` proxies the processed image.
-  - Saving a listing refuses pending, rejected or foreign uploads (`checkUploadedPhotos`, in the server-only `lib/host/photo-status.ts`; `uploaded-photos.ts` keeps the helpers the browser uses).
+  - The `createHostListing`/`updateHostListing` actions (`lib/host/actions.ts`) refuse pending, rejected or foreign uploads (`checkUploadedPhotos`, in the server-only `lib/host/photo-status.ts`; `uploaded-photos.ts` keeps the helpers the browser uses).
 - Hosts can't book their own listing, and nobody books an unlisted one: the API refuses, and `/book` sends a stay it refuses back to the listing.
 
 ## Listing views
@@ -167,9 +172,12 @@ Cache Components (`cacheComponents`, `partialPrefetching` in `next.config.ts`; `
 - Tests assert class names to verify token usage (e.g., `expect(el.className).toContain("bg-rausch")`).
 - jsdom has no `AnimationEvent`, so React DOM would listen for `webkitAnimationEnd`: `lib/test-animation-event.ts`, imported in `vitest.setup.ts` before React DOM loads, adds one, so `fireEvent.animationEnd` reaches `onAnimationEnd`.
 - Unit tests never reach the API: `vitest.setup.ts` stubs `connection()` (it throws outside Next) and mocks `@/lib/repositories` and `@/lib/auth/gateway` with in-memory fakes (`lib/test/fakes/`, over the fixtures in `lib/test/fixtures/`); a test of the real module calls `vi.unmock`. The fakes follow the API's rules (prices, refusals, taken nights) closely enough for page tests, not exactly.
+- A Server Action's test runs in node (`// @vitest-environment node`) with `vi.mock("next/headers", () => import("@/lib/test/next-headers"))` (a cookie jar, and `signIn()` for a fake session), and mocks `next/cache` when the action calls `refresh()`.
+- A component test that holds an action pending settles it before it ends (`finish(...)` on a deferred promise): while any action is pending, React joins every later transition to it, so the following tests' updates never commit.
 - E2E tests live in `e2e/` and run against a running stack: `aspire run` (http://localhost:3000) or `E2E_BASE_URL`; the AppHost smoke test runs them against the stack it starts.
   - Specs import `test` and `expect` from `e2e/helpers.ts`, whose browsers get a 204 for the announcements stream (so pages reach `networkidle`) and no analytics tracker.
-  - Each test signs up its own people (`signUp`, `register`) and books only a place a fresh host listed (the `listing` fixture, unlisted afterwards). All of it stays in the stack's database.
+  - Each test signs up its own people (`signUp` through the page; `register` at the API, then `signIn` puts its session cookie on a page) and books only a place a fresh host listed (the `listing` fixture, made and unlisted at the API). The API is `E2E_API_URL` (default http://localhost:5283, `aspire run`'s). All of it stays in the stack's database.
+  - The enterprise SSO test needs Keycloak, which starts on its button: it runs when `E2E_KEYCLOAK` is set (the AppHost smoke test starts Keycloak and sets it) and skips otherwise.
 - Playwright runs a `desktop` (1280×800) and a `mobile` (Pixel 7) project; `e2e/a11y.spec.ts` is an axe gate (WCAG 2.1 AA, serious and critical fail); shared e2e helpers and fixtures live in `e2e/helpers.ts`.
 - TDD workflow: write failing test → minimal implementation → passing test → commit.
 

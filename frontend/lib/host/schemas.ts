@@ -21,7 +21,7 @@ export const hostListingInputSchema = z.object({
   beds: z.number().int().min(1).max(30),
   baths: z.number().min(0.5).max(20).refine((value) => Number.isInteger(value * 2), "Baths go in steps of 0.5"),
   amenities: z.array(oneOf(AMENITY_OPTIONS, "Unknown amenity")).refine(unique, "Amenities must be unique"),
-  // A gallery photo or an uploaded one; route handlers also check uploads are processed and the host's own.
+  // A gallery photo or an uploaded one; the actions also check uploads are processed and the host's own.
   photos: z.array(z.string().refine((value) => PHOTO_OPTIONS.includes(value) || UPLOADED_PHOTO_PATTERN.test(value), PHOTOS)).min(1, PHOTOS).max(MAX_PHOTOS, PHOTOS).refine(unique, PHOTOS),
   pricePerNight: z.number().int(PRICE).min(10, PRICE).max(10000, PRICE),
 });

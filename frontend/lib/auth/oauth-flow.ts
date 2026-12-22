@@ -20,9 +20,14 @@ const flowSchema = z.object({
 });
 export type OAuthFlow = z.infer<typeof flowSchema>;
 
-export function flowCookie(flow: OAuthFlow): string {
-  const value = Buffer.from(JSON.stringify(flow), "utf8").toString("base64url");
-  return `${OAUTH_FLOW_COOKIE}=${value}; Path=${FLOW_PATH}; HttpOnly; SameSite=Lax; Max-Age=${FLOW_MAX_AGE_SECONDS}${secureFlag()}`;
+/** The flow cookie's value. */
+export function encodeFlow(flow: OAuthFlow): string {
+  return Buffer.from(JSON.stringify(flow), "utf8").toString("base64url");
+}
+
+/** The flow cookie's attributes, for a Server Action's cookies().set. */
+export function flowCookieOptions() {
+  return { path: FLOW_PATH, httpOnly: true, sameSite: "lax", maxAge: FLOW_MAX_AGE_SECONDS, secure: process.env.NODE_ENV === "production" } as const;
 }
 
 export function clearedFlowCookie(): string {

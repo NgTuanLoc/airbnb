@@ -3,15 +3,13 @@ import { render, screen, userEvent, waitFor } from "@/lib/test-utils";
 import { RegisterForm } from "./register-form";
 
 const push = vi.fn();
-const refresh = vi.fn();
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push, refresh }) }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
 
 const register = vi.fn();
-vi.mock("@/lib/api-client/auth", () => ({ register: (input: unknown) => register(input) }));
+vi.mock("@/lib/auth/actions", () => ({ register: (input: unknown) => register(input) }));
 
 beforeEach(() => {
   push.mockReset();
-  refresh.mockReset();
   register.mockReset();
 });
 
@@ -32,18 +30,19 @@ describe("RegisterForm", () => {
   });
 
   test("registers and goes to the next path", async () => {
-    register.mockResolvedValue({ id: "u-a@b.com", name: "Ana", email: "a@b.com" });
+    register.mockResolvedValue({ ok: true, data: { id: "u-a@b.com", name: "Ana", email: "a@b.com" } });
     render(<RegisterForm next="/wishlists" />);
     await fill("supersecret");
     await waitFor(() => expect(push).toHaveBeenCalledWith("/wishlists"));
     expect(register).toHaveBeenCalledWith({ name: "Ana", email: "a@b.com", password: "supersecret", confirmPassword: "supersecret" });
   });
 
-  test("shows the API error", async () => {
-    register.mockRejectedValue(new Error("Something went wrong"));
+  test("shows the refusal", async () => {
+    register.mockResolvedValue({ ok: false, error: "That email is already registered" });
     render(<RegisterForm />);
     await fill("supersecret");
-    expect(await screen.findByRole("alert")).toHaveTextContent("Something went wrong");
+    expect(await screen.findByRole("alert")).toHaveTextContent("That email is already registered");
+    expect(push).not.toHaveBeenCalled();
   });
 
   test("keeps the next path through a submit before hydration", () => {

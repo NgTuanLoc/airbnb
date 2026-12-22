@@ -4,9 +4,7 @@ using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
-using System.Text.RegularExpressions;
 using System.Threading.Channels;
-using System.Web;
 using Aspire.Hosting;
 using Aspire.Hosting.ApplicationModel;
 using Aspire.Hosting.Testing;
@@ -16,7 +14,7 @@ using SkiaSharp;
 
 namespace Airbnb.AppHost.Tests;
 
-public sealed partial class AppHostSmokeTests
+public sealed class AppHostSmokeTests
 {
     private static readonly TimeSpan StartupTimeout = TimeSpan.FromMinutes(5);
 
@@ -76,41 +74,12 @@ public sealed partial class AppHostSmokeTests
         var html = await web.GetStringAsync("/rooms/l1", ct);
         Assert.Contains("Cozy cabin in the pines", html);
 
-        // Enterprise SSO end to end (OAuth spec §3): the frontend starts the flow, Keycloak's Acme realm signs alex in
-        // through its real login form, and the frontend's callback turns the code into a session.
-        // Keycloak waits for its Start button under `aspire run`.
+        // Keycloak, Acme Corp's identity provider, waits for its Start button under `aspire run`. The browser suite signs
+        // alex in through its real login form (OAuth spec §3): the frontend starts the flow, and its callback turns the
+        // code into a session.
         var keycloakStarted = await app.ResourceCommands.ExecuteCommandAsync("keycloak", KnownResourceCommands.StartCommand, ct);
         Assert.True(keycloakStarted.Success, keycloakStarted.Message);
         await app.ResourceNotifications.WaitForResourceHealthyAsync("keycloak", startup.Token);
-        using var browser = new HttpClient(new BrowserCookies { InnerHandler = new HttpClientHandler { AllowAutoRedirect = false, UseCookies = false } })
-        {
-            BaseAddress = app.GetEndpoint("frontend", "http"),
-            Timeout = FirstPageTimeout,
-        };
-
-        using var started = await browser.PostAsJsonAsync("/api/auth/oauth/start", new { provider = "sso", email = "alex@acme.test", next = "/trips" }, ct);
-        Assert.True(started.IsSuccessStatusCode, await started.Content.ReadAsStringAsync(ct));
-        var keycloakLogin = (await started.Content.ReadFromJsonAsync<JsonElement>(ct)).GetProperty("data").GetProperty("redirectUrl").GetString()!;
-        Assert.Contains("/realms/acme/protocol/openid-connect/auth?", keycloakLogin);
-
-        var loginPage = await browser.GetStringAsync(keycloakLogin, ct);
-        var formAction = WebUtility.HtmlDecode(KeycloakLoginForm().Match(loginPage).Groups[1].Value);
-        using var signedIn = await browser.PostAsync(formAction, new FormUrlEncodedContent(new Dictionary<string, string>
-        {
-            ["username"] = "alex@acme.test",
-            ["password"] = "acme-demo",
-            ["credentialId"] = "",
-        }), ct);
-        Assert.Equal(HttpStatusCode.Found, signedIn.StatusCode);
-        var callback = signedIn.Headers.Location!;
-        Assert.Equal("/api/auth/callback/sso-acme", callback.AbsolutePath);
-        Assert.NotNull(HttpUtility.ParseQueryString(callback.Query)["code"]);
-
-        using var landed = await browser.GetAsync(callback, ct);
-        Assert.Equal(HttpStatusCode.SeeOther, landed.StatusCode);
-        Assert.Equal("/trips", landed.Headers.Location?.OriginalString);
-        var session = await browser.GetFromJsonAsync<JsonElement>("/api/auth/session", ct);
-        Assert.Equal("alex@acme.test", session.GetProperty("data").GetProperty("email").GetString());
 
         await A_photo_upload_is_processed_by_the_function(api, ct);
         await A_listing_view_reaches_its_count_through_kafka(api, ct);
@@ -136,6 +105,8 @@ public sealed partial class AppHostSmokeTests
             ArgumentList = { "node_modules/@playwright/test/cli.js", "test", "--reporter=line" },
         };
         playwright.Environment["E2E_BASE_URL"] = app.GetEndpoint("frontend", "http").ToString().TrimEnd('/');
+        playwright.Environment["E2E_API_URL"] = app.GetEndpoint("api", "http").ToString().TrimEnd('/');
+        playwright.Environment["E2E_KEYCLOAK"] = "started";
         var output = new ConcurrentQueue<string>();
         using var process = new Process { StartInfo = playwright };
         process.OutputDataReceived += (_, line) => { if (line.Data is not null) output.Enqueue(line.Data); };
@@ -185,14 +156,15 @@ public sealed partial class AppHostSmokeTests
     // answers live. A fresh guest each run: MongoDB keeps conversations, and a demo host answers each one only once.
     private static async Task A_guest_chats_with_a_demo_host_through_the_gateway(DistributedApplication app, CancellationToken ct)
     {
-        using var browser = new HttpClient(new BrowserCookies { InnerHandler = new HttpClientHandler { AllowAutoRedirect = false, UseCookies = false } })
+        // Signed in as a browser is: the session cookie holds the API's token.
+        using var api = app.CreateHttpClient("api", "http");
+        var session = await RegisterAsync(api, $"chat-{Guid.NewGuid():N}@example.com", ct);
+        using var browser = new HttpClient(new HttpClientHandler { UseCookies = false })
         {
             BaseAddress = app.GetEndpoint("frontend", "http"),
             Timeout = FirstPageTimeout,
         };
-        using var registered = await browser.PostAsJsonAsync("/api/auth/register",
-            new { name = "Chat Guest", email = $"chat-{Guid.NewGuid():N}@example.com", password = "correct-horse", confirmPassword = "correct-horse" }, ct);
-        Assert.True(registered.IsSuccessStatusCode, await registered.Content.ReadAsStringAsync(ct));
+        browser.DefaultRequestHeaders.Add("Cookie", $"session={session}");
 
         using var started = await browser.PostAsJsonAsync("/api/chat/conversations", new { listingId = "l13" }, ct);
         Assert.True(started.IsSuccessStatusCode, await started.Content.ReadAsStringAsync(ct));
@@ -387,34 +359,4 @@ public sealed partial class AppHostSmokeTests
         using var image = SKImage.FromBitmap(bitmap);
         return image.Encode(SKEncodedImageFormat.Jpeg, 90).ToArray();
     }
-
-    // A browser's cookie jar for this test: Keycloak's cookies are Secure, which browsers send to http://localhost but
-    // CookieContainer doesn't. Cookies are per host, not per port, so one jar serves the frontend and Keycloak alike.
-    private sealed class BrowserCookies : DelegatingHandler
-    {
-        private readonly Dictionary<string, string> _cookies = [];
-
-        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
-        {
-            if (_cookies.Count > 0)
-            {
-                request.Headers.Add("Cookie", string.Join("; ", _cookies.Select(cookie => $"{cookie.Key}={cookie.Value}")));
-            }
-            var response = await base.SendAsync(request, cancellationToken);
-            if (response.Headers.TryGetValues("Set-Cookie", out var setCookies))
-            {
-                foreach (var header in setCookies)
-                {
-                    var pair = header.Split(';')[0];
-                    var equals = pair.IndexOf('=');
-                    _cookies[pair[..equals]] = pair[(equals + 1)..];
-                }
-            }
-            return response;
-        }
-    }
-
-    // The action URL of Keycloak's login form, which carries the session the sign-in must post back to.
-    [GeneratedRegex("<form[^>]*id=\"kc-form-login\"[^>]*action=\"([^\"]+)\"")]
-    private static partial Regex KeycloakLoginForm();
 }

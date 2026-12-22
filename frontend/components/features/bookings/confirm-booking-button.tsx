@@ -1,10 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { startTransition, useActionState } from "react";
 import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 import { Button, TextInput } from "@/components/design-system";
-import { createBooking } from "@/lib/api-client/bookings";
+import { book } from "@/lib/bookings/actions";
 import { TEST_CARDS } from "@/lib/bookings/payment";
 import type { BookingRequest } from "@/lib/bookings/schemas";
 
@@ -20,35 +20,33 @@ function textOf(form: FormData, name: string): string {
 export function ConfirmBookingButton({ request }: Readonly<{ request: BookingRequest }>) {
   const router = useRouter();
   const queryClient = useQueryClient();
-  const [pending, setPending] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  async function confirm(event: React.SubmitEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const form = new FormData(event.currentTarget);
+  const [error, pay, pending] = useActionState(async (_: string | null, form: FormData): Promise<string | null> => {
     const expiry = EXPIRY.exec(textOf(form, "expiry").trim());
-    if (!expiry) {
-      setError("Enter the expiry as MM/YY");
-      return;
-    }
+    if (!expiry) return "Enter the expiry as MM/YY";
     const card = {
       number: textOf(form, "number"),
       expMonth: Number(expiry[1]),
       expYear: 2000 + Number(expiry[2]),
       cvc: textOf(form, "cvc"),
     };
-    setPending(true);
-    setError(null);
-    try {
-      const booking = await createBooking({ ...request, card });
-      // Stays disabled while navigating, so a second click can't book twice. A pending payment shows on the trip page.
-      router.push(booking.status === "pending" ? `/trips/${booking.id}` : `/trips/${booking.id}?confirmed=1`);
-    } catch (e) {
-      // The nights may have just been taken (409); refresh the calendar either way.
+    const result = await book({ ...request, card });
+    if (!result.ok) {
+      // The nights may have just been taken; refresh the calendar either way.
       await queryClient.invalidateQueries({ queryKey: ["availability", request.listingId] });
-      setError(e instanceof Error ? e.message : "Something went wrong");
-      setPending(false);
+      return result.error;
     }
+    // Busy until the trip page shows (the navigation is part of the action), so a second click can't book twice. A
+    // pending payment shows there.
+    const { id, status } = result.data;
+    router.push(status === "pending" ? `/trips/${id}` : `/trips/${id}?confirmed=1`);
+    return null;
+  }, null);
+
+  // onSubmit, not <form action>: React would clear the card fields after a refused payment.
+  function confirm(event: React.SubmitEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    startTransition(() => pay(form));
   }
 
   return (

@@ -12,11 +12,11 @@ export type CardInput = z.infer<typeof cardSchema>;
 
 export type PaymentError = "card_declined" | "insufficient_funds" | "invalid_card";
 
-/** The backend's status and wording for each refused payment. */
-export const PAYMENT_ERRORS: Record<PaymentError, { status: 400 | 402; message: string }> = {
-  card_declined: { status: 402, message: "Your card was declined" },
-  insufficient_funds: { status: 402, message: "Your card has insufficient funds" },
-  invalid_card: { status: 400, message: "Check your card details" },
+/** What the guest reads for each refused payment. */
+export const PAYMENT_ERRORS: Record<PaymentError, string> = {
+  card_declined: "Your card was declined",
+  insufficient_funds: "Your card has insufficient funds",
+  invalid_card: "Check your card details",
 };
 
 /** Stripe-style test cards, shown under the card form. */

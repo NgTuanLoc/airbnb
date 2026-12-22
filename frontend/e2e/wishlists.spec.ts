@@ -1,7 +1,7 @@
 import { expect, logIn, register, test } from "./helpers";
 
 test("a logged-out heart asks to log in, then saves to a new wishlist and unsaves", async ({ page, request }) => {
-  const email = await register(request);
+  const { email } = await register(request);
   await page.goto("/");
   await page.getByRole("button", { name: "Save to wishlist" }).first().click();
 

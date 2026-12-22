@@ -2,7 +2,9 @@
 
 import { createContext, useContext, useMemo, type ReactNode } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { SESSION_QUERY_KEY, fetchSession, logout as logoutRequest } from "@/lib/api-client/auth";
+import { SESSION_QUERY_KEY, fetchSession } from "@/lib/api-client/auth";
+import { logOut } from "@/lib/auth/actions";
+import { navigateTo } from "@/lib/navigation";
 import type { User } from "@/lib/types";
 
 export interface SessionState {
@@ -26,9 +28,9 @@ export function SessionProvider({ children }: Readonly<{ children: ReactNode }>)
       isLoading,
       refresh: () => queryClient.invalidateQueries({ queryKey: SESSION_QUERY_KEY }),
       async logout() {
-        await logoutRequest();
-        // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- a full reload, to drop every client cache
-        window.location.assign("/");
+        await logOut();
+        // A full reload, to drop every client cache.
+        navigateTo("/");
       },
     }),
     [data, isLoading, queryClient],

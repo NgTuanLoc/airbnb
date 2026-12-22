@@ -1,34 +1,24 @@
 "use client";
 
-import { useRef, useState } from "react";
-import { useRouter } from "next/navigation";
+import { startTransition, useActionState, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/design-system";
-import { cancelBooking } from "@/lib/api-client/availability";
+import { cancelBooking } from "@/lib/bookings/actions";
 import { useModalDialog } from "@/lib/hooks/use-modal-dialog";
 
 function CancelTripDialog({ bookingId, onClose }: Readonly<{ bookingId: string; onClose: () => void }>) {
   const dialogRef = useRef<HTMLDialogElement>(null);
-  const router = useRouter();
   const queryClient = useQueryClient();
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  // The action refreshes the page, which then shows the trip cancelled.
+  const [error, cancel, busy] = useActionState(async (): Promise<string | null> => {
+    const result = await cancelBooking(bookingId);
+    if (!result.ok) return result.error;
+    await queryClient.invalidateQueries({ queryKey: ["availability", result.data.listingId] });
+    onClose();
+    return null;
+  }, null);
 
   useModalDialog(dialogRef, onClose);
-
-  async function confirm() {
-    setBusy(true);
-    setError(null);
-    try {
-      const booking = await cancelBooking(bookingId);
-      await queryClient.invalidateQueries({ queryKey: ["availability", booking.listingId] });
-      router.refresh();
-      onClose();
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "Something went wrong");
-      setBusy(false);
-    }
-  }
 
   return (
     <dialog
@@ -46,7 +36,7 @@ function CancelTripDialog({ bookingId, onClose }: Readonly<{ bookingId: string; 
         )}
         <div className="flex justify-end gap-2">
           <Button type="button" variant="tertiary" onClick={onClose}>Keep trip</Button>
-          <Button type="button" disabled={busy} onClick={confirm}>Cancel trip</Button>
+          <Button type="button" disabled={busy} onClick={() => startTransition(cancel)}>Cancel trip</Button>
         </div>
       </div>
     </dialog>

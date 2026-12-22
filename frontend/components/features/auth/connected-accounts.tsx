@@ -1,48 +1,36 @@
 "use client";
 
-import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { startTransition, useActionState } from "react";
 import { Button } from "@/components/design-system";
-import { disconnectProvider, startOAuth } from "@/lib/api-client/auth";
-import { navigateTo } from "@/lib/navigation";
+import { disconnectProvider, startOAuth } from "@/lib/auth/actions";
 import type { Connection } from "@/lib/auth/gateway";
+import { navigateTo } from "@/lib/navigation";
 import { ProviderIcon } from "./provider-icon";
+
+interface Change {
+  provider: string;
+  connect: boolean;
+}
 
 interface ConnectedAccountsProps {
   connections: Connection[];
   hasPassword: boolean;
 }
 
-/** Login & security's provider rows: Connect sends the browser to the provider, Disconnect refreshes the page. */
+/** Login & security's provider rows: Connect sends the browser to the provider, Disconnect refreshes the page (its action). */
 export function ConnectedAccounts({ connections, hasPassword }: Readonly<ConnectedAccountsProps>) {
-  const router = useRouter();
-  const [pending, setPending] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const connectedCount = connections.filter((c) => c.email).length;
-
-  async function act(provider: string, action: () => Promise<void>) {
-    setError(null);
-    setPending(provider);
-    try {
-      await action();
-    } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Something went wrong");
-      setPending(null);
+  const [error, change, pending] = useActionState(async (_: string | null, { provider, connect }: Change) => {
+    if (!connect) {
+      const result = await disconnectProvider(provider);
+      return result.ok ? null : result.error;
     }
-  }
-
-  const connect = (provider: string) =>
-    act(provider, async () => {
-      const { redirectUrl } = await startOAuth({ provider, link: true });
-      navigateTo(redirectUrl);
-    });
-
-  const disconnect = (provider: string) =>
-    act(provider, async () => {
-      await disconnectProvider(provider);
-      setPending(null);
-      router.refresh();
-    });
+    const result = await startOAuth({ provider, link: true });
+    if (!result.ok) return result.error;
+    navigateTo(result.data);
+    return null;
+  }, null);
+  const connectedCount = connections.filter((c) => c.email).length;
+  const run = (provider: string, connect: boolean) => startTransition(() => change({ provider, connect }));
 
   return (
     <div className="flex flex-col gap-4">
@@ -63,8 +51,8 @@ export function ConnectedAccounts({ connections, hasPassword }: Readonly<Connect
               {connection.email ? (
                 <Button
                   variant="secondary"
-                  onClick={() => void disconnect(connection.provider)}
-                  disabled={pending !== null || isLastWayIn}
+                  onClick={() => run(connection.provider, false)}
+                  disabled={pending || isLastWayIn}
                   aria-label={`Disconnect ${connection.name}`}
                 >
                   Disconnect
@@ -72,8 +60,8 @@ export function ConnectedAccounts({ connections, hasPassword }: Readonly<Connect
               ) : (
                 <Button
                   variant="secondary"
-                  onClick={() => void connect(connection.provider)}
-                  disabled={pending !== null}
+                  onClick={() => run(connection.provider, true)}
+                  disabled={pending}
                   aria-label={`Connect ${connection.name}`}
                 >
                   Connect

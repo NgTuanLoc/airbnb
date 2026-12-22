@@ -1,8 +1,8 @@
 import { cache } from "react";
-import { cookies, headers } from "next/headers";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import type { User } from "@/lib/types";
-import { clientIpFromHeader } from "./client-ip";
+import { visitorIp } from "./client-ip";
 import { SESSION_COOKIE, userForToken } from "./session";
 import { loginPath } from "./next-path";
 
@@ -10,7 +10,7 @@ import { loginPath } from "./next-path";
 export const getSession = cache(async (): Promise<User | null> => {
   const token = (await cookies()).get(SESSION_COOKIE)?.value;
   if (!token) return null;
-  return userForToken(token, { clientIp: clientIpFromHeader((await headers()).get("x-forwarded-for")) });
+  return userForToken(token, { clientIp: await visitorIp() });
 });
 
 /** The session cookie's token for a server component, to call the gateway as that user. */

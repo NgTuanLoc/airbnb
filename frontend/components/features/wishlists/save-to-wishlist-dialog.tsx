@@ -4,9 +4,10 @@ import { useRef, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { X } from "lucide-react";
 import { Button, TextInput } from "@/components/design-system";
-import { WISHLISTS_QUERY_KEY, addToWishlist, createWishlist } from "@/lib/api-client/wishlists";
+import { WISHLISTS_QUERY_KEY } from "@/lib/api-client/wishlists";
 import { useModalDialog } from "@/lib/hooks/use-modal-dialog";
 import type { Listing, Wishlist } from "@/lib/types";
+import { addToWishlist, createWishlist } from "@/lib/wishlists/actions";
 import { wishlistNameSchema } from "@/lib/wishlists/schemas";
 
 export interface SaveToWishlistDialogProps {
@@ -32,13 +33,20 @@ export function SaveToWishlistDialog({ listing, wishlists, onClose }: Readonly<S
     onClose();
   }
 
+  // A refusal fails the mutation with its message.
   const save = useMutation({
-    mutationFn: (wishlistId: string) => addToWishlist(wishlistId, listing.id),
+    mutationFn: async (wishlistId: string) => {
+      const result = await addToWishlist(wishlistId, listing.id);
+      if (!result.ok) throw new Error(result.error);
+    },
     onSuccess: done,
     onError: (e) => setError(messageOf(e)),
   });
   const create = useMutation({
-    mutationFn: (listName: string) => createWishlist({ name: listName, listingId: listing.id }),
+    mutationFn: async (listName: string) => {
+      const result = await createWishlist({ name: listName, listingId: listing.id });
+      if (!result.ok) throw new Error(result.error);
+    },
     onSuccess: done,
     onError: (e) => setError(messageOf(e)),
   });

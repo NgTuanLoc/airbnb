@@ -1,4 +1,4 @@
-import { createListing, expect, expectNoHorizontalScroll, register, signUp, test, unlist } from "./helpers";
+import { createListing, expect, expectNoHorizontalScroll, register, signIn, signUp, test, unlist } from "./helpers";
 
 test("the hamburger sheet closes on Escape and navigates", async ({ page }) => {
   await page.goto("/");
@@ -58,9 +58,10 @@ for (const path of ["/", "/s/Aspen", "/rooms/l1", "/experiences", "/services", "
 }
 
 test("/host/listings has no horizontal scroll on a phone with a listing row", async ({ page }) => {
-  await register(page.request);
+  const host = await register(page.request);
   // Unlisted at once: the row still shows, and the place stays out of search.
-  await unlist(page.request, (await createListing(page.request)).id);
+  await unlist(page.request, host, (await createListing(page.request, host)).id);
+  await signIn(page, host);
   await page.goto("/host/listings");
   await page.waitForLoadState("networkidle");
   await expect(page.getByText("Unlisted")).toBeVisible();

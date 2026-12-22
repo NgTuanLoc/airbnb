@@ -1,23 +1,23 @@
 // @vitest-environment node
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { encodeSession, userFromCredentials } from "@/lib/test/fakes/mock-session";
-import { SESSION_COOKIE, clearedSessionCookie, sessionCookie, sessionFromRequest } from "./session";
+import { SESSION_COOKIE, sessionCookie, sessionCookieOptions, sessionFromRequest } from "./session";
 
 describe("session cookie", () => {
   const user = userFromCredentials("ana@example.com", "Ana");
 
   afterEach(() => vi.unstubAllEnvs());
 
-  test("sets an httpOnly lax cookie for 7 days and clears it with Max-Age=0", () => {
+  test("is an httpOnly lax cookie for 7 days, as a header and as a Server Action sets it", () => {
     expect(sessionCookie(encodeSession(user))).toBe(`${SESSION_COOKIE}=${encodeSession(user)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=604800`);
-    expect(clearedSessionCookie()).toBe(`${SESSION_COOKIE}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0`);
+    expect(sessionCookieOptions()).toEqual({ path: "/", httpOnly: true, sameSite: "lax", maxAge: 604800, secure: false });
   });
 
-  test("adds Secure to both cookies in production only", () => {
+  test("is Secure in production only", () => {
     expect(sessionCookie("tok")).not.toContain("Secure");
     vi.stubEnv("NODE_ENV", "production");
     expect(sessionCookie("tok")).toMatch(/; Max-Age=604800; Secure$/);
-    expect(clearedSessionCookie()).toMatch(/; Max-Age=0; Secure$/);
+    expect(sessionCookieOptions().secure).toBe(true);
   });
 
   test("reads the session from a request's cookie header among other cookies", async () => {

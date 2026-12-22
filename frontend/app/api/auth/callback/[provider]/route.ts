@@ -4,7 +4,7 @@ import { getAuthGateway } from "@/lib/auth/gateway";
 import { safeNextPath } from "@/lib/auth/next-path";
 import { oauthErrorCode, type OAuthErrorCode } from "@/lib/auth/oauth-errors";
 import { ACCOUNT_SECURITY_PATH, clearedFlowCookie, flowFromRequest, type OAuthFlow } from "@/lib/auth/oauth-flow";
-import { revokePreviousSession, sessionCookie } from "@/lib/auth/session";
+import { cookieValue, revokePreviousSession, sessionCookie } from "@/lib/auth/session";
 import { logError } from "@/lib/observability/log";
 
 /** A 303 to a same-site path, always clearing the flow cookie: a flow is over once its callback arrives. */
@@ -51,6 +51,6 @@ export const GET = withErrorEnvelope(async (request: Request, { params }: { para
   if (!result.ok) return failure(flow, oauthErrorCode(result.code), provider);
   if ("linked" in result) return redirect(`${ACCOUNT_SECURITY_PATH}?${new URLSearchParams({ connected: result.linked.provider })}`);
 
-  await revokePreviousSession(request, result.session.token);
+  await revokePreviousSession(cookieValue(request), result.session.token, { clientIp: clientIp(request) });
   return redirect(safeNextPath(flow.next), result.session.token);
 });

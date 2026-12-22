@@ -1,8 +1,8 @@
 import { defineConfig, devices } from "@playwright/test";
 
 // Against the Aspire stack: `aspire run` in backend/ serves the frontend on localhost:3000, and the AppHost smoke test
-// runs this suite against the stack it starts (E2E_BASE_URL). Pages compile on first use under `next dev` and every
-// write goes through the API, hence the longer timeouts.
+// runs this suite against the stack it starts (E2E_BASE_URL, E2E_API_URL for the API, E2E_KEYCLOAK once Keycloak runs).
+// Pages compile on first use under `next dev` and every write goes through the API, hence the longer timeouts.
 export default defineConfig({
   testDir: "./e2e",
   timeout: 120_000,

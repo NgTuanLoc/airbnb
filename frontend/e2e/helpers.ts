@@ -3,26 +3,43 @@ import { test as base, expect, type APIRequestContext, type Browser, type Browse
 // The suite runs against the Aspire stack (playwright.config.ts), so accounts, listings and bookings are real and stay
 // in its database: each test signs up its own people and books only a place a fresh host listed (`listing`).
 
+// The API, where the suite makes accounts and the places it lists (the app makes its changes through Server Actions,
+// which only its pages call): its http launch profile under `aspire run`; the AppHost smoke test passes its own.
+const API = process.env.E2E_API_URL ?? "http://localhost:5283";
+
 export { expect };
 
 export const PASSWORD = "supersecret";
 
 export const unique = () => `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 
-/** A new account, signed in on this request context (a page's `page.request` shares its cookies). Returns its email. */
-export async function register(request: APIRequestContext): Promise<string> {
-  const email = `e2e-${unique()}@example.com`;
-  const res = await request.post("/api/auth/register", { data: { name: "E2E Tester", email, password: PASSWORD, confirmPassword: PASSWORD } });
-  expect(res.status(), await res.text()).toBe(201);
-  return email;
+/** An account: its email, and the API token its browser keeps in the `session` cookie. */
+export interface Account {
+  email: string;
+  token: string;
 }
 
-/** Signs a new account in on this page's browser and opens `next`. Returns its email. */
-export async function signUp(page: Page, next: string): Promise<string> {
-  const email = await register(page.request);
+/** A new account, made at the API. */
+export async function register(request: APIRequestContext): Promise<Account> {
+  const email = `e2e-${unique()}@example.com`;
+  const res = await request.post(`${API}/api/auth/register`, { data: { name: "E2E Tester", email, password: PASSWORD } });
+  expect(res.status(), await res.text()).toBe(201);
+  return { email, token: (await res.json()).data.token };
+}
+
+/** Signs `account` in on this page's browser, as logging in would. */
+export async function signIn(page: Page, account: Account) {
+  const url = base.info().project.use.baseURL ?? "";
+  await page.context().addCookies([{ name: "session", value: account.token, url, httpOnly: true, sameSite: "Lax" }]);
+}
+
+/** Signs a new account in on this page's browser and opens `next`. */
+export async function signUp(page: Page, next: string): Promise<Account> {
+  const account = await register(page.request);
+  await signIn(page, account);
   await page.goto(next);
   await page.waitForLoadState("networkidle");
-  return email;
+  return account;
 }
 
 /** Logs an existing account in through the form, which sends it on to `next`. */
@@ -36,9 +53,12 @@ export async function logIn(page: Page, email: string, next: string) {
   await expect(page).toHaveURL(next, { timeout: 30000 });
 }
 
-/** A place in Aspen the API accepts, listed by whoever's signed in on `request`. */
-export async function createListing(request: APIRequestContext, title = `E2E cabin ${unique()}`): Promise<{ id: string; title: string }> {
-  const res = await request.post("/api/host/listings", {
+const bearer = (account: Account) => ({ Authorization: `Bearer ${account.token}` });
+
+/** A place in Aspen the API accepts, listed by `host`. */
+export async function createListing(request: APIRequestContext, host: Account, title = `E2E cabin ${unique()}`): Promise<{ id: string; title: string }> {
+  const res = await request.post(`${API}/api/host/listings`, {
+    headers: bearer(host),
     data: {
       title,
       description: "A bright cabin with a deck, a fireplace and a view of the water.",
@@ -58,8 +78,8 @@ export async function createListing(request: APIRequestContext, title = `E2E cab
   return { id: (await res.json()).data.id, title };
 }
 
-export async function unlist(request: APIRequestContext, id: string) {
-  const res = await request.patch(`/api/host/listings/${id}/status`, { data: { status: "unlisted" } });
+export async function unlist(request: APIRequestContext, host: Account, id: string) {
+  const res = await request.patch(`${API}/api/host/listings/${id}/status`, { headers: bearer(host), data: { status: "unlisted" } });
   expect(res.status(), await res.text()).toBe(200);
 }
 
@@ -84,13 +104,13 @@ export const test = base.extend<{ listing: { id: string; title: string } }>({
     await provide(context);
   },
   // A fresh host's listed place, unlisted again afterwards (out of search, kept for its bookings).
-  listing: async ({ playwright, baseURL }, provide) => {
-    const host = await playwright.request.newContext({ baseURL });
-    await register(host);
-    const listing = await createListing(host);
+  listing: async ({ playwright }, provide) => {
+    const api = await playwright.request.newContext();
+    const host = await register(api);
+    const listing = await createListing(api, host);
     await provide(listing);
-    await unlist(host, listing.id);
-    await host.dispose();
+    await unlist(api, host, listing.id);
+    await api.dispose();
   },
 });
 

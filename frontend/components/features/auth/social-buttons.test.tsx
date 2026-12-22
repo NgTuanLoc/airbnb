@@ -3,7 +3,7 @@ import { render, screen, userEvent, waitFor } from "@/lib/test-utils";
 import { SocialButtons } from "./social-buttons";
 
 const startOAuth = vi.fn();
-vi.mock("@/lib/api-client/auth", () => ({ startOAuth: (input: unknown) => startOAuth(input) }));
+vi.mock("@/lib/auth/actions", () => ({ startOAuth: (input: unknown) => startOAuth(input) }));
 const navigateTo = vi.fn();
 vi.mock("@/lib/navigation", () => ({ navigateTo: (url: string) => navigateTo(url) }));
 
@@ -34,18 +34,32 @@ describe("SocialButtons", () => {
   });
 
   test("starts the provider's flow with next and sends the browser there", async () => {
-    startOAuth.mockResolvedValue({ redirectUrl: "https://accounts.google.com/o/oauth2/v2/auth?x=1" });
+    startOAuth.mockResolvedValue({ ok: true, data: "https://accounts.google.com/o/oauth2/v2/auth?x=1" });
     render(<SocialButtons providers={providers} sso={false} next="/trips" />);
 
     await userEvent.click(screen.getByRole("button", { name: "Continue with Google" }));
 
     await waitFor(() => expect(navigateTo).toHaveBeenCalledWith("https://accounts.google.com/o/oauth2/v2/auth?x=1"));
     expect(startOAuth).toHaveBeenCalledWith({ provider: "google", next: "/trips" });
-    expect(screen.getByRole("button", { name: "Continue with GitHub" })).toBeDisabled();
+  });
+
+  test("holds every button while a flow starts, marking the one chosen", async () => {
+    // Settled before the test ends: React holds every later transition until a pending action finishes.
+    let finish: (result: unknown) => void = () => {};
+    startOAuth.mockReturnValue(new Promise((resolve) => (finish = resolve)));
+    render(<SocialButtons providers={providers} sso={false} />);
+
+    await userEvent.click(screen.getByRole("button", { name: "Continue with Google" }));
+
+    await waitFor(() => expect(screen.getByRole("button", { name: "Continue with GitHub" })).toBeDisabled());
+    expect(screen.getByRole("button", { name: "Continue with Google" })).toHaveAttribute("aria-busy", "true");
+    expect(screen.getByRole("button", { name: "Continue with GitHub" })).toHaveAttribute("aria-busy", "false");
+    finish({ ok: false, error: "That sign-in option isn't available." });
+    expect(await screen.findByRole("alert")).toBeInTheDocument();
   });
 
   test("shows a failure and lets the person try again", async () => {
-    startOAuth.mockRejectedValue(new Error("That sign-in option isn't available."));
+    startOAuth.mockResolvedValue({ ok: false, error: "That sign-in option isn't available." });
     render(<SocialButtons providers={providers} sso={false} />);
 
     await userEvent.click(screen.getByRole("button", { name: "Continue with GitHub" }));

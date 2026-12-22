@@ -4,9 +4,10 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { X } from "lucide-react";
 import { useSessionState } from "@/components/features/auth/session-provider";
-import { WISHLISTS_QUERY_KEY, fetchWishlists, removeFromWishlists } from "@/lib/api-client/wishlists";
+import { WISHLISTS_QUERY_KEY, fetchWishlists } from "@/lib/api-client/wishlists";
 import { loginPath } from "@/lib/auth/next-path";
 import type { Listing, Wishlist } from "@/lib/types";
+import { removeFromWishlists } from "@/lib/wishlists/actions";
 import { SaveToWishlistDialog } from "./save-to-wishlist-dialog";
 
 export interface WishlistHearts {
@@ -41,7 +42,10 @@ export function WishlistHeartsProvider({
   const savedIds = useMemo(() => new Set(user ? wishlists.flatMap((w) => w.listingIds) : []), [user, wishlists]);
 
   const { mutate: unsave } = useMutation({
-    mutationFn: (listingId: string) => removeFromWishlists(listingId),
+    mutationFn: async (listingId: string) => {
+      const result = await removeFromWishlists(listingId);
+      if (!result.ok) throw new Error(result.error);
+    },
     onMutate: async (listingId: string) => {
       await queryClient.cancelQueries({ queryKey });
       const previous = queryClient.getQueryData<Wishlist[]>(queryKey);

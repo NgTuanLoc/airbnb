@@ -18,7 +18,7 @@ test("a guest books a stay and finds it under Trips", async ({ page, listing }) 
 });
 
 test("Trips asks a logged-out visitor to log in and comes back", async ({ page, request }) => {
-  const email = await register(request);
+  const { email } = await register(request);
   await page.goto("/trips");
   await expect(page).toHaveURL(/\/login\?next=%2Ftrips/);
   await logIn(page, email, "/trips");

@@ -5,10 +5,8 @@ import { SaveToWishlistDialog } from "./save-to-wishlist-dialog";
 import type { Listing, Wishlist } from "@/lib/types";
 
 const api = vi.hoisted(() => ({ createWishlist: vi.fn(), addToWishlist: vi.fn() }));
-vi.mock("@/lib/api-client/wishlists", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@/lib/api-client/wishlists")>()),
-  ...api,
-}));
+vi.mock("@/lib/wishlists/actions", () => api);
+const done = { ok: true, data: null };
 
 const listing = { id: "l7", title: "Beach house", photos: ["/b.jpg"] } as Listing;
 const summer: Wishlist = { id: "w1", name: "Summer", listingIds: ["l1", "l2"], createdAt: "2026-01-01" };
@@ -27,7 +25,7 @@ beforeEach(() => Object.values(api).forEach((fn) => fn.mockReset()));
 
 describe("SaveToWishlistDialog", () => {
   test("lists the guest's wishlists with their counts and saves to the one picked", async () => {
-    api.addToWishlist.mockResolvedValue({ ...summer, listingIds: [...summer.listingIds, "l7"] });
+    api.addToWishlist.mockResolvedValue(done);
     const { onClose } = renderDialog([summer]);
 
     await userEvent.click(screen.getByRole("button", { name: /Summer.*2 saved/ }));
@@ -42,7 +40,7 @@ describe("SaveToWishlistDialog", () => {
   });
 
   test("creates a new wishlist with the listing", async () => {
-    api.createWishlist.mockResolvedValue({ ...summer, id: "w2", name: "Beach", listingIds: ["l7"] });
+    api.createWishlist.mockResolvedValue(done);
     const { onClose } = renderDialog([summer]);
 
     await userEvent.click(screen.getByRole("button", { name: "Create new wishlist" }));
@@ -61,7 +59,7 @@ describe("SaveToWishlistDialog", () => {
   });
 
   test("shows an API failure inline and stays open", async () => {
-    api.addToWishlist.mockRejectedValue(new Error("Wishlist not found"));
+    api.addToWishlist.mockResolvedValue({ ok: false, error: "Wishlist not found" });
     const { onClose } = renderDialog([summer]);
 
     await userEvent.click(screen.getByRole("button", { name: /Summer/ }));

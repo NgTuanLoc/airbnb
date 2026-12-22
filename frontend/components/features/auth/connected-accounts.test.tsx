@@ -3,10 +3,8 @@ import { render, screen, userEvent, waitFor } from "@/lib/test-utils";
 import type { Connection } from "@/lib/auth/gateway";
 import { ConnectedAccounts } from "./connected-accounts";
 
-const refresh = vi.fn();
-vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh }) }));
 const api = vi.hoisted(() => ({ startOAuth: vi.fn(), disconnectProvider: vi.fn() }));
-vi.mock("@/lib/api-client/auth", () => api);
+vi.mock("@/lib/auth/actions", () => api);
 const navigateTo = vi.fn();
 vi.mock("@/lib/navigation", () => ({ navigateTo: (url: string) => navigateTo(url) }));
 
@@ -15,7 +13,6 @@ const github: Connection = { provider: "github", name: "GitHub", kind: "social" 
 const acme: Connection = { provider: "sso-acme", name: "Acme Corp", kind: "sso" };
 
 beforeEach(() => {
-  refresh.mockReset();
   navigateTo.mockReset();
   api.startOAuth.mockReset();
   api.disconnectProvider.mockReset();
@@ -32,7 +29,7 @@ describe("ConnectedAccounts", () => {
   });
 
   test("Connect starts a connect flow and sends the browser to the provider", async () => {
-    api.startOAuth.mockResolvedValue({ redirectUrl: "https://github.com/login/oauth/authorize?x=1" });
+    api.startOAuth.mockResolvedValue({ ok: true, data: "https://github.com/login/oauth/authorize?x=1" });
     render(<ConnectedAccounts connections={[google, github]} hasPassword />);
 
     await userEvent.click(screen.getByRole("button", { name: "Connect GitHub" }));
@@ -41,14 +38,15 @@ describe("ConnectedAccounts", () => {
     expect(api.startOAuth).toHaveBeenCalledWith({ provider: "github", link: true });
   });
 
-  test("Disconnect removes the connection and refreshes the page", async () => {
-    api.disconnectProvider.mockResolvedValue(undefined);
+  test("Disconnect removes the connection (the action refreshes the page)", async () => {
+    api.disconnectProvider.mockResolvedValue({ ok: true, data: null });
     render(<ConnectedAccounts connections={[google, github]} hasPassword />);
 
     await userEvent.click(screen.getByRole("button", { name: "Disconnect Google" }));
 
-    await waitFor(() => expect(refresh).toHaveBeenCalled());
-    expect(api.disconnectProvider).toHaveBeenCalledWith("google");
+    await waitFor(() => expect(api.disconnectProvider).toHaveBeenCalledWith("google"));
+    expect(screen.getByRole("button", { name: "Disconnect Google" })).toBeEnabled();
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
 
   test("without a password, the only connected provider can't be disconnected", () => {
@@ -58,12 +56,11 @@ describe("ConnectedAccounts", () => {
   });
 
   test("a refused disconnect shows why", async () => {
-    api.disconnectProvider.mockRejectedValue(new Error("Connect another sign-in method before disconnecting your only one."));
+    api.disconnectProvider.mockResolvedValue({ ok: false, error: "Connect another sign-in method before disconnecting your only one." });
     render(<ConnectedAccounts connections={[google]} hasPassword />);
 
     await userEvent.click(screen.getByRole("button", { name: "Disconnect Google" }));
 
     expect(await screen.findByRole("alert")).toHaveTextContent("Connect another sign-in method before disconnecting your only one.");
-    expect(refresh).not.toHaveBeenCalled();
   });
 });

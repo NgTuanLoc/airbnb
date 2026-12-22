@@ -1,11 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { startTransition, useActionState, useState } from "react";
 import Link from "next/link";
 import { buttonClassName } from "@/components/design-system";
-import { startOAuth } from "@/lib/api-client/auth";
-import { navigateTo } from "@/lib/navigation";
+import { startOAuth } from "@/lib/auth/actions";
 import { pathWithNext } from "@/lib/auth/next-path";
+import { navigateTo } from "@/lib/navigation";
 import { cn } from "@/lib/utils";
 import { ProviderIcon } from "./provider-icon";
 
@@ -20,20 +20,13 @@ const optionClass = cn(buttonClassName("secondary"), "relative w-full disabled:o
 
 /** "or", then Continue with Google / GitHub / SSO; nothing at all when no provider is on. */
 export function SocialButtons({ providers, sso, next = "/" }: Readonly<SocialButtonsProps>) {
-  const [pending, setPending] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
-
-  async function start(provider: string) {
-    setError(null);
-    setPending(provider);
-    try {
-      const { redirectUrl } = await startOAuth({ provider, next });
-      navigateTo(redirectUrl);
-    } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Something went wrong");
-      setPending(null);
-    }
-  }
+  const [chosen, setChosen] = useState<string | null>(null);
+  const [error, start, pending] = useActionState(async (_: string | null, provider: string) => {
+    const result = await startOAuth({ provider, next });
+    if (!result.ok) return result.error;
+    navigateTo(result.data);
+    return null;
+  }, null);
 
   if (providers.length === 0 && !sso) return null;
   return (
@@ -47,9 +40,12 @@ export function SocialButtons({ providers, sso, next = "/" }: Readonly<SocialBut
         <button
           key={provider.id}
           type="button"
-          onClick={() => void start(provider.id)}
-          disabled={pending !== null}
-          aria-busy={pending === provider.id}
+          onClick={() => {
+            setChosen(provider.id);
+            startTransition(() => start(provider.id));
+          }}
+          disabled={pending}
+          aria-busy={pending && chosen === provider.id}
           className={optionClass}
         >
           <ProviderIcon provider={provider.id} className="absolute left-6" />

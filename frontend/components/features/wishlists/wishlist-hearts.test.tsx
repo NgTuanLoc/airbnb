@@ -6,16 +6,13 @@ import { SessionContext, type SessionState } from "@/components/features/auth/se
 import { WishlistHeartsProvider, useWishlistHearts } from "./wishlist-hearts";
 import type { Listing, Wishlist } from "@/lib/types";
 
-const api = vi.hoisted(() => ({
-  fetchWishlists: vi.fn(),
-  removeFromWishlists: vi.fn(),
-  createWishlist: vi.fn(),
-  addToWishlist: vi.fn(),
-}));
+const api = vi.hoisted(() => ({ fetchWishlists: vi.fn(), removeFromWishlists: vi.fn() }));
 vi.mock("@/lib/api-client/wishlists", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/api-client/wishlists")>()),
-  ...api,
+  fetchWishlists: api.fetchWishlists,
 }));
+vi.mock("@/lib/wishlists/actions", () => ({ removeFromWishlists: api.removeFromWishlists, createWishlist: vi.fn(), addToWishlist: vi.fn() }));
+const failed = { ok: false, error: "Something went wrong. Try again." };
 
 const listing = { id: "l1", title: "Cozy cabin", photos: ["/a.jpg"] } as Listing;
 const list = (listingIds: string[]): Wishlist => ({ id: "w1", name: "Summer", listingIds, createdAt: "2026-01-01" });
@@ -59,8 +56,8 @@ describe("WishlistHeartsProvider", () => {
 
   test("a saved listing is unsaved optimistically", async () => {
     api.fetchWishlists.mockResolvedValue([list(["l1"])]);
-    let finish: () => void = () => {};
-    api.removeFromWishlists.mockReturnValue(new Promise<void>((resolve) => (finish = resolve)));
+    let finish: (result: unknown) => void = () => {};
+    api.removeFromWishlists.mockReturnValue(new Promise((resolve) => (finish = resolve)));
     renderHearts(ana);
     const heart = await screen.findByText("saved");
 
@@ -68,12 +65,12 @@ describe("WishlistHeartsProvider", () => {
 
     expect(await screen.findByText("not saved")).toBeInTheDocument();
     expect(api.removeFromWishlists).toHaveBeenCalledWith("l1");
-    finish();
+    finish({ ok: true, data: null });
   });
 
   test("a failed unsave rolls back and says so", async () => {
     api.fetchWishlists.mockResolvedValue([list(["l1"])]);
-    api.removeFromWishlists.mockRejectedValue(new Error("boom"));
+    api.removeFromWishlists.mockResolvedValue(failed);
     renderHearts(ana);
 
     await userEvent.click(await screen.findByText("saved"));
@@ -95,7 +92,7 @@ describe("WishlistHeartsProvider", () => {
 
   test("the unsave error can be dismissed with its button or Escape", async () => {
     api.fetchWishlists.mockResolvedValue([list(["l1"])]);
-    api.removeFromWishlists.mockRejectedValueOnce(new Error("boom"));
+    api.removeFromWishlists.mockResolvedValueOnce(failed);
     renderHearts(ana);
 
     await userEvent.click(await screen.findByText("saved"));
@@ -103,7 +100,7 @@ describe("WishlistHeartsProvider", () => {
     await userEvent.click(screen.getByRole("button", { name: "Dismiss" }));
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
 
-    api.removeFromWishlists.mockRejectedValueOnce(new Error("boom"));
+    api.removeFromWishlists.mockResolvedValueOnce(failed);
     await userEvent.click(await screen.findByText("saved"));
     expect(await screen.findByRole("alert")).toBeInTheDocument();
     await userEvent.keyboard("{Escape}");

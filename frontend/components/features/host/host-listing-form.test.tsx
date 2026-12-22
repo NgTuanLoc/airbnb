@@ -1,12 +1,13 @@
 import { beforeEach, describe, expect, test, vi } from "vitest";
-import { render, screen, userEvent } from "@/lib/test-utils";
+import { render, screen, userEvent, waitFor } from "@/lib/test-utils";
 import { hostListingInputSchema } from "@/lib/host/schemas";
 import { validInput } from "@/lib/host/test-fixtures";
 
 const push = vi.fn();
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push, refresh: vi.fn() }) }));
 const api = vi.hoisted(() => ({ createHostListing: vi.fn(), updateHostListing: vi.fn() }));
-vi.mock("@/lib/api-client/host", () => api);
+vi.mock("@/lib/host/actions", () => api);
+const saved = (id: string) => ({ ok: true, data: { id } });
 
 const UPLOADED_URL = "/api/photos/0192f3a4b5c6d7e8f9a0b1c2d3e4f5a6";
 // The uploader has its own tests; here it is a button that hands over one finished upload.
@@ -48,7 +49,7 @@ describe("HostListingForm", () => {
   });
 
   test("walks through all four steps and publishes", async () => {
-    api.createHostListing.mockResolvedValue({ id: "hl-new" });
+    api.createHostListing.mockResolvedValue(saved("hl-new"));
     render(<HostListingForm mode="create" />);
 
     await fillStepOne();
@@ -66,7 +67,7 @@ describe("HostListingForm", () => {
     const sent = api.createHostListing.mock.calls[0][0];
     expect(sent).toMatchObject({ title: "Sunny cabin by the lake", cityId: "aspen", amenities: ["Wifi"], pricePerNight: 150 });
     expect(sent.photos).toHaveLength(2);
-    expect(push).toHaveBeenCalledWith("/host/listings?created=hl-new");
+    await waitFor(() => expect(push).toHaveBeenCalledWith("/host/listings?created=hl-new"));
   });
 
   test("won't leave the photo step without a photo, and stops at five", async () => {
@@ -127,7 +128,7 @@ describe("HostListingForm", () => {
   });
 
   test("editing starts prefilled and saves to the listing", async () => {
-    api.updateHostListing.mockResolvedValue({ id: "hl-1" });
+    api.updateHostListing.mockResolvedValue(saved("hl-1"));
     render(<HostListingForm mode="edit" listingId="hl-1" initial={hostListingInputSchema.parse(validInput)} />);
 
     expect(screen.getByLabelText("Title")).toHaveValue("Sunny cabin by the lake");
@@ -137,11 +138,11 @@ describe("HostListingForm", () => {
     await userEvent.click(screen.getByRole("button", { name: "Save" }));
 
     expect(api.updateHostListing).toHaveBeenCalledWith("hl-1", hostListingInputSchema.parse(validInput));
-    expect(push).toHaveBeenCalledWith("/host/listings");
+    await waitFor(() => expect(push).toHaveBeenCalledWith("/host/listings"));
   });
 
   test("invalidates the listings and search-listings queries before navigating away", async () => {
-    api.updateHostListing.mockResolvedValue({ id: "hl-1" });
+    api.updateHostListing.mockResolvedValue(saved("hl-1"));
     const { queryClient } = render(<HostListingForm mode="edit" listingId="hl-1" initial={hostListingInputSchema.parse(validInput)} />);
     const spy = vi.spyOn(queryClient, "invalidateQueries");
     await next();
@@ -149,13 +150,14 @@ describe("HostListingForm", () => {
     await next();
     await userEvent.click(screen.getByRole("button", { name: "Save" }));
 
+    await waitFor(() => expect(push).toHaveBeenCalled());
     expect(spy).toHaveBeenCalledWith({ queryKey: ["listings"] });
     expect(spy).toHaveBeenCalledWith({ queryKey: ["search-listings"] });
     expect(spy.mock.invocationCallOrder[0]).toBeLessThan(push.mock.invocationCallOrder[0]);
   });
 
   test("shows an API failure and stays on the review step", async () => {
-    api.updateHostListing.mockRejectedValueOnce(new Error("Listing not found"));
+    api.updateHostListing.mockResolvedValueOnce({ ok: false, error: "Listing not found" });
     render(<HostListingForm mode="edit" listingId="hl-1" initial={hostListingInputSchema.parse(validInput)} />);
     await next();
     await next();
@@ -173,6 +175,6 @@ describe("HostListingForm", () => {
     await next(); await next(); await next();
     await userEvent.click(screen.getByRole("button", { name: "Save" }));
     expect(screen.getByRole("button", { name: "Back" })).toBeDisabled();
-    resolveUpdate({ id: "hl-1" });
+    resolveUpdate(saved("hl-1"));
   });
 });

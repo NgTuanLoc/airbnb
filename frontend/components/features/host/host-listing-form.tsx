@@ -1,12 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { startTransition, useActionState, useState } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 import { Button, TextInput } from "@/components/design-system";
-import { createHostListing, updateHostListing } from "@/lib/api-client/host";
 import { AMENITY_OPTIONS, HOST_CATEGORIES, HOST_CITIES, MAX_PHOTOS, PHOTO_OPTIONS, PROPERTY_TYPES } from "@/lib/host/options";
+import { createHostListing, updateHostListing } from "@/lib/host/actions";
 import { hostListingInputSchema, type HostListingInput } from "@/lib/host/schemas";
 import { PHOTOS_PROCESSING, uploadedPhotoId } from "@/lib/host/uploaded-photos";
 import { cn } from "@/lib/utils";
@@ -37,8 +37,6 @@ export function HostListingForm(props: HostListingFormProps) {
   const [values, setValues] = useState<HostListingInput>(props.mode === "edit" ? props.initial : EMPTY);
   const [step, setStep] = useState(0);
   const [errors, setErrors] = useState<Errors>({});
-  const [formError, setFormError] = useState<string | null>(null);
-  const [submitting, setSubmitting] = useState(false);
   // Uploads still being processed: they hold a photo slot, and the form waits for them rather than saving without them.
   const [pendingUploads, setPendingUploads] = useState(0);
   const isLast = step === STEPS.length - 1;
@@ -66,33 +64,20 @@ export function HostListingForm(props: HostListingFormProps) {
     if (Object.keys(stepErrors).length === 0) setStep((s) => s + 1);
   }
 
-  function invalidateListingQueries() {
+  // Busy until the listings page shows (the navigation is part of the action), so a second click can't publish twice.
+  const [formError, save, submitting] = useActionState(async (_: string | null, input: HostListingInput): Promise<string | null> => {
+    const result = props.mode === "create" ? await createHostListing(input) : await updateHostListing(props.listingId, input);
+    if (!result.ok) return result.error;
     void queryClient.invalidateQueries({ queryKey: ["listings"] });
     void queryClient.invalidateQueries({ queryKey: ["search-listings"] });
-  }
+    router.push(props.mode === "create" ? `/host/listings?created=${encodeURIComponent(result.data.id)}` : "/host/listings");
+    return null;
+  }, null);
 
-  async function submit() {
+  function submit() {
     const parsed = hostListingInputSchema.safeParse(values);
-    if (!parsed.success) {
-      setErrors(errorsFor(STEPS.flatMap((s) => s.fields)));
-      return;
-    }
-    setSubmitting(true);
-    setFormError(null);
-    try {
-      if (props.mode === "create") {
-        const listing = await createHostListing(parsed.data);
-        invalidateListingQueries();
-        router.push(`/host/listings?created=${encodeURIComponent(listing.id)}`);
-      } else {
-        await updateHostListing(props.listingId, parsed.data);
-        invalidateListingQueries();
-        router.push("/host/listings");
-      }
-    } catch (error) {
-      setFormError(error instanceof Error ? error.message : "Something went wrong");
-      setSubmitting(false);
-    }
+    if (parsed.success) startTransition(() => save(parsed.data));
+    else setErrors(errorsFor(STEPS.flatMap((s) => s.fields)));
   }
 
   function togglePhoto(url: string) {
