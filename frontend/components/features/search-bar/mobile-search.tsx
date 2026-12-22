@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Search, X } from "lucide-react";
 import { Button } from "@/components/design-system";
+import { useModalDialog } from "@/lib/hooks/use-modal-dialog";
 import { useSearchForm } from "@/lib/search/use-search-form";
 import type { City } from "@/lib/types";
 import { DestinationPanel } from "./destination-panel";
@@ -45,15 +46,10 @@ function MobileSearchDialog({ cities, onClose }: Readonly<{ cities: City[]; onCl
   const whenHeaderRef = useRef<HTMLButtonElement>(null);
   const focusWhenNext = useRef(false);
 
-  // A native modal; it unmounts on close, so focus goes back by hand to the pill.
+  useModalDialog(dialogRef, onClose);
+  // The destination field takes focus, not the first button.
   useEffect(() => {
-    const opener = document.activeElement;
-    const dialog = dialogRef.current;
-    if (dialog && !dialog.open) dialog.showModal();
-    dialog?.querySelector<HTMLInputElement>("input")?.focus();
-    return () => {
-      if (opener instanceof HTMLElement && opener.isConnected) opener.focus();
-    };
+    dialogRef.current?.querySelector<HTMLInputElement>("input")?.focus();
   }, []);
 
   // Picking a city unmounts the Where content (and the button that had focus) as the section
@@ -80,7 +76,6 @@ function MobileSearchDialog({ cities, onClose }: Readonly<{ cities: City[]; onCl
     <dialog
       ref={dialogRef}
       aria-labelledby="mobile-search-title"
-      onClose={onClose}
       className="m-0 h-full max-h-none w-full max-w-none bg-surface-soft p-0 backdrop:bg-scrim/50"
     >
       <div className="flex h-full flex-col">

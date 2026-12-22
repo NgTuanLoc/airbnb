@@ -1,3 +1,4 @@
+import { Activity } from "react";
 import { describe, expect, test, vi, beforeEach } from "vitest";
 import { render, screen, userEvent, fireEvent } from "@/lib/test-utils";
 
@@ -41,6 +42,17 @@ describe("HomeSearchBar", () => {
     await userEvent.click(screen.getByRole("button", { name: "Where" }));
     expect(screen.getByRole("textbox", { name: "Where to?" })).toBeInTheDocument();
     await userEvent.keyboard("{Escape}");
+    expect(screen.queryByRole("textbox", { name: "Where to?" })).not.toBeInTheDocument();
+  });
+
+  test("the open panel is closed when its page shows again (Cache Components keep a page hidden for Back)", async () => {
+    const page = (mode: "visible" | "hidden") => <Activity mode={mode}><HomeSearchBar cities={cities} /></Activity>;
+    const { rerender } = render(page("visible"));
+    await userEvent.click(screen.getByRole("button", { name: "Where" }));
+
+    rerender(page("hidden"));
+    rerender(page("visible"));
+
     expect(screen.queryByRole("textbox", { name: "Where to?" })).not.toBeInTheDocument();
   });
 

@@ -29,7 +29,11 @@ test("a host listing is the API's like any other", async () => {
   expect(String(fetchMock.mock.calls[0][0])).toBe("http://backend.test/api/listings/hl-1");
 });
 
-test("throws without API_HTTP", () => {
+test("a call without API_HTTP fails, naming it (the build has none, and makes no call)", async () => {
   vi.stubEnv("API_HTTP", "");
-  expect(() => getRepositories()).toThrow("API_HTTP must be the backend's base URL");
+  const fetchMock = vi.fn();
+  vi.stubGlobal("fetch", fetchMock);
+
+  await expect(getRepositories().cities.findAll()).rejects.toThrow("API_HTTP must be the backend's base URL");
+  expect(fetchMock).not.toHaveBeenCalled();
 });

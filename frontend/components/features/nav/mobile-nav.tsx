@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import Link from "next/link";
 import { Menu, X } from "lucide-react";
 import { NewBadge } from "@/components/design-system/badges";
 import { AccountLinks } from "@/components/features/auth/account-links";
+import { useModalDialog } from "@/lib/hooks/use-modal-dialog";
 import { NAV_TABS, type Product } from "@/lib/nav-tabs";
 import { cn } from "@/lib/utils";
 
@@ -31,14 +32,7 @@ export function MobileNav({ active }: Readonly<{ active: Product }>) {
 function MobileNavSheet({ active, onClose }: Readonly<{ active: Product; onClose: () => void }>) {
   const dialogRef = useRef<HTMLDialogElement>(null);
 
-  useEffect(() => {
-    const opener = document.activeElement;
-    const dialog = dialogRef.current;
-    if (dialog && !dialog.open) dialog.showModal();
-    return () => {
-      if (opener instanceof HTMLElement && opener.isConnected) opener.focus();
-    };
-  }, []);
+  useModalDialog(dialogRef, onClose);
 
   // A link choice or a tap on the backdrop (the dialog element itself, outside its content) closes the sheet.
   function handleDialogClick(event: React.MouseEvent) {
@@ -49,7 +43,6 @@ function MobileNavSheet({ active, onClose }: Readonly<{ active: Product; onClose
     <dialog // NOSONAR: light dismiss on the backdrop and after a link; the keyboard has Esc and the links themselves
       ref={dialogRef}
       aria-label="Menu"
-      onClose={onClose}
       onClick={handleDialogClick}
       className="sheet-slide-up fixed inset-x-0 bottom-0 top-auto m-0 w-full max-w-none rounded-t-lg bg-canvas p-0 backdrop:bg-scrim/50"
     >

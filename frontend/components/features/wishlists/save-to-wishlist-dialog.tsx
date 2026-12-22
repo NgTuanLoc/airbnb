@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { X } from "lucide-react";
 import { Button, TextInput } from "@/components/design-system";
 import { WISHLISTS_QUERY_KEY, addToWishlist, createWishlist } from "@/lib/api-client/wishlists";
+import { useModalDialog } from "@/lib/hooks/use-modal-dialog";
 import type { Listing, Wishlist } from "@/lib/types";
 import { wishlistNameSchema } from "@/lib/wishlists/schemas";
 
@@ -24,16 +25,7 @@ export function SaveToWishlistDialog({ listing, wishlists, onClose }: Readonly<S
   const [nameError, setNameError] = useState<string | undefined>();
   const [error, setError] = useState<string | null>(null);
 
-  // A native modal: focus trap, Esc and a backdrop without a UI library.
-  // It unmounts on close, so focus goes back by hand to whatever opened it.
-  useEffect(() => {
-    const opener = document.activeElement;
-    const dialog = dialogRef.current;
-    if (dialog && !dialog.open) dialog.showModal();
-    return () => {
-      if (opener instanceof HTMLElement && opener.isConnected) opener.focus();
-    };
-  }, []);
+  useModalDialog(dialogRef, onClose);
 
   function done() {
     void queryClient.invalidateQueries({ queryKey: WISHLISTS_QUERY_KEY });
@@ -68,7 +60,6 @@ export function SaveToWishlistDialog({ listing, wishlists, onClose }: Readonly<S
     <dialog
       ref={dialogRef}
       aria-labelledby="save-to-wishlist-title"
-      onClose={onClose}
       className="m-auto w-full max-w-md rounded-md bg-canvas p-0 shadow-airbnb backdrop:bg-scrim/50"
     >
       <div className="flex items-center justify-between border-b border-hairline px-6 py-4">

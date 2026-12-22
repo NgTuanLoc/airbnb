@@ -1,3 +1,4 @@
+import { unstable_rethrow } from "next/navigation";
 import type { z } from "zod";
 import { logError } from "@/lib/observability/log";
 import { fail } from "./envelope";
@@ -45,6 +46,7 @@ export function withErrorEnvelope<A extends unknown[]>(
       try {
         response = await handler(request, ...rest);
       } catch (error) {
+        unstable_rethrow(error);
         logError(`${request.method} ${new URL(request.url).pathname} failed (trace ${traceId})`, error);
         response = jsonError("Something went wrong. Try again.", 500);
       }

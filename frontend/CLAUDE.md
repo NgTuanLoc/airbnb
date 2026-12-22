@@ -54,13 +54,13 @@ npm run api:generate   # regenerate lib/api-client/generated from lib/api-client
 - `wishlists/`: `SaveToWishlistDialog`, `WishlistHeartsProvider`
 - `nav/`: `MobileNav`
 - `chat/`: `MessageHostButton`, `InboxList`, `ConversationThread`, `useChatConnection`
-- `assistant/`: `AssistantChatBox`, `AssistantSlot`
+- `assistant/`: `AssistantChatBox`
 - `notifications/`: `NotificationsProvider`, `NotificationBell`, `BroadcastToast`
 - `skeletons/`: loading skeletons
 
 ## Data layer (bottom-up)
 
-- `lib/repositories/`: repository interfaces + `getRepositories()` (`index.ts`): the .NET API at `API_HTTP` (`apiBaseUrl()` in `lib/api-base-url.ts` throws without it).
+- `lib/repositories/`: repository interfaces + `getRepositories()` (`index.ts`): the .NET API at `API_HTTP` (`apiBaseUrl()` in `lib/api-base-url.ts`; `apiUrl()` there makes every API call wait for a request, `connection()`, and throws without it).
   - `http/`: `apiFetch` + `createHttpRepositories(API_HTTP)`, Zod-validated; `http/http-{wishlist,booking,host-listing}-repository.ts` go through `http/api-call.ts` (`apiCall` sends the session cookie's token as the bearer).
   - The API's search and listing pages include host listings, it gives a host a profile with their first listing, and it prices a stay (`bookings.quote`).
 - `lib/api-routes/`: what route handlers share: `envelope.ts` (`ApiResponse<T>` type + `ok()`/`fail()` helpers), `request.ts`, `trace.ts`, `relay.ts`.
@@ -77,7 +77,7 @@ How it fits together:
 - Server code gets data only through `getRepositories()` and signs in through `getAuthGateway()`; ESLint forbids importing `lib/test/**` (the unit tests' fakes and fixtures) outside tests.
 - `lib/repositories/index.ts` and `lib/auth/gateway.ts` import `server-only` (aliased to an empty module in Vitest).
 - Server components (detail pages, the homepage's cities) call `getRepositories()` directly; client components fetch the Next `/api/*` route handlers, which call it too.
-- **Errors and traces:** every `app/api/**/route.ts` export is wrapped in `withErrorEnvelope` (`lib/api-routes/request.ts`), which also runs each request in a trace of its own (`lib/api-routes/trace.ts`, AsyncLocalStorage).
+- **Errors and traces:** every `app/api/**/route.ts` export is wrapped in `withErrorEnvelope` (`lib/api-routes/request.ts`), which lets Next's own errors through (`unstable_rethrow`: redirects, a prerender stopping at request data) and runs each request in a trace of its own (`lib/api-routes/trace.ts`, AsyncLocalStorage).
   - The response's `x-trace-id` header and the envelope's `traceId` (`ok()`/`fail()`) name it.
   - Every call to a backend service passes it on as a W3C `traceparent` (`traceHeaders()`; keep adding it to new backend fetches), so the id finds the API's and the services' spans in the Aspire dashboard's Traces.
   - Under `aspire run`, `instrumentation.ts` starts OpenTelemetry's `NodeSDK` (configured by the `OTEL_*` variables Aspire sets): Next's spans go to the dashboard, the trace id is Next's own, and page renders pass theirs on too. Without them (`npm run dev`, tests) nothing is exported and `trace.ts` makes the id up.
@@ -127,9 +127,8 @@ The browser talks to the chat service directly.
 
 ## Smart chat box
 
-On when `assistantEnabled()` in `lib/assistant/config.ts`: `ASSISTANT_HTTP` is set.
-- **Mounting:** `AssistantSlot` in the root layout renders `AssistantChatBox`: the **Ask** button and the panel, with Escape closing it and focus returning to the button. Being in the layout, the conversation survives page navigation.
-- **Asking:** on `/rooms/[id]` each question carries that `listingId`. The history (minus failed answers) is cut to 10 messages of up to 1000 characters, and an answer goes back with a `Places shown: Title (id), …` line for its cards, so a follow-up ("is the first one free?") can look them up.
+- **Mounting:** `AssistantChatBox` in the root layout: the **Ask** button and the panel, with Escape closing it and focus returning to the button. Being in the layout, the conversation survives page navigation.
+- **Asking:** on `/rooms/[id]` each question carries that `listingId` (read from the address as it's sent: the layout is prerendered). The history (minus failed answers) is cut to 10 messages of up to 1000 characters, and an answer goes back with a `Places shown: Title (id), …` line for its cards, so a follow-up ("is the first one free?") can look them up.
 - **Rendering:** plain text only (the model's bold marks and heading hashes are stripped). Each turn has an `sr-only` speaker, and the finished answer is announced once in a `role="status"` region.
 - **Transport:** `lib/assistant/client.ts` (`askAssistant`) reads the NDJSON stream line by line (lines can be split across chunks, and unknown events are skipped). `POST /api/assistant` relays to the service with `relayToApi(…, { session: false, timeoutMs: 180000 })` (503 without `ASSISTANT_HTTP`).
 - **Catalog:** the assistant's tools read the API's catalog directly (`services/assistant/CLAUDE.md`).
@@ -137,9 +136,8 @@ On when `assistantEnabled()` in `lib/assistant/config.ts`: `ASSISTANT_HTTP` is s
 
 ## Announcements
 
-On when `broadcastsEnabled()` in `lib/notifications/config.ts`: `NOTIFICATIONS_HTTP` is set.
-- **Stream:** `NotificationsProvider` (root layout, `enabled` from the server) opens one `EventSource` on `GET /api/notifications/stream` (`BROADCAST_STREAM`) while its tab is on screen (a browser allows a site 6 connections over HTTP/1.1, all tabs together; on coming back, what the tab missed pops up) and keeps the last 20 (deduplicated by id). `recent` events (sent before the page opened) only fill the list; `broadcast` events (news) also pop up.
-- **The route** relays the notification service's `/events` (forwarding `Last-Event-ID`, `cache-control: no-cache, no-transform` so nothing buffers it, closed with the browser's request). It answers 204 when off (EventSource stops for good) and `retry: 15000` with no events when the service is unreachable.
+- **Stream:** `NotificationsProvider` (root layout) opens one `EventSource` on `GET /api/notifications/stream` (`BROADCAST_STREAM`) while its tab is on screen (a browser allows a site 6 connections over HTTP/1.1, all tabs together; on coming back, what the tab missed pops up) and keeps the last 20 (deduplicated by id). `recent` events (sent before the page opened) only fill the list; `broadcast` events (news) also pop up.
+- **The route** relays the notification service's `/events` (forwarding `Last-Event-ID`, `cache-control: no-cache, no-transform` so nothing buffers it, closed with the browser's request). It waits for a request (`connection()`, or the build would prerender it) and answers 204 without `NOTIFICATIONS_HTTP` (EventSource stops for good) and `retry: 15000` with no events when the service is unreachable.
 - **Bell:** `NotificationBell` (in `TopNav`, at every width; nothing outside the provider) shows the unread count (ids above the `notifications:last-read` id in localStorage; `9+` on the badge, the full count in its name), swings on news (`bell-ring`), and opens a panel (a disclosure: `useLightDismiss`, shared with `AccountMenu`) listing them with `timeAgo`. Opening or closing the panel reads everything; the ones that were unread keep a "New" dot while it's open.
 - **Toast:** `BroadcastToast` (rendered by the provider) is a white card under the nav. Its Rausch timer bar runs 8 s in CSS (`toast-timer`, paused on hover and focus) and its `animationend` dismisses it, as do its button and Escape. While the panel is open the card stays hidden, but its always-present `<output>` still reads the news once.
 
@@ -149,7 +147,10 @@ All shared domain types live in `lib/types.ts`: `Listing`, `Host`, `Review`, `Ci
 
 ## Pages
 
-All are rendered per request: the root layout awaits `connection()`, because the server's settings don't exist at build time.
+Cache Components (`cacheComponents`, `partialPrefetching` in `next.config.ts`; `node_modules/next/dist/docs/01-app/02-guides/preserving-ui-state.md`):
+- The build prerenders each page's static shell: the root layout and the page's `loading.tsx` skeleton. What needs a request streams into it: data (every API call waits for one, `apiUrl`), the session, the Umami script (`app/analytics.tsx`, in its own Suspense boundary). The build has none of the server's settings, so nothing that reads them may run before a request.
+- Links prefetch each route's shell once.
+- A visited page stays mounted, hidden, for Back (React `<Activity>`), with its state: modals go through `useModalDialog` (closed while hidden), and transient UI closes as its page hides (a `useLayoutEffect` cleanup: `AccountMenu`, `HomeSearchBar`'s panels). Hidden pages stay in the DOM: e2e locators other than `getByRole` can match them.
 
 - `/`: homepage: `TopNav` + `StickyHomeSearch` + `HomeListings` + `CityLinkGrid` + `Footer`
 - `/s/[location]`: search results (list, filters, map)
@@ -165,7 +166,7 @@ All are rendered per request: the root layout awaits `connection()`, because the
 - Import `render`, `screen`, `userEvent` from `@/lib/test-utils` (not directly from RTL).
 - Tests assert class names to verify token usage (e.g., `expect(el.className).toContain("bg-rausch")`).
 - jsdom has no `AnimationEvent`, so React DOM would listen for `webkitAnimationEnd`: `lib/test-animation-event.ts`, imported in `vitest.setup.ts` before React DOM loads, adds one, so `fireEvent.animationEnd` reaches `onAnimationEnd`.
-- Unit tests never reach the API: `vitest.setup.ts` mocks `@/lib/repositories` and `@/lib/auth/gateway` with in-memory fakes (`lib/test/fakes/`, over the fixtures in `lib/test/fixtures/`); a test of the real module calls `vi.unmock`. The fakes follow the API's rules (prices, refusals, taken nights) closely enough for page tests, not exactly.
+- Unit tests never reach the API: `vitest.setup.ts` stubs `connection()` (it throws outside Next) and mocks `@/lib/repositories` and `@/lib/auth/gateway` with in-memory fakes (`lib/test/fakes/`, over the fixtures in `lib/test/fixtures/`); a test of the real module calls `vi.unmock`. The fakes follow the API's rules (prices, refusals, taken nights) closely enough for page tests, not exactly.
 - E2E tests live in `e2e/` and run against a running stack: `aspire run` (http://localhost:3000) or `E2E_BASE_URL`; the AppHost smoke test runs them against the stack it starts.
   - Specs import `test` and `expect` from `e2e/helpers.ts`, whose browsers get a 204 for the announcements stream (so pages reach `networkidle`) and no analytics tracker.
   - Each test signs up its own people (`signUp`, `register`) and books only a place a fresh host listed (the `listing` fixture, unlisted afterwards). All of it stays in the stack's database.
@@ -178,6 +179,6 @@ All are rendered per request: the root layout awaits `connection()`, because the
 - Kept by the Sonar scan:
   - Components take their props as `Readonly<...>`.
   - An in-memory implementation of a Promise-returning interface (the fakes in `lib/test/fakes`) isn't `async` without an `await`: it returns `Promise.resolve(...)`.
-  - Modal dialogs are a native `<dialog>` opened with `showModal()` on mount (focus trap, Esc, `::backdrop`), restoring focus to the opener on unmount; a backdrop click closes the filter panel and the mobile nav. The assistant panel is a non-modal `<dialog open>`, so the page stays usable beside it.
+  - Modal dialogs are a native `<dialog>` opened by `useModalDialog` (`showModal()` on mount: focus trap, Esc, `::backdrop`; focus back to the opener when it goes); a backdrop click closes the filter panel and the mobile nav. The assistant panel is a non-modal `<dialog open>`, so the page stays usable beside it.
   - Live regions are `<output>` (role `status`); errors keep `role="alert"`.
 - maplibre-gl 6 can't find its worker inside a bundled chunk: `components/features/search-results/listing-map.tsx` calls `setWorkerUrl(new URL("maplibre-gl/dist/maplibre-gl-worker.mjs", import.meta.url).toString())`, so Next emits the worker as an asset (`RoomMapCanvas` imports that module, so it gets the worker too).

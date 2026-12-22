@@ -1,6 +1,7 @@
 // @vitest-environment node
+import { connection } from "next/server";
 import { afterEach, expect, test, vi } from "vitest";
-import { apiBaseUrl } from "./api-base-url";
+import { apiBaseUrl, apiUrl } from "./api-base-url";
 
 afterEach(() => vi.unstubAllEnvs());
 
@@ -11,7 +12,18 @@ test("is API_HTTP, read on every call", () => {
   expect(apiBaseUrl()).toBe("http://api:8080");
 });
 
-test("throws without API_HTTP", () => {
+test("is empty without API_HTTP: a prerender has none, and stops before it's used", () => {
   vi.stubEnv("API_HTTP", "");
-  expect(() => apiBaseUrl()).toThrow("API_HTTP must be the backend's base URL");
+  expect(apiBaseUrl()).toBe("");
+});
+
+test("apiUrl waits for a request, then puts the path on the API", async () => {
+  vi.mocked(connection).mockClear();
+
+  await expect(apiUrl("/api/listings?city=aspen", "http://api:8080")).resolves.toEqual(new URL("http://api:8080/api/listings?city=aspen"));
+  expect(connection).toHaveBeenCalledOnce();
+});
+
+test("apiUrl refuses a request without the API's address", async () => {
+  await expect(apiUrl("/api/listings", "")).rejects.toThrow("API_HTTP must be the backend's base URL");
 });

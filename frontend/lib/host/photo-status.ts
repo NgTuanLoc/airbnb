@@ -2,7 +2,7 @@ import { z } from "zod";
 import { envelopeSchema } from "@/lib/api-client/schemas";
 import { traceHeaders } from "@/lib/api-routes/trace";
 import { forwardedFor } from "@/lib/auth/client-ip";
-import { apiBaseUrl } from "@/lib/api-base-url";
+import { apiBaseUrl, apiUrl } from "@/lib/api-base-url";
 import { PHOTOS_FAILED, PHOTOS_PROCESSING, uploadedPhotoId } from "./uploaded-photos";
 
 // The backend's word on a listing's uploaded photos before it's saved. Server only: the browser's helpers are in
@@ -20,7 +20,7 @@ export type PhotoStatus = z.infer<typeof photoStatusSchema>;
 /** The backend's view of one photo, asked as the token's user; null when missing or someone else's. */
 export async function fetchPhotoStatus(baseUrl: string, token: string, id: string): Promise<PhotoStatus | null> {
   const path = `/api/photos/${id}`;
-  const response = await fetch(new URL(path, baseUrl), {
+  const response = await fetch(await apiUrl(path, baseUrl), {
     headers: { authorization: `Bearer ${token}`, ...traceHeaders(), ...(await forwardedFor()) },
     cache: "no-store",
     signal: AbortSignal.timeout(STATUS_TIMEOUT_MS),

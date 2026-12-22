@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/design-system";
 import { cancelBooking } from "@/lib/api-client/availability";
+import { useModalDialog } from "@/lib/hooks/use-modal-dialog";
 
 function CancelTripDialog({ bookingId, onClose }: Readonly<{ bookingId: string; onClose: () => void }>) {
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -13,15 +14,7 @@ function CancelTripDialog({ bookingId, onClose }: Readonly<{ bookingId: string; 
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // A native modal; it unmounts on close, so focus goes back by hand to the opener.
-  useEffect(() => {
-    const opener = document.activeElement;
-    const dialog = dialogRef.current;
-    if (dialog && !dialog.open) dialog.showModal();
-    return () => {
-      if (opener instanceof HTMLElement && opener.isConnected) opener.focus();
-    };
-  }, []);
+  useModalDialog(dialogRef, onClose);
 
   async function confirm() {
     setBusy(true);
@@ -41,7 +34,6 @@ function CancelTripDialog({ bookingId, onClose }: Readonly<{ bookingId: string; 
     <dialog
       ref={dialogRef}
       aria-labelledby="cancel-trip-title"
-      onClose={onClose}
       className="m-auto w-full max-w-md rounded-md bg-canvas p-0 shadow-airbnb backdrop:bg-scrim/50"
     >
       <div className="flex flex-col gap-4 p-6">

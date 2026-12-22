@@ -6,7 +6,7 @@ import { NotificationsProvider } from "./notifications-provider";
 
 function renderBell() {
   return render(
-    <NotificationsProvider enabled>
+    <NotificationsProvider>
       <NotificationBell />
       <p>Elsewhere on the page</p>
     </NotificationsProvider>,

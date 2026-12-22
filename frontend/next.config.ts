@@ -7,6 +7,10 @@ const nextConfig: NextConfig = {
   reactCompiler: true,
   // <Link href> and router.push are checked against the app's routes (types from next dev/build/typegen).
   typedRoutes: true,
+  // Pages are prerendered as far as they go without a request (a static shell, the rest streamed per request), and links
+  // prefetch each route's shell once.
+  cacheComponents: true,
+  partialPrefetching: true,
   images: {
     remotePatterns: [
       { protocol: "https", hostname: "images.unsplash.com" },

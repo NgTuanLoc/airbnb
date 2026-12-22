@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useLayoutEffect, useRef, useState } from "react";
 import { Menu, UserCircle } from "lucide-react";
 import { useLightDismiss } from "@/lib/hooks/use-light-dismiss";
 import { useSessionState } from "./session-provider";
@@ -16,6 +16,8 @@ export function AccountMenu() {
   const buttonRef = useRef<HTMLButtonElement>(null);
   const close = useCallback(() => setOpen(false), []);
   useLightDismiss(open, close, rootRef, buttonRef);
+  // Cache Components keep a page hidden for Back: the menu is closed when it shows again.
+  useLayoutEffect(() => close, [close]);
 
   return (
     <div ref={rootRef} className="relative">

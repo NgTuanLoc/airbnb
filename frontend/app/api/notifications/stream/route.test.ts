@@ -1,4 +1,5 @@
 // @vitest-environment node
+import { connection } from "next/server";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { GET } from "./route";
 
@@ -24,6 +25,15 @@ describe("GET /api/notifications/stream", () => {
     vi.unstubAllEnvs();
     vi.unstubAllGlobals();
     vi.restoreAllMocks();
+  });
+
+  test("waits for a request: the build has none of its settings, so it's never prerendered", async () => {
+    vi.stubEnv("NOTIFICATIONS_HTTP", "");
+    vi.mocked(connection).mockClear();
+
+    await GET(open());
+
+    expect(connection).toHaveBeenCalledOnce();
   });
 
   test("is 204, which stops EventSource reconnecting, without the notification service", async () => {

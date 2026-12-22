@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { MessageCircle, X } from "lucide-react";
 import { Button } from "@/components/design-system";
@@ -37,8 +36,6 @@ function forHistory(turn: Pick<Turn, "role" | "text" | "listings">): AskMessage 
  * found. On a listing page each question carries that listing. Replies are plain text, never HTML.
  */
 export function AssistantChatBox() {
-  const pathname = usePathname();
-  const listingId = LISTING_PAGE.exec(pathname ?? "")?.[1] ?? null;
   const [open, setOpen] = useState(false);
   const [turns, setTurns] = useState<Turn[]>([]);
   const [draft, setDraft] = useState("");
@@ -88,7 +85,7 @@ export function AssistantChatBox() {
     const outcome: { failure: string | null; answer: string } = { failure: null, answer: "" };
     try {
       await askAssistant(
-        { messages: history, listingId },
+        { messages: history, listingId: LISTING_PAGE.exec(window.location.pathname)?.[1] ?? null },
         (event) => {
           if (event.type === "text") {
             outcome.answer += event.text;

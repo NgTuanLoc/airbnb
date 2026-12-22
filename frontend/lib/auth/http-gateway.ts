@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { apiUrl } from "@/lib/api-base-url";
 import { envelopeSchema } from "@/lib/api-client/schemas";
 import { traceHeaders } from "@/lib/api-routes/trace";
 import type { User } from "@/lib/types";
@@ -39,8 +40,9 @@ function headers(context?: RequestContext, bearer?: string): HeadersInit {
 }
 
 async function send(baseUrl: string, method: string, path: string, init: RequestInit): Promise<Response> {
+  const url = await apiUrl(path, baseUrl);
   try {
-    return await fetch(new URL(path, baseUrl), { ...init, method, cache: "no-store", signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) });
+    return await fetch(url, { ...init, method, cache: "no-store", signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) });
   } catch (cause) {
     const reason = cause instanceof Error ? cause.message : String(cause);
     throw new Error(`${method} ${path} failed: ${reason}`, { cause });

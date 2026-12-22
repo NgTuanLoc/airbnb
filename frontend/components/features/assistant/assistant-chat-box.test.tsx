@@ -2,9 +2,6 @@ import { beforeEach, describe, expect, test, vi } from "vitest";
 import { render, screen, userEvent, within } from "@/lib/test-utils";
 import type { AskRequest, AssistantEvent } from "@/lib/assistant/schemas";
 
-const route = vi.hoisted(() => ({ pathname: "/" }));
-vi.mock("next/navigation", () => ({ usePathname: () => route.pathname }));
-
 const assistant = vi.hoisted(() => ({ askAssistant: vi.fn() }));
 vi.mock("@/lib/assistant/client", () => assistant);
 
@@ -18,7 +15,7 @@ function answersWith(...events: AssistantEvent[]) {
 }
 
 beforeEach(() => {
-  route.pathname = "/";
+  window.history.replaceState(null, "", "/");
   assistant.askAssistant.mockReset();
 });
 
@@ -45,7 +42,7 @@ describe("AssistantChatBox", () => {
   });
 
   test("on a listing page, questions carry that listing", async () => {
-    route.pathname = "/rooms/l13";
+    window.history.replaceState(null, "", "/rooms/l13");
     answersWith({ type: "text", text: "Yes, it has wifi." }, { type: "done" });
     render(<AssistantChatBox />);
 

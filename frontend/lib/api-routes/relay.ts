@@ -1,3 +1,4 @@
+import { apiUrl } from "@/lib/api-base-url";
 import { traceHeaders } from "@/lib/api-routes/trace";
 import { clientIp } from "@/lib/auth/client-ip";
 import { cookieValue } from "@/lib/auth/session";
@@ -26,7 +27,7 @@ export async function relayToApi(
   const contentType = request.headers.get("content-type");
   if (method === "POST" && contentType) headers.set("content-type", contentType);
 
-  const upstream = await fetch(new URL(path, baseUrl), {
+  const upstream = await fetch(await apiUrl(path, baseUrl), {
     method,
     headers,
     body: method === "POST" ? request.body : undefined,

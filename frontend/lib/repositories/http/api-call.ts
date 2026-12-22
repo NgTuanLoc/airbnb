@@ -2,6 +2,7 @@ import { cookies } from "next/headers";
 import type { z } from "zod";
 import { envelopeSchema } from "@/lib/api-client/schemas";
 import { traceHeaders } from "@/lib/api-routes/trace";
+import { apiUrl } from "@/lib/api-base-url";
 import { forwardedFor } from "@/lib/auth/client-ip";
 import { SESSION_COOKIE } from "@/lib/auth/session";
 
@@ -33,11 +34,12 @@ export async function apiCall<T extends z.ZodType>(
   schema: T,
   options: { body?: unknown; auth?: boolean; timeoutMs?: number } = {},
 ): Promise<ApiResult<z.infer<T>>> {
+  const url = await apiUrl(path, baseUrl);
   const headers: Record<string, string> = { "content-type": "application/json", ...traceHeaders(), ...(await forwardedFor()) };
   if (options.auth !== false) headers.authorization = `Bearer ${await sessionToken()}`;
   let response: Response;
   try {
-    response = await fetch(new URL(path, baseUrl), {
+    response = await fetch(url, {
       method,
       headers,
       body: options.body === undefined ? undefined : JSON.stringify(options.body),

@@ -8,6 +8,8 @@ afterEach(() => cleanup());
 
 // Tests run outside a Next request, where headers() throws. Files that need more mock it themselves.
 vi.mock("next/headers", () => ({ headers: async () => new Headers() }));
+// connection() holds a prerender until a request comes and throws outside Next: a unit test is always a request.
+vi.mock("next/server", async (importOriginal) => ({ ...(await importOriginal<typeof import("next/server")>()), connection: vi.fn(async () => {}) }));
 
 // The app reads its data and sessions from the API. Unit tests get in-memory fakes instead (lib/test/fakes); a test of
 // the real module unmocks it.

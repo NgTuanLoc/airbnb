@@ -3,6 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
+import { useModalDialog } from "@/lib/hooks/use-modal-dialog";
 
 export interface PhotoLightboxProps {
   photos: string[];
@@ -24,15 +25,7 @@ export function PhotoLightbox({ photos, title, startIndex, onClose }: Readonly<P
   const [index, setIndex] = useState(startIndex);
   const last = photos.length - 1;
 
-  // A native modal: focus trap, Escape and an inert page; it unmounts on close, so focus goes back by hand.
-  useEffect(() => {
-    const opener = document.activeElement;
-    const dialog = dialogRef.current;
-    if (dialog && !dialog.open) dialog.showModal();
-    return () => {
-      if (opener instanceof HTMLElement && opener.isConnected) opener.focus();
-    };
-  }, []);
+  useModalDialog(dialogRef, onClose);
 
   // Open on the clicked photo without an animated scroll.
   useLayoutEffect(() => {
@@ -87,7 +80,6 @@ export function PhotoLightbox({ photos, title, startIndex, onClose }: Readonly<P
     <dialog
       ref={dialogRef}
       aria-label={`Photos of ${title}`}
-      onClose={onClose}
       className="m-0 h-dvh max-h-none w-full max-w-none bg-ink p-0 text-on-primary backdrop:bg-scrim"
     >
       <div className="flex h-full flex-col">

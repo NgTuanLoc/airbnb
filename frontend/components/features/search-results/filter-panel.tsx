@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { Button } from "@/components/design-system";
+import { useModalDialog } from "@/lib/hooks/use-modal-dialog";
 
 export interface FilterValues {
   minPrice?: number;
@@ -38,15 +39,7 @@ export function FilterPanel({ initial, onApply, onClose }: Readonly<FilterPanelP
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [draft, setDraft] = useState<FilterValues>(initial);
 
-  // A native modal: focus trap, Esc and a backdrop. It unmounts on close, so focus goes back by hand to its opener.
-  useEffect(() => {
-    const opener = document.activeElement;
-    const dialog = dialogRef.current;
-    if (dialog && !dialog.open) dialog.showModal();
-    return () => {
-      if (opener instanceof HTMLElement && opener.isConnected) opener.focus();
-    };
-  }, []);
+  useModalDialog(dialogRef, onClose);
 
   // A tap on the backdrop (the dialog element itself, around its content) closes it.
   function handleDialogClick(event: React.MouseEvent) {
@@ -61,7 +54,6 @@ export function FilterPanel({ initial, onApply, onClose }: Readonly<FilterPanelP
     <dialog // NOSONAR: light dismiss on the backdrop; the keyboard closes it with Esc
       ref={dialogRef}
       aria-label="Filters"
-      onClose={onClose}
       onClick={handleDialogClick}
       className="m-auto w-[480px] rounded-lg bg-canvas p-0 shadow-airbnb backdrop:bg-scrim/50"
     >

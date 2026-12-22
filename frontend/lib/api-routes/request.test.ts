@@ -1,4 +1,5 @@
 // @vitest-environment node
+import { redirect } from "next/navigation";
 import { describe, expect, test, vi } from "vitest";
 import { z } from "zod";
 import { ok } from "./envelope";
@@ -42,6 +43,12 @@ describe("withErrorEnvelope", () => {
     expect(passedOn).toMatch(new RegExp(`^00-${traceId}-[0-9a-f]{16}-01$`));
     const other = await handler(new Request("http://localhost/api/listings"));
     expect(other.headers.get("x-trace-id")).not.toBe(traceId);
+  });
+
+  test("lets Next's own errors through, like redirect() or a prerender stopping at request-time data", async () => {
+    const handler = withErrorEnvelope(() => redirect("/trips"));
+
+    await expect(handler(new Request("http://localhost/api/x"))).rejects.toThrow("NEXT_REDIRECT");
   });
 
   test("names the trace on responses whose headers can't change, like redirects", async () => {

@@ -19,7 +19,7 @@ function Probe() {
 }
 
 function renderLive() {
-  return render(<NotificationsProvider enabled><Probe /></NotificationsProvider>);
+  return render(<NotificationsProvider><Probe /></NotificationsProvider>);
 }
 
 const listed = () => screen.getAllByRole("listitem").map((item) => item.textContent);
@@ -32,13 +32,6 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllGlobals());
 
 describe("NotificationsProvider", () => {
-  test("is off without the notification service: no stream, and no bell to fill", () => {
-    render(<NotificationsProvider enabled={false}><Probe /></NotificationsProvider>);
-
-    expect(screen.getByText("Off")).toBeInTheDocument();
-    expect(FakeEventSource.last).toBeNull();
-  });
-
   test("listens on the stream route and stops when the page goes away", () => {
     const { unmount } = renderLive();
 

@@ -245,7 +245,7 @@ else
 
 // ---- The frontend (frontend/) ----
 
-// Port 3000 so Playwright (baseURL localhost:3000, reuseExistingServer) can run e2e against it. `aspire run` starts
+// Port 3000, the e2e suite's default address (frontend/playwright.config.ts). `aspire run` starts
 // `next dev`; the cluster runs Next's standalone server from a generated image, on Node 24 like CI.
 var frontend = builder.AddNextJsApp("frontend", "../../../frontend")
     .WithDockerfileBaseImage("node:24-slim", "node:24-alpine")

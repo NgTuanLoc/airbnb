@@ -1,3 +1,4 @@
+import { Activity } from "react";
 import { describe, expect, test, vi } from "vitest";
 import { render, screen, userEvent } from "@/lib/test-utils";
 import { AccountMenu } from "./account-menu";
@@ -50,6 +51,20 @@ describe("AccountMenu", () => {
     expect(button).toHaveAttribute("aria-expanded", "true");
     expect(screen.getByRole("link", { name: "Wishlists" })).toHaveAttribute("href", "/wishlists");
     expect(screen.getByRole("link", { name: "Trips" })).toHaveAttribute("href", "/trips");
+  });
+
+  test("is closed when its page shows again (Cache Components keep a page hidden for Back)", async () => {
+    const state = loggedIn();
+    const page = (mode: "visible" | "hidden") => (
+      <SessionContext.Provider value={state}><Activity mode={mode}><AccountMenu /></Activity></SessionContext.Provider>
+    );
+    const { rerender } = render(page("visible"));
+    await userEvent.click(screen.getByRole("button", { name: "Account menu" }));
+
+    rerender(page("hidden"));
+    rerender(page("visible"));
+
+    expect(screen.queryByRole("link", { name: "Trips" })).not.toBeInTheDocument();
   });
 
   test("Escape closes it and returns focus to the button", async () => {

@@ -45,7 +45,7 @@ describe("TopNav", () => {
 
   test("the notifications bell shows at every width, when announcements are on", () => {
     installFakeEventSource();
-    render(<NotificationsProvider enabled><TopNav active="homes" /></NotificationsProvider>);
+    render(<NotificationsProvider><TopNav active="homes" /></NotificationsProvider>);
 
     expect(screen.getByRole("button", { name: "Notifications" }).closest(".hidden")).toBeNull();
   });

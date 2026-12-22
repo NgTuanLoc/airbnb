@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { SearchBar, type SearchSegment } from "@/components/design-system";
 import { useSearchForm } from "@/lib/search/use-search-form";
@@ -20,6 +20,8 @@ export function HomeSearchBar({ cities, onActiveChange }: Readonly<HomeSearchBar
   const containerRef = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState<SearchSegment | null>(null);
   const form = useSearchForm();
+  // Cache Components keep a page hidden for Back: no panel is open when it shows again.
+  useLayoutEffect(() => () => setActive(null), []);
 
   useEffect(() => {
     onActiveChange?.(active);

@@ -25,7 +25,7 @@ export interface Notifications {
 
 const NotificationsContext = createContext<Notifications | null>(null);
 
-/** The site announcements for the bell, or null when they're off (no notification service). */
+/** The site announcements for the bell, or null outside the provider. */
 export function useNotifications(): Notifications | null {
   return useContext(NotificationsContext);
 }
@@ -36,11 +36,7 @@ export function useNotifications(): Notifications | null {
  * one: a browser opens at most 6 connections to a site over HTTP/1.1, all its tabs together, so a stream per tab would
  * leave none for anything else.
  */
-export function NotificationsProvider({ enabled, children }: Readonly<{ enabled: boolean; children: React.ReactNode }>) {
-  return enabled ? <LiveNotifications>{children}</LiveNotifications> : children;
-}
-
-function LiveNotifications({ children }: Readonly<{ children: React.ReactNode }>) {
+export function NotificationsProvider({ children }: Readonly<{ children: React.ReactNode }>) {
   const [broadcasts, setBroadcasts] = useState<readonly Broadcast[]>([]);
   const [lastRead, setLastRead] = useState(readLastRead);
   const [news, setNews] = useState<Broadcast | null>(null);
