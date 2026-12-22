@@ -7,6 +7,7 @@ using Airbnb.Modules.Insights;
 using Airbnb.Modules.Reviews;
 using Airbnb.Modules.Services;
 using Airbnb.Modules.Stays;
+using Airbnb.Modules.Wishlists;
 
 var builder = Host.CreateApplicationBuilder(args);
 
@@ -22,6 +23,7 @@ builder.AddReviewsModuleDatabase();
 builder.AddIdentityModuleDatabase();
 builder.AddBookingsModuleDatabase();
 builder.AddInsightsModuleDatabase();
+builder.AddWishlistsModuleDatabase();
 
 builder.Services.AddHostedService<MigrationWorker>();
 

@@ -1,3 +1,4 @@
+using Airbnb.Modules.Hosts.Contracts;
 using Airbnb.Modules.Hosts.Data;
 using Airbnb.SharedKernel.Persistence;
 using Microsoft.AspNetCore.Routing;
@@ -17,6 +18,7 @@ public static class HostsModule
         // The validation generator only registers request types for AddValidation() calls in this assembly.
         builder.Services.AddValidation();
         builder.Services.AddScoped<GetHost.Handler>();
+        builder.Services.AddScoped<IHostProfiles, HostProfiles>();
         return builder;
     }
 

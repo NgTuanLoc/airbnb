@@ -35,6 +35,7 @@
   </Folder>
   <Folder Name="/backend/src/Modules/Hosts/">
     <Project Path="backend/src/Modules/Hosts/Airbnb.Modules.Hosts/Airbnb.Modules.Hosts.csproj" />
+    <Project Path="backend/src/Modules/Hosts/Airbnb.Modules.Hosts.Contracts/Airbnb.Modules.Hosts.Contracts.csproj" />
   </Folder>
   <Folder Name="/backend/src/Modules/Identity/">
     <Project Path="backend/src/Modules/Identity/Airbnb.Modules.Identity/Airbnb.Modules.Identity.csproj" />
@@ -52,6 +53,9 @@
   </Folder>
   <Folder Name="/backend/src/Modules/Services/">
     <Project Path="backend/src/Modules/Services/Airbnb.Modules.Services/Airbnb.Modules.Services.csproj" />
+  </Folder>
+  <Folder Name="/backend/src/Modules/Wishlists/">
+    <Project Path="backend/src/Modules/Wishlists/Airbnb.Modules.Wishlists/Airbnb.Modules.Wishlists.csproj" />
   </Folder>
   <Folder Name="/backend/src/Modules/Stays/">
     <Project Path="backend/src/Modules/Stays/Airbnb.Modules.Stays/Airbnb.Modules.Stays.csproj" />

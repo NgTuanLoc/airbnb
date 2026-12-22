@@ -16,8 +16,11 @@ public sealed class StaysEndpointTests(InfrastructureFixture infrastructure)
         var (status, body) = await infrastructure.GetJsonAsync("/api/listings");
 
         Assert.Equal(HttpStatusCode.OK, status);
-        Assert.Equal(Enumerable.Range(1, 16).Select(n => $"l{n}"), body.Ids());
-        Assert.Equal(16, body.GetProperty("meta").GetProperty("total").GetInt32());
+        // The host listings other tests create come after the seeds.
+        var ids = body.Ids();
+        Assert.Equal(Enumerable.Range(1, 16).Select(n => $"l{n}"), ids.Take(16));
+        Assert.All(ids.Skip(16), id => Assert.StartsWith("hl-", id));
+        Assert.True(body.GetProperty("meta").GetProperty("total").GetInt32() >= ids.Length);
         Assert.Equal(1, body.GetProperty("meta").GetProperty("page").GetInt32());
         Assert.Equal(50, body.GetProperty("meta").GetProperty("limit").GetInt32());
     }
@@ -59,7 +62,7 @@ public sealed class StaysEndpointTests(InfrastructureFixture infrastructure)
 
         Assert.Equal(HttpStatusCode.OK, status);
         Assert.Equal(SecondPageOfFive, body.Ids());
-        Assert.Equal(16, body.GetProperty("meta").GetProperty("total").GetInt32());
+        Assert.True(body.GetProperty("meta").GetProperty("total").GetInt32() >= 16);
     }
 
     [Theory]

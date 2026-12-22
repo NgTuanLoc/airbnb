@@ -23,7 +23,7 @@ const SLOW_CARD: CardInput = { number: "4000000000000077", expMonth: 12, expYear
 async function bookFor(userId: string, checkIn: string, checkOut: string, card?: CardInput) {
   const booking = await getRepositories().bookings.create({ id: userId, name: "ana", email: "ana@example.com" }, {
     listingId: "l1", hostId: "h1", checkIn, checkOut, guests: { adults: 2, children: 0 }, priceBreakdown: calculatePriceBreakdown(100, 2),
-  }, undefined, card);
+  }, card);
   if (booking === "unavailable" || "paymentError" in booking) throw new Error("unexpected");
   return booking;
 }

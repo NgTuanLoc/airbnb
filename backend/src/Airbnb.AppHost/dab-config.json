@@ -140,6 +140,20 @@
           ]
         }
       ]
+    },
+    "wishlists": {
+      "source": {
+        "object": "wishlists.wishlists",
+        "type": "table"
+      },
+      "permissions": [
+        {
+          "role": "anonymous",
+          "actions": [
+            "read"
+          ]
+        }
+      ]
     }
   }
 }

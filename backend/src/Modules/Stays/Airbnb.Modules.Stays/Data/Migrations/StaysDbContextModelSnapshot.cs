@@ -16,7 +16,7 @@ partial class StaysDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261219043608_UnroundedRating";
+    public override string LastMigrationId => "20261222031138_HostListings";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -81,6 +81,10 @@ partial class StaysDbContextModelSnapshot : ModelSnapshot
                     .IsRequired()
                     .HasColumnType("text");
 
+                b.Property<string>("CityId")
+                    .HasMaxLength(50)
+                    .HasColumnType("character varying(50)");
+
                 b.Property<string>("Description")
                     .IsRequired()
                     .HasColumnType("text");
@@ -90,6 +94,9 @@ partial class StaysDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("text");
 
                 b.Property<bool>("IsGuestFavorite")
+                    .HasColumnType("boolean");
+
+                b.Property<bool>("IsListed")
                     .HasColumnType("boolean");
 
                 b.Property<int>("MaxGuests")
@@ -141,6 +148,8 @@ partial class StaysDbContextModelSnapshot : ModelSnapshot
                     });
 
                 b.HasKey("Id");
+
+                b.HasIndex("HostId");
 
                 b.ToTable("listings", "stays");
             });

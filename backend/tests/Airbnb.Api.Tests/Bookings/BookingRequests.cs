@@ -28,44 +28,39 @@ internal static class BookingRequests
     internal static DateOnly RandomMonth() =>
         DateOnly.FromDateTime(DateTime.UtcNow).AddMonths(Interlocked.Increment(ref _monthsAhead));
 
-    internal const string QuoteKey = "test-quote-key";
-
     // Every booking factory charges through its own fake payment service; the reconciler stays off (ApiFactory).
-    internal static WebApplicationFactory<Program> Factory(InfrastructureFixture infrastructure, string? quoteKey = QuoteKey, FakePaymentService? payments = null) =>
+    internal static WebApplicationFactory<Program> Factory(InfrastructureFixture infrastructure, FakePaymentService? payments = null) =>
         new ApiFactory(infrastructure).WithWebHostBuilder(builder =>
         {
             builder.UseSetting("RateLimiting:WritesPerMinute", "1000")
                 .UseSetting("Bookings:Payments:AttemptTimeout", "00:00:00.5");
-            if (quoteKey is not null)
-            {
-                builder.UseSetting("Bookings:QuoteKey", quoteKey);
-            }
             var service = payments ?? new FakePaymentService();
             builder.ConfigureTestServices(services =>
                 services.AddHttpClient("payments").ConfigurePrimaryHttpMessageHandler(() => service));
         });
 
-    internal static async Task<HttpResponseMessage> BookAsync(HttpClient client, string token, object body, string? quoteKey = QuoteKey)
+    internal static async Task<HttpResponseMessage> BookAsync(HttpClient client, string token, object body)
     {
         using var request = new HttpRequestMessage(HttpMethod.Post, "/api/bookings")
         {
             Content = new StringContent(JsonSerializer.Serialize(body), Encoding.UTF8, "application/json"),
         }.Authorized(token);
-        if (quoteKey is not null)
-        {
-            request.Headers.Add("X-Quote-Key", quoteKey);
-        }
         return await client.SendAsync(request, Ct);
     }
 
-    internal static object Stay(string listingId, DateOnly checkIn, int nights, int adults = 2, object? quote = null, string card = FakePaymentService.Good) => new
+    // A fresh listing of the host's (Lisbon, 100 a night, at most 4 guests by default), which no other test books.
+    internal static async Task<string> HostListingAsync(
+        HttpClient client, string hostToken, int pricePerNight = 100, int maxGuests = 4, string title = "Sunny loft by the river") =>
+        (await HostListingRequests.CreateAsync(client, hostToken, HostListingRequests.Input(title, pricePerNight, maxGuests)))
+            .GetProperty("id").GetString()!;
+
+    internal static object Stay(string listingId, DateOnly checkIn, int nights, int adults = 2, string card = FakePaymentService.Good) => new
     {
         listingId,
         checkIn = checkIn.ToString("yyyy-MM-dd"),
         checkOut = checkIn.AddDays(nights).ToString("yyyy-MM-dd"),
         adults,
         children = 0,
-        quote,
         card = new { number = card, expMonth = 12, expYear = 2030, cvc = "123" },
     };
 

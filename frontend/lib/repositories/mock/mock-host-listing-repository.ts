@@ -12,7 +12,12 @@ function owned(hostId: string, id: string): Listing | null {
   return listing?.hostId === hostId ? listing : null;
 }
 
-export const mockHostListingRepository: HostListingRepository = {
+export interface MockHostListingRepository extends HostListingRepository {
+  /** Every listed host listing, for the mock catalog (in api mode the API's search has them). */
+  listPublic(): Promise<Listing[]>;
+}
+
+export const mockHostListingRepository: MockHostListingRepository = {
   listForHost(hostId) {
     return Promise.resolve([...store.values()].filter((l) => l.hostId === hostId).reverse());
   },

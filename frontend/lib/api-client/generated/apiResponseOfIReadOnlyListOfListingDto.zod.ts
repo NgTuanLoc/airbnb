@@ -30,7 +30,9 @@ export const ApiResponseOfIReadOnlyListOfListingDto = zod.object({
   "bedrooms": zod.int(),
   "beds": zod.int(),
   "baths": zod.number(),
-  "amenities": zod.array(zod.string())
+  "amenities": zod.array(zod.string()),
+  "status": zod.string(),
+  "cityId": zod.string().nullish()
 })).nullish(),
   "error": zod.string().nullish(),
   "meta": zod.union([zod.null(),zod.object({

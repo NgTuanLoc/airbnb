@@ -16,7 +16,7 @@ public sealed class CreateBookingTests(InfrastructureFixture infrastructure)
     private WebApplicationFactory<Program> Factory() => BookingRequests.Factory(infrastructure);
 
     [Fact]
-    public async Task A_catalog_booking_is_priced_on_the_server_whatever_the_quote_says()
+    public async Task A_catalog_booking_is_priced_on_the_server()
     {
         await using var factory = Factory();
         using var client = factory.CreateClient();
@@ -24,7 +24,7 @@ public sealed class CreateBookingTests(InfrastructureFixture infrastructure)
         var listing = (await client.GetFromJsonAsync<JsonElement>("/api/listings/l13", Ct)).GetProperty("data");
         var nightly = listing.GetProperty("pricePerNight").GetDecimal();
 
-        using var response = await BookAsync(client, token, Stay("l13", RandomMonth(), 3, quote: new { hostId = "x", pricePerNight = 1, maxGuests = 16 }));
+        using var response = await BookAsync(client, token, Stay("l13", RandomMonth(), 3));
 
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
         var booking = (await response.Content.ReadFromJsonAsync<JsonElement>(Ct)).GetProperty("data");
@@ -40,66 +40,37 @@ public sealed class CreateBookingTests(InfrastructureFixture infrastructure)
     }
 
     [Fact]
-    public async Task A_host_listing_needs_a_quote_and_is_priced_from_it()
+    public async Task A_host_listing_is_priced_from_the_listing()
     {
         await using var factory = Factory();
         using var client = factory.CreateClient();
+        var host = await AuthHelpers.RegisterAsync(client);
         var (token, _, _) = await AuthHelpers.RegisterAsync(client);
-        var listingId = $"hl-{Guid.NewGuid()}";
-        var month = RandomMonth();
+        var listingId = await HostListingAsync(client, host.Token, pricePerNight: 100);
 
-        using var withoutQuote = await BookAsync(client, token, Stay(listingId, month, 2));
-        using var withQuote = await BookAsync(client, token, Stay(listingId, month, 2, quote: new { hostId = "usr_host", pricePerNight = 100, maxGuests = 4 }));
+        using var response = await BookAsync(client, token, Stay(listingId, RandomMonth(), 2));
 
-        Assert.Equal(HttpStatusCode.BadRequest, withoutQuote.StatusCode);
-        Assert.Equal("A quote is required for host listings", await ErrorAsync(withoutQuote));
-        Assert.Equal(HttpStatusCode.Created, withQuote.StatusCode);
-        var booking = (await withQuote.Content.ReadFromJsonAsync<JsonElement>(Ct)).GetProperty("data");
-        Assert.Equal("usr_host", booking.GetProperty("hostId").GetString());
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        var booking = (await response.Content.ReadFromJsonAsync<JsonElement>(Ct)).GetProperty("data");
+        Assert.Equal(host.UserId, booking.GetProperty("hostId").GetString());
         Assert.Equal(303m, booking.GetProperty("priceBreakdown").GetProperty("total").GetDecimal()); // 200 + 75 + 28
     }
 
-    [Theory]
-    [InlineData(null)]
-    [InlineData("wrong-key")]
-    public async Task A_quote_without_the_right_key_is_refused(string? key)
+    [Fact]
+    public async Task An_unlisted_listing_takes_no_bookings()
     {
         await using var factory = Factory();
         using var client = factory.CreateClient();
+        var host = await AuthHelpers.RegisterAsync(client);
         var (token, _, _) = await AuthHelpers.RegisterAsync(client);
+        var listingId = await HostListingAsync(client, host.Token);
+        using var unlisted = await HostListingRequests.SendAsync(client, HttpMethod.Patch, $"/api/host/listings/{listingId}/status", host.Token, new { status = "unlisted" });
+        Assert.Equal(HttpStatusCode.OK, unlisted.StatusCode);
 
-        using var response = await BookAsync(client, token,
-            Stay($"hl-{Guid.NewGuid()}", RandomMonth(), 2, quote: new { hostId = "usr_host", pricePerNight = 100, maxGuests = 4 }), key);
+        using var response = await BookAsync(client, token, Stay(listingId, RandomMonth(), 2));
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
-        Assert.Equal("A quote is required for host listings", await ErrorAsync(response));
-    }
-
-    [Fact]
-    public async Task With_no_key_configured_every_quote_is_refused()
-    {
-        await using var factory = BookingRequests.Factory(infrastructure, quoteKey: null);
-        using var client = factory.CreateClient();
-        var (token, _, _) = await AuthHelpers.RegisterAsync(client);
-
-        using var response = await BookAsync(client, token,
-            Stay($"hl-{Guid.NewGuid()}", RandomMonth(), 2, quote: new { hostId = "usr_host", pricePerNight = 100, maxGuests = 4 }), "anything");
-
-        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
-        Assert.Equal("A quote is required for host listings", await ErrorAsync(response));
-    }
-
-    [Fact]
-    public async Task A_quoted_price_under_one_is_refused()
-    {
-        await using var factory = Factory();
-        using var client = factory.CreateClient();
-        var (token, _, _) = await AuthHelpers.RegisterAsync(client);
-
-        using var response = await BookAsync(client, token,
-            Stay($"hl-{Guid.NewGuid()}", RandomMonth(), 2, quote: new { hostId = "usr_host", pricePerNight = 0.6, maxGuests = 4 }));
-
-        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal("This place isn't taking bookings right now", await ErrorAsync(response));
     }
 
     [Fact]
@@ -163,12 +134,13 @@ public sealed class CreateBookingTests(InfrastructureFixture infrastructure)
     {
         await using var factory = Factory();
         using var client = factory.CreateClient();
-        var (token, userId, _) = await AuthHelpers.RegisterAsync(client);
+        var (token, _, _) = await AuthHelpers.RegisterAsync(client);
         var month = RandomMonth();
+        var mine = await HostListingAsync(client, token);
 
         using var tooMany = await BookAsync(client, token, Stay("l16", month, 1, adults: 16));
         using var unknown = await BookAsync(client, token, Stay("l999", month, 1));
-        using var own = await BookAsync(client, token, Stay($"hl-{Guid.NewGuid()}", month, 1, quote: new { hostId = userId, pricePerNight = 50, maxGuests = 2 }));
+        using var own = await BookAsync(client, token, Stay(mine, month, 1));
 
         Assert.Equal(HttpStatusCode.BadRequest, tooMany.StatusCode);
         Assert.StartsWith("This place allows at most", await ErrorAsync(tooMany));
@@ -195,12 +167,12 @@ public sealed class CreateBookingTests(InfrastructureFixture infrastructure)
     {
         await using var factory = Factory();
         using var client = factory.CreateClient();
+        var host = await AuthHelpers.RegisterAsync(client);
         var (token, _, _) = await AuthHelpers.RegisterAsync(client);
-        var listingId = $"hl-{Guid.NewGuid()}";
+        var listingId = await HostListingAsync(client, host.Token);
         var month = RandomMonth();
-        var quote = new { hostId = "usr_host", pricePerNight = 80, maxGuests = 2 };
-        using var a = await BookAsync(client, token, Stay(listingId, month, 2, quote: quote));
-        using var b = await BookAsync(client, token, Stay(listingId, month.AddDays(5), 1, quote: quote));
+        using var a = await BookAsync(client, token, Stay(listingId, month, 2));
+        using var b = await BookAsync(client, token, Stay(listingId, month.AddDays(5), 1));
 
         var stays = await client.GetFromJsonAsync<JsonElement>($"/api/bookings/availability?listingId={listingId}", Ct);
 

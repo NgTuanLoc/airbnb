@@ -26,9 +26,9 @@ export const mockBookingRepository: BookingRepository = {
     return Promise.resolve(allBookings().find((b) => b.id === id && (b.guestId === userId || b.hostId === userId)) ?? null);
   },
 
-  // The quote is unused: the route already priced the booking and set its hostId. Without a card it pays (tests only;
-  // the route always sends one). The slow test card stays pending: there's no reconciler here.
-  create(guest, booking, _quote, card) {
+  // The route already priced the booking and set its hostId. Without a card it pays (tests only; the route always sends
+  // one). The slow test card stays pending: there's no reconciler here.
+  create(guest, booking, card) {
     const taken = allBookings().some((b) => holdsNights(b) && b.listingId === booking.listingId && overlaps(b, booking));
     if (taken) return Promise.resolve("unavailable");
     const outcome = card ? cardOutcome(card, new Date()) : "succeeded";

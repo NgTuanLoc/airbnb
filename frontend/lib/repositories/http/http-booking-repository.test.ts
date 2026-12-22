@@ -64,16 +64,14 @@ describe("createHttpBookingRepository", () => {
     expect(await repo.findById("g1", "bk_2")).toBeNull();
   });
 
-  test("create posts the request with the quote and maps 201 and 409", async () => {
-    vi.stubEnv("BOOKINGS_QUOTE_KEY", "k-test");
-    const quote = { hostId: "h1", pricePerNight: 100, maxGuests: 4 };
+  test("create posts the request, which the API prices itself, and maps 201 and 409", async () => {
     fetchSpy.mockResolvedValueOnce(okReply(booking, 201)).mockResolvedValueOnce(reply(409, { success: false, error: "taken" }));
 
-    expect(await repo.create(guest, input, quote)).toEqual(booking);
+    expect(await repo.create(guest, input)).toEqual(booking);
     expect(lastCall().url).toBe(`${BASE}/api/bookings`);
     expect(lastCall().init.method).toBe("POST");
     expect(JSON.parse(lastCall().init.body as string)).toEqual({
-      listingId: "hl-1", checkIn: "2030-01-01", checkOut: "2030-01-03", adults: 2, children: 1, quote,
+      listingId: "hl-1", checkIn: "2030-01-01", checkOut: "2030-01-03", adults: 2, children: 1,
     });
     expect(await repo.create(guest, input)).toBe("unavailable");
   });
@@ -86,30 +84,10 @@ describe("createHttpBookingRepository", () => {
       .mockResolvedValueOnce(reply(402, { success: false, error: "Your card has insufficient funds", code: "insufficient_funds" }))
       .mockResolvedValueOnce(reply(400, { success: false, error: "Check your card details", code: "invalid_card" }));
 
-    expect(await repo.create(guest, { ...input, listingId: "l1" }, undefined, card)).toEqual(pending);
+    expect(await repo.create(guest, { ...input, listingId: "l1" }, card)).toEqual(pending);
     expect(JSON.parse(lastCall().init.body as string).card).toEqual(card);
-    expect(await repo.create(guest, { ...input, listingId: "l1" }, undefined, card)).toEqual({ paymentError: "insufficient_funds" });
-    expect(await repo.create(guest, { ...input, listingId: "l1" }, undefined, card)).toEqual({ paymentError: "invalid_card" });
-  });
-
-  test("create sends the quote key header only with a quote", async () => {
-    vi.stubEnv("BOOKINGS_QUOTE_KEY", "k-123");
-    const quote = { hostId: "h1", pricePerNight: 100, maxGuests: 4 };
-    fetchSpy.mockResolvedValueOnce(okReply(booking, 201)).mockResolvedValueOnce(okReply(booking, 201));
-
-    await repo.create(guest, input, quote);
-    expect(lastCall().init.headers).toMatchObject({ "x-quote-key": "k-123" });
-    await repo.create(guest, { ...input, listingId: "l1" });
-    expect(lastCall().init.headers).not.toHaveProperty("x-quote-key");
-  });
-
-  test("create with a quote throws when BOOKINGS_QUOTE_KEY is missing", async () => {
-    vi.stubEnv("BOOKINGS_QUOTE_KEY", "");
-
-    await expect(repo.create(guest, input, { hostId: "h1", pricePerNight: 100, maxGuests: 4 })).rejects.toThrow(
-      "BOOKINGS_QUOTE_KEY is required to book host listings",
-    );
-    expect(fetchSpy).not.toHaveBeenCalled();
+    expect(await repo.create(guest, { ...input, listingId: "l1" }, card)).toEqual({ paymentError: "insufficient_funds" });
+    expect(await repo.create(guest, { ...input, listingId: "l1" }, card)).toEqual({ paymentError: "invalid_card" });
   });
 
   test("cancel maps 200, 404 and 409 trip_started", async () => {
@@ -152,7 +130,7 @@ describe("createHttpBookingRepository", () => {
       () => repo.listForUser("g1"), () => repo.listForHost("h1"), () => repo.findById("g1", "x"),
       () => repo.create(guest, input), () => repo.cancel("g1", "x"),
     ]) {
-      await expect(call()).rejects.toThrow("No session for the bookings API");
+      await expect(call()).rejects.toThrow("No session for the API");
     }
     expect(fetchSpy).not.toHaveBeenCalled();
   });

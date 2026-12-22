@@ -5,7 +5,7 @@ using Microsoft.AspNetCore.HttpOverrides;
 using Scalar.AspNetCore;
 
 // The assistant (docs/superpowers/specs/2026-10-29-assistant-design.md): answers guests' questions with the AppHost's
-// Ollama model, grounded by read-only tools over the Next server's public catalog. Stateless: the page sends the
+// Ollama model, grounded by read-only tools over the API's public catalog. Stateless: the page sends the
 // conversation each time.
 var builder = WebApplication.CreateBuilder(args);
 
@@ -24,7 +24,7 @@ builder.Services.AddSingleton(TimeProvider.System);
 builder.AddOllamaApiClient("assistant-model").AddChatClient().UseAssistantPipeline();
 
 var catalogUrl = builder.Configuration["Assistant:CatalogUrl"]
-    ?? throw new InvalidOperationException("Assistant:CatalogUrl is required: the Next server's address");
+    ?? throw new InvalidOperationException("Assistant:CatalogUrl is required: the API's address");
 builder.Services.AddMemoryCache();
 builder.Services.AddHttpClient<CatalogClient>(client =>
 {

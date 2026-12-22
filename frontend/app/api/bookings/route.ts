@@ -3,7 +3,6 @@ import { jsonError, parseBody, unauthorized, withErrorEnvelope } from "@/lib/api
 import { sessionFromRequest } from "@/lib/auth/session";
 import { PAYMENT_ERRORS, type PaymentError } from "@/lib/bookings/payment";
 import { bookingRefusal, bookingRequestSchema, nightsBetweenDates } from "@/lib/bookings/schemas";
-import { HOST_LISTING_ID_PREFIX } from "@/lib/host/options";
 import { getRepositories } from "@/lib/repositories";
 import { calculatePriceBreakdown } from "@/lib/reservation/pricing";
 
@@ -22,15 +21,11 @@ export const POST = withErrorEnvelope(async (request: Request) => {
   if (refusal) return jsonError(refusal, 400);
   if (!card) return paymentError("invalid_card");
 
-  // Priced here from the listing, never from anything the client sent.
+  // Priced from the listing, never from anything the client sent (in api mode the API prices it again itself).
   const priceBreakdown = calculatePriceBreakdown(listing.pricePerNight, nightsBetweenDates(checkIn, checkOut));
-  const quote = listing.id.startsWith(HOST_LISTING_ID_PREFIX)
-    ? { hostId: listing.hostId, pricePerNight: listing.pricePerNight, maxGuests: listing.maxGuests, title: listing.title }
-    : undefined;
   const booking = await repos.bookings.create(
     { id: user.id, name: user.name, email: user.email },
     { listingId, hostId: listing.hostId, checkIn, checkOut, guests: { adults, children }, priceBreakdown },
-    quote,
     card,
   );
   if (booking === "unavailable") return jsonError("Those dates were just booked. Pick different dates.", 409);

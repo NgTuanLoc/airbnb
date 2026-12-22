@@ -13,6 +13,7 @@ using Airbnb.Modules.Reviews;
 using Airbnb.Modules.Reviews.Contracts;
 using Airbnb.Modules.Services;
 using Airbnb.Modules.Stays;
+using Airbnb.Modules.Wishlists;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.Extensions.Caching.Hybrid;
 using Npgsql;
@@ -64,6 +65,7 @@ builder.AddIdentityModule();
 builder.AddBookingsModule();
 builder.AddMediaModule();
 builder.AddInsightsModule();
+builder.AddWishlistsModule();
 
 // Messaging (Airbnb.Messaging over the "messaging" AMQP connection: LavinMQ or RabbitMQ, chosen in the AppHost). A
 // review, or a booking change, and its event commit in one Postgres transaction (each module's outbox); a relay then
@@ -114,5 +116,6 @@ api.MapIdentityEndpoints();
 api.MapBookingsEndpoints();
 api.MapMediaEndpoints();
 api.MapInsightsEndpoints();
+api.MapWishlistsEndpoints();
 
 await app.RunAsync();

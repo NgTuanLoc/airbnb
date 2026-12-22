@@ -14,7 +14,8 @@ export const POST = withErrorEnvelope(async (request: Request) => {
   if (photoProblem) return jsonError(photoProblem, 400);
 
   const repos = getRepositories();
-  await repos.hostProfiles.upsertFromUser(user);
+  // Mock mode keeps host profiles here; the API makes one itself.
+  await repos.hostProfiles?.upsertFromUser(user);
   const listing = await repos.hostListings.create(user.id, body.data);
   return Response.json(ok(listing), { status: 201 });
 });

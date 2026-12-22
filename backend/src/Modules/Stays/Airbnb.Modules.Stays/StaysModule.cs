@@ -22,6 +22,7 @@ public static class StaysModule
         builder.Services.AddScoped<SearchListings.Handler>();
         builder.Services.AddScoped<GetListing.Handler>();
         builder.Services.AddScoped<GetCities.Handler>();
+        builder.Services.AddScoped<HostListings.Handler>();
         builder.Services.AddScoped<IListingLookup, ListingLookup>();
         builder.Services.AddScoped<IListingReviewStats, ListingReviewStats>();
         return builder;
@@ -35,6 +36,7 @@ public static class StaysModule
         SearchListings.Map(api);
         GetListing.Map(api);
         GetCities.Map(api);
+        HostListings.Map(api);
         return api;
     }
 }

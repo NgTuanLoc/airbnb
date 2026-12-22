@@ -64,7 +64,8 @@ public sealed partial class AppHostSmokeTests
 
         using var api = app.CreateHttpClient("api", "http");
         var listings = await api.GetFromJsonAsync<JsonElement>("/api/listings", ct);
-        Assert.Equal(16, listings.GetProperty("meta").GetProperty("total").GetInt32());
+        // The 16 seed listings, and any host listings in the persistent database.
+        Assert.InRange(listings.GetProperty("meta").GetProperty("total").GetInt32(), 16, int.MaxValue);
 
         // Server-rendered through getRepositories(): listing, host and reviews all come from the API in api mode.
         using var web = app.CreateHttpClient("frontend");

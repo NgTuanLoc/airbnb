@@ -1,6 +1,4 @@
 using System.Security.Claims;
-using System.Security.Cryptography;
-using System.Text;
 using Airbnb.Modules.Bookings.Data;
 using Airbnb.Modules.Bookings.Payments;
 using Airbnb.Modules.Stays.Contracts;
@@ -8,16 +6,12 @@ using Airbnb.SharedKernel;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Configuration;
 using Npgsql;
 
 namespace Airbnb.Modules.Bookings;
 
 internal static partial class CreateBooking
 {
-    // Host listings live in the frontend until roadmap phase 4 (spec §1); only they may carry a quote.
-    internal const string HostListingPrefix = "hl-";
-    internal const string QuoteKeyHeader = "X-Quote-Key";
     internal const string Taken = "Those dates were just booked. Pick different dates.";
 
     internal const string InvalidCard = "Check your card details";
@@ -34,7 +28,7 @@ internal static partial class CreateBooking
     // provider processes it or the payment service doesn't answer. Then the payment service's event settles it, or
     // the PaymentReconciler as a backup.
     internal sealed class Handler(
-        BookingsDbContext db, IListingLookup listings, PaymentsClient payments, TimeProvider time, IConfiguration configuration)
+        BookingsDbContext db, IListingLookup listings, PaymentsClient payments, TimeProvider time)
     {
         private const int MaxInsertAttempts = 3;
 
@@ -59,19 +53,8 @@ internal static partial class CreateBooking
         private static bool IsDeadlock(Exception exception) =>
             Postgres(exception) is { SqlState: PostgresErrorCodes.DeadlockDetected };
 
-        // Only the Next server, which knows the listing, may vouch for a quote. No configured key refuses every quote.
-        private bool IsTrusted(string? presentedKey)
-        {
-            var expected = configuration["Bookings:QuoteKey"];
-            if (string.IsNullOrEmpty(expected) || string.IsNullOrEmpty(presentedKey))
-            {
-                return false;
-            }
-            return CryptographicOperations.FixedTimeEquals(Encoding.UTF8.GetBytes(expected), Encoding.UTF8.GetBytes(presentedKey));
-        }
-
         public async Task<Results<Created<ApiResponse<BookingDto>>, Accepted<ApiResponse<BookingDto>>, BadRequest<ApiResponse<object>>, NotFound<ApiResponse<object>>, Conflict<ApiResponse<object>>, JsonHttpResult<ApiResponse<object>>>> HandleAsync(
-            Command command, ClaimsPrincipal user, string? quoteKey, CancellationToken cancellationToken)
+            Command command, ClaimsPrincipal user, CancellationToken cancellationToken)
         {
             var dates = BookingDates.Parse(command.CheckIn!, command.CheckOut!, BookingDates.Today(time), out var dateError);
             if (dates is not { } stay)
@@ -79,27 +62,13 @@ internal static partial class CreateBooking
                 return TypedResults.BadRequest(ApiResponse.Fail(dateError!));
             }
 
-            ListingBookingInfo? info;
-            if (command.ListingId!.StartsWith(HostListingPrefix, StringComparison.Ordinal))
+            if (await listings.FindForBookingAsync(command.ListingId!, cancellationToken) is not { } info)
             {
-                if (command.Quote is not { } quote || !IsTrusted(quoteKey))
-                {
-                    return TypedResults.BadRequest(ApiResponse.Fail("A quote is required for host listings"));
-                }
-                info = new ListingBookingInfo(quote.HostId!, quote.PricePerNight, quote.MaxGuests, quote.Title ?? "");
+                return TypedResults.NotFound(ApiResponse.Fail(BookingRefusal.NotFound(command.ListingId!)));
             }
-            else
+            if (BookingRefusal.For(info, command.Adults + command.Children) is { } refusal)
             {
-                info = await listings.FindForBookingAsync(command.ListingId, cancellationToken);
-                if (info is null)
-                {
-                    return TypedResults.NotFound(ApiResponse.Fail($"Listing '{command.ListingId}' was not found"));
-                }
-            }
-
-            if (command.Adults + command.Children > info.MaxGuests)
-            {
-                return TypedResults.BadRequest(ApiResponse.Fail($"This place allows at most {info.MaxGuests} guests"));
+                return TypedResults.BadRequest(ApiResponse.Fail(refusal));
             }
             var guestId = user.FindFirstValue(ClaimTypes.NameIdentifier)!;
             if (info.HostId == guestId)
@@ -116,7 +85,7 @@ internal static partial class CreateBooking
             var booking = new Booking
             {
                 Id = "bk_" + Guid.CreateVersion7().ToString("N"),
-                ListingId = command.ListingId,
+                ListingId = command.ListingId!,
                 HostId = info.HostId,
                 GuestId = guestId,
                 GuestName = user.FindFirstValue(ClaimTypes.Name)!,

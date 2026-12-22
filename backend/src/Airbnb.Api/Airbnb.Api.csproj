@@ -26,6 +26,7 @@
     <ProjectReference Include="..\Modules\Experiences\Airbnb.Modules.Experiences\Airbnb.Modules.Experiences.csproj" />
     <ProjectReference Include="..\Modules\Services\Airbnb.Modules.Services\Airbnb.Modules.Services.csproj" />
     <ProjectReference Include="..\Modules\Reviews\Airbnb.Modules.Reviews\Airbnb.Modules.Reviews.csproj" />
+    <ProjectReference Include="..\Modules\Wishlists\Airbnb.Modules.Wishlists\Airbnb.Modules.Wishlists.csproj" />
   </ItemGroup>
 
 </Project>

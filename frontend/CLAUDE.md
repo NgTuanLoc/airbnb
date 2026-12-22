@@ -63,15 +63,15 @@ npm run api:generate   # regenerate lib/api-client/generated from lib/api-client
 
 - `lib/data/`: static mock data arrays (listings, hosts, reviews, cities, experiences, services).
 - `lib/repositories/`: repository interfaces + `getRepositories()` (`index.ts`), the `DATA_SOURCE` switch for catalog data.
-  - Listings and hosts are combined with host-created listings and host profiles (`combined.ts`).
-  - Wishlists, host listings and host profiles are in-memory mocks in both data modes. Bookings are an in-memory mock in mock mode and `http/http-booking-repository.ts` in api mode (forwards the session cookie's token as the bearer).
+  - Mock mode keeps wishlists, bookings, host listings and host profiles in memory, and combines listings and hosts with the host-created ones (`combined.ts`).
+  - In api mode the API has them all: `http/http-{wishlist,booking,host-listing}-repository.ts`, through `http/api-call.ts` (`apiCall` sends the session cookie's token as the bearer). Its search and listing pages include host listings, and it gives a host a profile with their first listing, so `hostProfiles` is mock-only.
   - `mock/`: `mock*Repository` implementations over `lib/data` (plus the in-memory wishlist/booking stores).
   - `http/`: `apiFetch` + `createHttpRepositories(API_HTTP)`: the .NET API, Zod-validated.
 - `lib/api-routes/`: what route handlers share: `envelope.ts` (`ApiResponse<T>` type + `ok()`/`fail()` helpers), `request.ts`, `trace.ts`, `relay.ts`.
 - `app/api/*/route.ts`: `GET /api/{listings,experiences,services}` call `getRepositories()`.
 - `lib/api-client/`: `fetch*` functions + Zod schemas validating the envelope.
   - `openapi.json` is the API's OpenAPI document, kept current by the backend's `ApiContractTests` (it rewrites the file and fails when the API's shape changes). `npm run api:generate` (Orval, `orval.config.ts`) turns its DTOs into `generated/` (never edited, not linted). Commit all three together.
-  - `schemas.ts` names them for the app: the envelope, the enums the document types only as strings (booking status, review subject), and what only the Next server serves (a host listing's `cityId`/`status`, wishlists).
+  - `schemas.ts` names them for the app: the envelope, and the enums the document types only as strings (booking status, review subject, a listing's status).
 - `lib/hooks/`: TanStack Query wrappers (`useListings`, …).
 - `lib/auth/`: `session.ts` (session cookie: the gateway token), `gateway.ts` (`getAuthGateway`: `mock-gateway.ts` / `http-gateway.ts`), `client-ip.ts`, `get-session.ts` (server: `getSession`/`requireSession`/`getSessionToken`), `next-path.ts`, `oauth-flow.ts` (the `oauth_flow` cookie), `oauth-errors.ts` (callback error codes → fixed text), `mock-external.ts` (mock mode's providers, flows and connections), `sign-in-options.ts`.
 - `app/api/auth|wishlists|bookings/`: session-guarded route handlers (401 envelope without a session); `auth/oauth/start` (POST), `auth/callback/[provider]` (GET, a 303), `auth/connections/[provider]` (DELETE).
@@ -95,7 +95,7 @@ How it fits together:
 
 - Auth goes through `getAuthGateway()` (`lib/auth/gateway.ts`): mock accounts in mock mode (any valid email/password logs in), the backend Identity module in api mode. Either way an httpOnly `session` cookie holds the gateway's token. In api mode a backend outage while reading a session reads as logged out.
 - `lib/auth/client-ip.ts` forwards the LAST `x-forwarded-for` entry as the browser IP (assumes a proxy in front of Next appends it). Add `forwardedFor()` to every new call to the API: without it all visitors share one rate limit.
-- Wishlists are frontend in-memory mocks in both `DATA_SOURCE` modes; bookings are too in mock mode, but the backend Bookings module serves them in api mode.
+- Wishlists and bookings are frontend in-memory mocks in mock mode; in api mode the backend's Wishlists and Bookings modules serve them.
 - Client code reads the session and wishlist hearts from `SessionProvider` / `WishlistHeartsProvider` (in `app/providers.tsx`) via `useSessionState()` / `useWishlistHearts()`, which return null outside the providers.
 
 ## Google, GitHub and enterprise SSO
@@ -108,8 +108,8 @@ Spec: `docs/superpowers/specs/2026-10-15-oauth-sso-design.md`. The backend Ident
 
 ## Hosting
 
-Hosting is a mock too: any logged-in user can create listings (`/host/listings/new`).
-- Host listings (`hl-` ids, `hostId` = the user id) join `findAll` (only when listed) and `findById` through `combineListings`.
+Any logged-in user can create listings (`/host/listings/new`): in api mode the API's Stays module keeps them (and gives the host a profile), in mock mode memory does.
+- Host listings have `hl-` ids and `hostId` = the user id. In mock mode they join `findAll` (only when listed) and `findById` through `combineListings`; in api mode the API's search and listing pages have them.
 - Photos come from `PHOTO_OPTIONS` (next/image only allows configured hosts) or, in api mode, are uploads stored as `/api/photos/<id>` (`lib/host/uploaded-photos.ts`):
   - `PhotoUploader` posts to `/api/host/photos` and polls `/api/host/photos/[id]`; `/api/photos/[id]` proxies the processed image.
   - Saving a listing refuses pending, rejected or foreign uploads (`checkUploadedPhotos`, in the server-only `lib/host/photo-status.ts`; `uploaded-photos.ts` keeps the helpers the browser uses).
@@ -138,7 +138,8 @@ On when `assistantEnabled()` in `lib/assistant/config.ts`: api mode with `ASSIST
 - **Asking:** on `/rooms/[id]` each question carries that `listingId`. The history (minus failed answers) is cut to 10 messages of up to 1000 characters, and an answer goes back with a `Places shown: Title (id), …` line for its cards, so a follow-up ("is the first one free?") can look them up.
 - **Rendering:** plain text only (the model's bold marks and heading hashes are stripped). Each turn has an `sr-only` speaker, and the finished answer is announced once in a `role="status"` region.
 - **Transport:** `lib/assistant/client.ts` (`askAssistant`) reads the NDJSON stream line by line (lines can be split across chunks, and unknown events are skipped). `POST /api/assistant` relays to the service with `relayToApi(…, { session: false, timeoutMs: 180000 })` (404 in mock mode, 503 without `ASSISTANT_HTTP`).
-- **Catalog routes:** the public `GET /api/listings/[id]` and `GET /api/listings/[id]/quote?checkIn&checkOut&guests` are the assistant's tools' data. The quote applies the booking rules: `bookingRequestSchema`, `bookingRefusal` (unlisted, guest cap: the one copy, shared with `POST /api/bookings` and `/book/[listingId]`), half-open overlap with `bookings.availability`, `calculatePriceBreakdown`; it names the listing's `title`.
+- **Catalog:** the assistant's tools read the API's catalog directly (`services/assistant/CLAUDE.md`).
+- **Quote:** the public `GET /api/listings/[id]/quote?checkIn&checkOut&guests` relays to the API's quote in api mode. In mock mode it applies the booking rules here: `bookingRequestSchema`, `bookingRefusal` (unlisted, guest cap: the one copy, shared with `POST /api/bookings` and `/book/[listingId]`), half-open overlap with `bookings.availability`, `calculatePriceBreakdown`; it names the listing's `title`.
 
 ## Announcements
 

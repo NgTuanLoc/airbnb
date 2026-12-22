@@ -10,6 +10,7 @@ import {
   ServiceDto,
   StayDto,
   UserDto,
+  WishlistDto,
 } from "./generated";
 
 // The API's wire schemas are generated from its OpenAPI document (./generated: `npm run api:generate`). Here: the
@@ -59,9 +60,4 @@ export const bookingSchema = BookingDto.extend({ status: z.enum(["pending", "con
 
 export const staySchema = StayDto;
 
-export const wishlistSchema = z.object({
-  id: z.string(),
-  name: z.string(),
-  listingIds: z.array(z.string()),
-  createdAt: z.string(),
-});
+export const wishlistSchema = WishlistDto;

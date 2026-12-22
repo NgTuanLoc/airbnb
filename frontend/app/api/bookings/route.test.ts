@@ -96,17 +96,14 @@ describe("POST /api/bookings", () => {
     expect(res.status).toBe(201);
   });
 
-  test("a host listing is booked with a quote, a catalog listing without", async () => {
+  test("a host listing is booked like any other: priced from the listing, paid with the card", async () => {
     const listing = await getRepositories().hostListings.create(`u-host-${crypto.randomUUID()}@example.com`, hostListingInputSchema.parse(validInput));
     const create = vi.spyOn(getRepositories().bookings, "create");
 
     await book({ listingId: listing.id, checkIn: daysFromToday(330), checkOut: daysFromToday(332), adults: 1 });
-    await book({ listingId: "l1", checkIn: daysFromToday(340), checkOut: daysFromToday(342), adults: 1 });
 
-    expect(create.mock.calls[0][2]).toEqual({
-      hostId: listing.hostId, pricePerNight: listing.pricePerNight, maxGuests: listing.maxGuests, title: listing.title,
-    });
-    expect(create.mock.calls[1][2]).toBeUndefined();
+    expect(create.mock.calls[0][1]).toMatchObject({ hostId: listing.hostId, priceBreakdown: calculatePriceBreakdown(listing.pricePerNight, 2) });
+    expect(create.mock.calls[0][2]).toEqual(card());
     create.mockRestore();
   });
 

@@ -1,12 +1,12 @@
 import { HOST_LISTING_ID_PREFIX } from "@/lib/host/options";
 import { matchesFilters } from "@/lib/search/match-listing";
-import type { HostListingRepository } from "./host-listing-repository";
 import type { HostProfileRepository } from "./host-profile-repository";
 import type { HostRepository } from "./host-repository";
 import type { ListingRepository } from "./listing-repository";
+import type { MockHostListingRepository } from "./mock/mock-host-listing-repository";
 
-/** The public catalog: seed/backend listings, then listed host listings that pass the same filters. */
-export function combineListings(catalog: ListingRepository, hostListings: HostListingRepository): ListingRepository {
+/** Mock mode's public catalog: seed listings, then listed host listings that pass the same filters. */
+export function combineListings(catalog: ListingRepository, hostListings: MockHostListingRepository): ListingRepository {
   return {
     async findAll(filters) {
       const [fromCatalog, fromHosts] = await Promise.all([catalog.findAll(filters), hostListings.listPublic()]);

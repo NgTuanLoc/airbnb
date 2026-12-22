@@ -27,6 +27,8 @@ internal sealed class StaysDbContext(DbContextOptions<StaysDbContext> options) :
             listing.Property(l => l.PricePerNight).HasPrecision(10, 2);
             listing.Property(l => l.Rating).HasRatingPrecision();
             listing.Property(l => l.Baths).HasPrecision(4, 1);
+            listing.Property(l => l.CityId).HasMaxLength(50);
+            listing.HasIndex(l => l.HostId);
         });
 
         modelBuilder.Entity<City>(city =>

@@ -12,6 +12,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\..\Airbnb.SharedKernel\Airbnb.SharedKernel.csproj" />
     <ProjectReference Include="..\Airbnb.Modules.Stays.Contracts\Airbnb.Modules.Stays.Contracts.csproj" />
+    <ProjectReference Include="..\..\Hosts\Airbnb.Modules.Hosts.Contracts\Airbnb.Modules.Hosts.Contracts.csproj" />
   </ItemGroup>
 
 </Project>

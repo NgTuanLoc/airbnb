@@ -9,7 +9,7 @@ ASP.NET Core (.NET 11) modular monolith orchestrated by Aspire 17. Commands run 
 - `src/Airbnb.ServiceDefaults`: shared with every service
 - `src/Airbnb.SharedKernel`, `src/Airbnb.MigrationService`
 - `src/Airbnb.Functions`: the photo-processor Azure Function
-- `src/Modules/<Name>`: Stays, Experiences, Services, Hosts, Reviews, Identity, Bookings, Media, Insights; each with a Contracts project (`src/Modules/<Name>/Airbnb.Modules.<Name>.Contracts`: plain interfaces and records other modules may reference)
+- `src/Modules/<Name>`: Stays, Experiences, Services, Hosts, Reviews, Identity, Bookings, Media, Insights, Wishlists; most with a Contracts project (`src/Modules/<Name>/Airbnb.Modules.<Name>.Contracts`: plain interfaces and records other modules may reference)
 - `tests/Airbnb.UnitTests`, `tests/Airbnb.ArchitectureTests`, `tests/Airbnb.Api.Tests` (integration), `tests/Airbnb.AppHost.Tests` (Aspire smoke test)
 - `perf/k6/`: the load test
 - `deploy-local.ps1`: the local Kubernetes deploy
@@ -72,7 +72,7 @@ reportgenerator -reports:"TestResults/*.cobertura.xml" -targetdir:TestResults/re
 - `ApiFactory` plus the assembly-wide `InfrastructureFixture`: one Testcontainers Postgres, Redis, AMQP broker, Azurite and Kafka per test run, started in sequence, with every module migrated and seeded once.
 - The broker is the AppHost's (`cloudamqp/lavinmq`, or RabbitMQ when `MESSAGING_BROKER=RabbitMQ`), readiness by port 5672: the default log check hangs when the host and Docker VM clocks disagree.
 - `new ApiFactory(infrastructure, postgresConnectionString: …, withMessaging: false)` is for tests that point the API at a dead database.
-- Write tests use subjects no read test asserts on (never `l1`/`e1`).
+- Write tests use subjects no read test asserts on (never `l1`/`e1`). The host listings they create (`HostListingRequests`: Lisbon, 120 a night, 4 guests) stay in the shared database, after the 16 seeds in the search, so read tests assert on the seeds only.
 
 ## AppHost
 
@@ -126,10 +126,10 @@ reportgenerator -reports:"TestResults/*.cobertura.xml" -targetdir:TestResults/re
 ## Bookings
 
 - `bookings` schema; statuses `pending|confirmed|declined|cancelled`. A `btree_gist` exclusion constraint refuses overlapping pending or confirmed stays (`[CheckIn, CheckOut)`, `23P01` → 409).
-- Prices come from Stays via `IListingLookup.FindForBookingAsync`, except `hl-` host listings, which take a `quote` from the Next server until host listings move to the backend. `hl-` quotes are honoured only with `X-Quote-Key` = `Bookings:QuoteKey` (Aspire secret parameter `bookings-quote-key`, passed to the frontend as `BOOKINGS_QUOTE_KEY`).
+- Prices come from Stays via `IListingLookup.FindForBookingAsync`, seed and host listings alike; an unlisted listing takes no bookings. `BookingRefusal` holds the listing rules that booking and the quote share, so a quote never offers what booking would refuse.
 - Guest name/email are snapshots.
-- Endpoints: `POST /api/bookings`, `GET /api/bookings/mine|hosting|{id}`, `POST /api/bookings/{id}/cancel`, public `GET /api/bookings/availability?listingId=`.
-- **Events** (the notification and payment services consume them): Bookings publishes `BookingConfirmed` / `BookingCancelled` (`Airbnb.Modules.Bookings.Contracts`, named `booking-confirmed` / `booking-cancelled` in `BookingsModule.AddBookingsMessaging`, camelCase JSON) through the Bookings outbox to the exchange `booking-events`. The booking stores `ListingTitle` (from `ListingBookingInfo.Title`, or the Next quote's optional `title`, else empty). `BookingEventsTests` bind a throwaway queue to `booking-events` by `#`.
+- Endpoints: `POST /api/bookings`, `GET /api/bookings/mine|hosting|{id}`, `POST /api/bookings/{id}/cancel`, public `GET /api/bookings/availability?listingId=`, public `GET /api/listings/{id}/quote?checkIn&checkOut&guests` (`{listingId, title, checkIn, checkOut, nights, available, priceBreakdown}`, uncached: the reservation card and the assistant read it).
+- **Events** (the notification and payment services consume them): Bookings publishes `BookingConfirmed` / `BookingCancelled` (`Airbnb.Modules.Bookings.Contracts`, named `booking-confirmed` / `booking-cancelled` in `BookingsModule.AddBookingsMessaging`, camelCase JSON) through the Bookings outbox to the exchange `booking-events`. The booking stores `ListingTitle` (from `ListingBookingInfo.Title`). `BookingEventsTests` bind a throwaway queue to `booking-events` by `#`.
 
 ### Payments (the booking side)
 
@@ -148,6 +148,16 @@ The payment service itself: `services/payments/CLAUDE.md`.
 - Cancelling a pending booking voids first (503 if the service is down) and publishes nothing. A cancel whose save loses to a confirm starts over in a fresh scope (the old outbox still holds its unsent event) and cancels the now-confirmed booking.
 - Cancel conflicts carry `code` `trip_started` | `payment_declined` | `booking_changed`; the frontend reads only `trip_started` as "already started".
 - **Tests:** booking tests charge through `FakePaymentService` (the `payments` client's primary handler, from `BookingRequests.Factory`; its `Processing` card answers 202); `PaymentFlowTests` run the reconciler with a `MutableTimeProvider`; `PaymentEventsTests` publish the payment events to the `payment-events` exchange.
+
+## Host listings and wishlists
+
+Spec: `docs/superpowers/specs/2026-12-22-backend-owns-host-data-design.md`.
+- **Host listings** are rows of `stays.listings`: ids `hl-` + a version-7 GUID (which sorts by creation), `IsListed`, `CityId`. `HostListings` (session required; someone else's listing is a 404): `GET /api/host/listings` (mine, newest first, any status), `POST` (201), `PUT /{id}` (keeps the status), `PATCH /{id}/status` `{status: listed|unlisted}`.
+  - The rules (`HostListings.Rules`) and the choices (`HostListingOptions`: six cities with coordinates, property types, categories, amenities) mirror the frontend's host form; this copy decides. Photos are Unsplash gallery URLs or `/api/photos/<32 hex>` uploads.
+  - The map pin is the city's center moved by up to ±0.02°, kept until the city changes. Writes clear the `stays` cache tag.
+  - Search leaves unlisted listings out and puts host listings after the seeds, oldest first; `GET /api/listings/{id}` serves any status. `ListingDto` has `status` and, for host listings, `cityId`.
+  - A first listing gives its host a profile: `IHostProfiles.EnsureAsync` (`Airbnb.Modules.Hosts.Contracts`) inserts a `hosts.hosts` row if there's none (default avatar, not a superhost, response rate 100, joined this year) and drops a cached 404.
+- **Wishlists** (`Airbnb.Modules.Wishlists`, schema `wishlists`, no Contracts): one table, a list's listings in a `text[]`. Session required, every query scoped by the caller: `GET /api/wishlists` (newest first), `POST` `{name, listingId?}` (201; the name trimmed, 1–50 characters), `GET /{id}`, `POST /{id}/listings` `{listingId}` (saving twice changes nothing), `DELETE /saved/{listingId}` (out of every list, 204). The listing must exist (`IListingLookup.ExistsAsync`).
 
 ## Photo uploads (Media)
 

@@ -20,6 +20,7 @@
     <ProjectReference Include="..\..\src\Modules\Experiences\Airbnb.Modules.Experiences\Airbnb.Modules.Experiences.csproj" />
     <ProjectReference Include="..\..\src\Modules\Experiences\Airbnb.Modules.Experiences.Contracts\Airbnb.Modules.Experiences.Contracts.csproj" />
     <ProjectReference Include="..\..\src\Modules\Hosts\Airbnb.Modules.Hosts\Airbnb.Modules.Hosts.csproj" />
+    <ProjectReference Include="..\..\src\Modules\Hosts\Airbnb.Modules.Hosts.Contracts\Airbnb.Modules.Hosts.Contracts.csproj" />
     <ProjectReference Include="..\..\src\Modules\Identity\Airbnb.Modules.Identity\Airbnb.Modules.Identity.csproj" />
     <ProjectReference Include="..\..\src\Modules\Bookings\Airbnb.Modules.Bookings\Airbnb.Modules.Bookings.csproj" />
     <ProjectReference Include="..\..\src\Modules\Insights\Airbnb.Modules.Insights\Airbnb.Modules.Insights.csproj" />
@@ -30,6 +31,7 @@
     <ProjectReference Include="..\..\src\Modules\Stays\Airbnb.Modules.Stays\Airbnb.Modules.Stays.csproj" />
     <ProjectReference Include="..\..\src\Modules\Stays\Airbnb.Modules.Stays.Contracts\Airbnb.Modules.Stays.Contracts.csproj" />
     <ProjectReference Include="..\..\src\Modules\Media\Airbnb.Modules.Media.Contracts\Airbnb.Modules.Media.Contracts.csproj" />
+    <ProjectReference Include="..\..\src\Modules\Wishlists\Airbnb.Modules.Wishlists\Airbnb.Modules.Wishlists.csproj" />
   </ItemGroup>
 
 </Project>

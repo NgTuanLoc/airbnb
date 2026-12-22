@@ -144,7 +144,7 @@ public sealed class BookingEventsTests(InfrastructureFixture infrastructure)
     }
 
     [Fact]
-    public async Task Quote_without_title_still_books()
+    public async Task A_host_listings_title_travels_with_the_event()
     {
         await using var factory = Factory(infrastructure);
         using var client = factory.CreateClient();
@@ -152,25 +152,9 @@ public sealed class BookingEventsTests(InfrastructureFixture infrastructure)
         var host = await AuthHelpers.RegisterAsync(client);
         var guest = await AuthHelpers.RegisterAsync(client);
 
-        using var booked = await BookAsync(client, guest.Token,
-            Stay($"hl-{Guid.NewGuid()}", RandomMonth(), 2, quote: new { hostId = host.UserId, pricePerNight = 100, maxGuests = 4 }));
-        var id = await BookingIdAsync(booked);
+        var listingId = await HostListingAsync(client, host.Token, title: "Sunny cabin");
 
-        var (_, body) = Assert.Single(await listener.EventsForAsync(id, 1));
-        Assert.Equal("", body.GetProperty("listingTitle").GetString());
-    }
-
-    [Fact]
-    public async Task A_quoted_title_travels_with_the_event()
-    {
-        await using var factory = Factory(infrastructure);
-        using var client = factory.CreateClient();
-        await using var listener = await Listener.StartAsync(infrastructure.MessagingConnectionString);
-        var host = await AuthHelpers.RegisterAsync(client);
-        var guest = await AuthHelpers.RegisterAsync(client);
-
-        using var booked = await BookAsync(client, guest.Token,
-            Stay($"hl-{Guid.NewGuid()}", RandomMonth(), 2, quote: new { hostId = host.UserId, pricePerNight = 100, maxGuests = 4, title = "Sunny cabin" }));
+        using var booked = await BookAsync(client, guest.Token, Stay(listingId, RandomMonth(), 2));
         var id = await BookingIdAsync(booked);
 
         var (_, body) = Assert.Single(await listener.EventsForAsync(id, 1));

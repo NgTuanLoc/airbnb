@@ -1,4 +1,5 @@
 using System.Linq.Expressions;
+using System.Text.Json.Serialization;
 
 namespace Airbnb.Modules.Stays.Listings;
 
@@ -20,8 +21,13 @@ internal sealed record ListingDto(
     int Bedrooms,
     int Beds,
     decimal Baths,
-    IReadOnlyList<string> Amenities)
+    IReadOnlyList<string> Amenities,
+    string Status,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? CityId)
 {
+    internal const string Listed = "listed";
+    internal const string Unlisted = "unlisted";
+
     public static readonly Expression<Func<Listing, ListingDto>> Projection = l => new ListingDto(
         l.Id,
         l.Title,
@@ -39,7 +45,9 @@ internal sealed record ListingDto(
         l.Bedrooms,
         l.Beds,
         l.Baths,
-        l.Amenities);
+        l.Amenities,
+        l.IsListed ? Listed : Unlisted,
+        l.CityId);
 }
 
 internal sealed record LocationDto(string City, string Country, double Lat, double Lng);

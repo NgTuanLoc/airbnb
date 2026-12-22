@@ -1,16 +1,23 @@
 import { ok } from "@/lib/api-routes/envelope";
+import { relayToApi } from "@/lib/api-routes/relay";
 import { jsonError, withErrorEnvelope } from "@/lib/api-routes/request";
 import { bookingRefusal, bookingRequestSchema, nightsBetweenDates } from "@/lib/bookings/schemas";
+import { dataSource } from "@/lib/data-source";
 import { getRepositories } from "@/lib/repositories";
 import { calculatePriceBreakdown } from "@/lib/reservation/pricing";
 
 /**
- * Whether a stay is free and what it would cost, by the booking page's own rules (dates, bookingRefusal, price math),
- * so a quote never disagrees with a booking. Public: the assistant's quote tool reads it.
+ * Whether a stay is free and what it would cost, by the booking rules (dates, bookingRefusal, price math), so a quote
+ * never disagrees with a booking. Public. In api mode the API's quote answers, with the rules its bookings use.
  */
 export const GET = withErrorEnvelope(async (request: Request, { params }: { params: Promise<{ id: string }> }) => {
   const { id } = await params;
-  const query = new URL(request.url).searchParams;
+  const url = new URL(request.url);
+  const source = dataSource();
+  if (source.kind === "api") {
+    return relayToApi(source.baseUrl, `/api/listings/${encodeURIComponent(id)}/quote${url.search}`, request, { session: false });
+  }
+  const query = url.searchParams;
   const parsed = bookingRequestSchema.safeParse({
     listingId: id,
     checkIn: query.get("checkIn") ?? "",

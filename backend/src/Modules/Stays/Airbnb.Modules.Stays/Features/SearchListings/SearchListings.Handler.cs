@@ -15,6 +15,7 @@ internal static partial class SearchListings
                 CacheKey(query),
                 async token => await Filter(db.Listings.AsNoTracking(), query)
                     .OrderBy(l => l.SortOrder)
+                    .ThenBy(l => l.Id)
                     .Select(ListingDto.Projection)
                     .ToPageAsync(query.Page, query.Limit, token),
                 tags: [StaysModule.CacheTag],
@@ -24,6 +25,8 @@ internal static partial class SearchListings
     // Same semantics as the frontend's mockListingRepository: case-insensitive exact city, exact category, inclusive ranges.
     private static IQueryable<Listing> Filter(IQueryable<Listing> listings, Query query)
     {
+        listings = listings.Where(l => l.IsListed);
+
         if (!string.IsNullOrWhiteSpace(query.Location))
         {
             var city = query.Location.ToLowerInvariant();

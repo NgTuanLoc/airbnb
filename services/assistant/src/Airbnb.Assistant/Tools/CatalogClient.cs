@@ -7,7 +7,7 @@ namespace Airbnb.Assistant.Tools;
 
 public sealed record CatalogLocation(string City, string? Country);
 
-// A listing as the Next server's catalog API returns it (the fields the assistant uses).
+// A listing as the API returns it (the fields the assistant uses).
 public sealed record CatalogListing(
     string Id,
     string Title,
@@ -32,8 +32,8 @@ public sealed record CatalogFacets(IReadOnlyList<string> Cities, IReadOnlyList<s
 // A quote, or why there isn't one (bad dates, too many guests, no such listing).
 public sealed record QuoteResult(JsonElement? Quote, string? Problem);
 
-// The Next server's public catalog API: the one place that has seed and host listings alike, with the app's search
-// rules and price math (assistant spec: "Why Next's catalog API"). Read-only, no session.
+// The API's public catalog endpoints: listings (seed and host listings alike), the search and the booking quote, with the
+// app's search rules and price math. Read-only, no session.
 public sealed class CatalogClient(HttpClient http, IMemoryCache cache)
 {
     private static readonly TimeSpan FacetsLifetime = TimeSpan.FromMinutes(5);

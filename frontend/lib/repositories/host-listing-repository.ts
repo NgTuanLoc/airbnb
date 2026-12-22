@@ -10,6 +10,4 @@ export interface HostListingRepository {
   /** Null when the listing doesn't exist or isn't the host's. Keeps the current status. */
   update(hostId: string, id: string, input: HostListingInput): Promise<Listing | null>;
   setStatus(hostId: string, id: string, status: "listed" | "unlisted"): Promise<Listing | null>;
-  /** Every listed host listing, for the public catalog. */
-  listPublic(): Promise<Listing[]>;
 }

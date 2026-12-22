@@ -77,7 +77,7 @@ describe("RoomPage", () => {
   test("a host listing shows its host and 'New' instead of a rating", async () => {
     const host = { id: `u-${crypto.randomUUID()}@example.com`, name: "Ana", email: "ana@example.com" };
     const repos = getRepositories();
-    await repos.hostProfiles.upsertFromUser(host);
+    await repos.hostProfiles!.upsertFromUser(host);
     const listing = await repos.hostListings.create(host.id, hostListingInputSchema.parse(validInput));
 
     render(await RoomPage({ params: Promise.resolve({ id: listing.id }), searchParams: Promise.resolve({}) }));

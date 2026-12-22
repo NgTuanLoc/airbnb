@@ -23,6 +23,7 @@ public static class BookingsModule
         // The validation generator only registers request types for AddValidation() calls in this assembly.
         builder.Services.AddValidation();
         builder.Services.AddScoped<CreateBooking.Handler>();
+        builder.Services.AddScoped<GetQuote.Handler>();
         // Bad settings fail at startup: without the key every charge would be refused.
         if (string.IsNullOrEmpty(builder.Configuration["Payments:ServiceKey"]))
         {
@@ -51,6 +52,7 @@ public static class BookingsModule
     {
         CreateBooking.Map(api);
         GetAvailability.Map(api);
+        GetQuote.Map(api);
         ListMyBookings.Map(api);
         ListHosting.Map(api);
         GetBooking.Map(api);

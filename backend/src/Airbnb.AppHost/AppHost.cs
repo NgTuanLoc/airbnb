@@ -96,7 +96,6 @@ else
 var paymentsServiceKey = builder.AddGeneratedKey("payments-service-key");
 var chatServiceKey = builder.AddGeneratedKey("chat-service-key");
 var chatTokenKey = builder.AddGeneratedKey("chat-token-key");
-var bookingsQuoteKey = builder.AddGeneratedKey("bookings-quote-key"); // only the Next server may send a host-listing quote
 var insightsAdminKey = builder.AddGeneratedKey("insights-admin-key");
 var notificationsAdminKey = builder.AddGeneratedKey("notifications-admin-key");
 var acmeClientSecret = builder.AddGeneratedKey("sso-acme-client-secret");
@@ -193,7 +192,6 @@ var api = builder.AddDotnetProject("api", "../Airbnb.Api", o => o.LaunchProfileN
     .WaitForCompletion(migrations)
     .WithEnvironment("Payments__ServiceKey", paymentsServiceKey)
     .WithEnvironment("Identity__ChatToken__SigningKey", chatTokenKey)
-    .WithEnvironment("Bookings__QuoteKey", bookingsQuoteKey)
     .WithEnvironment("Insights__AdminKey", insightsAdminKey)
     .AsHttpApi()
     .WithAdminCommand("/api/insights/rebuild", "Rebuild view stats", insightsAdminKey, new HttpCommandOptions
@@ -254,7 +252,6 @@ var frontend = builder.AddNextJsApp("frontend", "../../../frontend")
     .WithHttpEndpoint(port: LocalCluster.FrontendPort, env: "PORT")
     .WithReference(api).WaitFor(api)
     .WithEnvironment("DATA_SOURCE", builder.Configuration["Frontend:DataSource"] ?? "api")
-    .WithEnvironment("BOOKINGS_QUOTE_KEY", bookingsQuoteKey)
     // Next starts conversations straight on the chat service (the browser reaches the hub through the gateway).
     .WithEnvironment("CHAT_HTTP", chat.GetEndpoint("http"))
     .WithEnvironment("CHAT_SERVICE_KEY", chatServiceKey)
@@ -285,10 +282,10 @@ var modelName = builder.Configuration["Assistant:Model"] ?? "qwen2.5:3b";
 var model = ollama.AddModel("assistant-model", modelName);
 ollama.PullsModelOnLocalCluster(modelName); // Aspire downloads it under `aspire run`; in the cluster a Job asks Ollama to
 
-// The assistant's tools read the catalog through the frontend's public API, where seed and host listings both live.
+// The assistant's tools read the catalog from the API's public endpoints: listings, the search and quotes.
 var assistant = builder.AddDotnetProject("assistant", "../../../services/assistant/src/Airbnb.Assistant", o => o.LaunchProfileName = "http")
     .WithReference(model).WaitFor(model)
-    .WithEnvironment("Assistant__CatalogUrl", frontend.GetEndpoint("http"))
+    .WithEnvironment("Assistant__CatalogUrl", api.GetEndpoint("http"))
     .AsHttpApi();
 // The cluster publisher renames ConnectionStrings__assistant-model to ..._assistant_model, which the client doesn't
 // read; it falls back to the Aspire:OllamaSharp section.

@@ -50,26 +50,29 @@ describe("getRepositories", () => {
     expect(() => getRepositories()).toThrow('DATA_SOURCE must be "mock" or "api", got "API"');
   });
 
-  test("wishlists are the frontend mock and bookings the HTTP repository in api mode", () => {
+  test("in api mode the API has everything: host listings, profiles, wishlists and bookings", async () => {
     vi.stubEnv("DATA_SOURCE", "mock");
     const mock = getRepositories();
     vi.stubEnv("DATA_SOURCE", "api");
     vi.stubEnv("API_HTTP", "http://backend.test");
+    const fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify({ success: false, error: "Listing 'hl-1' was not found" }), { status: 404 }));
+    vi.stubGlobal("fetch", fetchMock);
     const api = getRepositories();
 
-    expect(api.wishlists).toBe(mock.wishlists);
+    expect(api.wishlists).not.toBe(mock.wishlists);
     expect(api.bookings).not.toBe(mock.bookings);
+    expect(api.hostListings).not.toBe(mock.hostListings);
+    expect(api.hostProfiles).toBeUndefined();
+    // A host listing is the API's like any other, not the mock's.
+    expect(await api.listings.findById("hl-1")).toBeNull();
+    expect(String(fetchMock.mock.calls[0][0])).toBe("http://backend.test/api/listings/hl-1");
   });
 
-  test("host listings and profiles are the frontend mocks in both modes, and join the catalog", async () => {
+  test("in mock mode host listings and profiles are the frontend's, and join the catalog", async () => {
     vi.stubEnv("DATA_SOURCE", "mock");
     const mock = getRepositories();
-    vi.stubEnv("DATA_SOURCE", "api");
-    vi.stubEnv("API_HTTP", "http://backend.test");
-    const api = getRepositories();
 
-    expect(api.hostListings).toBe(mock.hostListings);
-    expect(api.hostProfiles).toBe(mock.hostProfiles);
+    expect(mock.hostProfiles).toBeDefined();
     const created = await mock.hostListings.create(`u-${crypto.randomUUID()}@example.com`, (await import("@/lib/host/schemas")).hostListingInputSchema.parse((await import("@/lib/host/test-fixtures")).validInput));
     expect((await mock.listings.findById(created.id))?.id).toBe(created.id);
   });

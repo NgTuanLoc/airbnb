@@ -4,6 +4,7 @@ using Airbnb.Modules.Bookings.Contracts;
 using Airbnb.Modules.Experiences;
 using Airbnb.Modules.Experiences.Contracts;
 using Airbnb.Modules.Hosts;
+using Airbnb.Modules.Hosts.Contracts;
 using Airbnb.Modules.Identity;
 using Airbnb.Modules.Insights;
 using Airbnb.Modules.Media;
@@ -13,6 +14,7 @@ using Airbnb.Modules.Reviews.Contracts;
 using Airbnb.Modules.Services;
 using Airbnb.Modules.Stays;
 using Airbnb.Modules.Stays.Contracts;
+using Airbnb.Modules.Wishlists;
 
 namespace Airbnb.ArchitectureTests;
 
@@ -29,6 +31,7 @@ public sealed class ModuleRulesTests
         ["Airbnb.Modules.Reviews"] = typeof(ReviewsModule),
         ["Airbnb.Modules.Services"] = typeof(ServicesModule),
         ["Airbnb.Modules.Stays"] = typeof(StaysModule),
+        ["Airbnb.Modules.Wishlists"] = typeof(WishlistsModule),
     };
 
     public static TheoryData<string> ModuleNames => new(Modules.Keys.ToArray());
@@ -52,6 +55,7 @@ public sealed class ModuleRulesTests
     {
         ["Airbnb.Modules.Bookings.Contracts"] = typeof(BookingConfirmed),
         ["Airbnb.Modules.Experiences.Contracts"] = typeof(IExperienceLookup),
+        ["Airbnb.Modules.Hosts.Contracts"] = typeof(IHostProfiles),
         ["Airbnb.Modules.Media.Contracts"] = typeof(PhotoStorage),
         ["Airbnb.Modules.Reviews.Contracts"] = typeof(ReviewSubmitted),
         ["Airbnb.Modules.Stays.Contracts"] = typeof(IListingLookup),

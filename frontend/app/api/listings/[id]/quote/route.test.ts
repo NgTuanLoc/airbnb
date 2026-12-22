@@ -1,4 +1,4 @@
-import { describe, expect, test } from "vitest";
+import { afterEach, describe, expect, test, vi } from "vitest";
 import { hostListingInputSchema } from "@/lib/host/schemas";
 import { validInput } from "@/lib/host/test-fixtures";
 import { getRepositories } from "@/lib/repositories";
@@ -13,8 +13,28 @@ function quote(id: string, query: Record<string, string | number>) {
   return GET(new Request(`http://localhost/api/listings/${id}/quote?${search}`), { params: Promise.resolve({ id }) });
 }
 
+afterEach(() => {
+  vi.unstubAllEnvs();
+  vi.restoreAllMocks();
+});
+
 // l3: $180 a night, up to 4 guests (lib/data/listings.ts). Far-apart dates: the mock booking store is shared.
 describe("GET /api/listings/[id]/quote", () => {
+  test("in api mode the API quotes it, with the same rules as its bookings", async () => {
+    vi.stubEnv("DATA_SOURCE", "api");
+    vi.stubEnv("API_HTTP", "http://backend.test");
+    const body = { success: false, error: "This place allows at most 2 guests" };
+    const fetchSpy = vi.spyOn(globalThis, "fetch").mockResolvedValue(
+      new Response(JSON.stringify(body), { status: 400, headers: { "content-type": "application/json" } }),
+    );
+
+    const res = await quote("hl-1", { checkIn: "2031-01-01", checkOut: "2031-01-03", guests: 3 });
+
+    expect(res.status).toBe(400);
+    expect(await res.json()).toEqual(body);
+    expect(String(fetchSpy.mock.calls[0][0])).toBe("http://backend.test/api/listings/hl-1/quote?checkIn=2031-01-01&checkOut=2031-01-03&guests=3");
+  });
+
   test("free dates are available and priced exactly like the booking page", async () => {
     const res = await quote("l3", { checkIn: daysFromToday(400), checkOut: daysFromToday(403), guests: 2 });
 

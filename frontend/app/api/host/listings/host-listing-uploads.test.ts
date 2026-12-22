@@ -3,12 +3,18 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { POST } from "./route";
 import { PUT } from "./[id]/route";
 import { jsonRequest } from "@/lib/auth/test-helpers";
+import { buildHostListing } from "@/lib/host/listing-input";
+import { hostListingInputSchema } from "@/lib/host/schemas";
 import { validInput } from "@/lib/host/test-fixtures";
 import { PHOTO_OPTIONS } from "@/lib/host/options";
 
 // Saving a listing with uploaded photos (api mode): every one must be ready and the signer's own.
 const gateway = vi.hoisted(() => ({ me: vi.fn() }));
 vi.mock("@/lib/auth/gateway", () => ({ getAuthGateway: () => gateway }));
+vi.mock("next/headers", () => ({
+  headers: async () => new Headers(),
+  cookies: async () => ({ get: (name: string) => (name === "session" ? { value: "tok" } : undefined) }),
+}));
 
 const READY = "0192f3a4b5c6d7e8f9a0b1c2d3e4f5a6";
 const PENDING = "0192f3a4b5c6d7e8f9a0b1c2d3e4f5a7";
@@ -21,8 +27,14 @@ describe("host listings with uploaded photos", () => {
     vi.stubEnv("DATA_SOURCE", "api");
     vi.stubEnv("API_HTTP", "http://api.test");
     gateway.me.mockResolvedValue({ id: "usr_host", name: "Hana", email: "hana@example.com" });
-    vi.stubGlobal("fetch", vi.fn(async (input: URL | string) => {
-      const id = String(input).split("/").at(-1);
+    vi.stubGlobal("fetch", vi.fn(async (input: URL | string, init?: RequestInit) => {
+      // The API saves the listing as it was sent.
+      const path = new URL(String(input)).pathname;
+      if (path.startsWith("/api/host/listings")) {
+        const listing = buildHostListing("hl-1", "usr_host", hostListingInputSchema.parse(JSON.parse(String(init?.body))), "listed");
+        return Response.json({ success: true, data: listing }, { status: init?.method === "POST" ? 201 : 200 });
+      }
+      const id = path.split("/").at(-1);
       if (id === READY) return Response.json({ success: true, data: { id, status: "ready" } });
       if (id === PENDING) return Response.json({ success: true, data: { id, status: "pending" } });
       return Response.json({ success: false, error: "Photo not found" }, { status: 404 });

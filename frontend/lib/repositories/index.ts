@@ -1,14 +1,15 @@
 import "server-only";
 import { dataSource } from "../data-source";
-import { createHttpRepositories, type Repositories } from "./http/http-repositories";
 import type { BookingRepository } from "./booking-repository";
 import { combineHosts, combineListings } from "./combined";
 import type { HostListingRepository } from "./host-listing-repository";
 import type { HostProfileRepository } from "./host-profile-repository";
-import type { ListingViewsRepository } from "./listing-views-repository";
-import type { WishlistRepository } from "./wishlist-repository";
 import { createHttpBookingRepository } from "./http/http-booking-repository";
+import { createHttpHostListingRepository } from "./http/http-host-listing-repository";
 import { createHttpListingViewsRepository } from "./http/http-listing-views-repository";
+import { createHttpRepositories, type Repositories } from "./http/http-repositories";
+import { createHttpWishlistRepository } from "./http/http-wishlist-repository";
+import type { ListingViewsRepository } from "./listing-views-repository";
 import { mockBookingRepository } from "./mock/mock-booking-repository";
 import { mockCityRepository } from "./mock/mock-city-repository";
 import { mockExperienceRepository } from "./mock/mock-experience-repository";
@@ -20,6 +21,7 @@ import { mockListingViewsRepository } from "./mock/mock-listing-views-repository
 import { mockReviewRepository } from "./mock/mock-review-repository";
 import { mockServiceRepository } from "./mock/mock-service-repository";
 import { mockWishlistRepository } from "./mock/mock-wishlist-repository";
+import type { WishlistRepository } from "./wishlist-repository";
 
 export type { Repositories };
 
@@ -27,41 +29,25 @@ export interface AppRepositories extends Repositories {
   wishlists: WishlistRepository;
   bookings: BookingRepository;
   hostListings: HostListingRepository;
-  hostProfiles: HostProfileRepository;
+  /** Mock mode only, where host profiles live here; the API makes one with a host's first listing. */
+  hostProfiles?: HostProfileRepository;
   listingViews: ListingViewsRepository;
 }
 
-// Wishlists and host data are frontend mocks in both data modes; bookings are the backend's in api mode.
-const accountRepositories = (bookings: BookingRepository) => ({
+// Host listings and profiles live here in mock mode, so they join the mock catalog.
+const mockRepositories: AppRepositories = {
+  listings: combineListings(mockListingRepository, mockHostListingRepository),
+  experiences: mockExperienceRepository,
+  services: mockServiceRepository,
+  hosts: combineHosts(mockHostRepository, mockHostProfileRepository),
+  reviews: mockReviewRepository,
+  cities: mockCityRepository,
   wishlists: mockWishlistRepository,
-  bookings,
+  bookings: mockBookingRepository,
   hostListings: mockHostListingRepository,
   hostProfiles: mockHostProfileRepository,
-});
-
-/** The catalog plus host-created listings and host profiles, so guests see and book host listings anywhere. */
-function withHostData(catalog: Repositories, bookings: BookingRepository, listingViews: ListingViewsRepository): AppRepositories {
-  return {
-    ...catalog,
-    listings: combineListings(catalog.listings, mockHostListingRepository),
-    hosts: combineHosts(catalog.hosts, mockHostProfileRepository),
-    ...accountRepositories(bookings),
-    listingViews,
-  };
-}
-
-const mockRepositories: AppRepositories = withHostData(
-  {
-    listings: mockListingRepository,
-    experiences: mockExperienceRepository,
-    services: mockServiceRepository,
-    hosts: mockHostRepository,
-    reviews: mockReviewRepository,
-    cities: mockCityRepository,
-  },
-  mockBookingRepository,
-  mockListingViewsRepository,
-);
+  listingViews: mockListingViewsRepository,
+};
 
 /**
  * The one switch between mock data and the backend, driven by `dataSource()`
@@ -69,11 +55,12 @@ const mockRepositories: AppRepositories = withHostData(
  */
 export function getRepositories(): AppRepositories {
   const source = dataSource();
-  return source.kind === "mock"
-    ? mockRepositories
-    : withHostData(
-      createHttpRepositories(source.baseUrl),
-      createHttpBookingRepository(source.baseUrl),
-      createHttpListingViewsRepository(source.baseUrl),
-    );
+  if (source.kind === "mock") return mockRepositories;
+  return {
+    ...createHttpRepositories(source.baseUrl),
+    wishlists: createHttpWishlistRepository(source.baseUrl),
+    bookings: createHttpBookingRepository(source.baseUrl),
+    hostListings: createHttpHostListingRepository(source.baseUrl),
+    listingViews: createHttpListingViewsRepository(source.baseUrl),
+  };
 }

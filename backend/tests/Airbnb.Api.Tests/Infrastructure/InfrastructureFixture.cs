@@ -7,6 +7,7 @@ using Airbnb.Modules.Insights;
 using Airbnb.Modules.Reviews;
 using Airbnb.Modules.Services;
 using Airbnb.Modules.Stays;
+using Airbnb.Modules.Wishlists;
 using Airbnb.SharedKernel;
 using DotNet.Testcontainers.Builders;
 using DotNet.Testcontainers.Containers;
@@ -109,6 +110,7 @@ public sealed class InfrastructureFixture : IAsyncLifetime
         builder.AddIdentityModuleDatabase();
         builder.AddBookingsModuleDatabase();
         builder.AddInsightsModuleDatabase();
+        builder.AddWishlistsModuleDatabase();
 
         using var host = builder.Build();
         foreach (var migrator in host.Services.GetServices<IModuleMigrator>())

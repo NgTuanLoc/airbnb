@@ -32,10 +32,10 @@ public sealed class BookingAccessTests(InfrastructureFixture infrastructure)
         return (await DataAsync(response)).EnumerateArray().Select(b => b.GetProperty("id").GetString()!).ToArray();
     }
 
-    private static async Task<string> BookHostListingAsync(HttpClient client, string guestToken, string hostId, DateOnly checkIn, string? listingId = null)
+    // Books 3 nights of the given listing, or of a new one of the host's.
+    private static async Task<string> BookHostListingAsync(HttpClient client, string guestToken, string hostToken, DateOnly checkIn, string? listingId = null)
     {
-        using var response = await BookAsync(client, guestToken,
-            Stay(listingId ?? $"hl-{Guid.NewGuid()}", checkIn, 3, quote: new { hostId, pricePerNight = 100, maxGuests = 4 }));
+        using var response = await BookAsync(client, guestToken, Stay(listingId ?? await HostListingAsync(client, hostToken), checkIn, 3));
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
         return (await DataAsync(response)).GetProperty("id").GetString()!;
     }
@@ -48,7 +48,7 @@ public sealed class BookingAccessTests(InfrastructureFixture infrastructure)
         var host = await AuthHelpers.RegisterAsync(client, "Hana");
         var guest = await AuthHelpers.RegisterAsync(client, "Gus");
         var stranger = await AuthHelpers.RegisterAsync(client, "Sam");
-        var id = await BookHostListingAsync(client, guest.Token, host.UserId, RandomMonth());
+        var id = await BookHostListingAsync(client, guest.Token, host.Token, RandomMonth());
 
         Assert.Contains(id, await IdsAsync(client, "/api/bookings/mine", guest.Token));
         Assert.DoesNotContain(id, await IdsAsync(client, "/api/bookings/mine", stranger.Token));
@@ -77,13 +77,12 @@ public sealed class BookingAccessTests(InfrastructureFixture infrastructure)
         var guest = await AuthHelpers.RegisterAsync(client);
         var other = await AuthHelpers.RegisterAsync(client);
         var month = RandomMonth();
-        var listingId = $"hl-{Guid.NewGuid()}";
-        var id = await BookHostListingAsync(client, guest.Token, host.UserId, month, listingId);
+        var listingId = await HostListingAsync(client, host.Token);
+        var id = await BookHostListingAsync(client, guest.Token, host.Token, month, listingId);
 
         using var cancelled = await SendAsync(client, HttpMethod.Post, $"/api/bookings/{id}/cancel", guest.Token);
         using var again = await SendAsync(client, HttpMethod.Post, $"/api/bookings/{id}/cancel", guest.Token);
-        using var rebooked = await BookAsync(client, other.Token,
-            Stay(listingId, month, 3, quote: new { hostId = host.UserId, pricePerNight = 100, maxGuests = 4 }));
+        using var rebooked = await BookAsync(client, other.Token, Stay(listingId, month, 3));
         var stays = await client.GetFromJsonAsync<JsonElement>($"/api/bookings/availability?listingId={listingId}", Ct);
 
         Assert.Equal(HttpStatusCode.OK, cancelled.StatusCode);
@@ -104,7 +103,7 @@ public sealed class BookingAccessTests(InfrastructureFixture infrastructure)
         var host = await AuthHelpers.RegisterAsync(client);
         var guest = await AuthHelpers.RegisterAsync(client);
         var stranger = await AuthHelpers.RegisterAsync(client);
-        var id = await BookHostListingAsync(client, guest.Token, host.UserId, RandomMonth());
+        var id = await BookHostListingAsync(client, guest.Token, host.Token, RandomMonth());
 
         using var asStranger = await SendAsync(client, HttpMethod.Post, $"/api/bookings/{id}/cancel", stranger.Token);
         using var asHost = await SendAsync(client, HttpMethod.Post, $"/api/bookings/{id}/cancel", host.Token);
@@ -125,7 +124,7 @@ public sealed class BookingAccessTests(InfrastructureFixture infrastructure)
         var host = await AuthHelpers.RegisterAsync(client);
         var guest = await AuthHelpers.RegisterAsync(client);
         var checkIn = DateOnly.FromDateTime(clock.Now.UtcDateTime).AddDays(5);
-        var id = await BookHostListingAsync(client, guest.Token, host.UserId, checkIn);
+        var id = await BookHostListingAsync(client, guest.Token, host.Token, checkIn);
 
         clock.Now = clock.Now.AddDays(5);
         using var response = await SendAsync(client, HttpMethod.Post, $"/api/bookings/{id}/cancel", guest.Token);
