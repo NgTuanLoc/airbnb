@@ -3,7 +3,6 @@ import { render, screen } from "@/lib/test-utils";
 import { getRepositories } from "@/lib/repositories";
 import { hostListingInputSchema } from "@/lib/host/schemas";
 import { validInput } from "@/lib/host/test-fixtures";
-import { calculatePriceBreakdown } from "@/lib/reservation/pricing";
 
 const session = vi.hoisted(() => ({ requireSession: vi.fn() }));
 vi.mock("@/lib/auth/get-session", () => session);
@@ -29,8 +28,7 @@ describe("HostReservationsPage", () => {
     const listing = await repos.hostListings.create(host.id, hostListingInputSchema.parse(validInput));
     const guestEmail = `guest-${crypto.randomUUID()}@example.com`;
     await repos.bookings.create({ id: `u-${guestEmail}`, name: "guest", email: guestEmail }, {
-      listingId: listing.id, hostId: host.id, checkIn: "2033-03-01", checkOut: "2033-03-04", guests: { adults: 2, children: 0 },
-      priceBreakdown: calculatePriceBreakdown(180, 3),
+      listingId: listing.id, checkIn: "2033-03-01", checkOut: "2033-03-04", guests: { adults: 2, children: 0 },
     });
     await repos.hostListings.setStatus(host.id, listing.id, "unlisted");
 
@@ -50,10 +48,9 @@ describe("HostReservationsPage", () => {
     const guestEmail = `guest-${crypto.randomUUID()}@example.com`;
     const guest = { id: `u-${guestEmail}`, name: "guest", email: guestEmail };
     const booking = await repos.bookings.create(guest, {
-      listingId: listing.id, hostId: host.id, checkIn: "2034-03-01", checkOut: "2034-03-04", guests: { adults: 2, children: 0 },
-      priceBreakdown: calculatePriceBreakdown(180, 3),
+      listingId: listing.id, checkIn: "2034-03-01", checkOut: "2034-03-04", guests: { adults: 2, children: 0 },
     });
-    if (booking === "unavailable" || "paymentError" in booking) throw new Error("unexpected");
+    if (booking === "unavailable" || "paymentError" in booking || "refused" in booking) throw new Error("unexpected");
     await repos.bookings.cancel(guest.id, booking.id);
 
     render(await HostReservationsPage());

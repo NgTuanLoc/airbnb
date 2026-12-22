@@ -67,7 +67,7 @@ describe("HostListingsPage", () => {
     weekly.mockRestore();
   });
 
-  test("without stats (mock mode) the rows have no views line", async () => {
+  test("without stats the rows have no views line", async () => {
     const host = user();
     session.requireSession.mockResolvedValue(host);
     await getRepositories().hostListings.create(host.id, hostListingInputSchema.parse(validInput));

@@ -27,7 +27,6 @@ describe("photo relay routes", () => {
   let fetchMock: ReturnType<typeof vi.fn>;
 
   beforeEach(() => {
-    vi.stubEnv("DATA_SOURCE", "api");
     vi.stubEnv("API_HTTP", "http://api.test");
     gateway.me.mockReset();
     gateway.me.mockImplementation(async (token: string) => (token === "tok" ? user : null));
@@ -113,13 +112,5 @@ describe("photo relay routes", () => {
     expect((await image(get(`http://localhost/api/photos/${ID}`), params(ID))).status).toBe(404);
     expect((await image(get("http://localhost/api/photos/..%2Fx"), params("../x"))).status).toBe(404);
     expect(fetchMock).toHaveBeenCalledTimes(1);
-  });
-
-  test("all three are 404 in mock mode", async () => {
-    vi.stubEnv("DATA_SOURCE", "mock");
-    expect((await upload(multipart("session=tok"))).status).toBe(404);
-    expect((await status(get(`http://localhost/api/host/photos/${ID}`, "session=tok"), params(ID))).status).toBe(404);
-    expect((await image(get(`http://localhost/api/photos/${ID}`), params(ID))).status).toBe(404);
-    expect(fetchMock).not.toHaveBeenCalled();
   });
 });

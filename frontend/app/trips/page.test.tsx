@@ -1,7 +1,6 @@
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { render, screen } from "@/lib/test-utils";
 import { getRepositories } from "@/lib/repositories";
-import { calculatePriceBreakdown } from "@/lib/reservation/pricing";
 
 const session = vi.hoisted(() => ({ requireSession: vi.fn() }));
 vi.mock("@/lib/auth/get-session", () => session);
@@ -25,10 +24,9 @@ describe("TripsPage", () => {
     const guest = user();
     session.requireSession.mockResolvedValue(guest);
     const booking = await getRepositories().bookings.create({ id: guest.id, name: guest.name, email: guest.email }, {
-      listingId: "l1", hostId: "h1", checkIn: "2031-07-01", checkOut: "2031-07-04", guests: { adults: 1, children: 0 },
-      priceBreakdown: calculatePriceBreakdown(100, 3),
+      listingId: "l1", checkIn: "2031-07-01", checkOut: "2031-07-04", guests: { adults: 1, children: 0 },
     });
-    if (booking === "unavailable" || "paymentError" in booking) throw new Error("unexpected");
+    if (booking === "unavailable" || "paymentError" in booking || "refused" in booking) throw new Error("unexpected");
 
     render(await TripsPage());
 
@@ -38,9 +36,9 @@ describe("TripsPage", () => {
 
   const bookTrip = async (guest: ReturnType<typeof user>, checkIn: string, checkOut: string) => {
     const booking = await getRepositories().bookings.create({ id: guest.id, name: guest.name, email: guest.email }, {
-      listingId: "l1", hostId: "h1", checkIn, checkOut, guests: { adults: 1, children: 0 }, priceBreakdown: calculatePriceBreakdown(100, 3),
+      listingId: "l1", checkIn, checkOut, guests: { adults: 1, children: 0 },
     });
-    if (booking === "unavailable" || "paymentError" in booking) throw new Error("unexpected");
+    if (booking === "unavailable" || "paymentError" in booking || "refused" in booking) throw new Error("unexpected");
     return booking;
   };
 

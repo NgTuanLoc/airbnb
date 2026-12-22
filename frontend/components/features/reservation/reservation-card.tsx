@@ -15,7 +15,7 @@ export interface ReservationCardProps {
 }
 
 export function ReservationCard({ pricePerNight, maxGuests, listingId, state }: Readonly<ReservationCardProps>) {
-  const own = useReservationState(listingId, pricePerNight, maxGuests);
+  const own = useReservationState(listingId, maxGuests);
   const s = state ?? own;
 
   return (

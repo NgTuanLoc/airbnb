@@ -5,7 +5,6 @@ import { getRepositories } from "@/lib/repositories";
 import { TopNav, Footer, RatingDisplay, HostCard, buttonClassName } from "@/components/design-system";
 import { MessageHostButton } from "@/components/features/chat/message-host-button";
 import { loginPath } from "@/lib/auth/next-path";
-import { chatEnabled } from "@/lib/chat/config";
 import { ListingGallery } from "@/components/features/listing/listing-gallery";
 import { ListingOverview } from "@/components/features/listing/listing-overview";
 import { ListingViewBeacon } from "@/components/features/listing/listing-view-beacon";
@@ -93,7 +92,7 @@ export default async function RoomPage({
             {host && (
               <div className="border-b border-hairline py-8">
                 <HostCard host={host} />
-                {chatEnabled() && !isOwner && (viewer ? (
+                {!isOwner && (viewer ? (
                   <MessageHostButton listingId={listing.id} />
                 ) : (
                   <Link href={loginPath(`/rooms/${listing.id}`)} className={`${buttonClassName("secondary")} mt-6`}>

@@ -3,12 +3,12 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { POST } from "./route";
 import { PUT } from "./[id]/route";
 import { jsonRequest } from "@/lib/auth/test-helpers";
-import { buildHostListing } from "@/lib/host/listing-input";
 import { hostListingInputSchema } from "@/lib/host/schemas";
 import { validInput } from "@/lib/host/test-fixtures";
 import { PHOTO_OPTIONS } from "@/lib/host/options";
+import { buildHostListing } from "@/lib/test/fakes/mock-host-listing-repository";
 
-// Saving a listing with uploaded photos (api mode): every one must be ready and the signer's own.
+// Saving a listing with uploaded photos: every one must be ready and the signer's own.
 const gateway = vi.hoisted(() => ({ me: vi.fn() }));
 vi.mock("@/lib/auth/gateway", () => ({ getAuthGateway: () => gateway }));
 vi.mock("next/headers", () => ({
@@ -24,7 +24,6 @@ const params = (id: string) => ({ params: Promise.resolve({ id }) });
 
 describe("host listings with uploaded photos", () => {
   beforeEach(() => {
-    vi.stubEnv("DATA_SOURCE", "api");
     vi.stubEnv("API_HTTP", "http://api.test");
     gateway.me.mockResolvedValue({ id: "usr_host", name: "Hana", email: "hana@example.com" });
     vi.stubGlobal("fetch", vi.fn(async (input: URL | string, init?: RequestInit) => {

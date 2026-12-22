@@ -24,13 +24,12 @@ describe("host listing API", () => {
     expect((await res.json()).error).toBe("Log in to continue");
   });
 
-  test("creates a listed listing and the host profile", async () => {
+  test("creates a listed listing", async () => {
     const email = `host-${crypto.randomUUID()}@example.com`;
     const { res, body } = await create(sessionCookieHeader(email));
 
     expect(res.status).toBe(201);
     expect(body.data).toMatchObject({ title: "Sunny cabin by the lake", status: "listed", hostId: `u-${email}` });
-    expect((await getRepositories().hosts.findById(`u-${email}`))?.name).toBe(email.split("@")[0]);
     expect((await getRepositories().listings.findById(body.data.id))?.id).toBe(body.data.id);
   });
 
@@ -38,12 +37,6 @@ describe("host listing API", () => {
     const { res, body } = await create(sessionCookieHeader(), { ...validInput, photos: ["https://evil.example.com/x.jpg"] });
     expect(res.status).toBe(400);
     expect(body.error).toBe("Pick 1 to 5 photos");
-  });
-
-  test("mock mode has no uploads, so an uploaded photo url is refused", async () => {
-    const { res, body } = await create(sessionCookieHeader(), { ...validInput, photos: ["/api/photos/0192f3a4b5c6d7e8f9a0b1c2d3e4f5a6"] });
-    expect(res.status).toBe(400);
-    expect(body.error).toBe("Remove photos that failed to upload");
   });
 
   test("the owner can update and unlist; the listing keeps its id", async () => {

@@ -12,7 +12,6 @@ describe("GET /api/chat/token", () => {
   let fetchMock: ReturnType<typeof vi.fn>;
 
   beforeEach(() => {
-    vi.stubEnv("DATA_SOURCE", "api");
     vi.stubEnv("API_HTTP", "http://api.test");
     vi.stubEnv("CHAT_HUB_URL", HUB_URL);
     fetchMock = vi.fn(async () => Response.json({ success: true, data: { token: "jwt", expiresAt: "2030-01-01T00:10:00Z" } }));
@@ -28,13 +27,6 @@ describe("GET /api/chat/token", () => {
     const response = await GET(tokenRequest());
 
     expect(response.status).toBe(401);
-    expect(fetchMock).not.toHaveBeenCalled();
-  });
-
-  test("is 404 in mock mode: chat needs the backend", async () => {
-    vi.stubEnv("DATA_SOURCE", "mock");
-
-    expect((await GET(tokenRequest("session=tok"))).status).toBe(404);
     expect(fetchMock).not.toHaveBeenCalled();
   });
 

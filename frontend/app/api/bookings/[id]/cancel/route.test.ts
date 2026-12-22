@@ -2,9 +2,10 @@
 import { describe, expect, test } from "vitest";
 import { POST } from "./route";
 import { jsonRequest, sessionCookieHeader } from "@/lib/auth/test-helpers";
-import { userFromCredentials } from "@/lib/auth/session";
+import { userFromCredentials } from "@/lib/test/fakes/mock-session";
 import { getRepositories } from "@/lib/repositories";
-import { calculatePriceBreakdown } from "@/lib/reservation/pricing";
+import { hostListingInputSchema } from "@/lib/host/schemas";
+import { validInput } from "@/lib/host/test-fixtures";
 
 const DAY = 86_400_000;
 const daysFromToday = (days: number) => new Date(Date.now() + days * DAY).toISOString().slice(0, 10);
@@ -13,11 +14,13 @@ const cancel = (id: string, cookie?: string) =>
 
 async function bookFor(email: string, checkIn: string, checkOut: string) {
   const user = userFromCredentials(email);
+  // A place of its own, so no other test's dates get in the way.
+  const listing = await getRepositories().hostListings.create(`u-host-${crypto.randomUUID()}`, hostListingInputSchema.parse(validInput));
   const booking = await getRepositories().bookings.create(
     { id: user.id, name: user.name, email: user.email },
-    { listingId: `l-test-${crypto.randomUUID()}`, hostId: "h1", checkIn, checkOut, guests: { adults: 1, children: 0 }, priceBreakdown: calculatePriceBreakdown(100, 2) },
+    { listingId: listing.id, checkIn, checkOut, guests: { adults: 1, children: 0 } },
   );
-  if (booking === "unavailable" || "paymentError" in booking) throw new Error("unexpected");
+  if (booking === "unavailable" || "paymentError" in booking || "refused" in booking) throw new Error("unexpected");
   return booking;
 }
 

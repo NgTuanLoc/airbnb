@@ -2,7 +2,6 @@ using Airbnb.Modules.Bookings;
 
 namespace Airbnb.UnitTests.Bookings;
 
-// The same cases as frontend/lib/reservation/pricing.test.ts: both sides must price a stay identically.
 public sealed class BookingPricingTests
 {
     [Theory]

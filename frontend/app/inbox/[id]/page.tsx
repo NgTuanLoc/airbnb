@@ -1,10 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Footer, TopNav } from "@/components/design-system";
-import { ChatOffNotice } from "@/components/features/chat/chat-off-notice";
 import { ConversationThread } from "@/components/features/chat/conversation-thread";
 import { requireSession } from "@/lib/auth/get-session";
-import { chatEnabled } from "@/lib/chat/config";
 
 export const metadata: Metadata = { title: "Messages · Airbnb" };
 
@@ -19,7 +17,7 @@ export default async function ConversationPage({ params }: Readonly<{ params: Pr
         <Link href="/inbox" className="text-title-sm text-ink underline">
           All messages
         </Link>
-        {chatEnabled() ? <ConversationThread conversationId={id} me={user.id} /> : <ChatOffNotice />}
+        <ConversationThread conversationId={id} me={user.id} />
       </main>
       <Footer />
     </div>

@@ -6,7 +6,7 @@ vi.mock("next/headers", () => ({
   cookies: async () => ({ get: (name: string) => (name === "session" ? { value: "tok_abc" } : undefined) }),
 }));
 
-import { listings } from "@/lib/data/listings";
+import { listings } from "@/lib/test/fixtures/listings";
 import { hostListingInputSchema } from "@/lib/host/schemas";
 import { validInput } from "@/lib/host/test-fixtures";
 import { createHttpHostListingRepository } from "./http-host-listing-repository";

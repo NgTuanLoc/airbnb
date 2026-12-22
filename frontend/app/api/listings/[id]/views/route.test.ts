@@ -23,17 +23,7 @@ describe("POST /api/listings/[id]/views", () => {
     vi.unstubAllGlobals();
   });
 
-  test("is a no-op in mock mode", async () => {
-    vi.stubEnv("DATA_SOURCE", "mock");
-
-    const response = await POST(ping(), params("l1"));
-
-    expect(response.status).toBe(204);
-    expect(fetchMock).not.toHaveBeenCalled();
-  });
-
   test("relays the view with the browser's IP and no session token", async () => {
-    vi.stubEnv("DATA_SOURCE", "api");
     vi.stubEnv("API_HTTP", "http://api.test");
 
     const response = await POST(ping("session=tok"), params("l1"));
@@ -48,7 +38,6 @@ describe("POST /api/listings/[id]/views", () => {
   });
 
   test.each(["..", "not-a-listing", "l1/../../auth/logout"])("refuses %j without calling the backend", async (id) => {
-    vi.stubEnv("DATA_SOURCE", "api");
     vi.stubEnv("API_HTTP", "http://api.test");
 
     const response = await POST(ping(), params(id));

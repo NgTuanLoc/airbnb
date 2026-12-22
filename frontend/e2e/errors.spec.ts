@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./helpers";
 
 test("an unknown address shows our page, with the way home", async ({ page }) => {
   const response = await page.goto("/no-such-page");

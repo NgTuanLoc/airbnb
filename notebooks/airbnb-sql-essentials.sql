@@ -195,7 +195,7 @@ limit 8;
 
 /*markdown
 ## 8. Dates and ranges: bookings and overlaps
-Bookings are half-open date ranges `[CheckIn, CheckOut)`: the check-out day isn't a night stayed. PostgreSQL has a native **`daterange`** type with an overlap operator **`&&`**. The database uses exactly this in an exclusion constraint, so two confirmed stays on one listing can never share a night. First, the live booking summary (empty until someone books in api mode):
+Bookings are half-open date ranges `[CheckIn, CheckOut)`: the check-out day isn't a night stayed. PostgreSQL has a native **`daterange`** type with an overlap operator **`&&`**. The database uses exactly this in an exclusion constraint, so two confirmed stays on one listing can never share a night. First, the live booking summary (empty until someone books):
 */
 
 select date_trunc('month', "CheckIn")::date as month,

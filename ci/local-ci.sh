@@ -3,7 +3,7 @@
 # (https://milanjovanovic.tech/blog/i-turned-off-ci-for-pull-requests). The pre-push hook (.githooks/pre-push) runs it.
 #
 #   sh ci/local-ci.sh             frontend, backend and every service (Docker must be running: Testcontainers)
-#   sh ci/local-ci.sh --apphost   also the Aspire smoke test (the whole stack: stop `aspire run` first, port 3000 must be free)
+#   sh ci/local-ci.sh --apphost   also the Aspire smoke test and the browser suite (the whole stack: stop `aspire run` first, port 3000 must be free)
 #   sh ci/local-ci.sh --signoff   then post the `signoff` commit status with gh-signoff (after pushing; see ci/README.md)
 #   sh ci/local-ci.sh --force     run even if this commit already passed
 set -eu
@@ -30,10 +30,10 @@ else
   artifacts="$root/ci/.local/artifacts"
   step() { printf '\n== %s\n' "$1"; }
 
-  step "frontend: lint, types, seed data, API schemas, tests, build"
+  step "frontend: lint, types, API schemas, tests, build"
   # API schemas: what the OpenAPI document generates (the backend's ApiContractTests check the document itself).
   schemas=$(mktemp -d)
-  (cd frontend && npm run lint && npx tsc --noEmit && npm run seed:check \
+  (cd frontend && npm run lint && npx tsc --noEmit \
     && cp -r lib/api-client/generated "$schemas/" && npm run api:generate && diff -r "$schemas/generated" lib/api-client/generated \
     && npm test && npm run build)
 
@@ -51,7 +51,8 @@ else
   done
 
   if [ "$apphost" = true ]; then
-    step "Aspire smoke test"
+    step "Aspire smoke test and the browser suite"
+    (cd frontend && npx playwright install chromium)
     (cd backend && dotnet test --project tests/Airbnb.AppHost.Tests --artifacts-path "$artifacts/backend")
   fi
 

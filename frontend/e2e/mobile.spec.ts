@@ -1,22 +1,4 @@
-import { test, expect, type Page } from "@playwright/test";
-import { expectNoHorizontalScroll, logIn, unique } from "./helpers";
-
-async function createListing(page: Page, title: string) {
-  await page.waitForLoadState("networkidle");
-  await page.getByLabel("Title").fill(title);
-  await page.getByLabel("Property type").selectOption("Entire cabin");
-  await page.getByLabel("Category").selectOption("Cabins");
-  await page.getByLabel("Description").fill("A bright cabin with a deck, a fireplace and a lake view.");
-  await page.getByRole("button", { name: "Next", exact: true }).click();
-  await page.getByLabel("City").selectOption("aspen");
-  await page.getByRole("button", { name: "Next", exact: true }).click();
-  await page.getByRole("checkbox", { name: "Wifi" }).check();
-  await page.getByRole("button", { name: "Photo 1", exact: true }).click();
-  await page.getByRole("button", { name: "Next", exact: true }).click();
-  await page.getByLabel("Price per night").fill("150");
-  await page.getByRole("button", { name: "Publish" }).click();
-  await expect(page.getByText("Your listing is live")).toBeVisible({ timeout: 30000 });
-}
+import { createListing, expect, expectNoHorizontalScroll, register, signUp, test, unlist } from "./helpers";
 
 test("the hamburger sheet closes on Escape and navigates", async ({ page }) => {
   await page.goto("/");
@@ -53,8 +35,7 @@ test("mobile search lands on filtered results", async ({ page }) => {
 });
 
 test("the sticky bar checks availability and reserves", async ({ page }) => {
-  await logIn(page, `mobile-${unique()}@example.com`, "/rooms/l1");
-  await page.waitForLoadState("networkidle");
+  await signUp(page, "/rooms/l1");
   const bar = page.getByRole("region", { name: "Reservation summary" });
   await expect(bar).toBeVisible();
   await bar.getByRole("button", { name: "Check availability" }).click();
@@ -77,10 +58,12 @@ for (const path of ["/", "/s/Aspen", "/rooms/l1", "/experiences", "/services", "
 }
 
 test("/host/listings has no horizontal scroll on a phone with a listing row", async ({ page }) => {
-  await logIn(page, `mobile-host-${unique()}@example.com`, "/host/listings/new");
-  await createListing(page, `Mobile row ${unique()}`);
+  await register(page.request);
+  // Unlisted at once: the row still shows, and the place stays out of search.
+  await unlist(page.request, (await createListing(page.request)).id);
   await page.goto("/host/listings");
   await page.waitForLoadState("networkidle");
+  await expect(page.getByText("Unlisted")).toBeVisible();
   await expectNoHorizontalScroll(page);
 });
 

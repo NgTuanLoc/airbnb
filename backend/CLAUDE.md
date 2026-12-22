@@ -51,7 +51,7 @@ reportgenerator -reports:"TestResults/*.cobertura.xml" -targetdir:TestResults/re
 - Register a new module in `Airbnb.Api/Program.cs`, `Airbnb.MigrationService/Program.cs`, the tests' `InfrastructureFixture`, and `ModuleRulesTests`.
 - Cross-module calls go through `*.Contracts` projects (interfaces and records, referencing nothing of ours). A module references SharedKernel, `Airbnb.Messaging` and other modules' Contracts only; `ModuleRulesTests` checks exact assembly names.
 - **Migrations:** `dotnet tool restore`, then `dotnet ef migrations add <Name> --project src/Modules/<M>/Airbnb.Modules.<M> --startup-project src/Modules/<M>/Airbnb.Modules.<M> --output-dir Data/Migrations`. The MigrationService applies them and each DbContext's `UseAsyncSeeding` fills empty tables.
-- **Seed data** is generated, not hand-edited: change `frontend/lib/data/*.ts`, then `npm run seed:export` in `frontend/` (CI runs `npm run seed:check`).
+- **Seed data:** each module's `Data/Seed/*.json`, edited by hand (the frontend's unit tests have their own fixtures, `frontend/lib/test/fixtures`).
 - **Caching:** queries are cached through `HybridCache` with keys prefixed by the module name and tagged with the module's cache tag.
 
 ## Messaging
@@ -81,11 +81,11 @@ reportgenerator -reports:"TestResults/*.cobertura.xml" -targetdir:TestResults/re
   - `AppHost.cs`: every resource, top to bottom (backing services, shared secrets, payments, chat + gateway, the API, the photo processor, the frontend, the assistant, notifications, sign-in, then the run-mode-only Umami and k6). `isCluster` (publish mode) switches what can't run on the local cluster (below).
   - `Extensions.cs`: what isn't a resource. `Conventions`: `AddGeneratedKey`, `AsHttpApi` (health check + Scalar link), `WithAdminCommand` (a POST dashboard command with the key in `X-Admin-Key`, or the header the service names). `LocalCluster`: the local Kubernetes ports and publisher fixes, and the `Job` workload.
 - **Explicit start:** pgweb, Kafka UI, Mongo Express, Open WebUI, Keycloak, Umami and `dab` wait for their Start button (`WithExplicitStart`, pinned by `ExplicitStartTests`), so `aspire run` starts only what the app needs; the smoke test starts Keycloak itself. Nothing `WaitFor`s them. The Kubernetes publisher ignores it.
-- **Frontend:** `AddNextJsApp`: `next dev` under `aspire run`, a standalone image (`output: "standalone"`, `frontend/.dockerignore`, Node 24) in the cluster; port 3000, `DATA_SOURCE` from `Frontend:DataSource`, default `api`.
+- **Frontend:** `AddNextJsApp`: `next dev` under `aspire run`, a standalone image (`output: "standalone"`, `frontend/.dockerignore`, Node 24) in the cluster; port 3000.
 - **APIs:** the API runs on its `http` launch profile only. Every HTTP API (`api`, `payments`, `payment-provider`, `chat`, `notifications`, `assistant`) serves `/openapi/v1.json` and Scalar at `/scalar` in Development, and its dashboard link opens `/scalar` (`AsHttpApi`). Browser URLs under `aspire run` are each endpoint's `PrimaryBrowserOrigin`.
 - **Rate limits:** in run mode the AppHost sets `RateLimiting__ReadsPerMinute`, `RateLimiting__WritesPerMinute` and `RateLimiting__ViewsPerMinute` to 100000 on the API, because all k6 traffic shares one IP (and all the smoke test's, loopback).
 - **Database MCP for Claude:** the `dab` resource (Data API builder 2.1.7, `src/Airbnb.AppHost/dab-config.json`, run mode only) serves, once started from the dashboard (`aspire resource dab start`), a read-only MCP endpoint over the `airbnb` database at `http://localhost:5050/mcp`, which the root `.mcp.json` names `airbnb-db`. PostgreSQL has no auto-discovery of tables in DAB yet, so a new table is listed in `dab-config.json` by hand.
-- **Smoke test:** `tests/Airbnb.AppHost.Tests` starts the whole AppHost, so it needs Docker and port 3000 free; CI runs it in its own `apphost` job.
+- **Smoke test:** `tests/Airbnb.AppHost.Tests` starts the whole AppHost, so it needs Docker and port 3000 free; CI runs it in its own `apphost` job. It also runs the browser suite (`frontend/e2e`, on Playwright's Chromium: `npx playwright install chromium` once) against the frontend it started, with `E2E_BASE_URL`.
 
 ## Local Kubernetes
 
@@ -184,7 +184,7 @@ Spec: `docs/superpowers/specs/2026-10-28-listing-views-kafka-design.md`. The Ins
 
 ## Web analytics
 
-Under `aspire run` the AppHost runs Umami on Start (`CommunityToolkit.Aspire.Hosting.Umami`, database `umamidb` on the shared Postgres; login admin / umami) and gives the frontend `UMAMI_URL`, plus `UMAMI_WEBSITE_ID` once `Umami:WebsiteId` is in the AppHost's user secrets (the id of the site added in Umami). The root layout loads `<UMAMI_URL>/script.js` only when both are set (never in mock mode, e2e or the cluster); Umami counts the client-side navigations itself.
+Under `aspire run` the AppHost runs Umami on Start (`CommunityToolkit.Aspire.Hosting.Umami`, database `umamidb` on the shared Postgres; login admin / umami) and gives the frontend `UMAMI_URL`, plus `UMAMI_WEBSITE_ID` once `Umami:WebsiteId` is in the AppHost's user secrets (the id of the site added in Umami). The root layout loads `<UMAMI_URL>/script.js` only when both are set (never in the cluster; the e2e browsers block it); Umami counts the client-side navigations itself.
 
 ## Load test (k6)
 

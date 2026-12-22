@@ -3,14 +3,13 @@ import { render, screen, within } from "@/lib/test-utils";
 import { getRepositories } from "@/lib/repositories";
 import { hostListingInputSchema } from "@/lib/host/schemas";
 import { validInput } from "@/lib/host/test-fixtures";
+import { mockHostProfileRepository } from "@/lib/test/fakes/mock-host-profile-repository";
 
 const session = vi.hoisted(() => ({ getSession: vi.fn() }));
 vi.mock("@/lib/auth/get-session", () => session);
 
 vi.mock("@/lib/api-client/availability", () => ({ fetchAvailability: () => Promise.resolve([]) }));
 
-const chatConfig = vi.hoisted(() => ({ chatEnabled: vi.fn(() => false) }));
-vi.mock("@/lib/chat/config", () => chatConfig);
 // Message host navigates with the App Router, which isn't mounted in these tests.
 vi.mock("next/navigation", async (importOriginal) => ({
   ...(await importOriginal<typeof import("next/navigation")>()),
@@ -42,7 +41,7 @@ describe("RoomPage views", () => {
     expect(viewPings()).toEqual([["/api/listings/l1/views", { method: "POST", keepalive: true }]]);
   });
 
-  test("no stats (mock mode, or an outage) shows no line", async () => {
+  test("no stats (an outage) shows no line", async () => {
     render(await RoomPage({ params: Promise.resolve({ id: "l1" }), searchParams: Promise.resolve({}) }));
 
     expect(screen.queryByText(/in the past week/)).not.toBeInTheDocument();
@@ -77,7 +76,7 @@ describe("RoomPage", () => {
   test("a host listing shows its host and 'New' instead of a rating", async () => {
     const host = { id: `u-${crypto.randomUUID()}@example.com`, name: "Ana", email: "ana@example.com" };
     const repos = getRepositories();
-    await repos.hostProfiles!.upsertFromUser(host);
+    await mockHostProfileRepository.upsertFromUser(host);
     const listing = await repos.hostListings.create(host.id, hostListingInputSchema.parse(validInput));
 
     render(await RoomPage({ params: Promise.resolve({ id: listing.id }), searchParams: Promise.resolve({}) }));
@@ -170,10 +169,7 @@ describe("RoomPage messaging", () => {
   const guest = { id: "u-guest@example.com", name: "Gus", email: "guest@example.com" };
   const open = (id = "l1") => RoomPage({ params: Promise.resolve({ id }), searchParams: Promise.resolve({}) });
 
-  afterEach(() => chatConfig.chatEnabled.mockReturnValue(false));
-
-  test("signed-in guests can message the host when chat is on", async () => {
-    chatConfig.chatEnabled.mockReturnValue(true);
+  test("signed-in guests can message the host", async () => {
     session.getSession.mockResolvedValue(guest);
 
     render(await open());
@@ -182,24 +178,13 @@ describe("RoomPage messaging", () => {
   });
 
   test("signed-out visitors log in first", async () => {
-    chatConfig.chatEnabled.mockReturnValue(true);
 
     render(await open());
 
     expect(screen.getByRole("link", { name: "Message host" })).toHaveAttribute("href", "/login?next=%2Frooms%2Fl1");
   });
 
-  test("no Message host when chat is off", async () => {
-    session.getSession.mockResolvedValue(guest);
-
-    render(await open());
-
-    expect(screen.queryByRole("button", { name: "Message host" })).not.toBeInTheDocument();
-    expect(screen.queryByRole("link", { name: "Message host" })).not.toBeInTheDocument();
-  });
-
   test("hosts don't message themselves", async () => {
-    chatConfig.chatEnabled.mockReturnValue(true);
     const host = { id: `u-${crypto.randomUUID()}@example.com`, name: "Ana", email: "ana@example.com" };
     const listing = await getRepositories().hostListings.create(host.id, hostListingInputSchema.parse(validInput));
     session.getSession.mockResolvedValue(host);

@@ -7,15 +7,14 @@ The Next.js app. Every command runs from `frontend/`, and every path here is rel
 ## Commands
 
 ```bash
-npm run dev            # Next.js dev server (http://localhost:3000)
+npm run dev            # Next.js dev server (http://localhost:3000); it needs API_HTTP, so `aspire run` in backend/ runs it
 npm run build          # production build
 npm test               # Vitest unit tests (single run)
 npm run test:watch     # Vitest in watch mode
 npm run test:coverage  # Vitest with v8 coverage report
-npm run e2e            # Playwright E2E tests (starts the dev server, or reuses one on port 3000)
+npm run e2e            # Playwright E2E tests against the running stack (`aspire run`; E2E_BASE_URL points elsewhere)
 npm run lint           # ESLint
 npx vitest run components/design-system/button.test.tsx   # one test file
-npm run seed:export    # regenerate the backend's seed data from lib/data (CI runs npm run seed:check)
 npm run api:generate   # regenerate lib/api-client/generated from lib/api-client/openapi.json (CI checks it's current)
 ```
 
@@ -50,36 +49,32 @@ npm run api:generate   # regenerate lib/api-client/generated from lib/api-client
 - `bookings/`: `ConfirmBookingButton`, `CancelTripButton`, `RefreshWhilePending` (a pending trip's page re-renders every 3 s for up to 2 minutes, so a settled payment shows without a reload)
 - `search-bar/`: `HomeSearchBar`, `StickyHomeSearch`, `MobileSearch` and the destination, date and guest panels
 - `search-results/`: `SearchResults`, `SearchResultsList`, `FilterBar`, `FilterPanel`, `ListingMap`, `PriceMarker`
-- `auth/`: `AccountMenu`, `AccountLinks`, `LoginForm`, `RegisterForm`, `SocialButtons` (the "or" divider plus Continue with Google/GitHub/SSO), `SsoForm`, `ConnectedAccounts`, `AuthNotice`/`AuthSwitch`, `ProviderIcon`, `MockProviderForm`, `SessionProvider`
-- `host/`: `HostListingForm` (with `PhotoUploader` in api mode), `EarningsEstimate`, `HostNav`, `ListingStatusButton`
+- `auth/`: `AccountMenu`, `AccountLinks`, `LoginForm`, `RegisterForm`, `SocialButtons` (the "or" divider plus Continue with Google/GitHub/SSO), `SsoForm`, `ConnectedAccounts`, `AuthNotice`/`AuthSwitch`, `ProviderIcon`, `SessionProvider`
+- `host/`: `HostListingForm` (with `PhotoUploader`), `EarningsEstimate`, `HostNav`, `ListingStatusButton`
 - `wishlists/`: `SaveToWishlistDialog`, `WishlistHeartsProvider`
 - `nav/`: `MobileNav`
-- `chat/`: `MessageHostButton`, `InboxList`, `ConversationThread`, `ChatOffNotice`, `useChatConnection`
+- `chat/`: `MessageHostButton`, `InboxList`, `ConversationThread`, `useChatConnection`
 - `assistant/`: `AssistantChatBox`, `AssistantSlot`
 - `notifications/`: `NotificationsProvider`, `NotificationBell`, `BroadcastToast`
 - `skeletons/`: loading skeletons
 
 ## Data layer (bottom-up)
 
-- `lib/data/`: static mock data arrays (listings, hosts, reviews, cities, experiences, services).
-- `lib/repositories/`: repository interfaces + `getRepositories()` (`index.ts`), the `DATA_SOURCE` switch for catalog data.
-  - Mock mode keeps wishlists, bookings, host listings and host profiles in memory, and combines listings and hosts with the host-created ones (`combined.ts`).
-  - In api mode the API has them all: `http/http-{wishlist,booking,host-listing}-repository.ts`, through `http/api-call.ts` (`apiCall` sends the session cookie's token as the bearer). Its search and listing pages include host listings, and it gives a host a profile with their first listing, so `hostProfiles` is mock-only.
-  - `mock/`: `mock*Repository` implementations over `lib/data` (plus the in-memory wishlist/booking stores).
-  - `http/`: `apiFetch` + `createHttpRepositories(API_HTTP)`: the .NET API, Zod-validated.
+- `lib/repositories/`: repository interfaces + `getRepositories()` (`index.ts`): the .NET API at `API_HTTP` (`apiBaseUrl()` in `lib/api-base-url.ts` throws without it).
+  - `http/`: `apiFetch` + `createHttpRepositories(API_HTTP)`, Zod-validated; `http/http-{wishlist,booking,host-listing}-repository.ts` go through `http/api-call.ts` (`apiCall` sends the session cookie's token as the bearer).
+  - The API's search and listing pages include host listings, it gives a host a profile with their first listing, and it prices a stay (`bookings.quote`).
 - `lib/api-routes/`: what route handlers share: `envelope.ts` (`ApiResponse<T>` type + `ok()`/`fail()` helpers), `request.ts`, `trace.ts`, `relay.ts`.
 - `app/api/*/route.ts`: `GET /api/{listings,experiences,services}` call `getRepositories()`.
 - `lib/api-client/`: `fetch*` functions + Zod schemas validating the envelope.
   - `openapi.json` is the API's OpenAPI document, kept current by the backend's `ApiContractTests` (it rewrites the file and fails when the API's shape changes). `npm run api:generate` (Orval, `orval.config.ts`) turns its DTOs into `generated/` (never edited, not linted). Commit all three together.
   - `schemas.ts` names them for the app: the envelope, and the enums the document types only as strings (booking status, review subject, a listing's status).
 - `lib/hooks/`: TanStack Query wrappers (`useListings`, …).
-- `lib/auth/`: `session.ts` (session cookie: the gateway token), `gateway.ts` (`getAuthGateway`: `mock-gateway.ts` / `http-gateway.ts`), `client-ip.ts`, `get-session.ts` (server: `getSession`/`requireSession`/`getSessionToken`), `next-path.ts`, `oauth-flow.ts` (the `oauth_flow` cookie), `oauth-errors.ts` (callback error codes → fixed text), `mock-external.ts` (mock mode's providers, flows and connections), `sign-in-options.ts`.
+- `lib/auth/`: `session.ts` (session cookie: the gateway token), `gateway.ts` (`getAuthGateway`: `http-gateway.ts`), `client-ip.ts`, `get-session.ts` (server: `getSession`/`requireSession`/`getSessionToken`), `next-path.ts`, `oauth-flow.ts` (the `oauth_flow` cookie), `oauth-errors.ts` (callback error codes → fixed text), `sign-in-options.ts`.
 - `app/api/auth|wishlists|bookings/`: session-guarded route handlers (401 envelope without a session); `auth/oauth/start` (POST), `auth/callback/[provider]` (GET, a 303), `auth/connections/[provider]` (DELETE).
 - `lib/host/`: host listing options (cities, photo gallery, amenities), `hostListingInputSchema`, listing-input helpers.
-- `lib/search/match-listing.ts`: `matchesFilters`, the one set of search filter rules (seed and host listings).
 
 How it fits together:
-- `DATA_SOURCE=mock|api` (server-only, default `mock`; `api` needs `API_HTTP`) selects the implementations. Server code gets data only through `getRepositories()`; ESLint forbids importing `repositories/mock/*` outside `lib/repositories/`. `lib/data-source.ts` (`dataSource()`) is the one `DATA_SOURCE` parser.
+- Server code gets data only through `getRepositories()` and signs in through `getAuthGateway()`; ESLint forbids importing `lib/test/**` (the unit tests' fakes and fixtures) outside tests.
 - `lib/repositories/index.ts` and `lib/auth/gateway.ts` import `server-only` (aliased to an empty module in Vitest).
 - Server components (detail pages, the homepage's cities) call `getRepositories()` directly; client components fetch the Next `/api/*` route handlers, which call it too.
 - **Errors and traces:** every `app/api/**/route.ts` export is wrapped in `withErrorEnvelope` (`lib/api-routes/request.ts`), which also runs each request in a trace of its own (`lib/api-routes/trace.ts`, AsyncLocalStorage).
@@ -93,9 +88,9 @@ How it fits together:
 
 ## Sessions and data ownership
 
-- Auth goes through `getAuthGateway()` (`lib/auth/gateway.ts`): mock accounts in mock mode (any valid email/password logs in), the backend Identity module in api mode. Either way an httpOnly `session` cookie holds the gateway's token. In api mode a backend outage while reading a session reads as logged out.
+- Auth goes through `getAuthGateway()` (`lib/auth/gateway.ts`), the backend Identity module. An httpOnly `session` cookie holds its token, and a backend outage while reading a session reads as logged out.
 - `lib/auth/client-ip.ts` forwards the LAST `x-forwarded-for` entry as the browser IP (assumes a proxy in front of Next appends it). Add `forwardedFor()` to every new call to the API: without it all visitors share one rate limit.
-- Wishlists and bookings are frontend in-memory mocks in mock mode; in api mode the backend's Wishlists and Bookings modules serve them.
+- The backend's Wishlists and Bookings modules keep wishlists and bookings. The API checks a booking (listing, guests, dates, card) and prices it; `POST /api/bookings` passes its refusals on with their status and text.
 - Client code reads the session and wishlist hearts from `SessionProvider` / `WishlistHeartsProvider` (in `app/providers.tsx`) via `useSessionState()` / `useWishlistHearts()`, which return null outside the providers.
 
 ## Google, GitHub and enterprise SSO
@@ -103,27 +98,26 @@ How it fits together:
 Spec: `docs/superpowers/specs/2026-10-15-oauth-sso-design.md`. The backend Identity module runs the OAuth flow; Next only relays it.
 - `POST /api/auth/oauth/start` (JSON; `provider: "sso"` + `email` picks the SSO connection by domain; `link: true` connects a provider to the signed-in account) returns the provider URL and sets the httpOnly `oauth_flow` cookie (the backend flow id, `next`, intent; `Path=/api/auth`, 10 minutes).
 - Providers return to `/api/auth/callback/[provider]`, which sets the session or redirects to `/account/security?connected=…`. Failures redirect with `?error=<code>&provider=<key>`, and pages show fixed text per code (`lib/auth/oauth-errors.ts`), never a message from the URL.
-- Mock mode plays every provider with the `/auth/mock-provider` page (404 in api mode) and an "Acme Corp" SSO connection for `acme.test`.
 - Full-page navigations to a provider go through `navigateTo` (`lib/navigation.ts`) so component tests can mock it.
 
 ## Hosting
 
-Any logged-in user can create listings (`/host/listings/new`): in api mode the API's Stays module keeps them (and gives the host a profile), in mock mode memory does.
-- Host listings have `hl-` ids and `hostId` = the user id. In mock mode they join `findAll` (only when listed) and `findById` through `combineListings`; in api mode the API's search and listing pages have them.
-- Photos come from `PHOTO_OPTIONS` (next/image only allows configured hosts) or, in api mode, are uploads stored as `/api/photos/<id>` (`lib/host/uploaded-photos.ts`):
+Any logged-in user can create listings (`/host/listings/new`): the API's Stays module keeps them and gives the host a profile.
+- Host listings have `hl-` ids and `hostId` = the user id; the API's search (listed ones only) and listing pages have them.
+- Photos come from `PHOTO_OPTIONS` (a fixed Unsplash gallery: next/image only allows configured hosts) or are uploads stored as `/api/photos/<id>` (`lib/host/uploaded-photos.ts`):
   - `PhotoUploader` posts to `/api/host/photos` and polls `/api/host/photos/[id]`; `/api/photos/[id]` proxies the processed image.
   - Saving a listing refuses pending, rejected or foreign uploads (`checkUploadedPhotos`, in the server-only `lib/host/photo-status.ts`; `uploaded-photos.ts` keeps the helpers the browser uses).
-- Hosts can't book their own or unlisted listings.
+- Hosts can't book their own listing, and nobody books an unlisted one: the API refuses, and `/book` sends a stay it refuses back to the listing.
 
-## Listing views (api mode)
+## Listing views
 
 - `/rooms/[id]` renders `ListingViewBeacon` (one `fetch` POST with `keepalive` per page view, a ref guarding strict mode's double effect) unless the viewer is the host.
-- It posts to `app/api/listings/[id]/views` (204 no-op in mock mode, `LISTING_ID_PATTERN` check, then `relayToApi` with `session: false`).
-- Counts come from `getRepositories().listingViews.weekly(id)` (null in mock mode or on failure, logged), and `lib/insights/views.ts` holds the copy (`guestViewsText` on the room page, `hostViewsText` on `/host/listings`).
+- It posts to `app/api/listings/[id]/views` (`LISTING_ID_PATTERN` check, then `relayToApi` with `session: false`).
+- Counts come from `getRepositories().listingViews.weekly(id)` (null on failure, logged), and `lib/insights/views.ts` holds the copy (`guestViewsText` on the room page, `hostViewsText` on `/host/listings`).
 
-## Chat (api mode only)
+## Chat
 
-`chatEnabled()` in `lib/chat/config.ts`, mockable in page tests. The browser talks to the chat service directly.
+The browser talks to the chat service directly.
 - `lib/chat/connection.ts` (`connectChat`) wraps `@microsoft/signalr`: WebSockets + `skipNegotiation`, `withAutomaticReconnect`, a fresh token from `GET /api/chat/token` on each connect, hub errors reduced to the server's own words, one handler per hub event registered before `start()`, `onStatusChange` reporting `connected` / `reconnecting` / `disconnected`.
 - `InboxList` and `ConversationThread` use it through `useChatConnection` (which adds `connecting`; the composer is enabled only when `connected`). Each message carries an `sr-only` sender, and only the other person's new messages reach the `role="status"` region.
 - Components are tested with `fakeConnection()` from `lib/chat/test-connection.ts`.
@@ -133,17 +127,17 @@ Any logged-in user can create listings (`/host/listings/new`): in api mode the A
 
 ## Smart chat box
 
-On when `assistantEnabled()` in `lib/assistant/config.ts`: api mode with `ASSISTANT_HTTP`.
+On when `assistantEnabled()` in `lib/assistant/config.ts`: `ASSISTANT_HTTP` is set.
 - **Mounting:** `AssistantSlot` in the root layout renders `AssistantChatBox`: the **Ask** button and the panel, with Escape closing it and focus returning to the button. Being in the layout, the conversation survives page navigation.
 - **Asking:** on `/rooms/[id]` each question carries that `listingId`. The history (minus failed answers) is cut to 10 messages of up to 1000 characters, and an answer goes back with a `Places shown: Title (id), …` line for its cards, so a follow-up ("is the first one free?") can look them up.
 - **Rendering:** plain text only (the model's bold marks and heading hashes are stripped). Each turn has an `sr-only` speaker, and the finished answer is announced once in a `role="status"` region.
-- **Transport:** `lib/assistant/client.ts` (`askAssistant`) reads the NDJSON stream line by line (lines can be split across chunks, and unknown events are skipped). `POST /api/assistant` relays to the service with `relayToApi(…, { session: false, timeoutMs: 180000 })` (404 in mock mode, 503 without `ASSISTANT_HTTP`).
+- **Transport:** `lib/assistant/client.ts` (`askAssistant`) reads the NDJSON stream line by line (lines can be split across chunks, and unknown events are skipped). `POST /api/assistant` relays to the service with `relayToApi(…, { session: false, timeoutMs: 180000 })` (503 without `ASSISTANT_HTTP`).
 - **Catalog:** the assistant's tools read the API's catalog directly (`services/assistant/CLAUDE.md`).
-- **Quote:** the public `GET /api/listings/[id]/quote?checkIn&checkOut&guests` relays to the API's quote in api mode. In mock mode it applies the booking rules here: `bookingRequestSchema`, `bookingRefusal` (unlisted, guest cap: the one copy, shared with `POST /api/bookings` and `/book/[listingId]`), half-open overlap with `bookings.availability`, `calculatePriceBreakdown`; it names the listing's `title`.
+- **Quote:** the public `GET /api/listings/[id]/quote?checkIn&checkOut&guests` relays to the API's quote, which the reservation card (`fetchQuote` in `useReservationState`) and `/book/[listingId]` (`bookings.quote`) show too.
 
 ## Announcements
 
-On when `broadcastsEnabled()` in `lib/notifications/config.ts`: api mode with `NOTIFICATIONS_HTTP`.
+On when `broadcastsEnabled()` in `lib/notifications/config.ts`: `NOTIFICATIONS_HTTP` is set.
 - **Stream:** `NotificationsProvider` (root layout, `enabled` from the server) opens one `EventSource` on `GET /api/notifications/stream` (`BROADCAST_STREAM`) while its tab is on screen (a browser allows a site 6 connections over HTTP/1.1, all tabs together; on coming back, what the tab missed pops up) and keeps the last 20 (deduplicated by id). `recent` events (sent before the page opened) only fill the list; `broadcast` events (news) also pop up.
 - **The route** relays the notification service's `/events` (forwarding `Last-Event-ID`, `cache-control: no-cache, no-transform` so nothing buffers it, closed with the browser's request). It answers 204 when off (EventSource stops for good) and `retry: 15000` with no events when the service is unreachable.
 - **Bell:** `NotificationBell` (in `TopNav`, at every width; nothing outside the provider) shows the unread count (ids above the `notifications:last-read` id in localStorage; `9+` on the badge, the full count in its name), swings on news (`bell-ring`), and opens a panel (a disclosure: `useLightDismiss`, shared with `AccountMenu`) listing them with `timeAgo`. Opening or closing the panel reads everything; the ones that were unread keep a "New" dot while it's open.
@@ -151,7 +145,7 @@ On when `broadcastsEnabled()` in `lib/notifications/config.ts`: api mode with `N
 
 ## Core types
 
-All shared domain types live in `lib/types.ts`: `Listing`, `Host`, `Review`, `City`, `CATEGORIES`, `Category`, `User`, `Wishlist`, `Booking`. What goes over the wire (all but `Review` and the category lists) is inferred from `lib/api-client/schemas.ts`, so a change to the API's contract reaches its uses through tsc.
+All shared domain types live in `lib/types.ts`: `Listing`, `Host`, `Review`, `City`, `CATEGORIES`, `Category`, `User`, `Wishlist`, `Booking`, `Quote`, `PriceBreakdown`. What goes over the wire (all but `Review` and the category lists) is inferred from `lib/api-client/schemas.ts`, so a change to the API's contract reaches its uses through tsc.
 
 ## Pages
 
@@ -162,17 +156,20 @@ All are rendered per request: the root layout awaits `connection()`, because the
 - `/rooms/[id]`: listing detail. A server component: fetches listing/host/reviews from repositories, then full-width bands: the map, things to know, up to four experiences and four other stays in the same city (hidden when there are none)
 - `/experiences`, `/experiences/[id]`, `/services`, `/services/[id]`: the experience and service catalogs
 - `/design-system`: component gallery (development reference)
-- `/wishlists`, `/wishlists/[id]`, `/trips`, `/trips/[id]`, `/book/[listingId]`, `/inbox`, `/inbox/[id]`: gated server pages (`requireSession` redirects to `/login?next=…`); the inbox pages show `ChatOffNotice` in mock mode
+- `/wishlists`, `/wishlists/[id]`, `/trips`, `/trips/[id]`, `/book/[listingId]`, `/inbox`, `/inbox/[id]`: gated server pages (`requireSession` redirects to `/login?next=…`)
 - `/host`: "Become a host" landing (public); `/host/listings`, `/host/listings/new`, `/host/listings/[id]/edit`, `/host/reservations`: the gated host dashboard
-- `/login`, `/register`: the form, then "or" and the provider buttons; `/login/sso`: work email for enterprise SSO; `/account/security`: gated "Login & security" (email, password, connected accounts); `/auth/mock-provider`: mock mode's demo identity provider
+- `/login`, `/register`: the form, then "or" and the provider buttons; `/login/sso`: work email for enterprise SSO; `/account/security`: gated "Login & security" (email, password, connected accounts)
 
 ## Testing
 
 - Import `render`, `screen`, `userEvent` from `@/lib/test-utils` (not directly from RTL).
 - Tests assert class names to verify token usage (e.g., `expect(el.className).toContain("bg-rausch")`).
 - jsdom has no `AnimationEvent`, so React DOM would listen for `webkitAnimationEnd`: `lib/test-animation-event.ts`, imported in `vitest.setup.ts` before React DOM loads, adds one, so `fireEvent.animationEnd` reaches `onAnimationEnd`.
-- E2E tests live in `e2e/`; `playwright.config.ts` auto-starts the dev server. The suite assumes mock mode (`logIn` uses mock accounts), so run it with the Aspire stack stopped: Aspire's proxy keeps port 3000 even when the `frontend` resource is stopped, and against api mode the live announcements stream also keeps every page from reaching `networkidle`.
-- Playwright runs a `desktop` (1280×800) and a `mobile` (Pixel 7) project; `e2e/a11y.spec.ts` is an axe gate (WCAG 2.1 AA, serious and critical fail); shared e2e helpers live in `e2e/helpers.ts`.
+- Unit tests never reach the API: `vitest.setup.ts` mocks `@/lib/repositories` and `@/lib/auth/gateway` with in-memory fakes (`lib/test/fakes/`, over the fixtures in `lib/test/fixtures/`); a test of the real module calls `vi.unmock`. The fakes follow the API's rules (prices, refusals, taken nights) closely enough for page tests, not exactly.
+- E2E tests live in `e2e/` and run against a running stack: `aspire run` (http://localhost:3000) or `E2E_BASE_URL`; the AppHost smoke test runs them against the stack it starts.
+  - Specs import `test` and `expect` from `e2e/helpers.ts`, whose browsers get a 204 for the announcements stream (so pages reach `networkidle`) and no analytics tracker.
+  - Each test signs up its own people (`signUp`, `register`) and books only a place a fresh host listed (the `listing` fixture, unlisted afterwards). All of it stays in the stack's database.
+- Playwright runs a `desktop` (1280×800) and a `mobile` (Pixel 7) project; `e2e/a11y.spec.ts` is an axe gate (WCAG 2.1 AA, serious and critical fail); shared e2e helpers and fixtures live in `e2e/helpers.ts`.
 - TDD workflow: write failing test → minimal implementation → passing test → commit.
 
 ## Conventions
@@ -180,7 +177,7 @@ All are rendered per request: the root layout awaits `connection()`, because the
 - **Responsive:** mobile-only UI is a separate component shown with `md:hidden`, never a viewport check in render.
 - Kept by the Sonar scan:
   - Components take their props as `Readonly<...>`.
-  - An in-memory implementation of a Promise-returning interface (the mock repositories, the mock auth gateway) isn't `async` without an `await`: it returns `Promise.resolve(...)`.
+  - An in-memory implementation of a Promise-returning interface (the fakes in `lib/test/fakes`) isn't `async` without an `await`: it returns `Promise.resolve(...)`.
   - Modal dialogs are a native `<dialog>` opened with `showModal()` on mount (focus trap, Esc, `::backdrop`), restoring focus to the opener on unmount; a backdrop click closes the filter panel and the mobile nav. The assistant panel is a non-modal `<dialog open>`, so the page stays usable beside it.
   - Live regions are `<output>` (role `status`); errors keep `role="alert"`.
 - maplibre-gl 6 can't find its worker inside a bundled chunk: `components/features/search-results/listing-map.tsx` calls `setWorkerUrl(new URL("maplibre-gl/dist/maplibre-gl-worker.mjs", import.meta.url).toString())`, so Next emits the worker as an asset (`RoomMapCanvas` imports that module, so it gets the worker too).

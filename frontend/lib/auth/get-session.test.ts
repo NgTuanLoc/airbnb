@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { describe, expect, test, vi } from "vitest";
-import { encodeSession, sessionCookie, userFromCredentials } from "./session";
+import { encodeSession, userFromCredentials } from "@/lib/test/fakes/mock-session";
+import { sessionCookie } from "./session";
 import { getSession, requireSession } from "./get-session";
 
 const cookieStore = vi.hoisted(() => ({ get: vi.fn() }));
@@ -11,9 +12,9 @@ const redirect = vi.hoisted(() => vi.fn());
 vi.mock("next/navigation", () => ({ redirect }));
 
 const gatewayModule = vi.hoisted(() => ({ getAuthGateway: vi.fn() }));
-vi.mock("@/lib/auth/gateway", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("@/lib/auth/gateway")>();
-  gatewayModule.getAuthGateway.mockImplementation(actual.getAuthGateway);
+vi.mock("@/lib/auth/gateway", async () => {
+  const fake = await import("@/lib/test/fakes/auth-gateway");
+  gatewayModule.getAuthGateway.mockImplementation(fake.getAuthGateway);
   return gatewayModule;
 });
 

@@ -1,4 +1,5 @@
-import { SESSION_COOKIE, encodeSession, userFromCredentials } from "./session";
+import { encodeSession, userFromCredentials } from "@/lib/test/fakes/mock-session";
+import { SESSION_COOKIE } from "./session";
 
 /** A `cookie` header value for a logged-in guest; a fresh random email unless one is given. */
 export function sessionCookieHeader(email = `guest-${crypto.randomUUID()}@example.com`): string {

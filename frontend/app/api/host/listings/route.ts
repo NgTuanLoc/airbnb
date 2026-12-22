@@ -13,9 +13,7 @@ export const POST = withErrorEnvelope(async (request: Request) => {
   const photoProblem = await checkUploadedPhotos(body.data.photos, cookieValue(request) ?? null);
   if (photoProblem) return jsonError(photoProblem, 400);
 
-  const repos = getRepositories();
-  // Mock mode keeps host profiles here; the API makes one itself.
-  await repos.hostProfiles?.upsertFromUser(user);
-  const listing = await repos.hostListings.create(user.id, body.data);
+  // The API gives the host a profile with their first listing.
+  const listing = await getRepositories().hostListings.create(user.id, body.data);
   return Response.json(ok(listing), { status: 201 });
 });

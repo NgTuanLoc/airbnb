@@ -17,10 +17,7 @@ const booking = {
   priceBreakdown: { lineItems: [{ label: "2 nights", amount: 200 }], total: 200 }, status: "confirmed", createdAt: "2026-01-01T00:00:00Z",
 };
 const guest = { id: "g1", name: "Ana", email: "ana@example.com" };
-const input = {
-  listingId: "hl-1", hostId: "h1", checkIn: "2030-01-01", checkOut: "2030-01-03",
-  guests: { adults: 2, children: 1 }, priceBreakdown: booking.priceBreakdown,
-};
+const input = { listingId: "hl-1", checkIn: "2030-01-01", checkOut: "2030-01-03", guests: { adults: 2, children: 1 } };
 const reply = (status: number, body: unknown) => new Response(JSON.stringify(body), { status });
 const okReply = (data: unknown, status = 200) => reply(status, { success: true, data });
 
@@ -88,6 +85,28 @@ describe("createHttpBookingRepository", () => {
     expect(JSON.parse(lastCall().init.body as string).card).toEqual(card);
     expect(await repo.create(guest, { ...input, listingId: "l1" }, card)).toEqual({ paymentError: "insufficient_funds" });
     expect(await repo.create(guest, { ...input, listingId: "l1" }, card)).toEqual({ paymentError: "invalid_card" });
+  });
+
+  test("create passes the API's refusals on: an unknown listing (404) and any other 400", async () => {
+    fetchSpy
+      .mockResolvedValueOnce(reply(404, { success: false, error: "Listing 'l9' was not found" }))
+      .mockResolvedValueOnce(reply(400, { success: false, error: "You can't book your own listing" }));
+
+    expect(await repo.create(guest, input)).toEqual({ refused: { status: 404, error: "Listing 'l9' was not found" } });
+    expect(await repo.create(guest, input)).toEqual({ refused: { status: 400, error: "You can't book your own listing" } });
+  });
+
+  test("quote asks the API without a session for the whole party, and passes its refusals on", async () => {
+    store.token = undefined;
+    const quote = { listingId: "hl-1", title: "Cabin", checkIn: "2030-01-01", checkOut: "2030-01-03", nights: 2, available: true, priceBreakdown: booking.priceBreakdown };
+    fetchSpy
+      .mockResolvedValueOnce(okReply(quote))
+      .mockResolvedValueOnce(reply(400, { success: false, error: "This place allows at most 2 guests" }));
+
+    expect(await repo.quote(input)).toEqual(quote);
+    expect(lastCall().url).toBe(`${BASE}/api/listings/hl-1/quote?checkIn=2030-01-01&checkOut=2030-01-03&guests=3`);
+    expect(lastCall().init.headers).not.toHaveProperty("authorization");
+    expect(await repo.quote(input)).toEqual({ refused: { status: 400, error: "This place allows at most 2 guests" } });
   });
 
   test("cancel maps 200, 404 and 409 trip_started", async () => {

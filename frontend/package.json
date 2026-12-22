@@ -11,9 +11,7 @@
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
     "e2e": "playwright test",
-    "api:generate": "orval",
-    "seed:export": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/export-seed.mts",
-    "seed:check": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/export-seed.mts --check"
+    "api:generate": "orval"
   },
   "dependencies": {
     "@microsoft/signalr": "^10.0.11",

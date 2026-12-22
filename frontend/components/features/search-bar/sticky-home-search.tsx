@@ -3,11 +3,12 @@
 import { useCallback, useRef, useState } from "react";
 import { Search } from "lucide-react";
 import { useStickySearch } from "@/lib/hooks/use-sticky-search";
+import type { City } from "@/lib/types";
 import type { SearchSegment } from "@/components/design-system";
 import { HomeSearchBar } from "./home-search-bar";
 import { MobileSearch } from "./mobile-search";
 
-export function StickyHomeSearch() {
+export function StickyHomeSearch({ cities }: Readonly<{ cities: City[] }>) {
   const sentinelRef = useRef<HTMLDivElement>(null);
   const collapsed = useStickySearch(sentinelRef);
   const [expandedWhileCollapsed, setExpandedWhileCollapsed] = useState(false);
@@ -36,7 +37,7 @@ export function StickyHomeSearch() {
       <div ref={sentinelRef} aria-hidden className="h-px w-full" />
       <div className="sticky top-0 z-40 flex justify-center border-b border-hairline bg-canvas px-6 md:px-10 xl:px-20 py-4">
         <div className="w-full md:hidden">
-          <MobileSearch />
+          <MobileSearch cities={cities} />
         </div>
         <div className="hidden md:block">
           {showPill ? (
@@ -57,7 +58,7 @@ export function StickyHomeSearch() {
             </button>
           ) : (
             <div className="search-morph-in">
-              <HomeSearchBar onActiveChange={handleActiveChange} />
+              <HomeSearchBar cities={cities} onActiveChange={handleActiveChange} />
             </div>
           )}
         </div>

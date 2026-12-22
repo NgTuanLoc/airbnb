@@ -6,7 +6,10 @@ vi.mock("next/navigation", () => ({
   useRouter: () => ({ push }),
 }));
 
+import { cities } from "@/lib/test/fixtures/cities";
 import { HomeSearchBar } from "./home-search-bar";
+
+const oslo = { id: "oslo", name: "Oslo", subLabel: "Cabin rentals", image: "https://images.unsplash.com/photo-1?w=600&q=80", listingCount: 3 };
 
 beforeEach(() => {
   push.mockClear();
@@ -14,20 +17,27 @@ beforeEach(() => {
 
 describe("HomeSearchBar", () => {
   test("opens the destination panel when Where is clicked", async () => {
-    render(<HomeSearchBar />);
+    render(<HomeSearchBar cities={cities} />);
     await userEvent.click(screen.getByRole("button", { name: "Where" }));
     expect(screen.getByRole("textbox", { name: "Where to?" })).toBeInTheDocument();
   });
 
+  test("suggests the cities it is given", async () => {
+    render(<HomeSearchBar cities={[oslo]} />);
+    await userEvent.click(screen.getByRole("button", { name: "Where" }));
+    expect(screen.getByRole("button", { name: "Oslo" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Lisbon" })).not.toBeInTheDocument();
+  });
+
   test("selecting a destination updates the Where display", async () => {
-    render(<HomeSearchBar />);
+    render(<HomeSearchBar cities={cities} />);
     await userEvent.click(screen.getByRole("button", { name: "Where" }));
     await userEvent.click(screen.getByRole("button", { name: "Lisbon" }));
     expect(screen.getByRole("button", { name: "Where" }).textContent).toContain("Lisbon");
   });
 
   test("Escape closes the open panel", async () => {
-    render(<HomeSearchBar />);
+    render(<HomeSearchBar cities={cities} />);
     await userEvent.click(screen.getByRole("button", { name: "Where" }));
     expect(screen.getByRole("textbox", { name: "Where to?" })).toBeInTheDocument();
     await userEvent.keyboard("{Escape}");
@@ -35,20 +45,20 @@ describe("HomeSearchBar", () => {
   });
 
   test("increasing guests updates the Who display", async () => {
-    render(<HomeSearchBar />);
+    render(<HomeSearchBar cities={cities} />);
     await userEvent.click(screen.getByRole("button", { name: "Who" }));
     await userEvent.click(screen.getByRole("button", { name: "Increase adults" }));
     expect(screen.getByRole("button", { name: "Who" }).textContent).toContain("1 guest");
   });
 
   test("search with no input routes to /s/anywhere", async () => {
-    render(<HomeSearchBar />);
+    render(<HomeSearchBar cities={cities} />);
     await userEvent.click(screen.getByRole("button", { name: "Search" }));
     expect(push).toHaveBeenCalledWith("/s/anywhere");
   });
 
   test("search with a destination and guests builds the URL", async () => {
-    render(<HomeSearchBar />);
+    render(<HomeSearchBar cities={cities} />);
     await userEvent.click(screen.getByRole("button", { name: "Where" }));
     await userEvent.click(screen.getByRole("button", { name: "Lisbon" }));
     await userEvent.click(screen.getByRole("button", { name: "Who" }));
@@ -58,7 +68,7 @@ describe("HomeSearchBar", () => {
   });
 
   test("date range selection appends checkIn and checkOut to the pushed URL", async () => {
-    render(<HomeSearchBar />);
+    render(<HomeSearchBar cities={cities} />);
     await userEvent.click(screen.getByRole("button", { name: "When" }));
 
     // Navigate to next month so all days are safely past today's minDate
@@ -86,7 +96,7 @@ describe("HomeSearchBar", () => {
   });
 
   test("selecting only a check-in appends checkIn but not checkOut", async () => {
-    render(<HomeSearchBar />);
+    render(<HomeSearchBar cities={cities} />);
     await userEvent.click(screen.getByRole("button", { name: "When" }));
 
     // Navigate to next month so all days are safely past today's minDate
@@ -104,7 +114,7 @@ describe("HomeSearchBar", () => {
   });
 
   test("mousedown outside the search bar closes an open panel", async () => {
-    render(<HomeSearchBar />);
+    render(<HomeSearchBar cities={cities} />);
     await userEvent.click(screen.getByRole("button", { name: "Where" }));
     expect(screen.getByRole("textbox", { name: "Where to?" })).toBeInTheDocument();
 

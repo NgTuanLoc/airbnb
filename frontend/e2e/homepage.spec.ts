@@ -1,5 +1,4 @@
-import { test, expect } from "@playwright/test";
-import { unique } from "./helpers";
+import { expect, test, unique } from "./helpers";
 
 test("homepage shows the search bar, property cards, and city grid", async ({ page }) => {
   await page.goto("/");
@@ -18,7 +17,7 @@ test("category filter updates the grid", async ({ page }) => {
 });
 
 test("the open account menu sits above the sticky search bar", async ({ page }) => {
-  // Signs up rather than logging in, so it also passes against an api-mode frontend (real accounts).
+  // Signs up through the form.
   await page.goto(`/register?next=${encodeURIComponent("/")}`);
   await page.waitForLoadState("networkidle");
   await page.getByLabel("Name").fill("Menu Tester");

@@ -3,7 +3,7 @@ import { Users, DoorOpen, Bed, Bath, Eye } from "lucide-react";
 
 export interface ListingOverviewProps {
   listing: Listing;
-  /** How often the listing was viewed lately (api mode only), e.g. "48 views in the past week". */
+  /** How often the listing was viewed lately, e.g. "48 views in the past week". */
   viewsNote?: string | null;
 }
 

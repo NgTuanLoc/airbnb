@@ -17,8 +17,8 @@ export const metadata: Metadata = {
 export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
-  // Every page is rendered per request. The build has none of the server's settings (DATA_SOURCE, service addresses), so a
-  // page prerendered there would show mock data, without the assistant, the announcements or the analytics.
+  // Every page is rendered per request. The build has none of the server's settings (API_HTTP, service addresses), so a
+  // page prerendered there couldn't read the API, and would have no assistant, announcements or analytics.
   await connection();
   // Umami page views (the AppHost sets both under `aspire run`, the id once the site is added in Umami).
   const umamiUrl = process.env.UMAMI_URL;

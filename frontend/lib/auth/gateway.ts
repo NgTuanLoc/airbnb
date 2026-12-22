@@ -1,8 +1,7 @@
 import "server-only";
-import { dataSource } from "@/lib/data-source";
+import { apiBaseUrl } from "@/lib/api-base-url";
 import type { User } from "@/lib/types";
 import { createHttpAuthGateway } from "./http-gateway";
-import { mockAuthGateway } from "./mock-gateway";
 
 export interface AuthSession { user: User; token: string; expiresAt: string }
 /** A refusal meant for the person signing in; `code` tells failures apart (OAuth spec section 1). */
@@ -45,8 +44,7 @@ export interface AuthGateway {
   disconnect(token: string, provider: string, context?: RequestContext): Promise<GatewayFailure | null>;
 }
 
-/** Mock accounts in DATA_SOURCE=mock, the backend's Identity module in api mode (spec section 2). */
+/** The backend's Identity module (spec section 2). Unit tests get an in-memory one instead (lib/test/fakes). */
 export function getAuthGateway(): AuthGateway {
-  const source = dataSource();
-  return source.kind === "mock" ? mockAuthGateway : createHttpAuthGateway(source.baseUrl);
+  return createHttpAuthGateway(apiBaseUrl());
 }

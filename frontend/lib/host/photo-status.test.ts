@@ -25,7 +25,6 @@ describe("checkUploadedPhotos", () => {
   });
 
   const apiMode = () => {
-    vi.stubEnv("DATA_SOURCE", "api");
     vi.stubEnv("API_HTTP", "http://api.test");
   };
 
@@ -70,11 +69,6 @@ describe("checkUploadedPhotos", () => {
 
     const [, init] = fetchMock.mock.calls[0] as unknown as [URL, RequestInit];
     expect(new Headers(init.headers).get("traceparent")).toMatch(new RegExp(`^00-${traceId}-[0-9a-f]{16}-01$`));
-  });
-
-  test("mock mode has no uploads", async () => {
-    vi.stubEnv("DATA_SOURCE", "mock");
-    expect(await checkUploadedPhotos([uploadedPhotoUrl(ID_A)], "tok")).toBe(PHOTOS_FAILED);
   });
 
 });

@@ -9,6 +9,11 @@ afterEach(() => cleanup());
 // Tests run outside a Next request, where headers() throws. Files that need more mock it themselves.
 vi.mock("next/headers", () => ({ headers: async () => new Headers() }));
 
+// The app reads its data and sessions from the API. Unit tests get in-memory fakes instead (lib/test/fakes); a test of
+// the real module unmocks it.
+vi.mock("@/lib/repositories", () => import("@/lib/test/fakes/repositories"));
+vi.mock("@/lib/auth/gateway", () => import("@/lib/test/fakes/auth-gateway"));
+
 // jsdom has no modal <dialog> API; this is enough of it for components that open one.
 if (typeof HTMLDialogElement !== "undefined" && !HTMLDialogElement.prototype.showModal) {
   HTMLDialogElement.prototype.showModal = function showModal(this: HTMLDialogElement) {

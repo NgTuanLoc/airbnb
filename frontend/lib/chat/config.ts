@@ -1,11 +1,4 @@
 import "server-only";
-import { dataSource } from "@/lib/data-source";
-
-/** Chat needs the backend (chat spec): it's on in api mode only. */
-export function chatEnabled(): boolean {
-  return dataSource().kind === "api";
-}
-
 /** Where the Next server reaches the chat service, and the key it vouches with; null until both are configured. */
 export function chatService(): { baseUrl: string; serviceKey: string } | null {
   const baseUrl = process.env.CHAT_HTTP;

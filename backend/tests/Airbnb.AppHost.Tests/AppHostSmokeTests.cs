@@ -1,3 +1,5 @@
+using System.Collections.Concurrent;
+using System.Diagnostics;
 using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
@@ -39,6 +41,9 @@ public sealed partial class AppHostSmokeTests
     // The first run downloads Ollama's image and the model; after that both are cached (the data volume persists).
     private static readonly TimeSpan ModelReadyTimeout = TimeSpan.FromMinutes(20);
 
+    // The whole browser suite, whose first pages also wait for next dev to compile them.
+    private static readonly TimeSpan BrowserSuiteTimeout = TimeSpan.FromMinutes(20);
+
     // A small model on CPU: loading it, then writing a sentence.
     private static readonly TimeSpan AnswerTimeout = TimeSpan.FromMinutes(3);
 
@@ -46,10 +51,9 @@ public sealed partial class AppHostSmokeTests
     public async Task The_frontend_serves_backend_data_under_aspire()
     {
         var ct = TestContext.Current.CancellationToken;
-        // Explicit so the test doesn't depend on Frontend:DataSource staying "api" in appsettings.json. The assistant
-        // runs a small model here (about 400 MB) so a first run's download, CI's every time, stays short.
+        // The assistant runs a small model here (about 400 MB) so a first run's download, CI's every time, stays short.
         var appHost = await DistributedApplicationTestingBuilder.CreateAsync<Projects.Airbnb_AppHost>(
-            ["--Frontend:DataSource=api", "--Assistant:Model=qwen2.5:0.5b"], ct);
+            ["--Assistant:Model=qwen2.5:0.5b"], ct);
         await using var app = await appHost.BuildAsync(ct);
         await app.StartAsync(ct);
 
@@ -59,7 +63,6 @@ public sealed partial class AppHostSmokeTests
         var frontend = await app.ResourceNotifications.WaitForResourceHealthyAsync("frontend", startup.Token);
 
         var env = frontend.Snapshot.EnvironmentVariables;
-        Assert.Contains(env, v => v.Name == "DATA_SOURCE" && v.Value == "api");
         Assert.Contains(env, v => v.Name == "API_HTTP" && v.Value?.StartsWith("http://", StringComparison.Ordinal) == true);
 
         using var api = app.CreateHttpClient("api", "http");
@@ -67,7 +70,7 @@ public sealed partial class AppHostSmokeTests
         // The 16 seed listings, and any host listings in the persistent database.
         Assert.InRange(listings.GetProperty("meta").GetProperty("total").GetInt32(), 16, int.MaxValue);
 
-        // Server-rendered through getRepositories(): listing, host and reviews all come from the API in api mode.
+        // Server-rendered through getRepositories(): listing, host and reviews all come from the API.
         using var web = app.CreateHttpClient("frontend");
         web.Timeout = FirstPageTimeout;
         var html = await web.GetStringAsync("/rooms/l1", ct);
@@ -115,7 +118,43 @@ public sealed partial class AppHostSmokeTests
         await A_declined_card_books_nothing(api, ct);
         await A_slow_card_is_confirmed_by_the_providers_webhook(api, ct);
         await A_guest_chats_with_a_demo_host_through_the_gateway(app, ct);
+        // Before the assistant, so the model downloads meanwhile on a first run.
+        var frontendDirectory = appHost.Resources.OfType<ExecutableResource>().Single(r => r.Name == "frontend").WorkingDirectory;
+        await The_browser_suite_passes(app, frontendDirectory, ct);
         await A_question_to_the_assistant_streams_an_answer(app, ct);
+    }
+
+    // The browser suite (frontend/e2e: Playwright on Chromium) against this stack. It signs up its own people and books
+    // only places it lists, then unlists them; like the rest of this test, it leaves them in the stack's database.
+    private static async Task The_browser_suite_passes(DistributedApplication app, string frontendDirectory, CancellationToken ct)
+    {
+        var playwright = new ProcessStartInfo("node")
+        {
+            WorkingDirectory = frontendDirectory,
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+            ArgumentList = { "node_modules/@playwright/test/cli.js", "test", "--reporter=line" },
+        };
+        playwright.Environment["E2E_BASE_URL"] = app.GetEndpoint("frontend", "http").ToString().TrimEnd('/');
+        var output = new ConcurrentQueue<string>();
+        using var process = new Process { StartInfo = playwright };
+        process.OutputDataReceived += (_, line) => { if (line.Data is not null) output.Enqueue(line.Data); };
+        process.ErrorDataReceived += (_, line) => { if (line.Data is not null) output.Enqueue(line.Data); };
+        process.Start();
+        process.BeginOutputReadLine();
+        process.BeginErrorReadLine();
+
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        timeout.CancelAfter(BrowserSuiteTimeout);
+        try
+        {
+            await process.WaitForExitAsync(timeout.Token);
+        }
+        finally
+        {
+            if (!process.HasExited) process.Kill(entireProcessTree: true);
+        }
+        Assert.True(process.ExitCode == 0, $"The browser suite failed:\n{string.Join('\n', output.TakeLast(150))}");
     }
 
     // The smart chat box end to end: the frontend relays the question to the assistant, which asks the AppHost's

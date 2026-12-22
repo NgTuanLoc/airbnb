@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { expect, test } from "./helpers";
 
 test("navigates from the homepage to a listing detail and selects dates", async ({ page }) => {
   await page.goto("/");
@@ -18,13 +18,14 @@ test("navigates from the homepage to a listing detail and selects dates", async 
 
   // Next month first: late in a month, the current month has fewer than two future days.
   await page.getByRole("button", { name: "Next month" }).click();
-  // Select two enabled day cells, then Reserve enables and a total appears.
+  // Select two enabled day cells, then Reserve enables and the API's total appears.
   const dayButtons = page.getByRole('button').filter({ hasText: /^\d+$/ });
   const count = await dayButtons.count();
   // Click the last two day buttons (always within the displayed month and enabled if in the future).
   await dayButtons.nth(count - 2).click();
   await dayButtons.nth(count - 1).click();
-  await expect(page.getByText(/total/i)).toBeVisible();
+  // The quote route compiles on its first use.
+  await expect(page.getByText(/total/i)).toBeVisible({ timeout: 30000 });
 });
 
 test("shows a not-found page for an unknown listing id", async ({ page }) => {

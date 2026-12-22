@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
-import { test, expect, type Page } from "@playwright/test";
-import { isoDaysAhead, logIn, unique } from "./helpers";
+import type { Page } from "@playwright/test";
+import { expect, isoDaysAhead, signUp, test } from "./helpers";
 
 const TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"];
 
@@ -27,7 +27,7 @@ for (const path of ["/", "/s/Aspen", "/rooms/l1", "/experiences", "/experiences/
 
 test.describe("logged-in pages", () => {
   test.beforeEach(async ({ page }) => {
-    await logIn(page, `a11y-${unique()}@example.com`, "/trips");
+    await signUp(page, "/trips");
   });
 
   const book = `/book/l1?checkIn=${isoDaysAhead(40)}&checkOut=${isoDaysAhead(43)}&adults=1&children=0`;
@@ -44,14 +44,6 @@ test.describe("logged-in pages", () => {
     await expect(page.getByRole("dialog", { name: "Save to wishlist" })).toBeVisible();
     await expectNoSeriousViolations(page);
   });
-});
-
-test("the demo sign-in provider has no serious accessibility violations", async ({ page }) => {
-  const path = "/auth/mock-provider?provider=google&state=a11y&redirect_uri=%2Fapi%2Fauth%2Fcallback%2Fgoogle";
-  // The demo provider page exists in mock mode only; in api mode it's a 404.
-  test.skip((await page.request.get(path)).status() === 404, "mock mode only");
-  await visit(page, path);
-  await expectNoSeriousViolations(page);
 });
 
 test("the open account menu has no serious accessibility violations", async ({ page }) => {

@@ -4,7 +4,6 @@ import { jsonError, parseBody, unauthorized, withErrorEnvelope } from "@/lib/api
 import { traceHeaders } from "@/lib/api-routes/trace";
 import { sessionFromRequest } from "@/lib/auth/session";
 import { chatService } from "@/lib/chat/config";
-import { dataSource } from "@/lib/data-source";
 import { HOST_LISTING_ID_PREFIX } from "@/lib/host/options";
 import { getRepositories } from "@/lib/repositories";
 
@@ -13,11 +12,10 @@ const startSchema = z.object({ listingId: z.string().min(1).max(64) });
 const createdSchema = z.object({ id: z.string() });
 
 /**
- * Opens the signed-in guest's conversation with a listing's host. Host listings live in this server, so only it can
- * vouch for who the host is: it tells the chat service with the shared service key (chat spec).
+ * Opens the signed-in guest's conversation with a listing's host. This server vouches for who the host is: it tells
+ * the chat service with the shared service key (chat spec).
  */
 export const POST = withErrorEnvelope(async (request: Request) => {
-  if (dataSource().kind !== "api") return jsonError("Messaging needs the backend", 404);
   const user = await sessionFromRequest(request);
   if (!user) return unauthorized();
   const body = await parseBody(request, startSchema);

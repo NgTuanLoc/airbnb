@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { expect, test } from "./helpers";
 
 test("a listing photo opens a viewer that pages through every photo and closes on Escape", async ({ page }) => {
   await page.goto("/rooms/l1");

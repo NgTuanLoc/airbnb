@@ -1,27 +1,12 @@
-import { test, expect, type Page } from "@playwright/test";
+import { expect, logIn, register, test } from "./helpers";
 
-// The mock store is shared by everyone using the dev server, so every run logs in as a new guest.
-const uniqueEmail = () => `e2e-${Date.now()}-${Math.random().toString(36).slice(2)}@example.com`;
-
-async function logIn(page: Page) {
-  // Wait for the page to finish loading (scripts run, React hydrates) before typing. The <form>
-  // has no action/method and its inputs have no name, so a click that lands before hydration
-  // attaches the submit handler makes the browser native-submit it: a GET to the current path
-  // with no query string, which drops ?next= and reloads a blank /login. Under many concurrent
-  // Playwright workers the dev server is slow enough for fill+click to win that race.
-  await page.waitForLoadState("networkidle");
-  await page.getByLabel("Email").fill(uniqueEmail());
-  await page.getByLabel("Password").fill("supersecret");
-  await page.getByRole("button", { name: "Log in" }).click();
-}
-
-test("a logged-out heart asks to log in, then saves to a new wishlist and unsaves", async ({ page }) => {
+test("a logged-out heart asks to log in, then saves to a new wishlist and unsaves", async ({ page, request }) => {
+  const email = await register(request);
   await page.goto("/");
   await page.getByRole("button", { name: "Save to wishlist" }).first().click();
 
   await expect(page).toHaveURL(/\/login\?next=%2F/);
-  await logIn(page);
-  await expect(page).toHaveURL("/");
+  await logIn(page, email, "/");
 
   await page.getByRole("button", { name: "Save to wishlist" }).first().click();
   const dialog = page.getByRole("dialog", { name: "Save to wishlist" });

@@ -1,7 +1,6 @@
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { render, screen } from "@/lib/test-utils";
-import { calculatePriceBreakdown } from "@/lib/reservation/pricing";
-import { listings } from "@/lib/data/listings";
+import { listings } from "@/lib/test/fixtures/listings";
 import { getRepositories } from "@/lib/repositories";
 import { hostListingInputSchema } from "@/lib/host/schemas";
 import { validInput } from "@/lib/host/test-fixtures";
@@ -29,15 +28,31 @@ beforeEach(() => {
 });
 
 describe("BookPage", () => {
-  test("shows the trip and the server-computed price", async () => {
+  test("shows the trip and the API's quote for it", async () => {
     const query = { checkIn: daysFromToday(20), checkOut: daysFromToday(22), adults: "2", children: "0" };
+    const quote = vi.spyOn(getRepositories().bookings, "quote").mockResolvedValueOnce({
+      listingId: "l1", title: l1.title, checkIn: query.checkIn, checkOut: query.checkOut, nights: 2, available: true,
+      priceBreakdown: { lineItems: [{ label: "Two nights, priced by the API", amount: 4000 }], total: 4321 },
+    });
+
     render(await BookPage(props("l1", query)));
 
     expect(session.requireSession).toHaveBeenCalledWith(`/book/l1?${new URLSearchParams(query)}`);
+    expect(quote).toHaveBeenCalledWith({ listingId: "l1", checkIn: query.checkIn, checkOut: query.checkOut, guests: { adults: 2, children: 0 } });
     expect(screen.getByRole("heading", { level: 1, name: "Confirm and pay" })).toBeInTheDocument();
     expect(screen.getByText("2 guests")).toBeInTheDocument();
-    expect(screen.getByText(`$${calculatePriceBreakdown(l1.pricePerNight, 2).total}`)).toBeInTheDocument();
+    expect(screen.getByText("Two nights, priced by the API")).toBeInTheDocument();
+    expect(screen.getByText("$4321")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Confirm and pay" })).toBeInTheDocument();
+    quote.mockRestore();
+  });
+
+  test("a stay the API refuses goes back to the listing", async () => {
+    const quote = vi.spyOn(getRepositories().bookings, "quote").mockResolvedValueOnce({ refused: { status: 400, error: "This place isn't taking bookings right now" } });
+
+    await expect(BookPage(props("l1", { checkIn: daysFromToday(20), checkOut: daysFromToday(22), adults: "1" })))
+      .rejects.toMatchObject({ digest: expect.stringContaining("/rooms/l1") });
+    quote.mockRestore();
   });
 
   test("invalid dates go back to the listing", async () => {

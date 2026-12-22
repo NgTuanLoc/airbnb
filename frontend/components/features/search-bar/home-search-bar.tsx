@@ -3,17 +3,19 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { SearchBar, type SearchSegment } from "@/components/design-system";
-import { cities } from "@/lib/data/cities";
 import { useSearchForm } from "@/lib/search/use-search-form";
+import type { City } from "@/lib/types";
 import { DestinationPanel } from "./destination-panel";
 import { DatePanel } from "./date-panel";
 import { GuestPanel } from "./guest-panel";
 
 interface HomeSearchBarProps {
+  /** The destinations Where suggests. */
+  cities: City[];
   onActiveChange?: (active: SearchSegment | null) => void;
 }
 
-export function HomeSearchBar({ onActiveChange }: HomeSearchBarProps = {}) {
+export function HomeSearchBar({ cities, onActiveChange }: Readonly<HomeSearchBarProps>) {
   const router = useRouter();
   const containerRef = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState<SearchSegment | null>(null);

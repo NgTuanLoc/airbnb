@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { expect, test } from "./helpers";
 
 test("design-system gallery renders core atoms", async ({ page }) => {
   await page.goto("/design-system");

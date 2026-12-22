@@ -13,3 +13,10 @@ const formatDay = (isoDate: string) => dayFormat.format(new Date(`${isoDate}T00:
 export function formatDateRange(checkIn: string, checkOut: string): string {
   return `${formatDay(checkIn)} – ${formatDay(checkOut)}`;
 }
+
+const MS_PER_NIGHT = 86_400_000;
+
+/** Whole nights from check-in to check-out; 0 when check-out isn't after check-in. */
+export function nightsBetween(checkIn: Date, checkOut: Date): number {
+  return Math.max(0, Math.round((checkOut.getTime() - checkIn.getTime()) / MS_PER_NIGHT));
+}

@@ -6,10 +6,9 @@ import { Footer, TopNav } from "@/components/design-system";
 import { ConfirmBookingButton } from "@/components/features/bookings/confirm-booking-button";
 import { PriceBreakdownList } from "@/components/features/reservation/price-breakdown-list";
 import { requireSession } from "@/lib/auth/get-session";
-import { bookingRefusal, bookingRequestSchema, nightsBetweenDates } from "@/lib/bookings/schemas";
+import { bookingRequestSchema } from "@/lib/bookings/schemas";
 import { getRepositories } from "@/lib/repositories";
 import { formatDateRange } from "@/lib/reservation/dates";
-import { calculatePriceBreakdown } from "@/lib/reservation/pricing";
 
 export const metadata: Metadata = { title: "Confirm and pay · Airbnb" };
 
@@ -36,12 +35,16 @@ export default async function BookPage({
   const parsed = bookingRequestSchema.safeParse({ listingId, ...query });
   // With the dates, so the listing's reservation card says what's wrong with them.
   if (!parsed.success) redirect(`/rooms/${listingId}?${new URLSearchParams(query)}`);
-  const listing = await getRepositories().listings.findById(listingId);
-  if (!listing) notFound();
   const request = parsed.data;
   const guestCount = request.adults + request.children;
-  if (listing.hostId === user.id || bookingRefusal(listing, guestCount)) redirect(`/rooms/${listingId}`);
-  const breakdown = calculatePriceBreakdown(listing.pricePerNight, nightsBetweenDates(request.checkIn, request.checkOut));
+  const repos = getRepositories();
+  const [listing, quote] = await Promise.all([
+    repos.listings.findById(listingId),
+    repos.bookings.quote({ listingId, checkIn: request.checkIn, checkOut: request.checkOut, guests: { adults: request.adults, children: request.children } }),
+  ]);
+  if (!listing) notFound();
+  // Your own place, or a stay the API wouldn't book (unlisted, too many guests), goes back to the listing.
+  if (listing.hostId === user.id || "refused" in quote) redirect(`/rooms/${listingId}`);
 
   return (
     <div className="flex min-h-screen flex-col bg-canvas">
@@ -82,7 +85,7 @@ export default async function BookPage({
                 </p>
               </div>
             </div>
-            <PriceBreakdownList breakdown={breakdown} />
+            <PriceBreakdownList breakdown={quote.priceBreakdown} />
           </aside>
         </div>
       </main>

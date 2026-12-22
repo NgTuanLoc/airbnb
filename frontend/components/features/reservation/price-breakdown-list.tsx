@@ -1,4 +1,4 @@
-import type { PriceBreakdown } from "@/lib/reservation/pricing";
+import type { PriceBreakdown } from "@/lib/types";
 
 export function PriceBreakdownList({ breakdown }: Readonly<{ breakdown: PriceBreakdown }>) {
   return (

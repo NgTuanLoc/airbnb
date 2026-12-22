@@ -8,7 +8,7 @@ import LoginPage from "./page";
 const page = (query: Record<string, string> = {}) => LoginPage({ searchParams: Promise.resolve(query) });
 
 describe("LoginPage", () => {
-  test("offers the password form, then the providers mock mode turns on", async () => {
+  test("offers the password form, then the gateway's providers", async () => {
     render(await page());
     expect(screen.getByRole("button", { name: "Log in" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Continue with Google" })).toBeInTheDocument();

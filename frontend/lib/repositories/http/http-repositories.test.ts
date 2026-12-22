@@ -1,8 +1,8 @@
 // @vitest-environment node
 import { afterEach, describe, expect, test, vi } from "vitest";
-import { listings } from "@/lib/data/listings";
-import { hosts } from "@/lib/data/hosts";
-import { cities } from "@/lib/data/cities";
+import { listings } from "@/lib/test/fixtures/listings";
+import { hosts } from "@/lib/test/fixtures/hosts";
+import { cities } from "@/lib/test/fixtures/cities";
 import type { ReviewDto } from "@/lib/api-client/schemas";
 import { createHttpRepositories, toReview } from "./http-repositories";
 

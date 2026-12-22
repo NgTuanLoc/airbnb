@@ -32,14 +32,13 @@ Every .NET project takes its SDK, build settings and package versions from the r
 ```bash
 cd frontend
 npm ci
-npm run dev        # http://localhost:3000
-npm test
-npm run e2e        # Playwright, on mock data
+npm test           # Vitest
+npm run e2e        # Playwright, against the running stack
 ```
 
-Data comes from in-repo mock data by default. `DATA_SOURCE=api` (server-only; needs `API_HTTP`, the backend URL) switches every server-side data read — pages and the `/api/*` route handlers — to the backend. Aspire sets both.
+The frontend reads everything from the backend, so it runs under Aspire: `aspire run` (below) starts it on http://localhost:3000 with the API's address (`API_HTTP`) and the services'. `npm run dev` on its own works only with those set.
 
-The e2e suite assumes mock mode, so stop `aspire run` first: Aspire's proxy keeps port 3000 even when the `frontend` resource is stopped, and on the backend the live announcements stream keeps pages from settling.
+`npm run e2e` drives http://localhost:3000 (`E2E_BASE_URL` points it elsewhere), so start `aspire run` first. It signs up its own people and lists its own places, which stay in the stack's database (unlisted). The AppHost smoke test runs it too, against the stack it starts.
 
 ## Backend
 
@@ -48,7 +47,7 @@ Run from PowerShell; Docker must be running. On a Mac older than macOS 15 (Aspir
 ```powershell
 cd backend
 aspire run    # dashboard + postgres, redis, messaging (LavinMQ), kafka, mailpit, mongo, ollama, migrations, api, notifications, payments, payment-provider, chat (×2), gateway, assistant, frontend (http://localhost:3000, on the API)
-dotnet test --solution ../Airbnb.slnx   # every .NET test project, backend and services: unit, architecture, integration, AppHost smoke (Docker; the smoke test needs port 3000 free)
+dotnet test --solution ../Airbnb.slnx   # every .NET test project, backend and services: unit, architecture, integration, AppHost smoke (Docker; the smoke test needs port 3000 free and runs the browser suite, so `npx playwright install chromium` in frontend/ once)
 ```
 
 ### Running it
@@ -59,12 +58,11 @@ dotnet test --solution ../Airbnb.slnx   # every .NET test project, backend and s
 - In the local dev container the dashboard and Keycloak are served with the container's own development certificate, which your browser doesn't trust: continue past the warning.
 - The browsing tools (`pgweb`, `kafka-ui`, `mongo-mongoexpress`, `ollama-openwebui`) and the extras (`keycloak` for the Acme SSO, `umami`, `dab`) wait for **Start** in the dashboard (or `aspire resource <name> start`), so a run starts only what the app needs.
 - Containers are persistent between runs. `aspire stop --force` removes them; the Postgres data volume survives until `docker volume rm`.
-- Under Aspire the frontend runs on the backend (`DATA_SOURCE=api`). Set `Frontend:DataSource` to `mock` in `src/Airbnb.AppHost/appsettings.json` to run it on mock data instead.
 - Debugging a request: every response names its trace, in the `X-Trace-Id` header (the frontend's `/api/*` routes and every .NET service) and as `traceId` in the JSON envelope. Paste it into the dashboard's **Traces** search, or open `/traces/detail/<traceId>` on the dashboard. The frontend passes its trace on to the API (`traceparent`), so one id shows everything a browser request caused: the API's endpoints, database queries, cache and the services it called.
 
 ### The API
 
-- Read API (all under `/api`, try them in `/scalar`): `GET /listings`, `/listings/{id}`, `/cities`, `/experiences`, `/experiences/{id}`, `/services`, `/services/{id}`, `/hosts/{id}`, `/reviews?subjectId=…`. Data is seeded from the frontend mock (`npm run seed:export` in `frontend/` regenerates it).
+- Read API (all under `/api`, try them in `/scalar`): `GET /listings`, `/listings/{id}`, `/cities`, `/experiences`, `/experiences/{id}`, `/services`, `/services/{id}`, `/hosts/{id}`, `/reviews?subjectId=…`. Each module seeds its tables from its `Data/Seed/*.json`.
 - Write API: `POST /api/reviews` with `{ subjectType: "stay" | "experience", subjectId, authorName, rating (1–5), body }` → 201 with the review. The listing's or experience's rating and review count update a moment later, via the message broker (LavinMQ by default); the trace shows up in the dashboard. Try it in `/scalar`.
 - Message broker: the review and booking events (our own small bus, `backend/src/Airbnb.Messaging`) go through the `messaging` resource, LavinMQ by default (its management UI is on http://localhost:15672, guest/guest). Both brokers speak AMQP 0-9-1, so switching changes nothing in the API: set `Messaging:Broker` to `RabbitMQ` in `src/Airbnb.AppHost/appsettings.json` to use RabbitMQ again. Integration tests follow the `MESSAGING_BROKER` environment variable the same way (LavinMQ unless it is `RabbitMQ`).
 
@@ -73,13 +71,13 @@ dotnet test --solution ../Airbnb.slnx   # every .NET test project, backend and s
 - Notification service (`services/notifications`): guests get an email when a booking is confirmed or cancelled, and a review reminder the morning after check-out. The monolith only publishes `booking-confirmed` / `booking-cancelled` events to the `booking-events` exchange on `messaging`; the service consumes them on its own queue, keeps its own `notifications` database and sends through `mailpit` (open its web UI from the dashboard to read every email). Run **Send due reminders now** on the `notifications` resource to get the review reminders without waiting for check-out. Run **Broadcast a message** on it (or `aspire resource notifications broadcast --message "…"`) to show an announcement on every page open on the site right away: the service streams it as Server-Sent Events, which the frontend relays. It pops up under the nav, and the bell beside the account menu keeps the last 20 with an unread count, so visitors who arrive later find it there too. Its tests run from `services/notifications` with `dotnet test`.
 - Payment service (`services/payments`): "Confirm and pay" takes a card. The monolith saves the booking as pending (holding its nights), then calls the service over HTTP (`X-Service-Key` = the `payments-service-key` parameter; 4 s per attempt, 3 attempts, the booking id as the idempotency key): success confirms it, a decline frees the nights (402), and a charge still processing (or no answer) leaves it pending (202, "Payment processing"). Cancelling a confirmed booking refunds it (the service hears `booking-cancelled` on its own queue). Its tests run from `services/payments` with `dotnet test`.
 - Payment provider and webhooks (`payment-provider`, beside the payment service in `services/payments`): a fake Stripe that the payment service charges through. It answers at once and reports every change of a charge by webhook: a POST to the payment service's `/webhooks/provider`, signed with the `payment-webhook-secret` parameter (Stripe's `t=…,v1=…` scheme), retried until it gets a 2xx. The payment service checks the signature over the raw body, refuses old timestamps, records each event id once (a repeat changes nothing) and announces the outcome on the `payment-events` exchange, from which the API confirms or declines the booking. The trip page refreshes itself while it says "Payment processing", so the slow test card's booking turns Confirmed about 10 s later without a reload. A lost webhook is recovered by the API's reconciler (every 2 minutes): reading a processing payment asks the provider. On the `payment-provider` resource, **Resend the latest webhook** sends a duplicate (the payment service ignores it) and **Dispute a payment** plays the guest's bank (the payment turns `disputed`). To watch the retries, stop `payments` in the dashboard during a slow charge and start it again: the delivery lands once it's back. No real money: test cards `4242 4242 4242 4242` (succeeds), `4000 0000 0000 0002` (declined), `4000 0000 0000 9995` (insufficient funds), `4000 0000 0000 0119` (the provider errors twice, the payment service retries and it succeeds), `4000 0000 0000 0077` (the provider takes 10 s, so the booking goes pending until its webhook); any future expiry, any CVC. Only brand and last 4 digits are stored.
-- Chat service (`services/chat`): **Message host** on a listing page opens a conversation, and replies arrive live in **Messages** (`/inbox`, also in the account menu). It's the one service the browser talks to directly. The frontend fetches a 10-minute token the API signs (`chat-token-key`) and the hub's address. It then opens a WebSocket through the `gateway` resource (YARP, route `/chat/*`) to one of two `chat` instances, which reach each other's connections through Redis. Conversations and messages live in MongoDB; open Mongo Express from the dashboard to browse them. Seed listings have demo hosts with no accounts, so the first message in such a conversation gets an automatic reply about 1.5 s later. To chat for real, sign in as one user, create a listing, and message it from a second browser signed in as another. Chat needs the backend, so mock mode shows a notice instead. Its tests run from `services/chat` with `dotnet test`.
+- Chat service (`services/chat`): **Message host** on a listing page opens a conversation, and replies arrive live in **Messages** (`/inbox`, also in the account menu). It's the one service the browser talks to directly. The frontend fetches a 10-minute token the API signs (`chat-token-key`) and the hub's address. It then opens a WebSocket through the `gateway` resource (YARP, route `/chat/*`) to one of two `chat` instances, which reach each other's connections through Redis. Conversations and messages live in MongoDB; open Mongo Express from the dashboard to browse them. Seed listings have demo hosts with no accounts, so the first message in such a conversation gets an automatic reply about 1.5 s later. To chat for real, sign in as one user, create a listing, and message it from a second browser signed in as another. Its tests run from `services/chat` with `dotnet test`.
 - Smart chat box (`services/assistant`): the **Ask** button on every page opens an assistant. Guests ask it to find a place ("a cabin for 4 in Aspen under $200"), about the place they're looking at ("is it free May 3 to 6, and what would it cost?"), or how the site works ("how do I cancel?"). Answers stream in as they're written, with links to the places a search found.
   - It runs a local model on Ollama through Aspire's Ollama integration: no API keys, and nothing leaves your machine.
   - The first `aspire run` downloads the model (`qwen2.5:3b`, about 2 GB) into the `ollama` volume, so the assistant starts once that's done. Watch the `assistant-model` resource in the dashboard.
   - Set `Assistant:Model` in `src/Airbnb.AppHost/appsettings.json` to use another Ollama model that can call tools (for example `llama3.1:8b`). Set `Assistant:Gpu` to `true` to use an NVIDIA GPU; it fails to start without one.
   - Answers come only from the real listings, their calendars and prices, and a short guide to the site. It can't book, cancel or see anyone's trips. On CPU an answer takes from a few seconds to about a minute.
-  - Mock mode hides the box. To chat with the model directly, start the `ollama-openwebui` resource (Open WebUI) from the dashboard.
+  - To chat with the model directly, start the `ollama-openwebui` resource (Open WebUI) from the dashboard.
   - Its tests (a scripted model, no Ollama) run from `services/assistant` with `dotnet test`.
 
 ### More features
@@ -113,9 +111,8 @@ The script refuses to run unless kubectl's context is `docker-desktop`, since `a
 
 ## Sign in with Google, GitHub or SSO
 
-- **Mock mode** (`npm run dev`): each provider is a demo page (`/auth/mock-provider`) where you type the email to sign in as. "Continue with SSO" works for `@acme.test` emails.
 - **Under Aspire**: start the `keycloak` resource in the dashboard, then "Continue with SSO" with `alex@acme.test` (or `sam@acme.test`), password `acme-demo`, signs in through the bundled Keycloak "Acme Corp" realm. Keycloak's admin console is the `keycloak` resource in the dashboard (user `admin`, password in the `keycloak-password` parameter).
-- **Real Google and GitHub** (api mode): register an OAuth client, then put its credentials in the AppHost's user secrets. The buttons appear on the next `aspire run`.
+- **Real Google and GitHub**: register an OAuth client, then put its credentials in the AppHost's user secrets. The buttons appear on the next `aspire run`.
 
 | Provider | Register at | Callback URL |
 |---|---|---|

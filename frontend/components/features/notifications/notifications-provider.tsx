@@ -25,7 +25,7 @@ export interface Notifications {
 
 const NotificationsContext = createContext<Notifications | null>(null);
 
-/** The site announcements for the bell, or null when they're off (mock mode, or no notification service). */
+/** The site announcements for the bell, or null when they're off (no notification service). */
 export function useNotifications(): Notifications | null {
   return useContext(NotificationsContext);
 }

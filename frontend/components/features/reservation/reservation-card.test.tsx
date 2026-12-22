@@ -1,6 +1,11 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { render, screen, userEvent } from "@/lib/test-utils";
 vi.mock("@/lib/api-client/availability", () => ({ fetchAvailability: () => Promise.resolve([]) }));
+vi.mock("@/lib/api-client/quote", () => ({
+  fetchQuote: (listingId: string, stay: { checkIn: string; checkOut: string }) => Promise.resolve({
+    listingId, title: "Cabin", ...stay, nights: 1, available: true, priceBreakdown: { lineItems: [{ label: "Priced by the API", amount: 300 }], total: 321 },
+  }),
+}));
 
 import { ReservationCard } from "./reservation-card";
 
@@ -33,7 +38,7 @@ describe("ReservationCard", () => {
     expect(screen.getByRole("link", { name: /^reserve$/i })).toBeInTheDocument();
   });
 
-  test("enables Reserve and shows a total once a date range is selected", async () => {
+  test("enables Reserve and shows the API's total once a date range is selected", async () => {
     render(<ReservationCard pricePerNight={220} maxGuests={4} listingId="l1" />);
     // Pick two days in the currently displayed month (1 and 6 are safe future-or-disabled?
     // Use buttons that are enabled: choose the two largest day numbers present.
@@ -45,6 +50,7 @@ describe("ReservationCard", () => {
     await userEvent.click(dayButtons[dayButtons.length - 1]);
     const reserve = screen.getByRole("link", { name: /^reserve$/i });
     expect(reserve.getAttribute("href")).toMatch(/^\/book\/l1\?checkIn=\d{4}-\d{2}-\d{2}&checkOut=\d{4}-\d{2}-\d{2}&adults=1&children=0$/);
-    expect(screen.getByText(/total/i)).toBeInTheDocument();
+    expect(await screen.findByText("Priced by the API")).toBeInTheDocument();
+    expect(screen.getByText("$321")).toBeInTheDocument();
   });
 });

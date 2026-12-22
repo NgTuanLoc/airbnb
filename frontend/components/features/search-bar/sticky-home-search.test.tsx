@@ -1,5 +1,6 @@
 import { describe, expect, test, vi } from "vitest";
 import { render, screen, userEvent } from "@/lib/test-utils";
+import { cities } from "@/lib/test/fixtures/cities";
 import { StickyHomeSearch } from "./sticky-home-search";
 
 // Control the collapse state directly.
@@ -14,7 +15,7 @@ vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
 describe("StickyHomeSearch", () => {
   test("shows the full search bar when not collapsed", () => {
     collapsed.value = false;
-    render(<StickyHomeSearch />);
+    render(<StickyHomeSearch cities={cities} />);
     expect(screen.queryByTestId("search-pill")).not.toBeInTheDocument();
     // Full bar exposes the segment buttons.
     expect(screen.getByRole("button", { name: "Where" })).toBeInTheDocument();
@@ -22,26 +23,26 @@ describe("StickyHomeSearch", () => {
 
   test("shows the compact pill when collapsed", () => {
     collapsed.value = true;
-    render(<StickyHomeSearch />);
+    render(<StickyHomeSearch cities={cities} />);
     expect(screen.getByTestId("search-pill")).toBeInTheDocument();
   });
 
   test("clicking the pill expands the full bar", async () => {
     collapsed.value = true;
     window.scrollTo = vi.fn();
-    render(<StickyHomeSearch />);
+    render(<StickyHomeSearch cities={cities} />);
     await userEvent.click(screen.getByTestId("search-pill"));
     expect(screen.getByRole("button", { name: "Where" })).toBeInTheDocument();
   });
 
   test("stays expanded (no pill) while a search panel is open, even when collapsed", async () => {
     collapsed.value = false;
-    const { rerender } = render(<StickyHomeSearch />);
+    const { rerender } = render(<StickyHomeSearch cities={cities} />);
     // Open a panel via the full bar.
     await userEvent.click(screen.getByRole("button", { name: "Where" }));
     // Now the user incidentally scrolls -> hook reports collapsed.
     collapsed.value = true;
-    rerender(<StickyHomeSearch />);
+    rerender(<StickyHomeSearch cities={cities} />);
     // The full bar must remain (segments present), not the pill.
     expect(screen.queryByTestId("search-pill")).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Who" })).toBeInTheDocument();
@@ -49,7 +50,7 @@ describe("StickyHomeSearch", () => {
 
   test("renders the mobile pill below md and the three-segment bar from md", () => {
     collapsed.value = false;
-    render(<StickyHomeSearch />);
+    render(<StickyHomeSearch cities={cities} />);
     const pill = screen.getByRole("button", { name: /start your search/i });
     expect(pill.parentElement?.className).toContain("md:hidden");
     const where = screen.getByRole("button", { name: "Where" });

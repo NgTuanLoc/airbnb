@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test, vi } from "vitest";
-import { listings } from "@/lib/data/listings";
+import { listings } from "@/lib/test/fixtures/listings";
 import { createHostListing, setHostListingStatus, updateHostListing } from "./host";
 import { validInput } from "@/lib/host/test-fixtures";
 import { hostListingInputSchema } from "@/lib/host/schemas";

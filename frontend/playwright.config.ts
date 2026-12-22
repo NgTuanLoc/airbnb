@@ -1,16 +1,15 @@
 import { defineConfig, devices } from "@playwright/test";
 
+// Against the Aspire stack: `aspire run` in backend/ serves the frontend on localhost:3000, and the AppHost smoke test
+// runs this suite against the stack it starts (E2E_BASE_URL). Pages compile on first use under `next dev` and every
+// write goes through the API, hence the longer timeouts.
 export default defineConfig({
   testDir: "./e2e",
-  use: { baseURL: "http://localhost:3000" },
+  timeout: 120_000,
+  expect: { timeout: 10_000 },
+  use: { baseURL: process.env.E2E_BASE_URL ?? "http://localhost:3000" },
   projects: [
     { name: "desktop", testIgnore: /mobile\.spec\.ts/, use: { viewport: { width: 1280, height: 800 } } },
     { name: "mobile", testMatch: /(mobile|a11y)\.spec\.ts/, use: { ...devices["Pixel 7"] } },
   ],
-  webServer: {
-    command: "npm run dev",
-    url: "http://localhost:3000",
-    reuseExistingServer: !process.env.CI,
-    timeout: 120_000,
-  },
 });

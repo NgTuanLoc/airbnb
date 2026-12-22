@@ -15,7 +15,7 @@ export default async function HostListingsPage({ searchParams }: Readonly<{ sear
   const user = await requireSession("/host/listings");
   const repos = getRepositories();
   const listings = await repos.hostListings.listForHost(user.id);
-  // Null per listing when there are no stats (mock mode, or the backend can't say right now).
+  // Null per listing when the backend can't say right now.
   const views = await Promise.all(listings.map((listing) => repos.listingViews.weekly(listing.id)));
   const createdListing = listings.find((l) => l.id === created);
 

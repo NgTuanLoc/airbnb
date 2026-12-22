@@ -83,16 +83,8 @@ describe("HostListingForm", () => {
     expect(screen.getAllByRole("button", { pressed: true })).toHaveLength(5);
   });
 
-  test("offers uploads only when enabled, and an uploaded photo joins the selection", async () => {
-    const { unmount } = render(<HostListingForm mode="create" />);
-    await fillStepOne();
-    await next();
-    await userEvent.selectOptions(screen.getByLabelText("City"), "aspen");
-    await next();
-    expect(screen.queryByRole("button", { name: /^fake upload/ })).not.toBeInTheDocument();
-    unmount();
-
-    render(<HostListingForm mode="create" uploadsEnabled />);
+  test("an uploaded photo joins the selection", async () => {
+    render(<HostListingForm mode="create" />);
     await fillStepOne();
     await next();
     await userEvent.selectOptions(screen.getByLabelText("City"), "aspen");
@@ -107,7 +99,7 @@ describe("HostListingForm", () => {
   });
 
   test("an upload still processing holds its photo slot and keeps the host on the photos step", async () => {
-    render(<HostListingForm mode="create" uploadsEnabled />);
+    render(<HostListingForm mode="create" />);
     await fillStepOne();
     await next();
     await userEvent.selectOptions(screen.getByLabelText("City"), "aspen");
@@ -125,7 +117,7 @@ describe("HostListingForm", () => {
 
   test("editing shows the listing's uploaded photos as selected", async () => {
     const initial = hostListingInputSchema.parse({ ...validInput, photos: [UPLOADED_URL, validInput.photos[0]] });
-    render(<HostListingForm mode="edit" listingId="hl-1" initial={initial} uploadsEnabled />);
+    render(<HostListingForm mode="edit" listingId="hl-1" initial={initial} />);
     await next();
     await next();
 

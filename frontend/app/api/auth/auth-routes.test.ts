@@ -4,7 +4,8 @@ import { POST as login } from "./login/route";
 import { POST as register } from "./register/route";
 import { POST as logout } from "./logout/route";
 import { GET as session } from "./session/route";
-import { SESSION_COOKIE, decodeSession } from "@/lib/auth/session";
+import { SESSION_COOKIE } from "@/lib/auth/session";
+import { decodeSession } from "@/lib/test/fakes/mock-session";
 import { jsonRequest, sessionCookieHeader } from "@/lib/auth/test-helpers";
 
 function sessionFrom(res: Response) {

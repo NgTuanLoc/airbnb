@@ -6,16 +6,16 @@ const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
   {
-    // Everything outside lib/repositories goes through getRepositories(), so the DATA_SOURCE flag always applies.
-    ignores: ["lib/repositories/**"],
+    // lib/test holds the in-memory fakes and fixtures that stand in for the API in unit tests; the app reads the API.
+    ignores: ["**/*.test.ts", "**/*.test.tsx", "**/test-*.ts", "**/test-*.tsx", "lib/test/**", "vitest.setup.ts"],
     rules: {
       "no-restricted-imports": [
         "error",
         {
           patterns: [
             {
-              group: ["@/lib/repositories/mock/*", "**/repositories/mock/*"],
-              message: "Import getRepositories from @/lib/repositories so the DATA_SOURCE flag applies.",
+              group: ["@/lib/test/**", "**/lib/test/**"],
+              message: "lib/test is for tests: production code reads the API through getRepositories() and getAuthGateway().",
             },
           ],
         },

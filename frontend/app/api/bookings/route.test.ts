@@ -2,8 +2,8 @@
 import { describe, expect, test, vi } from "vitest";
 import { POST } from "./route";
 import { jsonRequest, sessionCookieHeader } from "@/lib/auth/test-helpers";
-import { calculatePriceBreakdown } from "@/lib/reservation/pricing";
-import { listings } from "@/lib/data/listings";
+import { calculatePriceBreakdown } from "@/lib/test/fakes/pricing";
+import { listings } from "@/lib/test/fixtures/listings";
 import { getRepositories } from "@/lib/repositories";
 import { validInput } from "@/lib/host/test-fixtures";
 import { hostListingInputSchema } from "@/lib/host/schemas";
@@ -96,14 +96,23 @@ describe("POST /api/bookings", () => {
     expect(res.status).toBe(201);
   });
 
-  test("a host listing is booked like any other: priced from the listing, paid with the card", async () => {
-    const listing = await getRepositories().hostListings.create(`u-host-${crypto.randomUUID()}@example.com`, hostListingInputSchema.parse(validInput));
+  test("passes the stay and the card on: the API checks the listing and prices it", async () => {
     const create = vi.spyOn(getRepositories().bookings, "create");
 
-    await book({ listingId: listing.id, checkIn: daysFromToday(330), checkOut: daysFromToday(332), adults: 1 });
+    await book({ listingId: "l1", checkIn: daysFromToday(330), checkOut: daysFromToday(332), adults: 1, total: 1 });
 
-    expect(create.mock.calls[0][1]).toMatchObject({ hostId: listing.hostId, priceBreakdown: calculatePriceBreakdown(listing.pricePerNight, 2) });
+    expect(create.mock.calls[0][1]).toEqual({ listingId: "l1", checkIn: daysFromToday(330), checkOut: daysFromToday(332), guests: { adults: 1, children: 0 } });
     expect(create.mock.calls[0][2]).toEqual(card());
+    create.mockRestore();
+  });
+
+  test("answers the API's refusal with its status and message", async () => {
+    const create = vi.spyOn(getRepositories().bookings, "create").mockResolvedValueOnce({ refused: { status: 400, error: "This place allows at most 2 guests" } });
+
+    const res = await book({ listingId: "l1", checkIn: daysFromToday(340), checkOut: daysFromToday(341), adults: 1 });
+
+    expect(res.status).toBe(400);
+    expect((await res.json()).error).toBe("This place allows at most 2 guests");
     create.mockRestore();
   });
 

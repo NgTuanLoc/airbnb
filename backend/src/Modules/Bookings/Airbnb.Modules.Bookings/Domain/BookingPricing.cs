@@ -1,6 +1,5 @@
 namespace Airbnb.Modules.Bookings;
 
-// Mirrors frontend/lib/reservation/pricing.ts; BookingPricingTests pins both to the same cases.
 internal static class BookingPricing
 {
     internal const decimal CleaningFee = 75m;

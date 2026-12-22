@@ -4,8 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Search, X } from "lucide-react";
 import { Button } from "@/components/design-system";
-import { cities } from "@/lib/data/cities";
 import { useSearchForm } from "@/lib/search/use-search-form";
+import type { City } from "@/lib/types";
 import { DestinationPanel } from "./destination-panel";
 import { DatePanel } from "./date-panel";
 import { GuestPanel } from "./guest-panel";
@@ -17,7 +17,7 @@ const SECTIONS: { key: Section; label: string }[] = [
   { key: "who", label: "Who" },
 ];
 
-export function MobileSearch() {
+export function MobileSearch({ cities }: Readonly<{ cities: City[] }>) {
   const [open, setOpen] = useState(false);
   return (
     <>
@@ -32,12 +32,12 @@ export function MobileSearch() {
           <span className="text-caption text-muted">Anywhere · Any week · Add guests</span>
         </span>
       </button>
-      {open && <MobileSearchDialog onClose={() => setOpen(false)} />}
+      {open && <MobileSearchDialog cities={cities} onClose={() => setOpen(false)} />}
     </>
   );
 }
 
-function MobileSearchDialog({ onClose }: Readonly<{ onClose: () => void }>) {
+function MobileSearchDialog({ cities, onClose }: Readonly<{ cities: City[]; onClose: () => void }>) {
   const router = useRouter();
   const form = useSearchForm();
   const [section, setSection] = useState<Section>("where");

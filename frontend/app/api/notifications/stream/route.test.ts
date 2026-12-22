@@ -12,7 +12,6 @@ describe("GET /api/notifications/stream", () => {
   let fetchMock: ReturnType<typeof vi.fn>;
 
   beforeEach(() => {
-    vi.stubEnv("DATA_SOURCE", "api");
     vi.stubEnv("API_HTTP", "http://api.test");
     vi.stubEnv("NOTIFICATIONS_HTTP", "http://notifications.test");
     fetchMock = vi.fn(async () =>
@@ -28,7 +27,7 @@ describe("GET /api/notifications/stream", () => {
   });
 
   test("is 204, which stops EventSource reconnecting, without the notification service", async () => {
-    vi.stubEnv("DATA_SOURCE", "mock");
+    vi.stubEnv("NOTIFICATIONS_HTTP", "");
 
     expect((await GET(open())).status).toBe(204);
     expect(fetchMock).not.toHaveBeenCalled();

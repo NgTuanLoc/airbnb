@@ -14,7 +14,7 @@ const RETRY_LATER = "retry: 15000\n\n";
  * the stream stays open until the browser leaves (its abort closes the service's stream too).
  */
 export const GET = withErrorEnvelope(async (request: Request) => {
-  // 204 tells EventSource not to reconnect: in mock mode there's no notification service.
+  // 204 tells EventSource not to reconnect: without NOTIFICATIONS_HTTP there's no notification service.
   if (!broadcastsEnabled()) return new Response(null, { status: 204 });
 
   const headers = new Headers({ accept: "text/event-stream", ...traceHeaders() });

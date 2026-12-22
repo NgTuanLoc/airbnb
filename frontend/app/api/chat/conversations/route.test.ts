@@ -23,7 +23,6 @@ describe("POST /api/chat/conversations", () => {
   let fetchMock: ReturnType<typeof vi.fn>;
 
   beforeEach(() => {
-    vi.stubEnv("DATA_SOURCE", "api");
     vi.stubEnv("API_HTTP", "http://api.test");
     vi.stubEnv("CHAT_HTTP", "http://chat.test");
     vi.stubEnv("CHAT_SERVICE_KEY", "svc-key");
@@ -50,12 +49,6 @@ describe("POST /api/chat/conversations", () => {
 
     expect((await start({ listingId: "l13" })).status).toBe(401);
     expect(fetchMock).not.toHaveBeenCalled();
-  });
-
-  test("is 404 in mock mode: chat needs the backend", async () => {
-    vi.stubEnv("DATA_SOURCE", "mock");
-
-    expect((await start({ listingId: "l13" })).status).toBe(404);
   });
 
   test("an unknown listing is 404", async () => {

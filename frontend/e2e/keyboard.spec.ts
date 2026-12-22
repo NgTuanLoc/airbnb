@@ -1,9 +1,7 @@
-import { test, expect } from "@playwright/test";
-import { logIn, tabTo, unique } from "./helpers";
+import { expect, signUp, tabTo, test } from "./helpers";
 
 test("a guest books a stay with the keyboard only", async ({ page }) => {
-  await logIn(page, `keyboard-${unique()}@example.com`, "/");
-  await page.waitForLoadState("networkidle");
+  await signUp(page, "/");
 
   await tabTo(page, page.getByRole("button", { name: "Where" }));
   await page.keyboard.press("Enter");

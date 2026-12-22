@@ -251,7 +251,6 @@ var frontend = builder.AddNextJsApp("frontend", "../../../frontend")
     .WithDockerfileBaseImage("node:24-slim", "node:24-alpine")
     .WithHttpEndpoint(port: LocalCluster.FrontendPort, env: "PORT")
     .WithReference(api).WaitFor(api)
-    .WithEnvironment("DATA_SOURCE", builder.Configuration["Frontend:DataSource"] ?? "api")
     // Next starts conversations straight on the chat service (the browser reaches the hub through the gateway).
     .WithEnvironment("CHAT_HTTP", chat.GetEndpoint("http"))
     .WithEnvironment("CHAT_SERVICE_KEY", chatServiceKey)

@@ -8,7 +8,6 @@ vi.mock("next/server", () => ({
   connection: async () => {
     vi.stubEnv("UMAMI_URL", "http://umami.test");
     vi.stubEnv("UMAMI_WEBSITE_ID", "site-1");
-    vi.stubEnv("DATA_SOURCE", "api");
     vi.stubEnv("API_HTTP", "http://api.test");
     vi.stubEnv("ASSISTANT_HTTP", "http://assistant.test");
   },
@@ -18,7 +17,7 @@ vi.mock("./fonts", () => ({ inter: { variable: "inter" } }));
 vi.mock("next/navigation", () => ({ usePathname: () => "/", useRouter: () => ({}) }));
 
 beforeEach(() => {
-  for (const name of ["UMAMI_URL", "UMAMI_WEBSITE_ID", "DATA_SOURCE", "API_HTTP", "ASSISTANT_HTTP", "NOTIFICATIONS_HTTP"]) vi.stubEnv(name, "");
+  for (const name of ["UMAMI_URL", "UMAMI_WEBSITE_ID", "API_HTTP", "ASSISTANT_HTTP", "NOTIFICATIONS_HTTP"]) vi.stubEnv(name, "");
 });
 afterEach(() => vi.unstubAllEnvs());
 

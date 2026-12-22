@@ -54,7 +54,7 @@ The dashboard is at <http://localhost:9000>. Sign in as `admin` with the passwor
   The .NET project also skips `frontend/`, which is its own project.
 - **Test code:** these get test rules and no coverage expectations:
   - the .NET test projects
-  - in the frontend, `*.test.ts(x)`, the `test-*.ts(x)` helpers, `vitest.setup.ts` and `e2e/`
+  - in the frontend, `*.test.ts(x)`, the `test-*.ts(x)` helpers, `lib/test/` (the fakes and fixtures), `vitest.setup.ts` and `e2e/`
 - **Build:** the .NET builds use the SDK pinned by the repo's `global.json` and write to `tools/sonar/.local/artifacts`.
   A running `aspire run` or your IDE's builds aren't touched.
 

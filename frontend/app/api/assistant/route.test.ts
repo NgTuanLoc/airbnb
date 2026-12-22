@@ -14,7 +14,6 @@ describe("POST /api/assistant", () => {
   let fetchMock: ReturnType<typeof vi.fn>;
 
   beforeEach(() => {
-    vi.stubEnv("DATA_SOURCE", "api");
     vi.stubEnv("API_HTTP", "http://api.test");
     vi.stubEnv("ASSISTANT_HTTP", "http://assistant.test");
     fetchMock = vi.fn(async () =>
@@ -25,13 +24,6 @@ describe("POST /api/assistant", () => {
   afterEach(() => {
     vi.unstubAllEnvs();
     vi.unstubAllGlobals();
-  });
-
-  test("is 404 in mock mode: the assistant needs the backend", async () => {
-    vi.stubEnv("DATA_SOURCE", "mock");
-
-    expect((await POST(ask())).status).toBe(404);
-    expect(fetchMock).not.toHaveBeenCalled();
   });
 
   test("is 503 when the assistant isn't configured", async () => {

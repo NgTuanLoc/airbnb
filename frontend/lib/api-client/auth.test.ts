@@ -38,9 +38,9 @@ test("logout posts to the logout endpoint", async () => {
 });
 
 test("startOAuth posts the provider and returns where to go", async () => {
-  const f = mockFetch({ success: true, data: { redirectUrl: "/auth/mock-provider?provider=google" } });
+  const f = mockFetch({ success: true, data: { redirectUrl: "https://accounts.google.com/o/oauth2/v2/auth?state=s" } });
   vi.stubGlobal("fetch", f);
-  await expect(startOAuth({ provider: "google", next: "/trips" })).resolves.toEqual({ redirectUrl: "/auth/mock-provider?provider=google" });
+  await expect(startOAuth({ provider: "google", next: "/trips" })).resolves.toEqual({ redirectUrl: "https://accounts.google.com/o/oauth2/v2/auth?state=s" });
   expect(f).toHaveBeenCalledWith("/api/auth/oauth/start", expect.objectContaining({ method: "POST", body: JSON.stringify({ provider: "google", next: "/trips" }) }));
 });
 

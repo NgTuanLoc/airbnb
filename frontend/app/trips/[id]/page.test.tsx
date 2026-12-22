@@ -2,7 +2,8 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { render, screen } from "@/lib/test-utils";
 import { getRepositories } from "@/lib/repositories";
 import type { CardInput } from "@/lib/bookings/payment";
-import { calculatePriceBreakdown } from "@/lib/reservation/pricing";
+import { hostListingInputSchema } from "@/lib/host/schemas";
+import { validInput } from "@/lib/host/test-fixtures";
 
 const session = vi.hoisted(() => ({ requireSession: vi.fn() }));
 vi.mock("@/lib/auth/get-session", () => session);
@@ -17,14 +18,14 @@ import TripPage from "./page";
 
 const user = () => ({ id: `u-${crypto.randomUUID()}`, name: "ana", email: "ana@example.com" });
 
-// Mock mode keeps a booking paid with this card pending: nothing settles it there.
+// The fake keeps a booking paid with this card pending: nothing settles it there.
 const SLOW_CARD: CardInput = { number: "4000000000000077", expMonth: 12, expYear: 2040, cvc: "123" };
 
 async function bookFor(userId: string, checkIn: string, checkOut: string, card?: CardInput) {
   const booking = await getRepositories().bookings.create({ id: userId, name: "ana", email: "ana@example.com" }, {
-    listingId: "l1", hostId: "h1", checkIn, checkOut, guests: { adults: 2, children: 0 }, priceBreakdown: calculatePriceBreakdown(100, 2),
+    listingId: "l1", checkIn, checkOut, guests: { adults: 2, children: 0 },
   }, card);
-  if (booking === "unavailable" || "paymentError" in booking) throw new Error("unexpected");
+  if (booking === "unavailable" || "paymentError" in booking || "refused" in booking) throw new Error("unexpected");
   return booking;
 }
 
@@ -126,11 +127,11 @@ describe("TripPage", () => {
   test("the host sees who booked and cannot cancel", async () => {
     const host = user();
     const guest = user();
+    const listing = await getRepositories().hostListings.create(host.id, hostListingInputSchema.parse(validInput));
     const booking = await getRepositories().bookings.create({ id: guest.id, name: "Gus Guest", email: "gus@example.com" }, {
-      listingId: "l1", hostId: host.id, checkIn: daysFromToday(50), checkOut: daysFromToday(52), guests: { adults: 1, children: 0 },
-      priceBreakdown: calculatePriceBreakdown(100, 2),
+      listingId: listing.id, checkIn: daysFromToday(50), checkOut: daysFromToday(52), guests: { adults: 1, children: 0 },
     });
-    if (booking === "unavailable" || "paymentError" in booking) throw new Error("unexpected");
+    if (booking === "unavailable" || "paymentError" in booking || "refused" in booking) throw new Error("unexpected");
     session.requireSession.mockResolvedValue(host);
 
     render(await TripPage(props(booking.id)));

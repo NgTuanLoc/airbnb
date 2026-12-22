@@ -5,6 +5,7 @@ import type {
   experienceSchema,
   hostSchema,
   listingSchema,
+  quoteSchema,
   serviceSchema,
   staySchema,
   userSchema,
@@ -22,6 +23,8 @@ export type User = z.infer<typeof userSchema>;
 export type Wishlist = z.infer<typeof wishlistSchema>;
 export type Booking = z.infer<typeof bookingSchema>;
 export type Stay = z.infer<typeof staySchema>;
+export type Quote = z.infer<typeof quoteSchema>;
+export type PriceBreakdown = Booking["priceBreakdown"];
 
 export interface Review {
   id: string;

@@ -4,7 +4,7 @@ import { relayToApi } from "@/lib/api-routes/relay";
 import { jsonError, unauthorized, withErrorEnvelope } from "@/lib/api-routes/request";
 import { cookieValue } from "@/lib/auth/session";
 import { chatHubUrl } from "@/lib/chat/config";
-import { dataSource } from "@/lib/data-source";
+import { apiBaseUrl } from "@/lib/api-base-url";
 
 const backendToken = z.object({ success: z.literal(true), data: z.object({ token: z.string(), expiresAt: z.string() }) });
 
@@ -13,13 +13,11 @@ const backendToken = z.object({ success: z.literal(true), data: z.object({ token
  * exchange"), so the browser finds the chat service at runtime and never holds the session token.
  */
 export const GET = withErrorEnvelope(async (request: Request) => {
-  const source = dataSource();
-  if (source.kind !== "api") return jsonError("Messaging needs the backend", 404);
   if (!cookieValue(request)) return unauthorized();
   const hubUrl = chatHubUrl();
   if (!hubUrl) return jsonError("Messaging isn't configured", 503);
 
-  const upstream = await relayToApi(source.baseUrl, "/api/auth/chat-token", request, { method: "POST" });
+  const upstream = await relayToApi(apiBaseUrl(), "/api/auth/chat-token", request, { method: "POST" });
   if (upstream.status === 401) return unauthorized();
   if (upstream.status === 404) return jsonError("Messaging is off", 404);
   if (upstream.status === 429) return jsonError("Too many requests. Wait a moment and refresh.", 429);

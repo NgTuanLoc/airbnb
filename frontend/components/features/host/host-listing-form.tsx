@@ -29,8 +29,7 @@ const EMPTY: HostListingInput = {
 
 const fieldClass = "h-14 rounded-sm border border-hairline bg-canvas px-3 text-body-md text-ink focus:border-2 focus:border-ink focus:outline-none";
 
-/** `uploadsEnabled`: hosts may upload their own photos (api mode only, where the backend processes them). */
-export type HostListingFormProps = ({ mode: "create" } | { mode: "edit"; listingId: string; initial: HostListingInput }) & { uploadsEnabled?: boolean };
+export type HostListingFormProps = { mode: "create" } | { mode: "edit"; listingId: string; initial: HostListingInput };
 
 export function HostListingForm(props: HostListingFormProps) {
   const router = useRouter();
@@ -182,9 +181,7 @@ export function HostListingForm(props: HostListingFormProps) {
           </fieldset>
           <fieldset className="flex flex-col gap-2">
             <legend className="mb-2 text-title-sm text-ink">Photos (pick up to {MAX_PHOTOS}; the first is the cover)</legend>
-            {props.uploadsEnabled && (
-              <PhotoUploader remaining={MAX_PHOTOS - values.photos.length} onReady={addUploadedPhoto} onPendingChange={setPendingUploads} />
-            )}
+            <PhotoUploader remaining={MAX_PHOTOS - values.photos.length} onReady={addUploadedPhoto} onPendingChange={setPendingUploads} />
             <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
               {uploadedPhotos.map((url, index) => (
                 <button key={url} type="button" aria-label={`Uploaded photo ${index + 1}`} aria-pressed onClick={() => togglePhoto(url)}

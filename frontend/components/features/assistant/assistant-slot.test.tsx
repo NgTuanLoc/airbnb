@@ -18,7 +18,7 @@ describe("AssistantSlot", () => {
     expect(screen.getByRole("button", { name: "Ask the assistant" })).toBeInTheDocument();
   });
 
-  test("shows nothing in mock mode or without the assistant", () => {
+  test("shows nothing without the assistant", () => {
     const { container } = render(<AssistantSlot />);
 
     expect(container).toBeEmptyDOMElement();

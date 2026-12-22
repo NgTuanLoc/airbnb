@@ -6,6 +6,7 @@ import {
   HostDto,
   ListingDto,
   PageMeta,
+  QuoteDto,
   ReviewDto as GeneratedReviewDto,
   ServiceDto,
   StayDto,
@@ -59,5 +60,7 @@ export const userSchema = UserDto;
 export const bookingSchema = BookingDto.extend({ status: z.enum(["pending", "confirmed", "declined", "cancelled"]) });
 
 export const staySchema = StayDto;
+
+export const quoteSchema = QuoteDto;
 
 export const wishlistSchema = WishlistDto;

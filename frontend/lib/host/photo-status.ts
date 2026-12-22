@@ -2,7 +2,7 @@ import { z } from "zod";
 import { envelopeSchema } from "@/lib/api-client/schemas";
 import { traceHeaders } from "@/lib/api-routes/trace";
 import { forwardedFor } from "@/lib/auth/client-ip";
-import { dataSource } from "@/lib/data-source";
+import { apiBaseUrl } from "@/lib/api-base-url";
 import { PHOTOS_FAILED, PHOTOS_PROCESSING, uploadedPhotoId } from "./uploaded-photos";
 
 // The backend's word on a listing's uploaded photos before it's saved. Server only: the browser's helpers are in
@@ -35,10 +35,9 @@ export async function fetchPhotoStatus(baseUrl: string, token: string, id: strin
 export async function checkUploadedPhotos(photos: string[], token: string | null): Promise<string | null> {
   const ids = photos.map(uploadedPhotoId).filter((id): id is string => id !== null);
   if (ids.length === 0) return null;
-  const source = dataSource();
-  if (source.kind !== "api" || !token) return PHOTOS_FAILED;
+  if (!token) return PHOTOS_FAILED;
 
-  const statuses = await Promise.all(ids.map((id) => fetchPhotoStatus(source.baseUrl, token, id)));
+  const statuses = await Promise.all(ids.map((id) => fetchPhotoStatus(apiBaseUrl(), token, id)));
   if (statuses.some((status) => status === null || status.status === "rejected")) return PHOTOS_FAILED;
   if (statuses.some((status) => status?.status === "pending")) return PHOTOS_PROCESSING;
   return null;
