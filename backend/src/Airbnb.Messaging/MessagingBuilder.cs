@@ -12,7 +12,8 @@ public static class MessagingExtensions
     // database), publishing still writes outbox rows but nothing relays, consumes or declares.
     public static MessagingBuilder AddMessaging(this IHostApplicationBuilder builder, string connectionName = "messaging")
     {
-        builder.AddRabbitMQClient(connectionName);
+        // No health check: the outbox keeps events until the broker is back, so it being down mustn't make an app unready.
+        builder.AddRabbitMQClient(connectionName, settings => settings.DisableHealthChecks = true);
         var registry = new MessageRegistry();
         builder.Services.AddSingleton(registry);
         var enabled = builder.Configuration.GetValue("Messaging:Enabled", true);

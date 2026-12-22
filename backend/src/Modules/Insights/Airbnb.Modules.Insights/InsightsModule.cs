@@ -31,6 +31,8 @@ public static class InsightsModule
             settings.Config.EnableIdempotence = true;
             // No traceparent header: records are kept forever, and a trace id would tie each view to the guest's request.
             settings.DisableTracing = true;
+            // Views are fire-and-forget: the API serves without Kafka, so it doesn't count toward readiness.
+            settings.DisableHealthChecks = true;
         });
         // Registered before the projection, which subscribes to the topic it creates.
         builder.Services.AddHostedService<ListingViewsTopic>();
@@ -45,6 +47,7 @@ public static class InsightsModule
                     // Offsets live in Postgres with the counts; the projection commits Kafka's itself, for display.
                     settings.Config.EnableAutoCommit = false;
                     settings.Config.AutoOffsetReset = AutoOffsetReset.Earliest;
+                    settings.DisableHealthChecks = true;
                 },
                 (services, consumer) => consumer
                     .SetPartitionsAssignedHandler((_, partitions) => services.GetRequiredService<ListingViewsProjection>().OnAssigned(partitions))

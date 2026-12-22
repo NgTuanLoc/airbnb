@@ -9,7 +9,8 @@ public static class MediaModule
 {
     public static IHostApplicationBuilder AddMediaModule(this IHostApplicationBuilder builder)
     {
-        builder.AddAzureBlobServiceClient("blobs");
+        // No health check: only photo uploads need storage, so it being down mustn't make the API unready.
+        builder.AddAzureBlobServiceClient("blobs", settings => settings.DisableHealthChecks = true);
         return builder;
     }
 

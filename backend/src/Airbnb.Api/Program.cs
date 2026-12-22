@@ -27,7 +27,9 @@ builder.Services.AddSingleton(TimeProvider.System);
 builder.AddNpgsqlDataSource("airbnb");
 
 // HybridCache: 1-minute in-memory layer over a 10-minute Redis layer guarded by Polly (spec §2, §4).
-builder.AddRedisDistributedCache("redis");
+// No health check: the API serves without its cache (the resilient cache falls back to the database), so Redis being
+// down mustn't make it unready. The same holds for Kafka, blob storage and the broker (their modules turn theirs off).
+builder.AddRedisDistributedCache("redis", settings => settings.DisableHealthChecks = true);
 builder.Services.AddResilientDistributedCache();
 builder.Services.AddHybridCache(options => options.DefaultEntryOptions = new HybridCacheEntryOptions
 {

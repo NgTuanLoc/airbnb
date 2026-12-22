@@ -132,7 +132,8 @@ public static class Extensions
         // In every environment: the local cluster's pods run as Production, and Kubernetes probes these (readiness on
         // /health, liveness on /alive). They answer only "Healthy" or "Unhealthy", and no LoadBalancer routes to them
         // (https://aka.ms/aspire/healthchecks).
-        // All health checks must pass for app to be considered ready to accept traffic after starting
+        // Every registered check must pass for readiness, so a client of a dependency the app serves without turns its
+        // check off (DisableHealthChecks): the API's Redis, Kafka, blob storage and broker.
         app.MapHealthChecks(HealthEndpointPath);
 
         // Only health checks tagged with the "live" tag must pass for app to be considered alive
