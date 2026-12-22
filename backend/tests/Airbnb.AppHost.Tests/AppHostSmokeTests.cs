@@ -6,6 +6,7 @@ using System.Text.RegularExpressions;
 using System.Threading.Channels;
 using System.Web;
 using Aspire.Hosting;
+using Aspire.Hosting.ApplicationModel;
 using Aspire.Hosting.Testing;
 using Microsoft.AspNetCore.Http.Connections;
 using Microsoft.AspNetCore.SignalR.Client;
@@ -73,6 +74,9 @@ public sealed partial class AppHostSmokeTests
 
         // Enterprise SSO end to end (OAuth spec §3): the frontend starts the flow, Keycloak's Acme realm signs alex in
         // through its real login form, and the frontend's callback turns the code into a session.
+        // Keycloak waits for its Start button under `aspire run`.
+        var keycloakStarted = await app.ResourceCommands.ExecuteCommandAsync("keycloak", KnownResourceCommands.StartCommand, ct);
+        Assert.True(keycloakStarted.Success, keycloakStarted.Message);
         await app.ResourceNotifications.WaitForResourceHealthyAsync("keycloak", startup.Token);
         using var browser = new HttpClient(new BrowserCookies { InnerHandler = new HttpClientHandler { AllowAutoRedirect = false, UseCookies = false } })
         {

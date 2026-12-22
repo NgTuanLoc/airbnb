@@ -79,10 +79,11 @@ reportgenerator -reports:"TestResults/*.cobertura.xml" -targetdir:TestResults/re
 - **Layout** (`src/Airbnb.AppHost`): two files, like Aspire's own templates:
   - `AppHost.cs`: every resource, top to bottom (backing services, shared secrets, payments, chat + gateway, the API, the photo processor, the frontend, the assistant, notifications, sign-in, then the run-mode-only Umami and k6). `isCluster` (publish mode) switches what can't run on the local cluster (below).
   - `Extensions.cs`: what isn't a resource. `Conventions`: `AddGeneratedKey`, `AsHttpApi` (health check + Scalar link), `WithAdminCommand` (a POST dashboard command with the key in `X-Admin-Key`, or the header the service names). `LocalCluster`: the local Kubernetes ports and publisher fixes, and the `Job` workload.
+- **Explicit start:** pgweb, Kafka UI, Mongo Express, Open WebUI, Keycloak, Umami and `dab` wait for their Start button (`WithExplicitStart`, pinned by `ExplicitStartTests`), so `aspire run` starts only what the app needs; the smoke test starts Keycloak itself. Nothing `WaitFor`s them. The Kubernetes publisher ignores it.
 - **Frontend:** `AddNextJsApp`: `next dev` under `aspire run`, a standalone image (`output: "standalone"`, `frontend/.dockerignore`, Node 24) in the cluster; port 3000, `DATA_SOURCE` from `Frontend:DataSource`, default `api`.
 - **APIs:** the API runs on its `http` launch profile only. Every HTTP API (`api`, `payments`, `payment-provider`, `chat`, `notifications`, `assistant`) serves `/openapi/v1.json` and Scalar at `/scalar` in Development, and its dashboard link opens `/scalar` (`AsHttpApi`). Browser URLs under `aspire run` are each endpoint's `PrimaryBrowserOrigin`.
 - **Rate limits:** in run mode the AppHost sets `RateLimiting__ReadsPerMinute`, `RateLimiting__WritesPerMinute` and `RateLimiting__ViewsPerMinute` to 100000 on the API, because all k6 traffic shares one IP (and all the smoke test's, loopback).
-- **Database MCP for Claude:** the `dab` resource (Data API builder 2.1.7, `src/Airbnb.AppHost/dab-config.json`, run mode only) serves a read-only MCP endpoint over the `airbnb` database at `http://localhost:5050/mcp`, which the root `.mcp.json` names `airbnb-db`. PostgreSQL has no auto-discovery of tables in DAB yet, so a new table is listed in `dab-config.json` by hand.
+- **Database MCP for Claude:** the `dab` resource (Data API builder 2.1.7, `src/Airbnb.AppHost/dab-config.json`, run mode only) serves, once started from the dashboard (`aspire resource dab start`), a read-only MCP endpoint over the `airbnb` database at `http://localhost:5050/mcp`, which the root `.mcp.json` names `airbnb-db`. PostgreSQL has no auto-discovery of tables in DAB yet, so a new table is listed in `dab-config.json` by hand.
 - **Smoke test:** `tests/Airbnb.AppHost.Tests` starts the whole AppHost, so it needs Docker and port 3000 free; CI runs it in its own `apphost` job.
 
 ## Local Kubernetes
@@ -118,7 +119,7 @@ reportgenerator -reports:"TestResults/*.cobertura.xml" -targetdir:TestResults/re
 - A trusted email links to an existing account only when that account's `EmailVerifiedAt` is set; password registrations never are, so they get `account_exists` and connect from Login & security instead.
 - Endpoints: `GET /api/auth/providers`, `POST /api/auth/external/start|callback`, `GET /api/auth/connections`, `DELETE /api/auth/connections/{provider}` (never the last way in).
 - Provider calls use the named `HttpClient` `identity-external`; `ExternalLoginTests` swaps its handler for `FakeIdentityProviders` (Google, GitHub, Acme). The ServiceDefaults resilience handler doesn't retry POSTs, so a code exchange is never replayed.
-- **Keycloak:** the AppHost runs it (`Aspire.Hosting.Keycloak`) as Acme Corp's identity provider: realm `src/Airbnb.AppHost/Realms/acme-realm.json` (users `alex@acme.test` and `sam@acme.test`, password `acme-demo`), client secret from the generated parameter `sso-acme-client-secret`. The realm file reads `${ACME_CLIENT_SECRET}` and `${ACME_REDIRECT_URI}` (localhost plus the frontend's port, since the testing builder randomizes ports). The AppHost smoke test signs alex in through Keycloak's real login form.
+- **Keycloak:** the AppHost runs it on Start (`Aspire.Hosting.Keycloak`) as Acme Corp's identity provider: realm `src/Airbnb.AppHost/Realms/acme-realm.json` (users `alex@acme.test` and `sam@acme.test`, password `acme-demo`), client secret from the generated parameter `sso-acme-client-secret`. The realm file reads `${ACME_CLIENT_SECRET}` and `${ACME_REDIRECT_URI}` (localhost plus the frontend's port, since the testing builder randomizes ports). The AppHost smoke test signs alex in through Keycloak's real login form.
 - Google/GitHub reach the API only when `Identity:Google|GitHub:ClientId|ClientSecret` are in the AppHost's user secrets.
 
 ## Bookings
@@ -168,11 +169,11 @@ Spec: `docs/superpowers/specs/2026-10-28-listing-views-kafka-design.md`. The Ins
 - **Reading:** `GET /api/listings/{id}/views` → `{listingId, last7Days, previous7Days}` (HybridCache 5 s + tag `insights`).
 - **Rebuild:** `POST /api/insights/rebuild` (header `X-Admin-Key` = `Insights:AdminKey`; 404 without a key, 503 when the projection is off) wipes counts and offsets (re-requested on failure) and rewinds to the start; single API instance only. The AppHost exposes it as the **Rebuild view stats** command (`insights-admin-key` parameter).
 - **Tests:** `Insights:Projection:Enabled` (default true) is false in `ApiFactory`; `ListingViewsTests` turn it on and run in sequence. `ListingViewsProjectionTests` drive the projection with `ProjectionHarness` (a fake `IConsumer` that calls the rebalance handlers inside `Consume`/`Close`, a database per test, an EF interceptor that fails commits before or after they land). Integration tests run `confluentinc/cp-kafka` (KRaft, readiness by port 9092: log checks fail when the host and Docker clocks disagree).
-- The AppHost runs Kafka + Kafka UI (persistent, data volume); k6's guests post a view per listing.
+- The AppHost runs Kafka (persistent, data volume) and Kafka UI (on Start); k6's guests post a view per listing.
 
 ## Web analytics
 
-Under `aspire run` the AppHost runs Umami (`CommunityToolkit.Aspire.Hosting.Umami`, database `umamidb` on the shared Postgres; login admin / umami) and gives the frontend `UMAMI_URL`, plus `UMAMI_WEBSITE_ID` once `Umami:WebsiteId` is in the AppHost's user secrets (the id of the site added in Umami). The root layout loads `<UMAMI_URL>/script.js` only when both are set (never in mock mode, e2e or the cluster); Umami counts the client-side navigations itself.
+Under `aspire run` the AppHost runs Umami on Start (`CommunityToolkit.Aspire.Hosting.Umami`, database `umamidb` on the shared Postgres; login admin / umami) and gives the frontend `UMAMI_URL`, plus `UMAMI_WEBSITE_ID` once `Umami:WebsiteId` is in the AppHost's user secrets (the id of the site added in Umami). The root layout loads `<UMAMI_URL>/script.js` only when both are set (never in mock mode, e2e or the cluster); Umami counts the client-side navigations itself.
 
 ## Load test (k6)
 

@@ -15,10 +15,13 @@ var cluster = builder.AddLocalCluster();
 
 // ---- Backing services ----
 
+// The browsing tools (pgweb, Kafka UI, Mongo Express, Open WebUI) and the optional extras (Keycloak, Umami, dab) wait
+// for their Start button in the dashboard (or `aspire resource <name> start`), so a run takes only what the app needs.
+
 var postgres = builder.AddPostgres("postgres")
     .WithDataVolume()
     .WithLifetime(ContainerLifetime.Persistent)
-    .WithPgWeb();
+    .WithPgWeb(pgweb => pgweb.WithExplicitStart());
 var db = postgres.AddDatabase("airbnb");
 
 var redis = builder.AddRedis("redis")
@@ -27,7 +30,7 @@ var redis = builder.AddRedis("redis")
 // Listing views (Insights module): the listing-views topic, browsable in Kafka UI. A data volume, so the log outlives
 // runs and "Rebuild view stats" has history to replay.
 var kafka = builder.AddKafka("kafka")
-    .WithKafkaUI(ui => ui.WithLifetime(ContainerLifetime.Persistent))
+    .WithKafkaUI(ui => ui.WithLifetime(ContainerLifetime.Persistent).WithExplicitStart())
     .WithDataVolume()
     .WithLifetime(ContainerLifetime.Persistent);
 
@@ -37,7 +40,7 @@ var mongo = builder.AddMongoDB("mongo")
     .WithEnvironment("GLIBC_TUNABLES", "glibc.pthread.rseq=1")
     .WithDataVolume()
     .WithLifetime(ContainerLifetime.Persistent)
-    .WithMongoExpress(express => express.WithLifetime(ContainerLifetime.Persistent));
+    .WithMongoExpress(express => express.WithLifetime(ContainerLifetime.Persistent).WithExplicitStart());
 
 // A fake inbox with a web UI: the notification service's emails land here.
 var mailpit = builder.AddMailPit("mailpit")
@@ -175,7 +178,8 @@ if (!isCluster)
     builder.AddDataAPIBuilder("dab", 5050, Path.Combine(builder.AppHostDirectory, "dab-config.json"))
         .WithImageTag("2.1.7")
         .WithReference(db)
-        .WaitForCompletion(migrations);
+        .WaitForCompletion(migrations)
+        .WithExplicitStart();
 }
 
 // The http profile only: an HTTPS endpoint would need a dev certificate, which CI runners don't have.
@@ -270,7 +274,7 @@ var gatewayUrl = isCluster
 // A local model on Ollama, downloaded once into the data volume (about 2 GB for the default). Assistant:Model swaps it;
 // Assistant:Gpu=true uses an NVIDIA GPU (it fails to start without one). Open WebUI chats with the same models.
 var ollama = builder.AddOllama("ollama")
-    .WithOpenWebUI(ui => ui.WithLifetime(ContainerLifetime.Persistent).WithImageTag("v0.12.4"))
+    .WithOpenWebUI(ui => ui.WithLifetime(ContainerLifetime.Persistent).WithImageTag("v0.12.4").WithExplicitStart())
     .WithDataVolume()
     .WithLifetime(ContainerLifetime.Persistent);
 if (bool.TryParse(builder.Configuration["Assistant:Gpu"], out var useGpu) && useGpu)
@@ -339,6 +343,7 @@ api.WithEnvironment("Identity__External__RedirectBaseUrl", ReferenceExpression.C
 // realm is bind-mounted under `aspire run` and baked into a derived image in the cluster (no host folders there).
 var keycloak = builder.AddKeycloak("keycloak")
     .WithLifetime(ContainerLifetime.Persistent)
+    .WithExplicitStart()
     .WithEnvironment("ACME_CLIENT_SECRET", acmeClientSecret)
     .WithEnvironment("ACME_REDIRECT_URI", ReferenceExpression.Create($"{frontendUrl}/api/auth/callback/sso-acme"));
 ReferenceExpression keycloakUrl;
@@ -372,7 +377,8 @@ if (builder.ExecutionContext.IsRunMode)
     // Umami (cookieless page views) in its own database; login admin / umami. Add the site there (domain localhost)
     // and put its website id in user secrets as Umami:WebsiteId: the frontend loads the tracker once it has one.
     var umami = builder.AddUmami("umami")
-        .WithPostgreSQL(postgres.AddDatabase("umamidb"));
+        .WithPostgreSQL(postgres.AddDatabase("umamidb"))
+        .WithExplicitStart();
     frontend.WithEnvironment("UMAMI_URL", umami.GetEndpoint("http"));
     if (builder.Configuration["Umami:WebsiteId"] is { Length: > 0 } websiteId)
     {
