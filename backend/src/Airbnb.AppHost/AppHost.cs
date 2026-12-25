@@ -94,6 +94,7 @@ else
 // ---- Shared secrets: generated once (user secrets) and passed to both sides ----
 
 var paymentsServiceKey = builder.AddGeneratedKey("payments-service-key");
+var auditServiceKey = builder.AddGeneratedKey("audit-service-key");
 var chatServiceKey = builder.AddGeneratedKey("chat-service-key");
 var chatTokenKey = builder.AddGeneratedKey("chat-token-key");
 var insightsAdminKey = builder.AddGeneratedKey("insights-admin-key");
@@ -140,6 +141,18 @@ var payments = builder.AddDotnetProject("payments", "../../../services/payments/
     .WithEnvironment("Payments__WebhookSecret", paymentWebhookSecret)
     .AsHttpApi();
 paymentProvider.WithEnvironment("Provider__WebhookUrl", ReferenceExpression.Create($"{payments.GetEndpoint("http")}/webhooks/provider"));
+
+// ---- Audit trail (services/audit) ----
+
+// Keeps who did what to which thing, append-only. The API's modules and the payment service record AuditEvents through
+// their outboxes on the "audit-events" exchange; the service's queue there persists with the broker. The API reads a
+// guest's own account activity from it with the key, without waiting for it: the site runs without its audit trail.
+var auditDb = postgres.AddDatabase("auditdb", "audit");
+var audit = builder.AddDotnetProject("audit", "../../../services/audit/src/Airbnb.Audit", o => o.LaunchProfileName = "http")
+    .WithReference(auditDb).WaitFor(auditDb)
+    .WithReference(messaging).WaitFor(messaging)
+    .WithEnvironment("Audit__ServiceKey", auditServiceKey)
+    .AsHttpApi();
 
 // ---- Chat (services/chat) and the gateway ----
 
@@ -189,8 +202,10 @@ var api = builder.AddDotnetProject("api", "../Airbnb.Api", o => o.LaunchProfileN
     .WithReference(blobs).WaitFor(storageServer)
     .WithReference(kafka).WaitFor(kafka)
     .WithReference(payments).WaitFor(payments)
+    .WithReference(audit)
     .WaitForCompletion(migrations)
     .WithEnvironment("Payments__ServiceKey", paymentsServiceKey)
+    .WithEnvironment("Audit__ServiceKey", auditServiceKey)
     .WithEnvironment("Identity__ChatToken__SigningKey", chatTokenKey)
     .WithEnvironment("Insights__AdminKey", insightsAdminKey)
     .AsHttpApi()

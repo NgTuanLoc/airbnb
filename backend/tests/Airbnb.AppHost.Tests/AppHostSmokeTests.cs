@@ -30,6 +30,9 @@ public sealed class AppHostSmokeTests
     // Outbox relay, broker, the service's inbox and SMTP: a few hops, each quick.
     private static readonly TimeSpan EmailTimeout = TimeSpan.FromSeconds(60);
 
+    // Identity's outbox relay, the broker and the audit service: a few hops, each quick.
+    private static readonly TimeSpan AuditTimeout = TimeSpan.FromSeconds(60);
+
     // The provider settles the slow card after 10 s; then its webhook, the outbox, the broker and Bookings' inbox.
     private static readonly TimeSpan WebhookTimeout = TimeSpan.FromSeconds(60);
 
@@ -85,6 +88,7 @@ public sealed class AppHostSmokeTests
         await A_listing_view_reaches_its_count_through_kafka(api, ct);
         await A_booking_is_paid_and_emailed(app, api, ct);
         await A_declined_card_books_nothing(api, ct);
+        await A_sign_in_shows_in_recent_activity(app, api, ct);
         await A_slow_card_is_confirmed_by_the_providers_webhook(api, ct);
         await A_guest_chats_with_a_demo_host_through_the_gateway(app, ct);
         // Before the assistant, so the model downloads meanwhile on a first run.
@@ -260,6 +264,31 @@ public sealed class AppHostSmokeTests
         var subject = Assert.Single(subjects);
         Assert.StartsWith("Your stay at ", subject);
         Assert.EndsWith(" is confirmed", subject);
+    }
+
+    // The audit trail end to end: registering commits its audit events with the account (Identity's outbox), the broker
+    // carries them to the audit service, and Login & security's recent activity reads them back, newest first.
+    private static async Task A_sign_in_shows_in_recent_activity(DistributedApplication app, HttpClient api, CancellationToken ct)
+    {
+        using var startup = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        startup.CancelAfter(StartupTimeout);
+        await app.ResourceNotifications.WaitForResourceHealthyAsync("audit", startup.Token);
+        var token = await RegisterAsync(api, $"audit-{Guid.NewGuid():N}@example.com", ct);
+
+        var deadline = DateTime.UtcNow + AuditTimeout;
+        List<string> actions;
+        do
+        {
+            await Task.Delay(TimeSpan.FromSeconds(1), ct);
+            using var read = new HttpRequestMessage(HttpMethod.Get, "/api/auth/activity");
+            read.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+            using var response = await api.SendAsync(read, ct);
+            response.EnsureSuccessStatusCode();
+            var entries = (await response.Content.ReadFromJsonAsync<JsonElement>(ct)).GetProperty("data").GetProperty("entries");
+            actions = [.. entries.EnumerateArray().Select(e => e.GetProperty("action").GetString()!)];
+        }
+        while (actions.Count < 2 && DateTime.UtcNow < deadline);
+        Assert.Equal(["account.signed-in", "account.registered"], actions);
     }
 
     // The payment service's decline reaches the guest as a 402 with its reason.

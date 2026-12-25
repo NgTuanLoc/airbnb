@@ -33,6 +33,7 @@ public sealed class ExplicitStartTests
     [InlineData("postgres")]
     [InlineData("messaging")]
     [InlineData("api")]
+    [InlineData("audit")]
     [InlineData("frontend")]
     public async Task What_the_app_needs_starts_with_it(string name)
     {
