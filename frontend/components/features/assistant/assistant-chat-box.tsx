@@ -18,6 +18,8 @@ interface Turn {
 
 const LISTING_PAGE = /^\/rooms\/([^/]+)$/;
 const FAILED = "The assistant couldn't answer just now. Try again in a moment.";
+// How close to the bottom (px) still counts as following the conversation.
+const NEAR_BOTTOM = 24;
 
 // Small models write Markdown even when told not to: its bold marks and heading hashes go. Applied to the whole reply
 // so far, since a mark can arrive split across the stream's pieces.
@@ -46,10 +48,18 @@ export function AssistantChatBox() {
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const answering = useRef<AbortController | null>(null);
   const nextTurnId = useRef(0);
+  const conversation = useRef<HTMLDivElement>(null);
+  // Off while the guest has scrolled up to read; back on with their next question.
+  const following = useRef(true);
 
   useEffect(() => {
     if (open) inputRef.current?.focus();
   }, [open]);
+  // The newest words stay in view as the answer streams in.
+  useEffect(() => {
+    const area = conversation.current;
+    if (area && following.current) area.scrollTop = area.scrollHeight;
+  }, [turns]);
   // An answer still streaming when the box goes away is dropped.
   useEffect(() => () => answering.current?.abort(), []);
 
@@ -76,6 +86,7 @@ export function AssistantChatBox() {
       .slice(-ASK_LIMITS.maxMessages);
     const question: Turn = { id: nextTurnId.current++, role: "user", text };
     const answer: Turn = { id: nextTurnId.current++, role: "assistant", text: "" };
+    following.current = true;
     setTurns((current) => [...current, question, answer]);
     setDraft("");
     setBusy(true);
@@ -144,7 +155,14 @@ export function AssistantChatBox() {
               <X aria-hidden className="size-5" />
             </button>
           </header>
-          <div className="flex-1 overflow-y-auto px-4 py-3">
+          <div
+            ref={conversation}
+            onScroll={(event) => {
+              const area = event.currentTarget;
+              following.current = area.scrollHeight - area.scrollTop - area.clientHeight <= NEAR_BOTTOM;
+            }}
+            className="flex-1 overflow-y-auto px-4 py-3"
+          >
             {turns.length === 0 && (
               <p className="text-body-sm text-muted">Ask me to find a place, about the place you&apos;re looking at, or how booking works.</p>
             )}

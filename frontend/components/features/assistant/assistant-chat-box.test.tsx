@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, test, vi } from "vitest";
-import { render, screen, userEvent, within } from "@/lib/test-utils";
+import { act, fireEvent, render, screen, userEvent, within } from "@/lib/test-utils";
 import type { AskRequest, AssistantEvent } from "@/lib/assistant/schemas";
 
 const assistant = vi.hoisted(() => ({ askAssistant: vi.fn() }));
@@ -22,6 +22,26 @@ beforeEach(() => {
 async function openAndAsk(question: string) {
   await userEvent.click(screen.getByRole("button", { name: "Ask the assistant" }));
   await userEvent.type(screen.getByRole("textbox", { name: "Your question" }), `${question}{Enter}`);
+}
+
+// jsdom lays nothing out: the conversation's scroll area gets a fixed size, and its scroll position is remembered.
+function fakeScrollArea() {
+  const area = screen.getByRole("list", { name: "Conversation" }).parentElement!;
+  const state = { top: 0 };
+  Object.defineProperties(area, {
+    scrollHeight: { get: () => 1000 },
+    clientHeight: { get: () => 200 },
+    scrollTop: { get: () => state.top, set: (value: number) => (state.top = Math.min(value, 800)) },
+  });
+  return {
+    get top() {
+      return state.top;
+    },
+    scrollTo(top: number) {
+      state.top = top;
+      fireEvent.scroll(area);
+    },
+  };
 }
 
 const turns = () => within(screen.getByRole("list", { name: "Conversation" })).getAllByRole("listitem").map((item) => item.textContent);
@@ -135,6 +155,33 @@ describe("AssistantChatBox", () => {
 
     const second = assistant.askAssistant.mock.calls[1][0] as AskRequest;
     expect(second.messages[1]).toEqual({ role: "assistant", text: "Try the Pine cabin.\nPlaces shown: Pine cabin (l13)" });
+  });
+
+  test("keeps the newest words in view, unless the guest scrolled up to read", async () => {
+    let emit!: Emit;
+    let finish!: () => void;
+    assistant.askAssistant.mockImplementationOnce((_request: AskRequest, onEvent: Emit) => {
+      emit = onEvent;
+      return new Promise<void>((resolve) => (finish = resolve));
+    });
+    render(<AssistantChatBox />);
+    await userEvent.click(screen.getByRole("button", { name: "Ask the assistant" }));
+    const area = fakeScrollArea();
+
+    await userEvent.type(screen.getByRole("textbox", { name: "Your question" }), "Cabins?{Enter}");
+    act(() => emit({ type: "text", text: "Two cabins" }));
+    expect(area.top).toBe(800);
+
+    area.scrollTo(300);
+    act(() => emit({ type: "text", text: " fit." }));
+    expect(area.top).toBe(300);
+    await act(async () => finish());
+
+    // A new question goes back to the bottom.
+    answersWith({ type: "text", text: "Yes." }, { type: "done" });
+    await userEvent.type(screen.getByRole("textbox", { name: "Your question" }), "Wifi?{Enter}");
+    expect(await screen.findByText("Yes.")).toBeInTheDocument();
+    expect(area.top).toBe(800);
   });
 
   test("shows a failure and lets the guest ask again", async () => {
