@@ -10,6 +10,9 @@ const session = vi.hoisted(() => ({ requireSession: vi.fn(), getSessionToken: vi
 vi.mock("@/lib/auth/get-session", () => session);
 const gateway = vi.hoisted(() => ({ connections: vi.fn() }));
 vi.mock("@/lib/auth/gateway", () => ({ getAuthGateway: () => gateway }));
+// An async server component (its own tests): here only what the page hands it.
+const activity = vi.hoisted(() => ({ RecentActivity: vi.fn<(props: object) => null>(() => null) }));
+vi.mock("@/components/features/auth/recent-activity", () => activity);
 
 import SecurityPage from "./page";
 import SecurityLoading from "./loading";
@@ -29,6 +32,7 @@ beforeEach(() => {
   session.requireSession.mockReset().mockResolvedValue(user);
   session.getSessionToken.mockReset().mockResolvedValue("tok_abc");
   gateway.connections.mockReset().mockResolvedValue(info);
+  activity.RecentActivity.mockClear();
 });
 
 describe("SecurityPage", () => {
@@ -46,6 +50,16 @@ describe("SecurityPage", () => {
     expect(screen.getByText("Connected as ana@gmail.com")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Connect GitHub" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Connect Acme Corp" })).toBeInTheDocument();
+  });
+
+  test("shows the recent activity as the signed-in user, naming providers as the connections do", async () => {
+    render(await page());
+    expect(screen.getByRole("heading", { level: 2, name: "Recent activity" })).toBeInTheDocument();
+    expect(activity.RecentActivity.mock.calls[0][0]).toEqual({
+      token: "tok_abc",
+      context: { clientIp: "203.0.113.7" },
+      names: { google: "Google", github: "GitHub", "sso-acme": "Acme Corp" },
+    });
   });
 
   test("confirms a new connection by its name", async () => {
@@ -67,5 +81,5 @@ describe("SecurityPage", () => {
 test("loads with a busy main landmark", () => {
   render(<SecurityLoading />);
   expect(screen.getByRole("main")).toHaveAttribute("aria-busy", "true");
-  expect(screen.getAllByTestId("security-section-skeleton")).toHaveLength(2);
+  expect(screen.getAllByTestId("security-section-skeleton")).toHaveLength(3);
 });

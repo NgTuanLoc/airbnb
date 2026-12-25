@@ -43,4 +43,7 @@ export const mockAuthGateway: AuthGateway = {
     const user = decodeSession(token);
     return Promise.resolve(user ? disconnectMock(user, provider) : LOG_IN);
   },
+  activity(token) {
+    return Promise.resolve(decodeSession(token) ? [] : null);
+  },
 };

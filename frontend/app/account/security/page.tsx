@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { Footer, TopNav } from "@/components/design-system";
+import { Suspense } from "react";
+import { Footer, Skeleton, TopNav } from "@/components/design-system";
 import { AuthNotice } from "@/components/features/auth/auth-notice";
 import { ConnectedAccounts } from "@/components/features/auth/connected-accounts";
+import { RecentActivity } from "@/components/features/auth/recent-activity";
 import { clientIpFromHeader } from "@/lib/auth/client-ip";
 import { getAuthGateway } from "@/lib/auth/gateway";
 import { getSessionToken, requireSession } from "@/lib/auth/get-session";
@@ -15,14 +17,16 @@ export const metadata: Metadata = { title: "Login & security · Airbnb" };
 
 type Params = { connected?: string; error?: string; provider?: string };
 
-/** The sign-in methods on the account: its email, whether it has a password, and Google / GitHub / SSO (OAuth spec section 2). */
+/**
+ * The sign-in methods on the account: its email, whether it has a password, and Google / GitHub / SSO (OAuth spec
+ * section 2); then its recent activity from the audit trail, streamed in so the page never waits for it.
+ */
 export default async function SecurityPage({ searchParams }: Readonly<{ searchParams: Promise<Params> }>) {
   const user = await requireSession(ACCOUNT_SECURITY_PATH);
   const token = await getSessionToken();
-  const info = token
-    ? await getAuthGateway().connections(token, { clientIp: clientIpFromHeader((await headers()).get("x-forwarded-for")) })
-    : null;
-  if (!info) redirect(loginPath(ACCOUNT_SECURITY_PATH));
+  const context = { clientIp: clientIpFromHeader((await headers()).get("x-forwarded-for")) };
+  const info = token ? await getAuthGateway().connections(token, context) : null;
+  if (!token || !info) redirect(loginPath(ACCOUNT_SECURITY_PATH));
 
   const { connected, error, provider } = await searchParams;
   const errorMessage = oauthErrorMessage(error, provider, "link");
@@ -60,6 +64,19 @@ export default async function SecurityPage({ searchParams }: Readonly<{ searchPa
           ) : (
             <p className="text-body-sm text-muted">No sign-in providers are available right now.</p>
           )}
+        </section>
+        <section aria-labelledby="activity-heading" className="flex flex-col gap-4">
+          <div className="flex flex-col gap-1">
+            <h2 id="activity-heading" className="text-title-md text-ink">Recent activity</h2>
+            <p className="text-body-sm text-muted">Log-ins and changes to how you log in, newest first.</p>
+          </div>
+          <Suspense fallback={<Skeleton radius="md" className="h-32 w-full" />}>
+            <RecentActivity
+              token={token}
+              context={context}
+              names={Object.fromEntries(info.connections.map((c) => [c.provider, c.name]))}
+            />
+          </Suspense>
         </section>
       </main>
       <Footer />

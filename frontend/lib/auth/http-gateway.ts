@@ -32,6 +32,15 @@ const connectionsSchema = z.object({
   })),
 });
 
+const activitySchema = z.object({
+  entries: z.array(z.object({
+    action: z.string().min(1),
+    occurredAt: z.string().min(1),
+    method: z.string().optional(),
+    ip: z.string().optional(),
+  })),
+});
+
 function headers(context?: RequestContext, bearer?: string): HeadersInit {
   const result: Record<string, string> = { "content-type": "application/json", ...traceHeaders() };
   if (context?.clientIp) result["x-forwarded-for"] = context.clientIp;
@@ -129,6 +138,11 @@ export function createHttpAuthGateway(baseUrl: string): AuthGateway {
       const payload: unknown = await response.json().catch(() => undefined);
       if (EXTERNAL_USER_FACING_STATUSES.has(response.status)) return failure(response.status, payload);
       throw new Error(`DELETE ${path} failed with ${response.status}`);
+    },
+    async activity(bearer, context) {
+      // Anything but a lost session throws: the audit trail is unreachable, or the API has none (404).
+      const result = await call(baseUrl, "GET", "/api/auth/activity", activitySchema, { bearer, context, userFacing: new Set([401]) });
+      return result.ok ? result.data.entries : null;
     },
   };
 }

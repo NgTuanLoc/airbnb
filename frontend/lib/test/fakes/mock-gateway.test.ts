@@ -21,6 +21,11 @@ test("an unreadable token is logged out", async () => {
   expect(await mockAuthGateway.me("not-base64-json")).toBeNull();
 });
 
+test("activity is empty for a session and null without one", async () => {
+  expect(await mockAuthGateway.activity(encodeSession(userFromCredentials("ana@example.com")))).toEqual([]);
+  expect(await mockAuthGateway.activity("not-base64-json")).toBeNull();
+});
+
 describe("mock external sign-in", () => {
   afterEach(() => vi.useRealTimers());
 

@@ -19,6 +19,8 @@ export type CompleteResult =
   | GatewayFailure;
 export interface Connection { provider: string; name: string; kind: "social" | "sso"; email?: string; connectedAt?: string }
 export interface ConnectionsInfo { hasPassword: boolean; connections: Connection[] }
+/** An account event from the audit trail: `method` is "password" or a provider's key, `ip` the browser's address (sign-ins). */
+export interface ActivityEntry { action: string; occurredAt: string; method?: string; ip?: string }
 
 export interface AuthGateway {
   register(input: { name: string; email: string; password: string }, context?: RequestContext): Promise<AuthResult>;
@@ -42,6 +44,8 @@ export interface AuthGateway {
   connections(token: string, context?: RequestContext): Promise<ConnectionsInfo | null>;
   /** Disconnects a provider: null when done, else why not. */
   disconnect(token: string, provider: string, context?: RequestContext): Promise<GatewayFailure | null>;
+  /** Login & security's recent account events, newest first, or null when the session is unknown or expired. */
+  activity(token: string, context?: RequestContext): Promise<ActivityEntry[] | null>;
 }
 
 /** The backend's Identity module (spec section 2). Unit tests get an in-memory one instead (lib/test/fakes). */

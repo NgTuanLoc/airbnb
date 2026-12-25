@@ -169,6 +169,26 @@ describe("createHttpAuthGateway: external sign-in", () => {
     expect(await gateway.connections("tok_gone")).toBeNull();
   });
 
+  test("activity reads the recent account events, is null when the session is gone, and throws when they can't be read", async () => {
+    const entries = [
+      { action: "account.signed-in", occurredAt: "2031-01-01T10:05:00+00:00", method: "google", ip: "203.0.113.7" },
+      { action: "account.signed-out", occurredAt: "2031-01-01T10:00:00+00:00" },
+    ];
+    const fetchMock = vi.spyOn(globalThis, "fetch")
+      .mockResolvedValueOnce(json(200, { success: true, data: { entries } }))
+      .mockResolvedValueOnce(json(401, { success: false, error: "Log in to continue" }))
+      .mockResolvedValueOnce(json(503, { success: false, error: "Recent activity isn't available right now" }));
+    const gateway = createHttpAuthGateway(base);
+
+    expect(await gateway.activity("tok_abc", { clientIp: "203.0.113.7" })).toEqual(entries);
+    const [url, init] = fetchMock.mock.calls[0];
+    expect(String(url)).toBe("http://api.test/api/auth/activity");
+    expect(new Headers(init?.headers).get("authorization")).toBe("Bearer tok_abc");
+    expect(new Headers(init?.headers).get("x-forwarded-for")).toBe("203.0.113.7");
+    expect(await gateway.activity("tok_gone")).toBeNull();
+    await expect(gateway.activity("tok_abc")).rejects.toThrow("GET /api/auth/activity failed with 503");
+  });
+
   test("disconnect is null on 204, a refusal on 409, and throws on a 500", async () => {
     const fetchMock = vi.spyOn(globalThis, "fetch")
       .mockResolvedValueOnce(new Response(null, { status: 204 }))
