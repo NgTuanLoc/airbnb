@@ -133,10 +133,11 @@ public sealed class ConsumerTests(InfrastructureFixture infrastructure)
         await PublishAsync(channel, host.Name, before.Value);
         await EventuallyAsync(() => before.Calls > 0, TimeSpan.FromSeconds(5));
 
-        // Deleting the queue cancels its consumer. What's sent before the queue is back is dropped, so send until handled.
+        // Deleting the queue cancels its consumer. What's sent before the queue is back is dropped, so send until handled:
+        // within a second alone, but local CI's parallel test projects have kept the broker busy for over 10.
         await channel.QueueDeleteAsync(host.Name, cancellationToken: Ct);
         var after = Script.For();
-        var deadline = DateTime.UtcNow + TimeSpan.FromSeconds(10);
+        var deadline = DateTime.UtcNow + TimeSpan.FromSeconds(30);
         while (after.Calls == 0 && DateTime.UtcNow < deadline)
         {
             await PublishAsync(channel, host.Name, after.Value);
