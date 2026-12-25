@@ -77,7 +77,7 @@ forwarded-for handling), the usual detail of a security log.
 
 ### The service (`services/audit`, project `Airbnb.Audit`)
 
-- Its own Postgres database (`auditdb`, AppHost resource), one table `audit.audit_entries`: the event's fields plus
+- Its own Postgres database (`audit`, AppHost resource `auditdb`), one table `audit_entries`: the event's fields plus
   `RecordedAt`. Indexes on (subject type, subject id) and on actor, each with time.
 - **Append-only:** a migration adds a trigger that raises on `UPDATE`, `DELETE` and `TRUNCATE`.
 - **Consuming:** queue `audit.events` bound to `audit-events` by `audit-event`, `RetryPolicy.Long`. The handler inserts
@@ -95,6 +95,8 @@ forwarded-for handling), the usual detail of a security log.
 - Returns `{ action, occurredAt, method?, ip? }` per entry.
 - The page shows a "Recent activity" section: "Logged in with Google", "Connected GitHub", time, IP. A failure shows
   "Your recent activity isn't available right now." and the rest of the page as usual.
+- Built as: the section streams in under its own `Suspense` boundary, so the page never waits for the audit service;
+  times are in UTC (the server doesn't know the visitor's time zone); actions the page doesn't know are left out.
 
 ### AppHost
 

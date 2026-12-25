@@ -164,7 +164,7 @@ Cache Components (`cacheComponents`, `partialPrefetching` in `next.config.ts`; `
 - `/design-system`: component gallery (development reference)
 - `/wishlists`, `/wishlists/[id]`, `/trips`, `/trips/[id]`, `/book/[listingId]`, `/inbox`, `/inbox/[id]`: gated server pages (`requireSession` redirects to `/login?next=…`)
 - `/host`: "Become a host" landing (public); `/host/listings`, `/host/listings/new`, `/host/listings/[id]/edit`, `/host/reservations`: the gated host dashboard
-- `/login`, `/register`: the form, then "or" and the provider buttons; `/login/sso`: work email for enterprise SSO; `/account/security`: gated "Login & security" (email, password, connected accounts)
+- `/login`, `/register`: the form, then "or" and the provider buttons; `/login/sso`: work email for enterprise SSO; `/account/security`: gated "Login & security" (email, password, connected accounts, and recent activity from the audit trail: streamed under its own `Suspense`, times in UTC, "isn't available right now" when it can't be read)
 
 ## Testing
 

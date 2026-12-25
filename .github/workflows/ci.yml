@@ -98,6 +98,18 @@ jobs:
           dotnet-version: 11.0.x
       - run: dotnet test --project tests/Airbnb.Assistant.Tests
 
+  audit:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: services/audit
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 11.0.x
+      - run: dotnet test --project tests/Airbnb.Audit.Tests
+
   apphost:
     runs-on: ubuntu-latest
     defaults:

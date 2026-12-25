@@ -43,7 +43,7 @@ else
   done
 
   # Every test project of each service's solution (payments has two: the service and its fake provider).
-  for service in notifications payments chat assistant; do
+  for service in notifications payments chat assistant audit; do
     for tests in "services/$service"/tests/*/; do
       step "$service: $(basename "$tests")"
       (cd "services/$service" && dotnet test --project "tests/$(basename "$tests")" --artifacts-path "$artifacts/$service")

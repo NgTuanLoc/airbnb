@@ -9,7 +9,7 @@ Its own solution (`Airbnb.Audit.slnx`); the SDK, build settings and package vers
 - Every app records its own facts: `db.Audit(action, actorId, subjectType, subjectId, details)` (`Airbnb.Messaging/AuditEvent.cs`) adds an `AuditEvent` to the context's outbox, committed with the change. Apps that audit call `PublishAuditEvents()` once. The catalogue of actions is in the spec.
 - The service listens on `audit.events`, bound to the `audit-events` exchange by `audit-event`, with `RetryPolicy.Long` (retry queues `audit.events.retry.<n>`, then `audit.events.error`).
 - `AuditDbContext.RecordAsync` inserts with `ON CONFLICT ("Id") DO NOTHING`: the event's id makes a redelivery harmless. Times are stored as UTC.
-- `audit_entries` (database `auditdb`, migrated at startup) refuses `UPDATE`, `DELETE` and `TRUNCATE` (triggers from the first migration), whoever connects. Tests therefore never clean it: each uses subjects of its own.
+- `audit_entries` (database `audit`, connection `auditdb`, migrated at startup) refuses `UPDATE`, `DELETE` and `TRUNCATE` (triggers from the first migration), whoever connects. Tests therefore never clean it: each uses subjects of its own.
 - Details are a few strings chosen by the publisher: never secrets, tokens, card data or emails.
 
 ## Reading

@@ -13,6 +13,7 @@ Monorepo. The root solution, `Airbnb.slnx`, holds every .NET project (the backen
   - `payments/`: card payments, plus the fake payment provider they go through.
   - `chat/`: guest–host messages over SignalR, two instances behind the YARP `gateway`.
   - `assistant/`: the smart chat box, answering with the AppHost's Ollama model.
+  - `audit/`: the audit trail: who did what to which account, listing, booking or payment, append-only.
 - `docs/`: specs (`docs/superpowers/specs/`, one design per feature) and plans. `docs/architecture/`: archify diagrams of every feature (standalone HTML generated from `source/*.json`; start at `overview.html`; its README has the regenerate command). Sonar skips the generated HTML.
 - `tools/sonar/`: the local SonarQube scan (below).
 - `ci/`: local CI (below).
