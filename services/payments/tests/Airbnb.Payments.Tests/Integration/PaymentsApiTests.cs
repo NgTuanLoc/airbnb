@@ -421,8 +421,8 @@ public sealed class PaymentsApiTests(PaymentsFixture fixture)
 
         Assert.DoesNotContain("4242424242424242", row);
         Assert.DoesNotContain("424242424242", row);
-        // As a value of its own: the row's random ids can hold these digits too.
-        Assert.DoesNotMatch("(?<![0-9a-f])987(?![0-9a-f])", row);
+        // As a whole JSON value (987 or "987"): the row's ids and timestamps (…01.987+00:00) can hold these digits too.
+        Assert.DoesNotMatch("(?<=[:,\\[]\"?)987(?=\"?[,}\\]])", row);
     }
 
     private async Task<long> CountAsync(string bookingId)
