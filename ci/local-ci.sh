@@ -31,10 +31,11 @@ else
   step() { printf '\n== %s\n' "$1"; }
 
   step "frontend: lint, types, API schemas, tests, build"
-  # API schemas: what the OpenAPI document generates (the backend's ApiContractTests check the document itself).
+  # API schemas: what the OpenAPI document generates (the backend's ApiContractTests check the document itself). Line
+  # endings aside: orval writes LF, and a Windows checkout (core.autocrlf) has CRLF.
   schemas=$(mktemp -d)
   (cd frontend && npm run lint && npx tsc --noEmit \
-    && cp -r lib/api-client/generated "$schemas/" && npm run api:generate && diff -r "$schemas/generated" lib/api-client/generated \
+    && cp -r lib/api-client/generated "$schemas/" && npm run api:generate && diff --strip-trailing-cr -r "$schemas/generated" lib/api-client/generated \
     && npm test && npm run build)
 
   step "backend: unit, architecture and integration tests"
