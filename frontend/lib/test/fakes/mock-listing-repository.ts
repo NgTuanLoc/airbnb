@@ -3,7 +3,8 @@ import { listings } from "@/lib/test/fixtures/listings";
 import type { ListingFilters, ListingRepository } from "@/lib/repositories/listing-repository";
 import { matchesFilters } from "@/lib/test/fakes/match-listing";
 
-export const mockListingRepository: ListingRepository = {
+/** The fixture catalog; `combineListings` adds host listings and pages through both. */
+export const mockListingRepository: Omit<ListingRepository, "findPage"> = {
   findAll(filters?: ListingFilters): Promise<Listing[]> {
     return Promise.resolve(listings.filter((listing) => matchesFilters(listing, filters)));
   },

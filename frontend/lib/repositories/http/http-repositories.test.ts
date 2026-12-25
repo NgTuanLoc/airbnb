@@ -8,14 +8,14 @@ import { createHttpRepositories, toReview } from "./http-repositories";
 
 const BASE = "http://backend.test";
 
-/** Serves each "pathname+search" key; anything else is the backend's 404 envelope. */
-function stubBackend(routes: Record<string, unknown>) {
+/** Serves each "pathname+search" key (with `meta`, as a page); anything else is the backend's 404 envelope. */
+function stubBackend(routes: Record<string, unknown>, meta?: { total: number; page: number; limit: number }) {
   const fetchMock = vi.fn(async (input: URL | RequestInfo) => {
     const url = new URL(String(input));
     const data = routes[url.pathname + url.search];
     return data === undefined
       ? new Response(JSON.stringify({ success: false, error: "not found" }), { status: 404 })
-      : new Response(JSON.stringify({ success: true, data }), { status: 200 });
+      : new Response(JSON.stringify({ success: true, data, meta }), { status: 200 });
   });
   vi.stubGlobal("fetch", fetchMock);
   return fetchMock;
@@ -52,6 +52,20 @@ describe("createHttpRepositories", () => {
 
     expect(result).toEqual([listings[0]]);
     expect(requestedPaths(fetchMock)).toEqual(["/api/listings?limit=100&category=Cabins&guests=2", "/api/listings?limit=100"]);
+  });
+
+  test("listings.findPage asks the API for one page of the filters' matches, and passes on how many match in all", async () => {
+    const fetchMock = stubBackend({ "/api/listings?page=2&limit=24&category=Cabins": [listings[0]] }, { total: 61, page: 2, limit: 24 });
+
+    const page = await repos.listings.findPage({ location: "anywhere", category: "Cabins" }, 2, 24);
+
+    expect(page).toEqual({ listings: [listings[0]], total: 61 });
+    expect(requestedPaths(fetchMock)).toEqual(["/api/listings?page=2&limit=24&category=Cabins"]);
+  });
+
+  test("listings.findPage refuses an answer without the API's page meta", async () => {
+    stubBackend({ "/api/listings?page=1&limit=24": [] });
+    await expect(repos.listings.findPage({}, 1, 24)).rejects.toThrow("GET /api/listings?page=1&limit=24 returned no page");
   });
 
   test("experiences and services skip the 'All' category and encode real ones", async () => {

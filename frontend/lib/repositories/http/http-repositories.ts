@@ -16,7 +16,7 @@ import type { HostRepository } from "../host-repository";
 import type { ListingRepository } from "../listing-repository";
 import type { ReviewRepository } from "../review-repository";
 import type { ServiceRepository } from "../service-repository";
-import { apiFetch } from "./api-fetch";
+import { apiFetch, apiFetchPage } from "./api-fetch";
 
 export interface Repositories {
   listings: ListingRepository;
@@ -66,6 +66,11 @@ export function createHttpRepositories(baseUrl: string): Repositories {
     listings: {
       // ponytail: 100 is the most the API gives at once. Follow its pages when the catalog outgrows that.
       findAll: (filters = {}) => list(`/api/listings?limit=100${listingQueryString(filters).replace("?", "&")}`, listingSchema),
+      findPage: async (filters, page, limit) => {
+        const path = `/api/listings?page=${page}&limit=${limit}${listingQueryString(filters).replace("?", "&")}`;
+        const { items, total } = await apiFetchPage(baseUrl, path, z.array(listingSchema));
+        return { listings: items, total };
+      },
       findById: byId("listings", listingSchema),
     },
     experiences: {

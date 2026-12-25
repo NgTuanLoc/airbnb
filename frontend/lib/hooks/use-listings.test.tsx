@@ -1,9 +1,10 @@
 import { describe, expect, test, vi, beforeEach } from "vitest";
-import { renderHook, waitFor } from "@testing-library/react";
+import { act, renderHook, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import { useListings } from "./use-listings";
 import * as api from "@/lib/api-client/listings";
+import type { ListingPage } from "@/lib/repositories/listing-repository";
 import type { Listing } from "@/lib/types";
 
 const sample: Listing = {
@@ -18,6 +19,8 @@ const sample: Listing = {
   amenities: ["Wifi", "Kitchen"],
 };
 
+const page = (ids: string[], total: number): ListingPage => ({ listings: ids.map((id) => ({ ...sample, id })), total });
+
 function wrapper({ children }: { children: ReactNode }) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return <QueryClientProvider client={client}>{children}</QueryClientProvider>;
@@ -26,40 +29,46 @@ function wrapper({ children }: { children: ReactNode }) {
 beforeEach(() => vi.restoreAllMocks());
 
 describe("useListings", () => {
-  test("returns listings from the api-client", async () => {
-    vi.spyOn(api, "fetchListings").mockResolvedValue([sample]);
-    const { result } = renderHook(() => useListings(), { wrapper });
-    await waitFor(() => expect(result.current.isSuccess).toBe(true));
-    expect(result.current.data).toEqual([sample]);
-  });
-
-  test("passes the category through to fetchListings", async () => {
-    const spy = vi.spyOn(api, "fetchListings").mockResolvedValue([]);
+  test("asks for the category's first 24 places", async () => {
+    const spy = vi.spyOn(api, "fetchListings").mockResolvedValue(page(["l1"], 1));
     const { result } = renderHook(() => useListings("Beachfront"), { wrapper });
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
-    expect(spy).toHaveBeenCalledWith("Beachfront");
+    expect(spy).toHaveBeenCalledWith("Beachfront", 1, 24);
+    expect(result.current.data?.pages).toEqual([page(["l1"], 1)]);
+    expect(result.current.hasNextPage).toBe(false);
+  });
+
+  test("fetchNextPage asks for the next 24 while there are more", async () => {
+    const first = page(Array.from({ length: 24 }, (_, i) => `l${i}`), 30);
+    const second = page(["l24", "l25", "l26", "l27", "l28", "l29"], 30);
+    const spy = vi.spyOn(api, "fetchListings").mockResolvedValueOnce(first).mockResolvedValueOnce(second);
+    const { result } = renderHook(() => useListings(), { wrapper });
+    await waitFor(() => expect(result.current.hasNextPage).toBe(true));
+
+    await act(() => result.current.fetchNextPage());
+
+    expect(spy).toHaveBeenLastCalledWith("All", 2, 24);
+    await waitFor(() => expect(result.current.data?.pages).toEqual([first, second]));
+    expect(result.current.hasNextPage).toBe(false);
   });
 
   test("keeps previous data while a new category query is fetching", async () => {
-    const first: Listing = { ...sample, id: "a" };
-    const second: Listing = { ...sample, id: "b" };
-    const spy = vi
-      .spyOn(api, "fetchListings")
-      .mockResolvedValueOnce([first])
-      .mockResolvedValueOnce([second]);
+    const first = page(["a"], 1);
+    const second = page(["b"], 1);
+    const spy = vi.spyOn(api, "fetchListings").mockResolvedValueOnce(first).mockResolvedValueOnce(second);
 
     const { result, rerender } = renderHook(({ c }) => useListings(c), {
       wrapper,
       initialProps: { c: "All" },
     });
-    await waitFor(() => expect(result.current.data).toEqual([first]));
+    await waitFor(() => expect(result.current.data?.pages).toEqual([first]));
 
     rerender({ c: "Cabins" });
     // Immediately after switching keys, previous data is retained as placeholder.
-    expect(result.current.data).toEqual([first]);
+    expect(result.current.data?.pages).toEqual([first]);
     expect(result.current.isPlaceholderData).toBe(true);
 
-    await waitFor(() => expect(result.current.data).toEqual([second]));
+    await waitFor(() => expect(result.current.data?.pages).toEqual([second]));
     expect(result.current.isPlaceholderData).toBe(false);
     expect(spy).toHaveBeenCalledTimes(2);
   });

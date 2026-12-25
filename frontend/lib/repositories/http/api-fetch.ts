@@ -11,11 +11,26 @@ const REQUEST_TIMEOUT_MS = 5_000;
  * 404 resolves to null; any other failure throws an Error naming the path.
  * Skips Next's data cache: the backend caches.
  */
-export async function apiFetch<T extends z.ZodType>(
+export async function apiFetch<T extends z.ZodType>(baseUrl: string, path: string, schema: T): Promise<z.infer<T> | null> {
+  return (await fetchEnvelope(baseUrl, path, schema))?.data ?? null;
+}
+
+/** A paged GET, by `apiFetch`'s rules: its items, and how many there are in all (the envelope's meta). */
+export async function apiFetchPage<T extends z.ZodType>(
   baseUrl: string,
   path: string,
   schema: T,
-): Promise<z.infer<T> | null> {
+): Promise<{ items: z.infer<T>; total: number }> {
+  const envelope = await fetchEnvelope(baseUrl, path, schema);
+  if (!envelope?.meta) throw new Error(`GET ${path} returned no page`);
+  return { items: envelope.data, total: envelope.meta.total };
+}
+
+async function fetchEnvelope<T extends z.ZodType>(
+  baseUrl: string,
+  path: string,
+  schema: T,
+): Promise<{ data: z.infer<T>; meta?: { total: number } } | null> {
   const url = await apiUrl(path, baseUrl);
   const forwarded = await forwardedFor();
   let response: Response;
@@ -49,5 +64,5 @@ export async function apiFetch<T extends z.ZodType>(
     const reason = envelope.data.error ? `: ${envelope.data.error}` : "";
     throw new Error(`GET ${path} returned no data${reason}`);
   }
-  return envelope.data.data as z.infer<T>;
+  return { data: envelope.data.data as z.infer<T>, meta: envelope.data.meta };
 }

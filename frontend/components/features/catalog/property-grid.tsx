@@ -7,9 +7,13 @@ import type { Listing } from "@/lib/types";
 export interface PropertyGridProps {
   listings: Listing[];
   isLoading?: boolean;
+  /** More places are on their way: a row of placeholders follows the cards. */
+  isLoadingMore?: boolean;
 }
 
 const gridClass = "grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4";
+// A row at the widest grid.
+const MORE_PLACEHOLDERS = 4;
 
 function PropertySkeleton() {
   return (
@@ -21,7 +25,7 @@ function PropertySkeleton() {
   );
 }
 
-export function PropertyGrid({ listings, isLoading }: Readonly<PropertyGridProps>) {
+export function PropertyGrid({ listings, isLoading, isLoadingMore }: Readonly<PropertyGridProps>) {
   const hearts = useWishlistHearts();
 
   if (isLoading) {
@@ -48,6 +52,7 @@ export function PropertyGrid({ listings, isLoading }: Readonly<PropertyGridProps
           onToggleSave={hearts ? () => hearts.toggle(listing) : undefined}
         />
       ))}
+      {isLoadingMore && Array.from({ length: MORE_PLACEHOLDERS }, (_, i) => <PropertySkeleton key={`more-${i}`} />)}
     </div>
   );
 }

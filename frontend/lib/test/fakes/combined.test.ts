@@ -22,6 +22,11 @@ describe("combineListings", () => {
     expect(all.some((l) => l.id === listing.id)).toBe(true);
   });
 
+  test("findPage serves one page of findAll, with how many match in all", async () => {
+    const cabins = await listings.findAll({ category: "Cabins" });
+    expect(await listings.findPage({ category: "Cabins" }, 2, 2)).toEqual({ listings: cabins.slice(2, 4), total: cabins.length });
+  });
+
   test("host listings are filtered like catalog listings", async () => {
     const listing = await mockHostListingRepository.create(newHost(), { ...input, cityId: "aspen", maxGuests: 2, category: "Cabins", pricePerNight: 180 });
     const ids = async (filters: Parameters<typeof listings.findAll>[0]) => (await listings.findAll(filters)).map((l) => l.id);

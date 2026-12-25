@@ -17,6 +17,17 @@ test("category filter updates the grid", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 3 }).first()).toBeVisible();
 });
 
+test("scrolling to the end of the places loads more, with no button to press", async ({ page }) => {
+  await page.goto("/");
+  const places = page.getByRole("article");
+  await expect(places).toHaveCount(24);
+  await expect(page.getByRole("button", { name: "Show more" })).toHaveCount(0);
+
+  await places.last().scrollIntoViewIfNeeded();
+
+  await expect.poll(() => places.count()).toBeGreaterThan(24);
+});
+
 test("the open account menu sits above the sticky search bar", async ({ page }) => {
   // Signs up through the form.
   await page.goto(`/register?next=${encodeURIComponent("/")}`);
