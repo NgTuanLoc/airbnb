@@ -1,3 +1,4 @@
+using Airbnb.Messaging;
 using Airbnb.Modules.Stays.Cities;
 using Airbnb.Modules.Stays.Listings;
 using Airbnb.SharedKernel.Persistence;
@@ -18,6 +19,8 @@ internal sealed class StaysDbContext(DbContextOptions<StaysDbContext> options) :
     {
         modelBuilder.HasDefaultSchema(StaysModule.Schema);
         modelBuilder.MapAppliedReviews();
+        // Audit events commit with the listing change they record.
+        modelBuilder.AddOutbox();
 
         modelBuilder.Entity<Listing>(listing =>
         {

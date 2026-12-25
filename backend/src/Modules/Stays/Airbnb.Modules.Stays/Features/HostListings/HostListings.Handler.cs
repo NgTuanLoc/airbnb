@@ -1,5 +1,7 @@
 using System.Security.Claims;
 using System.Security.Cryptography;
+using System.Text.Json;
+using Airbnb.Messaging;
 using Airbnb.Modules.Hosts.Contracts;
 using Airbnb.Modules.Stays.Data;
 using Airbnb.SharedKernel;
@@ -109,6 +111,7 @@ internal static partial class HostListings
             };
             Apply(listing, input);
             db.Listings.Add(listing);
+            db.Audit("listing.created", hostId, "listing", listing.Id, new Dictionary<string, string> { ["title"] = listing.Title });
             await SaveAsync(cancellationToken);
             return TypedResults.Created($"/api/listings/{listing.Id}", ApiResponse.Ok(ToDto(listing)));
         }
@@ -126,6 +129,14 @@ internal static partial class HostListings
             }
 
             Apply(listing, input);
+            // What the host changed, by name; an update that changes nothing records nothing.
+            db.ChangeTracker.DetectChanges();
+            var changed = db.Entry(listing).Properties.Where(p => p.IsModified)
+                .Select(p => JsonNamingPolicy.CamelCase.ConvertName(p.Metadata.Name)).Order(StringComparer.Ordinal).ToList();
+            if (changed.Count > 0)
+            {
+                db.Audit("listing.updated", listing.HostId, "listing", listing.Id, new Dictionary<string, string> { ["changed"] = string.Join(',', changed) });
+            }
             await SaveAsync(cancellationToken);
             return TypedResults.Ok(ApiResponse.Ok(ToDto(listing)));
         }
@@ -142,7 +153,12 @@ internal static partial class HostListings
                 return TypedResults.NotFound(ApiResponse.Fail(NotFoundError));
             }
 
-            listing.IsListed = change.Status == ListingDto.Listed;
+            var isListed = change.Status == ListingDto.Listed;
+            if (listing.IsListed != isListed)
+            {
+                listing.IsListed = isListed;
+                db.Audit(isListed ? "listing.listed" : "listing.unlisted", listing.HostId, "listing", listing.Id);
+            }
             await SaveAsync(cancellationToken);
             return TypedResults.Ok(ApiResponse.Ok(ToDto(listing)));
         }

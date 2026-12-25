@@ -1,3 +1,4 @@
+using Airbnb.Messaging;
 using Airbnb.Modules.Stays.Cities;
 using Airbnb.Modules.Stays.Contracts;
 using Airbnb.Modules.Stays.Data;
@@ -27,6 +28,10 @@ public static class StaysModule
         builder.Services.AddScoped<IListingReviewStats, ListingReviewStats>();
         return builder;
     }
+
+    // The module's outbox, for its audit events (the app publishes them: PublishAuditEvents). Here because the DbContext is
+    // internal.
+    public static MessagingBuilder AddStaysMessaging(this MessagingBuilder messaging) => messaging.AddOutbox<StaysDbContext>();
 
     public static IHostApplicationBuilder AddStaysModuleDatabase(this IHostApplicationBuilder builder) =>
         builder.AddModuleDbContext<StaysDbContext>(Schema, StaysDbContext.SeedAsync);
