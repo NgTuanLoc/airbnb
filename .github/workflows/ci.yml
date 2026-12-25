@@ -1,11 +1,8 @@
 name: CI
 
-# Pull requests are checked on the developer's machine (ci/local-ci.sh, run by the pre-push hook), not here: this runs
-# once a change reaches main, as a backstop on a clean runner, and on demand.
+# Changes are checked on the developer's machine (ci/local-ci.sh, run by the pre-push hook) and signed off there
+# (gh-signoff: main requires the `signoff` status). This runs only on demand: gh workflow run CI.
 on:
-  push:
-    branches: [main]
-    paths-ignore: ['**.md', 'docs/**']
   workflow_dispatch:
 
 # A newer push to main makes a run still in progress pointless.

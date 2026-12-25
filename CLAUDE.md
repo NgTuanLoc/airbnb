@@ -42,7 +42,7 @@ The area CLAUDE.md files have the rest.
 
 ## Local CI
 
-`sh ci/local-ci.sh` runs what `.github/workflows/ci.yml` runs (`--apphost` adds the Aspire smoke test, which runs the browser suite). The `.githooks/pre-push` hook runs it (enable per clone: `git config core.hooksPath .githooks`). GitHub Actions doesn't run on pull requests, only on pushes to `main` (a backstop) and by hand. See `ci/README.md`.
+`sh ci/local-ci.sh` runs what `.github/workflows/ci.yml` runs (`--apphost` adds the Aspire smoke test, which runs the browser suite). The `.githooks/pre-push` hook runs it (enable per clone: `git config core.hooksPath .githooks`). GitHub Actions runs only by hand (`gh workflow run CI`). `main` requires the `signoff` status (gh-signoff): push a branch, `sh ci/local-ci.sh --signoff`, then push `main`. See `ci/README.md`.
 
 ## Code quality (SonarQube)
 
