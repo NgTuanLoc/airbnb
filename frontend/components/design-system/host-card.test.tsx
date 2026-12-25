@@ -6,12 +6,13 @@ import type { Host } from "@/lib/types";
 const host: Host = { id: "h1", name: "Maya", avatar: "/m.jpg", isSuperhost: true, responseRate: 100, joinedYear: 2016 };
 
 describe("HostCard", () => {
-  test("shows the host name, superhost badge, response rate, and contact CTA", () => {
+  // No button of its own: on a listing page Message host sits under it, and experiences have no chat.
+  test("shows the host name, superhost badge and response rate, with no dead contact button", () => {
     render(<HostCard host={host} />);
     expect(screen.getByText(/hosted by maya/i)).toBeInTheDocument();
     expect(screen.getByText(/superhost/i)).toBeInTheDocument();
     expect(screen.getByText(/100%/)).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /contact host/i })).toBeInTheDocument();
+    expect(screen.queryByRole("button")).not.toBeInTheDocument();
   });
 
   test("omits the superhost badge for a non-superhost", () => {

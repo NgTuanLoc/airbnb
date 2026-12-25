@@ -1,6 +1,5 @@
 import Image from "next/image";
 import type { Host } from "@/lib/types";
-import { Button } from "./button";
 
 export interface HostCardProps {
   host: Host;
@@ -20,9 +19,6 @@ export function HostCard({ host }: Readonly<HostCardProps>) {
         </div>
       </div>
       <p className="mt-4 text-body-sm text-body">Response rate: {host.responseRate}%</p>
-      <div className="mt-4">
-        <Button variant="secondary" className="w-full">Contact host</Button>
-      </div>
     </section>
   );
 }
