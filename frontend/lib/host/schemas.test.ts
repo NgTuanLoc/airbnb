@@ -21,9 +21,16 @@ describe("hostListingInputSchema", () => {
     expect(hostListingInputSchema.parse({ ...validInput, photos }).photos).toEqual(photos);
   });
 
-  test("offers six cities and twelve gallery photos", () => {
-    expect(HOST_CITIES.map((c) => c.id)).toEqual(["wilmington", "athens", "aspen", "malibu", "kyoto", "lisbon"]);
-    expect(PHOTO_OPTIONS).toHaveLength(12);
+  test("a listing keeps a photo the gallery no longer offers", () => {
+    const photos = ["https://images.unsplash.com/photo-1475087542963-13ab5e611954?w=800&q=80"];
+    expect(hostListingInputSchema.parse({ ...validInput, photos }).photos).toEqual(photos);
+  });
+
+  test("offers twelve cities and twelve gallery photos", () => {
+    expect(HOST_CITIES.map((c) => c.id)).toEqual([
+      "wilmington", "athens", "aspen", "malibu", "kyoto", "lisbon", "rome", "paris", "ubud", "tulum", "queenstown", "cape-town",
+    ]);
+    expect(new Set(PHOTO_OPTIONS).size).toBe(12);
     expect(PHOTO_OPTIONS.every((url) => url.startsWith("https://images.unsplash.com/"))).toBe(true);
     expect(AMENITY_OPTIONS).toContain("Pool");
   });
@@ -34,7 +41,7 @@ describe("hostListingInputSchema", () => {
     [{ description: "Too short" }, "Descriptions need 20–1000 characters"],
     [{ propertyType: "Castle" }, "Pick a property type"],
     [{ category: "All" }, "Pick a category"],
-    [{ cityId: "paris" }, "Pick a city"],
+    [{ cityId: "atlantis" }, "Pick a city"],
     [{ photos: [] }, "Pick 1 to 5 photos"],
     [{ photos: ["https://evil.example.com/x.jpg"] }, "Pick 1 to 5 photos"],
     [{ photos: PHOTO_OPTIONS.slice(0, 6) }, "Pick 1 to 5 photos"],

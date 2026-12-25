@@ -127,6 +127,19 @@ describe("HostListingForm", () => {
     expect(uploaded).toHaveTextContent("1");
   });
 
+  test("editing shows a photo the gallery no longer offers, until it's deselected", async () => {
+    const retired = "https://images.unsplash.com/photo-1475087542963-13ab5e611954?w=800&q=80";
+    const initial = hostListingInputSchema.parse({ ...validInput, photos: [retired, validInput.photos[0]] });
+    render(<HostListingForm mode="edit" listingId="hl-1" initial={initial} />);
+    await next();
+    await next();
+
+    await userEvent.click(screen.getByRole("button", { name: "Uploaded photo 1" }));
+
+    expect(screen.queryByRole("button", { name: "Uploaded photo 1" })).not.toBeInTheDocument();
+    expect(screen.getAllByRole("button", { pressed: true })).toHaveLength(1);
+  });
+
   test("editing starts prefilled and saves to the listing", async () => {
     api.updateHostListing.mockResolvedValue(saved("hl-1"));
     render(<HostListingForm mode="edit" listingId="hl-1" initial={hostListingInputSchema.parse(validInput)} />);

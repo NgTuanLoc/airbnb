@@ -8,7 +8,7 @@ import { Button, TextInput } from "@/components/design-system";
 import { AMENITY_OPTIONS, HOST_CATEGORIES, HOST_CITIES, MAX_PHOTOS, PHOTO_OPTIONS, PROPERTY_TYPES } from "@/lib/host/options";
 import { createHostListing, updateHostListing } from "@/lib/host/actions";
 import { hostListingInputSchema, type HostListingInput } from "@/lib/host/schemas";
-import { PHOTOS_PROCESSING, uploadedPhotoId } from "@/lib/host/uploaded-photos";
+import { PHOTOS_PROCESSING } from "@/lib/host/uploaded-photos";
 import { cn } from "@/lib/utils";
 import { PhotoUploader } from "./photo-uploader";
 
@@ -85,8 +85,9 @@ export function HostListingForm(props: HostListingFormProps) {
     else if (values.photos.length + pendingUploads < MAX_PHOTOS) set("photos", [...values.photos, url]);
   }
 
-  // Uploaded photos show only while selected: deselecting one drops it from the listing.
-  const uploadedPhotos = values.photos.filter((url) => uploadedPhotoId(url) !== null);
+  // Photos that aren't in the gallery (uploads, and ones it no longer offers) show only while selected: deselecting one
+  // drops it from the listing.
+  const uploadedPhotos = values.photos.filter((url) => !PHOTO_OPTIONS.includes(url));
 
   function addUploadedPhoto(url: string) {
     setValues((current) =>

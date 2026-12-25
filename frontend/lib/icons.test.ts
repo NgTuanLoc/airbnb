@@ -1,5 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { Wifi, TreePine, Camera, Circle } from "lucide-react";
+import { AMENITY_OPTIONS } from "./host/options";
 import { getAmenityIcon, getCategoryIcon } from "./icons";
 
 describe("getAmenityIcon", () => {
@@ -9,6 +10,10 @@ describe("getAmenityIcon", () => {
 
   test("returns the Circle fallback for an unknown amenity", () => {
     expect(getAmenityIcon("Helipad")).toBe(Circle);
+  });
+
+  test("every amenity a listing can offer has its own icon", () => {
+    expect(AMENITY_OPTIONS.filter((amenity) => getAmenityIcon(amenity) === Circle)).toEqual([]);
   });
 });
 
