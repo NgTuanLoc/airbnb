@@ -7,8 +7,9 @@ namespace Airbnb.Modules.Hosts;
 
 internal sealed class HostProfiles(HostsDbContext db, HybridCache cache, TimeProvider time) : IHostProfiles
 {
-    // A new host's profile, as the frontend's mock made it: the default avatar, not a superhost, every message answered.
-    internal const string DefaultAvatar = "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=200&q=80";
+    // A new host's profile, as the frontend's mock made it: the default avatar (a gradient, nobody's face), not a
+    // superhost, every message answered.
+    internal const string DefaultAvatar = "https://images.unsplash.com/photo-1557682224-5b8590cd9ec5?w=200&h=200&fit=crop&q=80";
 
     public async Task EnsureAsync(string userId, string name, CancellationToken cancellationToken)
     {

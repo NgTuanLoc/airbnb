@@ -5,23 +5,35 @@ namespace Airbnb.Api.Tests.Stays;
 
 public sealed class StaysEndpointTests(InfrastructureFixture infrastructure)
 {
+    private const int SeededListings = 60;
+
     private static readonly string[] SecondPageOfFive = ["l6", "l7", "l8", "l9", "l10"];
-    private static readonly string[] CitiesInMockOrder = ["wilmington", "athens", "aspen", "malibu", "kyoto", "lisbon"];
+    private static readonly string[] CitiesInSeedOrder =
+        ["wilmington", "athens", "aspen", "malibu", "kyoto", "lisbon", "rome", "paris", "ubud", "tulum", "queenstown", "cape-town"];
 
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
 
     [Fact]
-    public async Task Listings_return_every_seeded_listing_in_mock_order_with_paging_meta()
+    public async Task Listings_return_every_seeded_listing_in_seed_order_with_paging_meta()
     {
-        var (status, body) = await infrastructure.GetJsonAsync("/api/listings");
+        var (status, body) = await infrastructure.GetJsonAsync("/api/listings?limit=100");
 
         Assert.Equal(HttpStatusCode.OK, status);
         // The host listings other tests create come after the seeds.
         var ids = body.Ids();
-        Assert.Equal(Enumerable.Range(1, 16).Select(n => $"l{n}"), ids.Take(16));
-        Assert.All(ids.Skip(16), id => Assert.StartsWith("hl-", id));
+        Assert.Equal(Enumerable.Range(1, SeededListings).Select(n => $"l{n}"), ids.Take(SeededListings));
+        Assert.All(ids.Skip(SeededListings), id => Assert.StartsWith("hl-", id));
         Assert.True(body.GetProperty("meta").GetProperty("total").GetInt32() >= ids.Length);
         Assert.Equal(1, body.GetProperty("meta").GetProperty("page").GetInt32());
+        Assert.Equal(100, body.GetProperty("meta").GetProperty("limit").GetInt32());
+    }
+
+    [Fact]
+    public async Task Listings_come_fifty_to_a_page_unless_asked_otherwise()
+    {
+        var (_, body) = await infrastructure.GetJsonAsync("/api/listings");
+
+        Assert.Equal(50, body.Ids().Length);
         Assert.Equal(50, body.GetProperty("meta").GetProperty("limit").GetInt32());
     }
 
@@ -34,20 +46,21 @@ public sealed class StaysEndpointTests(InfrastructureFixture infrastructure)
         var listing = body.GetProperty("data");
         Assert.Equal("Cozy cabin in the pines", listing.GetProperty("title").GetString());
         Assert.Equal("Aspen", listing.GetProperty("location").GetProperty("city").GetString());
-        Assert.Equal(39.19, listing.GetProperty("location").GetProperty("lat").GetDouble());
+        Assert.Equal(39.1583, listing.GetProperty("location").GetProperty("lat").GetDouble());
         Assert.Equal(220m, listing.GetProperty("pricePerNight").GetDecimal());
         Assert.Equal(5, listing.GetProperty("photos").GetArrayLength());
-        Assert.Equal(6, listing.GetProperty("amenities").GetArrayLength());
+        Assert.Equal(8, listing.GetProperty("amenities").GetArrayLength());
         Assert.False(listing.TryGetProperty("sortOrder", out _));
     }
 
     [Theory]
-    [InlineData("?location=aspen", new[] { "l1", "l6", "l8", "l15" })]
-    [InlineData("?location=ASPEN&category=Cabins", new[] { "l1", "l8", "l15" })]
-    [InlineData("?minPrice=300&maxPrice=400", new[] { "l4", "l13", "l16" })]
-    [InlineData("?guests=8", new[] { "l2" })]
+    [InlineData("?location=aspen", new[] { "l1", "l6", "l8", "l15", "l28" })]
+    [InlineData("?location=ASPEN&category=Cabins", new[] { "l1", "l8", "l15", "l28" })]
+    [InlineData("?location=Cape%20Town", new[] { "l22", "l34", "l40", "l51", "l60" })]
+    [InlineData("?minPrice=300&maxPrice=400", new[] { "l4", "l13", "l16", "l20", "l22", "l31", "l33", "l39", "l41" })]
+    [InlineData("?guests=10", new[] { "l28", "l53" })]
     [InlineData("?minPrice=500&maxPrice=100", new string[0])]
-    public async Task Filters_match_the_mock_repository(string query, string[] expectedIds)
+    public async Task Filters_narrow_the_listings(string query, string[] expectedIds)
     {
         var (status, body) = await infrastructure.GetJsonAsync($"/api/listings{query}");
 
@@ -62,7 +75,7 @@ public sealed class StaysEndpointTests(InfrastructureFixture infrastructure)
 
         Assert.Equal(HttpStatusCode.OK, status);
         Assert.Equal(SecondPageOfFive, body.Ids());
-        Assert.True(body.GetProperty("meta").GetProperty("total").GetInt32() >= 16);
+        Assert.True(body.GetProperty("meta").GetProperty("total").GetInt32() >= SeededListings);
     }
 
     [Theory]
@@ -90,12 +103,12 @@ public sealed class StaysEndpointTests(InfrastructureFixture infrastructure)
     }
 
     [Fact]
-    public async Task Cities_return_all_six_in_mock_order_without_paging()
+    public async Task Cities_return_in_seed_order_without_paging()
     {
         var (status, body) = await infrastructure.GetJsonAsync("/api/cities");
 
         Assert.Equal(HttpStatusCode.OK, status);
-        Assert.Equal(CitiesInMockOrder, body.Ids());
+        Assert.Equal(CitiesInSeedOrder, body.Ids());
         Assert.False(body.TryGetProperty("meta", out _));
     }
 

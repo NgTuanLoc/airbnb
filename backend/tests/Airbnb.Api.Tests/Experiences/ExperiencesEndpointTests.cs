@@ -5,20 +5,20 @@ namespace Airbnb.Api.Tests.Experiences;
 
 public sealed class ExperiencesEndpointTests(InfrastructureFixture infrastructure)
 {
-    private static readonly string[] FoodAndDrinkIds = ["e1", "e4", "e8", "e12"];
+    private static readonly string[] FoodAndDrinkIds = ["e1", "e4", "e8", "e12", "e14", "e24", "e26", "e28"];
 
     [Fact]
-    public async Task Experiences_return_all_twelve_in_mock_order_with_paging_meta()
+    public async Task Experiences_return_in_seed_order_with_paging_meta()
     {
         var (status, body) = await infrastructure.GetJsonAsync("/api/experiences");
 
         Assert.Equal(HttpStatusCode.OK, status);
-        Assert.Equal(Enumerable.Range(1, 12).Select(n => $"e{n}"), body.Ids());
-        Assert.Equal(12, body.GetProperty("meta").GetProperty("total").GetInt32());
+        Assert.Equal(Enumerable.Range(1, 30).Select(n => $"e{n}"), body.Ids());
+        Assert.Equal(30, body.GetProperty("meta").GetProperty("total").GetInt32());
     }
 
     [Fact]
-    public async Task Category_filter_matches_the_mock_repository()
+    public async Task Category_filter_returns_only_that_category()
     {
         var (status, body) = await infrastructure.GetJsonAsync($"/api/experiences?category={Uri.EscapeDataString("Food & drink")}");
 
@@ -38,7 +38,7 @@ public sealed class ExperiencesEndpointTests(InfrastructureFixture infrastructur
         Assert.Equal(65m, experience.GetProperty("pricePerPerson").GetDecimal());
         Assert.Equal(3m, experience.GetProperty("durationHours").GetDecimal());
         Assert.False(experience.GetProperty("isNew").GetBoolean());
-        Assert.Equal("h1", experience.GetProperty("hostId").GetString());
+        Assert.Equal("h17", experience.GetProperty("hostId").GetString());
         Assert.False(experience.TryGetProperty("sortOrder", out _));
     }
 

@@ -2,7 +2,7 @@
   {
     "id": "h1",
     "name": "Maya",
-    "avatar": "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=200&q=80",
+    "avatar": "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=200&h=200&fit=crop&crop=faces&q=80",
     "isSuperhost": true,
     "responseRate": 100,
     "joinedYear": 2016
@@ -10,7 +10,7 @@
   {
     "id": "h2",
     "name": "Liam",
-    "avatar": "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=200&q=80",
+    "avatar": "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=200&h=200&fit=crop&crop=faces&q=80",
     "isSuperhost": true,
     "responseRate": 98,
     "joinedYear": 2017
@@ -18,7 +18,7 @@
   {
     "id": "h3",
     "name": "Sofia",
-    "avatar": "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=200&q=80",
+    "avatar": "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=200&h=200&fit=crop&crop=faces&q=80",
     "isSuperhost": false,
     "responseRate": 92,
     "joinedYear": 2019
@@ -26,7 +26,7 @@
   {
     "id": "h4",
     "name": "Noah",
-    "avatar": "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200&q=80",
+    "avatar": "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200&h=200&fit=crop&crop=faces&q=80",
     "isSuperhost": true,
     "responseRate": 99,
     "joinedYear": 2015
@@ -34,7 +34,7 @@
   {
     "id": "h5",
     "name": "Emma",
-    "avatar": "https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=200&q=80",
+    "avatar": "https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=200&h=200&fit=crop&crop=faces&q=80",
     "isSuperhost": false,
     "responseRate": 88,
     "joinedYear": 2020
@@ -42,7 +42,7 @@
   {
     "id": "h6",
     "name": "Oliver",
-    "avatar": "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=200&q=80",
+    "avatar": "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=200&h=200&fit=crop&crop=faces&q=80",
     "isSuperhost": true,
     "responseRate": 97,
     "joinedYear": 2016
@@ -50,7 +50,7 @@
   {
     "id": "h7",
     "name": "Ava",
-    "avatar": "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200&q=80",
+    "avatar": "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200&h=200&fit=crop&crop=faces&q=80",
     "isSuperhost": false,
     "responseRate": 90,
     "joinedYear": 2021
@@ -58,7 +58,7 @@
   {
     "id": "h8",
     "name": "Ethan",
-    "avatar": "https://images.unsplash.com/photo-1492562080023-ab3db95bfbce?w=200&q=80",
+    "avatar": "https://images.unsplash.com/photo-1492562080023-ab3db95bfbce?w=200&h=200&fit=crop&crop=faces&q=80",
     "isSuperhost": true,
     "responseRate": 100,
     "joinedYear": 2014
@@ -66,7 +66,7 @@
   {
     "id": "h9",
     "name": "Isabella",
-    "avatar": "https://images.unsplash.com/photo-1517841905240-472988babdf9?w=200&q=80",
+    "avatar": "https://images.unsplash.com/photo-1517841905240-472988babdf9?w=200&h=200&fit=crop&crop=faces&q=80",
     "isSuperhost": true,
     "responseRate": 96,
     "joinedYear": 2018
@@ -74,7 +74,7 @@
   {
     "id": "h10",
     "name": "Lucas",
-    "avatar": "https://images.unsplash.com/photo-1463453091185-61582044d556?w=200&q=80",
+    "avatar": "https://images.unsplash.com/photo-1463453091185-61582044d556?w=200&h=200&fit=crop&crop=faces&q=80",
     "isSuperhost": false,
     "responseRate": 85,
     "joinedYear": 2022
@@ -82,7 +82,7 @@
   {
     "id": "h11",
     "name": "Mia",
-    "avatar": "https://images.unsplash.com/photo-1502823403499-6ccfcf4fb453?w=200&q=80",
+    "avatar": "https://images.unsplash.com/photo-1502823403499-6ccfcf4fb453?w=200&h=200&fit=crop&crop=faces&q=80",
     "isSuperhost": true,
     "responseRate": 99,
     "joinedYear": 2015
@@ -90,7 +90,7 @@
   {
     "id": "h12",
     "name": "Mason",
-    "avatar": "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?w=200&q=80",
+    "avatar": "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?w=200&h=200&fit=crop&crop=faces&q=80",
     "isSuperhost": false,
     "responseRate": 91,
     "joinedYear": 2020
@@ -98,7 +98,7 @@
   {
     "id": "h13",
     "name": "Charlotte",
-    "avatar": "https://images.unsplash.com/photo-1531123897727-8f129e1688ce?w=200&q=80",
+    "avatar": "https://images.unsplash.com/photo-1531123897727-8f129e1688ce?w=200&h=200&fit=crop&crop=faces&q=80",
     "isSuperhost": true,
     "responseRate": 98,
     "joinedYear": 2017
@@ -106,7 +106,7 @@
   {
     "id": "h14",
     "name": "James",
-    "avatar": "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=200&q=80",
+    "avatar": "https://images.unsplash.com/photo-1527980965255-d3b416303d12?w=200&h=200&fit=crop&crop=faces&q=80",
     "isSuperhost": false,
     "responseRate": 89,
     "joinedYear": 2021
@@ -114,7 +114,7 @@
   {
     "id": "h15",
     "name": "Amelia",
-    "avatar": "https://images.unsplash.com/photo-1487412720507-e7ab37603c6f?w=200&q=80",
+    "avatar": "https://images.unsplash.com/photo-1487412720507-e7ab37603c6f?w=200&h=200&fit=crop&crop=faces&q=80",
     "isSuperhost": true,
     "responseRate": 100,
     "joinedYear": 2016
@@ -122,9 +122,209 @@
   {
     "id": "h16",
     "name": "Benjamin",
-    "avatar": "https://images.unsplash.com/photo-1463453091185-61582044d556?w=200&q=80",
+    "avatar": "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=200&h=200&fit=crop&crop=faces&q=80",
     "isSuperhost": true,
     "responseRate": 95,
     "joinedYear": 2018
+  },
+  {
+    "id": "h17",
+    "name": "Giulia",
+    "avatar": "https://images.unsplash.com/photo-1567532939604-b6b5b0db2604?w=200&h=200&fit=crop&crop=faces&q=80",
+    "isSuperhost": true,
+    "responseRate": 99,
+    "joinedYear": 2017
+  },
+  {
+    "id": "h18",
+    "name": "Camille",
+    "avatar": "https://images.unsplash.com/photo-1580489944761-15a19d654956?w=200&h=200&fit=crop&crop=faces&q=80",
+    "isSuperhost": true,
+    "responseRate": 97,
+    "joinedYear": 2018
+  },
+  {
+    "id": "h19",
+    "name": "Wayan",
+    "avatar": "https://images.unsplash.com/photo-1595152772835-219674b2a8a6?w=200&h=200&fit=crop&crop=faces&q=80",
+    "isSuperhost": true,
+    "responseRate": 100,
+    "joinedYear": 2015
+  },
+  {
+    "id": "h20",
+    "name": "Diego",
+    "avatar": "https://images.unsplash.com/photo-1564564321837-a57b7070ac4f?w=200&h=200&fit=crop&crop=faces&q=80",
+    "isSuperhost": true,
+    "responseRate": 98,
+    "joinedYear": 2016
+  },
+  {
+    "id": "h21",
+    "name": "Hamish",
+    "avatar": "https://images.unsplash.com/photo-1603415526960-f7e0328c63b1?w=200&h=200&fit=crop&crop=faces&q=80",
+    "isSuperhost": true,
+    "responseRate": 99,
+    "joinedYear": 2014
+  },
+  {
+    "id": "h22",
+    "name": "Thandi",
+    "avatar": "https://images.unsplash.com/photo-1561406636-b80293969660?w=200&h=200&fit=crop&crop=faces&q=80",
+    "isSuperhost": true,
+    "responseRate": 100,
+    "joinedYear": 2017
+  },
+  {
+    "id": "h23",
+    "name": "Caroline",
+    "avatar": "https://images.unsplash.com/photo-1508214751196-bcfd4ca60f91?w=200&h=200&fit=crop&crop=faces&q=80",
+    "isSuperhost": false,
+    "responseRate": 94,
+    "joinedYear": 2019
+  },
+  {
+    "id": "h24",
+    "name": "Eleni",
+    "avatar": "https://images.unsplash.com/photo-1592621385612-4d7129426394?w=200&h=200&fit=crop&crop=faces&q=80",
+    "isSuperhost": true,
+    "responseRate": 97,
+    "joinedYear": 2016
+  },
+  {
+    "id": "h25",
+    "name": "Haruto",
+    "avatar": "https://images.unsplash.com/photo-1540569014015-19a7be504e3a?w=200&h=200&fit=crop&crop=faces&q=80",
+    "isSuperhost": true,
+    "responseRate": 100,
+    "joinedYear": 2018
+  },
+  {
+    "id": "h26",
+    "name": "Tiago",
+    "avatar": "https://images.unsplash.com/photo-1618077360395-f3068be8e001?w=200&h=200&fit=crop&crop=faces&q=80",
+    "isSuperhost": false,
+    "responseRate": 93,
+    "joinedYear": 2018
+  },
+  {
+    "id": "h27",
+    "name": "Jordan",
+    "avatar": "https://images.unsplash.com/photo-1568602471122-7832951cc4c5?w=200&h=200&fit=crop&crop=faces&q=80",
+    "isSuperhost": false,
+    "responseRate": 90,
+    "joinedYear": 2021
+  },
+  {
+    "id": "h28",
+    "name": "Lorenzo",
+    "avatar": "https://images.unsplash.com/photo-1547425260-76bcadfb4f2c?w=200&h=200&fit=crop&crop=faces&q=80",
+    "isSuperhost": true,
+    "responseRate": 96,
+    "joinedYear": 2017
+  },
+  {
+    "id": "h29",
+    "name": "Antoine",
+    "avatar": "https://images.unsplash.com/photo-1556157382-97eda2d62296?w=200&h=200&fit=crop&crop=faces&q=80",
+    "isSuperhost": false,
+    "responseRate": 91,
+    "joinedYear": 2019
+  },
+  {
+    "id": "h30",
+    "name": "Ketut",
+    "avatar": "https://images.unsplash.com/photo-1550041541-17724db34208?w=200&h=200&fit=crop&crop=faces&q=80",
+    "isSuperhost": true,
+    "responseRate": 99,
+    "joinedYear": 2016
+  },
+  {
+    "id": "h31",
+    "name": "Valeria",
+    "avatar": "https://images.unsplash.com/photo-1520813792240-56fc4a3765a7?w=200&h=200&fit=crop&crop=faces&q=80",
+    "isSuperhost": false,
+    "responseRate": 95,
+    "joinedYear": 2020
+  },
+  {
+    "id": "h32",
+    "name": "Aroha",
+    "avatar": "https://images.unsplash.com/photo-1502378735452-bc7d86632805?w=200&h=200&fit=crop&crop=faces&q=80",
+    "isSuperhost": true,
+    "responseRate": 100,
+    "joinedYear": 2015
+  },
+  {
+    "id": "h33",
+    "name": "Faieza",
+    "avatar": "https://images.unsplash.com/photo-1506621001635-c4ccb7ef632a?w=200&h=200&fit=crop&crop=faces&q=80",
+    "isSuperhost": true,
+    "responseRate": 98,
+    "joinedYear": 2019
+  },
+  {
+    "id": "h34",
+    "name": "Paolo",
+    "avatar": "https://images.unsplash.com/photo-1504257432389-52343af06ae3?w=200&h=200&fit=crop&crop=faces&q=80",
+    "isSuperhost": false,
+    "responseRate": 87,
+    "joinedYear": 2018
+  },
+  {
+    "id": "h35",
+    "name": "Inès",
+    "avatar": "https://images.unsplash.com/photo-1535295972055-1c762f4483e5?w=200&h=200&fit=crop&crop=faces&q=80",
+    "isSuperhost": false,
+    "responseRate": 94,
+    "joinedYear": 2020
+  },
+  {
+    "id": "h36",
+    "name": "Made",
+    "avatar": "https://images.unsplash.com/photo-1508341591423-4347099e1f19?w=200&h=200&fit=crop&crop=faces&q=80",
+    "isSuperhost": false,
+    "responseRate": 92,
+    "joinedYear": 2021
+  },
+  {
+    "id": "h37",
+    "name": "Fernanda",
+    "avatar": "https://images.unsplash.com/photo-1579591919791-0e3737ae3808?w=200&h=200&fit=crop&crop=faces&q=80",
+    "isSuperhost": true,
+    "responseRate": 97,
+    "joinedYear": 2019
+  },
+  {
+    "id": "h38",
+    "name": "Pieter",
+    "avatar": "https://images.unsplash.com/photo-1552058544-f2b08422138a?w=200&h=200&fit=crop&crop=faces&q=80",
+    "isSuperhost": false,
+    "responseRate": 90,
+    "joinedYear": 2020
+  },
+  {
+    "id": "h39",
+    "name": "Naoko",
+    "avatar": "https://images.unsplash.com/photo-1541823709867-1b206113eafd?w=200&h=200&fit=crop&crop=faces&q=80",
+    "isSuperhost": true,
+    "responseRate": 100,
+    "joinedYear": 2014
+  },
+  {
+    "id": "h40",
+    "name": "Nikos",
+    "avatar": "https://images.unsplash.com/photo-1545167622-3a6ac756afa4?w=200&h=200&fit=crop&crop=faces&q=80",
+    "isSuperhost": true,
+    "responseRate": 96,
+    "joinedYear": 2017
+  },
+  {
+    "id": "h41",
+    "name": "Naledi",
+    "avatar": "https://images.unsplash.com/photo-1551727974-8af20a3322f1?w=200&h=200&fit=crop&crop=faces&q=80",
+    "isSuperhost": false,
+    "responseRate": 98,
+    "joinedYear": 2026
   }
 ]

@@ -41,20 +41,11 @@ internal sealed class StaysDbContext(DbContextOptions<StaysDbContext> options) :
         });
     }
 
-    // Runs inside MigrateAsync; inserts only into empty tables, so restarts never duplicate data.
+    // Runs inside MigrateAsync.
     internal static async Task SeedAsync(StaysDbContext db, CancellationToken cancellationToken)
     {
-        if (!await db.Listings.AnyAsync(cancellationToken))
-        {
-            db.Listings.AddRange(SeedData.Load<Listing>(typeof(StaysDbContext).Assembly, "listings.json"));
-        }
-
-        if (!await db.Cities.AnyAsync(cancellationToken))
-        {
-            db.Cities.AddRange(SeedData.Load<City>(typeof(StaysDbContext).Assembly, "cities.json"));
-        }
-
-        await db.SaveChangesAsync(cancellationToken);
+        await SeedData.InsertAsync<Listing>(db, "listings.json", cancellationToken);
+        await SeedData.InsertAsync<City>(db, "cities.json", cancellationToken);
     }
 }
 

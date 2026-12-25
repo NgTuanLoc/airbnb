@@ -21,15 +21,9 @@ internal sealed class ServicesDbContext(DbContextOptions<ServicesDbContext> opti
         });
     }
 
-    // Runs inside MigrateAsync; inserts only into an empty table, so restarts never duplicate data.
-    internal static async Task SeedAsync(ServicesDbContext db, CancellationToken cancellationToken)
-    {
-        if (!await db.Services.AnyAsync(cancellationToken))
-        {
-            db.Services.AddRange(SeedData.Load<Service>(typeof(ServicesDbContext).Assembly, "services.json"));
-            await db.SaveChangesAsync(cancellationToken);
-        }
-    }
+    // Runs inside MigrateAsync.
+    internal static Task SeedAsync(ServicesDbContext db, CancellationToken cancellationToken) =>
+        SeedData.InsertAsync<Service>(db, "services.json", cancellationToken);
 }
 
 // Lets `dotnet ef migrations add` build the context without a running host.

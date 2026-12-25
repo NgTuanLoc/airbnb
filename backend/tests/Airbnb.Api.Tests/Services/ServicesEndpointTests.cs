@@ -5,20 +5,20 @@ namespace Airbnb.Api.Tests.Services;
 
 public sealed class ServicesEndpointTests(InfrastructureFixture infrastructure)
 {
-    private static readonly string[] PhotographyIds = ["s1", "s6", "s11"];
+    private static readonly string[] PhotographyIds = ["s1", "s6", "s11", "s13", "s19"];
 
     [Fact]
-    public async Task Services_return_all_twelve_in_mock_order_with_paging_meta()
+    public async Task Services_return_in_seed_order_with_paging_meta()
     {
         var (status, body) = await infrastructure.GetJsonAsync("/api/services");
 
         Assert.Equal(HttpStatusCode.OK, status);
-        Assert.Equal(Enumerable.Range(1, 12).Select(n => $"s{n}"), body.Ids());
-        Assert.Equal(12, body.GetProperty("meta").GetProperty("total").GetInt32());
+        Assert.Equal(Enumerable.Range(1, 24).Select(n => $"s{n}"), body.Ids());
+        Assert.Equal(24, body.GetProperty("meta").GetProperty("total").GetInt32());
     }
 
     [Fact]
-    public async Task Category_filter_matches_the_service_category_like_the_mock()
+    public async Task Category_filter_returns_only_that_category()
     {
         var (status, body) = await infrastructure.GetJsonAsync("/api/services?category=Photography");
 

@@ -6,7 +6,7 @@ using System.Text.Json;
 namespace Airbnb.Api.Tests.Infrastructure;
 
 // Host listings for tests: in Lisbon, at 120 a night for at most 4 guests by default, so no read test's filter (Aspen,
-// 300–400 a night, 8 guests) matches one.
+// Cape Town, 300–400 a night, 10 guests) matches one.
 internal static class HostListingRequests
 {
     private static CancellationToken Ct => TestContext.Current.CancellationToken;

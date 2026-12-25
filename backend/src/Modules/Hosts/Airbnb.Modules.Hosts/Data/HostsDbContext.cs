@@ -19,15 +19,9 @@ internal sealed class HostsDbContext(DbContextOptions<HostsDbContext> options) :
         });
     }
 
-    // Runs inside MigrateAsync; inserts only into an empty table, so restarts never duplicate data.
-    internal static async Task SeedAsync(HostsDbContext db, CancellationToken cancellationToken)
-    {
-        if (!await db.Hosts.AnyAsync(cancellationToken))
-        {
-            db.Hosts.AddRange(SeedData.Load<HostProfile>(typeof(HostsDbContext).Assembly, "hosts.json"));
-            await db.SaveChangesAsync(cancellationToken);
-        }
-    }
+    // Runs inside MigrateAsync.
+    internal static Task SeedAsync(HostsDbContext db, CancellationToken cancellationToken) =>
+        SeedData.InsertAsync<HostProfile>(db, "hosts.json", cancellationToken);
 }
 
 // Lets `dotnet ef migrations add` build the context without a running host.

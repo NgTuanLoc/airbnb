@@ -5,23 +5,23 @@
     "location": {
       "city": "Aspen",
       "country": "USA",
-      "lat": 39.19,
-      "lng": -106.82
+      "lat": 39.1583,
+      "lng": -106.8436
     },
     "photos": [
-      "https://images.unsplash.com/photo-1449158743715-0a90ebb6d2d8?w=800&q=80",
-      "https://images.unsplash.com/photo-1556912172-45b7abe8b7e1?w=800&q=80",
-      "https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?w=800&q=80",
-      "https://images.unsplash.com/photo-1505691938895-1758d7feb511?w=800&q=80",
-      "https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?w=800&q=80"
+      "https://images.unsplash.com/photo-1449158743715-0a90ebb6d2d8?w=1200&q=80",
+      "https://images.unsplash.com/photo-1631941150945-837cb81fc7e2?w=1200&q=80",
+      "https://images.unsplash.com/photo-1631555542605-877a63b6e3a6?w=1200&q=80",
+      "https://images.unsplash.com/photo-1631940182015-6604116ead7d?w=1200&q=80",
+      "https://images.unsplash.com/photo-1631756964162-25c8c07579b5?w=1200&q=80"
     ],
     "pricePerNight": 220,
-    "rating": 4.92,
-    "reviewCount": 88,
+    "rating": 4.91,
+    "reviewCount": 11,
     "isGuestFavorite": true,
     "hostId": "h1",
     "category": "Cabins",
-    "description": "A warm timber cabin tucked among tall pines, with a wood-burning stove, reading nook, and a deck overlooking the valley. Minutes from the trailhead.",
+    "description": "A timber cabin up Castle Creek, ten minutes from downtown Aspen and a world away from it. The main room is built around a hanging fireplace, with split wood by the door and a reading chair that nobody leaves willingly.\n\nOne bedroom has a queen, the other two twins. The kitchen is small but properly equipped, and every window looks into the trees. Elk pass through most mornings in the fall. The road is plowed all winter, though you'll want good tires.",
     "propertyType": "Entire cabin",
     "maxGuests": 4,
     "bedrooms": 2,
@@ -32,8 +32,10 @@
       "Kitchen",
       "Free parking",
       "Self check-in",
-      "Air conditioning",
-      "Washer"
+      "Heating",
+      "Indoor fireplace",
+      "Patio or balcony",
+      "Pets allowed"
     ],
     "sortOrder": 0
   },
@@ -43,23 +45,23 @@
     "location": {
       "city": "Malibu",
       "country": "USA",
-      "lat": 34.03,
-      "lng": -118.69
+      "lat": 34.0379,
+      "lng": -118.6593
     },
     "photos": [
-      "https://images.unsplash.com/photo-1502005229762-cf1b2da7c5d6?w=800&q=80",
-      "https://images.unsplash.com/photo-1556912172-45b7abe8b7e1?w=800&q=80",
-      "https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?w=800&q=80",
-      "https://images.unsplash.com/photo-1505691938895-1758d7feb511?w=800&q=80",
-      "https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?w=800&q=80"
+      "https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=1200&q=80",
+      "https://images.unsplash.com/photo-1600573472550-8090b5e0745e?w=1200&q=80",
+      "https://images.unsplash.com/photo-1779903726439-5c27e3996c8a?w=1200&q=80",
+      "https://images.unsplash.com/photo-1779903726446-6f796d533d47?w=1200&q=80",
+      "https://images.unsplash.com/photo-1779903726542-28a3b9358259?w=1200&q=80"
     ],
     "pricePerNight": 540,
-    "rating": 4.88,
-    "reviewCount": 142,
+    "rating": 4.9,
+    "reviewCount": 10,
     "isGuestFavorite": true,
     "hostId": "h2",
     "category": "Beachfront",
-    "description": "A luxurious beachfront villa with a stunning infinity pool that blends into the Pacific horizon. Wake up to crashing waves and unobstructed ocean views.",
+    "description": "Four bedrooms on Carbon Beach, with a pool that lines up with the horizon and a gate that opens straight onto the sand. The living room slides open end to end, so on a warm day the house is mostly terrace.\n\nThe primary suite and the kitchen face the water. The other three bedrooms are at the back, where it's quieter. Beach towels, boards and a stocked outdoor kitchen are included. No events, please: sound carries over the water and the neighbors are lovely.",
     "propertyType": "Entire villa",
     "maxGuests": 8,
     "bedrooms": 4,
@@ -71,7 +73,15 @@
       "Free parking",
       "Self check-in",
       "Air conditioning",
-      "Washer"
+      "Washer",
+      "Dryer",
+      "TV",
+      "Pool",
+      "BBQ grill",
+      "Beach access",
+      "Patio or balcony",
+      "EV charger",
+      "Workspace"
     ],
     "sortOrder": 1
   },
@@ -81,23 +91,23 @@
     "location": {
       "city": "Wilmington",
       "country": "USA",
-      "lat": 34.22,
-      "lng": -77.94
+      "lat": 34.1737,
+      "lng": -77.8892
     },
     "photos": [
-      "https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?w=800&q=80",
-      "https://images.unsplash.com/photo-1556912172-45b7abe8b7e1?w=800&q=80",
-      "https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?w=800&q=80",
-      "https://images.unsplash.com/photo-1505691938895-1758d7feb511?w=800&q=80",
-      "https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?w=800&q=80"
+      "https://images.unsplash.com/photo-1573591172652-f548fe02ef77?w=1200&q=80",
+      "https://images.unsplash.com/photo-1736385389394-6b4c2613d6e6?w=1200&q=80",
+      "https://images.unsplash.com/photo-1736385389513-06d7ea7b705e?w=1200&q=80",
+      "https://images.unsplash.com/photo-1596909690256-1072fc25b3c0?w=1200&q=80",
+      "https://images.unsplash.com/photo-1596420230938-dea01ea4aa76?w=1200&q=80"
     ],
     "pricePerNight": 180,
-    "rating": 4.79,
-    "reviewCount": 64,
+    "rating": 4.5,
+    "reviewCount": 8,
     "isGuestFavorite": false,
     "hostId": "h3",
     "category": "Countryside",
-    "description": "A charming stone cottage nestled in rolling countryside, featuring original hardwood floors and a wrap-around porch with garden views. Perfect for a quiet rural retreat.",
+    "description": "My grandfather built this cottage from ballast stone he bought at the port, and it still smells faintly of beeswax and roses. It sits on two acres south of town, fifteen minutes from the Riverwalk and twenty from the beach.\n\nThere's a deep clawfoot tub, a sunroom with one very good armchair, and a kitchen made for slow breakfasts. Chickens next door supply the eggs. The lane is unlit, so arrive before dark on your first night if you can.",
     "propertyType": "Entire cottage",
     "maxGuests": 4,
     "bedrooms": 2,
@@ -107,9 +117,12 @@
       "Wifi",
       "Kitchen",
       "Free parking",
-      "Self check-in",
       "Air conditioning",
-      "Washer"
+      "Heating",
+      "Washer",
+      "Workspace",
+      "Patio or balcony",
+      "Pets allowed"
     ],
     "sortOrder": 2
   },
@@ -119,23 +132,23 @@
     "location": {
       "city": "Athens",
       "country": "Greece",
-      "lat": 37.98,
-      "lng": 23.72
+      "lat": 37.812,
+      "lng": 23.779
     },
     "photos": [
-      "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?w=800&q=80",
-      "https://images.unsplash.com/photo-1556912172-45b7abe8b7e1?w=800&q=80",
-      "https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?w=800&q=80",
-      "https://images.unsplash.com/photo-1505691938895-1758d7feb511?w=800&q=80",
-      "https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?w=800&q=80"
+      "https://images.unsplash.com/photo-1523217582562-09d0def993a6?w=1200&q=80",
+      "https://images.unsplash.com/photo-1554780330-95c7fd3e7b44?w=1200&q=80",
+      "https://images.unsplash.com/photo-1617326021886-53d6be1d7154?w=1200&q=80",
+      "https://images.unsplash.com/photo-1617325247661-675ab4b64ae2?w=1200&q=80",
+      "https://images.unsplash.com/photo-1617325697689-196257ac1829?w=1200&q=80"
     ],
     "pricePerNight": 310,
-    "rating": 4.95,
-    "reviewCount": 201,
+    "rating": 4.89,
+    "reviewCount": 9,
     "isGuestFavorite": true,
     "hostId": "h4",
     "category": "Amazing views",
-    "description": "A dramatic cliffside home perched above the Aegean with floor-to-ceiling windows framing panoramic sunset views. Modern design meets ancient Greek landscape.",
+    "description": "A white house on the rocks at Vouliagmeni, 25 minutes down the coast from the Acropolis. The balcony hangs over the Saronic Gulf, and dinner out there tends to run late.\n\nInside it's all curves: plaster walls, round windows, a built-in sofa that seats eight and a stone tub. Eighty steps lead down to a swimming ladder used mostly by the neighbors. The house isn't suitable for toddlers because of the drop, but teenagers never want to leave.",
     "propertyType": "Entire home",
     "maxGuests": 6,
     "bedrooms": 3,
@@ -145,9 +158,14 @@
       "Wifi",
       "Kitchen",
       "Free parking",
-      "Self check-in",
       "Air conditioning",
-      "Washer"
+      "Washer",
+      "Dryer",
+      "TV",
+      "Patio or balcony",
+      "Outdoor shower",
+      "Beach access",
+      "Workspace"
     ],
     "sortOrder": 3
   },
@@ -157,23 +175,23 @@
     "location": {
       "city": "Kyoto",
       "country": "Japan",
-      "lat": 35.01,
-      "lng": 135.77
+      "lat": 35.119,
+      "lng": 135.771
     },
     "photos": [
-      "https://images.unsplash.com/photo-1518780664697-55e3ad937233?w=800&q=80",
-      "https://images.unsplash.com/photo-1556912172-45b7abe8b7e1?w=800&q=80",
-      "https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?w=800&q=80",
-      "https://images.unsplash.com/photo-1505691938895-1758d7feb511?w=800&q=80",
-      "https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?w=800&q=80"
+      "https://images.unsplash.com/photo-1542213598-8fbf6282334b?w=1200&q=80",
+      "https://images.unsplash.com/photo-1584116831190-7a5b2765a30a?w=1200&q=80",
+      "https://images.unsplash.com/photo-1789223804862-2e69ce5a9150?w=1200&q=80",
+      "https://images.unsplash.com/photo-1568317163583-f82a43b649fc?w=1200&q=80",
+      "https://images.unsplash.com/photo-1426020744253-568cd6345e93?w=1200&q=80"
     ],
     "pricePerNight": 95,
-    "rating": 4.81,
-    "reviewCount": 39,
-    "isGuestFavorite": false,
+    "rating": 4.86,
+    "reviewCount": 7,
+    "isGuestFavorite": true,
     "hostId": "h5",
     "category": "Tiny homes",
-    "description": "A thoughtfully designed tiny home nestled in a bamboo grove, offering a serene escape with a Japanese-inspired interior and outdoor meditation deck.",
+    "description": "Twenty square meters of cedar and glass at the edge of the forest near Kurama. You wake up looking at tree trunks and, if the night was cold, a little mist.\n\nThere's a proper mattress, a hand-drip coffee set with beans from a roaster in Demachiyanagi, and two chairs by the window. The Eizan line is a nine-minute walk and takes half an hour to the city. The nearest shop closes at six, so bring dinner or ask me about the udon place by the station.",
     "propertyType": "Tiny home",
     "maxGuests": 2,
     "bedrooms": 1,
@@ -182,10 +200,11 @@
     "amenities": [
       "Wifi",
       "Kitchen",
-      "Free parking",
       "Self check-in",
+      "Heating",
       "Air conditioning",
-      "Washer"
+      "Patio or balcony",
+      "Workspace"
     ],
     "sortOrder": 4
   },
@@ -195,23 +214,23 @@
     "location": {
       "city": "Aspen",
       "country": "USA",
-      "lat": 39.2,
-      "lng": -106.8
+      "lat": 39.1969,
+      "lng": -106.8219
     },
     "photos": [
-      "https://images.unsplash.com/photo-1475087542963-13ab5e611954?w=800&q=80",
-      "https://images.unsplash.com/photo-1556912172-45b7abe8b7e1?w=800&q=80",
-      "https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?w=800&q=80",
-      "https://images.unsplash.com/photo-1505691938895-1758d7feb511?w=800&q=80",
-      "https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?w=800&q=80"
+      "https://images.unsplash.com/photo-1510798831971-661eb04b3739?w=1200&q=80",
+      "https://images.unsplash.com/photo-1575422098125-7b0355f07f77?w=1200&q=80",
+      "https://images.unsplash.com/photo-1439066615861-d1af74d74000?w=1200&q=80",
+      "https://images.unsplash.com/photo-1575422097060-235342882edc?w=1200&q=80",
+      "https://images.unsplash.com/photo-1791493192335-c31b06c7e54d?w=1200&q=80"
     ],
     "pricePerNight": 260,
-    "rating": 4.9,
-    "reviewCount": 110,
-    "isGuestFavorite": true,
+    "rating": 4.78,
+    "reviewCount": 9,
+    "isGuestFavorite": false,
     "hostId": "h6",
     "category": "Lakefront",
-    "description": "A peaceful lakefront retreat with a private dock, canoes, and sweeping mountain reflections on the water. Ideal for fishing, kayaking, or simply unwinding.",
+    "description": "A log-built lodge with its own dock, two kayaks and nothing on the far shore but spruce. In summer you can swim before breakfast. In winter the lake freezes and the windows glow, and it looks like the front of a holiday card.\n\nThree bedrooms, one of them under the rafters, and a long kitchen island that everyone ends up around. There's a wine fridge, and it's fine to put your own bottles in it. Life jackets for adults and kids hang by the back door.",
     "propertyType": "Entire home",
     "maxGuests": 6,
     "bedrooms": 3,
@@ -222,8 +241,14 @@
       "Kitchen",
       "Free parking",
       "Self check-in",
-      "Air conditioning",
-      "Washer"
+      "Heating",
+      "Washer",
+      "Dryer",
+      "TV",
+      "Indoor fireplace",
+      "Lake access",
+      "Patio or balcony",
+      "Fire pit"
     ],
     "sortOrder": 5
   },
@@ -233,23 +258,23 @@
     "location": {
       "city": "Lisbon",
       "country": "Portugal",
-      "lat": 38.72,
-      "lng": -9.14
+      "lat": 38.7033,
+      "lng": -9.178
     },
     "photos": [
-      "https://images.unsplash.com/photo-1493809842364-78817add7ffb?w=800&q=80",
-      "https://images.unsplash.com/photo-1556912172-45b7abe8b7e1?w=800&q=80",
-      "https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?w=800&q=80",
-      "https://images.unsplash.com/photo-1505691938895-1758d7feb511?w=800&q=80",
-      "https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?w=800&q=80"
+      "https://images.unsplash.com/photo-1551806235-a05dd14a54c7?w=1200&q=80",
+      "https://images.unsplash.com/photo-1581661642757-31f9709f69d0?w=1200&q=80",
+      "https://images.unsplash.com/photo-1522319532979-f1c35f2f1ae8?w=1200&q=80",
+      "https://images.unsplash.com/photo-1553882233-a45c5c9b5af8?w=1200&q=80",
+      "https://images.unsplash.com/photo-1536663815808-535e2280d2c2?w=1200&q=80"
     ],
     "pricePerNight": 145,
-    "rating": 4.74,
-    "reviewCount": 53,
+    "rating": 4.57,
+    "reviewCount": 7,
     "isGuestFavorite": false,
     "hostId": "h7",
     "category": "Trending",
-    "description": "A stylish industrial loft in the heart of Lisbon with exposed brick, soaring ceilings, and a rooftop terrace overlooking the tiled rooftops of Alfama.",
+    "description": "A former print workshop in Alcântara with six-meter ceilings, the original tiled floor and enough daylight to paint by, which is what I use it for when nobody's staying.\n\nThe bed is on the quiet side, behind a brick wall, and the sofa in the main room folds out for two more. LX Factory is five minutes on foot for coffee and dinner, and the 15 tram takes you to Belém or downtown. It's up one flight of stairs and there's no elevator.",
     "propertyType": "Entire loft",
     "maxGuests": 4,
     "bedrooms": 1,
@@ -258,10 +283,11 @@
     "amenities": [
       "Wifi",
       "Kitchen",
-      "Free parking",
       "Self check-in",
       "Air conditioning",
-      "Washer"
+      "Washer",
+      "TV",
+      "Workspace"
     ],
     "sortOrder": 6
   },
@@ -271,23 +297,23 @@
     "location": {
       "city": "Aspen",
       "country": "USA",
-      "lat": 39.18,
-      "lng": -106.83
+      "lat": 39.2003,
+      "lng": -106.799
     },
     "photos": [
-      "https://images.unsplash.com/photo-1502086223501-7ea6ecd79368?w=800&q=80",
-      "https://images.unsplash.com/photo-1556912172-45b7abe8b7e1?w=800&q=80",
-      "https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?w=800&q=80",
-      "https://images.unsplash.com/photo-1505691938895-1758d7feb511?w=800&q=80",
-      "https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?w=800&q=80"
+      "https://images.unsplash.com/photo-1544722830-6a1e6daed3ad?w=1200&q=80",
+      "https://images.unsplash.com/photo-1591825729269-caeb344f6df2?w=1200&q=80",
+      "https://images.unsplash.com/photo-1557236516-f8d2e4ff66f2?w=1200&q=80",
+      "https://images.unsplash.com/photo-1491136989822-4adfd9c9136d?w=1200&q=80",
+      "https://images.unsplash.com/photo-1578800730797-17ddb9d77394?w=1200&q=80"
     ],
     "pricePerNight": 175,
-    "rating": 4.85,
-    "reviewCount": 72,
-    "isGuestFavorite": false,
+    "rating": 4.86,
+    "reviewCount": 7,
+    "isGuestFavorite": true,
     "hostId": "h8",
     "category": "Cabins",
-    "description": "A classic A-frame cabin with dramatic vaulted ceilings, a loft sleeping area, and a wood stove for snowy evenings. Steps from ski trails and mountain biking paths.",
+    "description": "A 1968 A-frame on the back of Smuggler Mountain, restored board by board over three winters. Downstairs is one big room with a ladder, a long sofa and plants that are doing better than mine at home.\n\nThe bed is up in the loft under the peak, so mind your head. A second bed folds out below. The deck faces a wall of snowy trees and gets the morning sun. You can walk to the Smuggler trail from the door, and the free bus to the gondola stops at the bottom of the hill.",
     "propertyType": "Entire cabin",
     "maxGuests": 4,
     "bedrooms": 1,
@@ -298,8 +324,10 @@
       "Kitchen",
       "Free parking",
       "Self check-in",
-      "Air conditioning",
-      "Washer"
+      "Heating",
+      "Indoor fireplace",
+      "Patio or balcony",
+      "Pets allowed"
     ],
     "sortOrder": 7
   },
@@ -309,23 +337,23 @@
     "location": {
       "city": "Malibu",
       "country": "USA",
-      "lat": 34.01,
-      "lng": -118.8
+      "lat": 34.0383,
+      "lng": -118.6424
     },
     "photos": [
-      "https://images.unsplash.com/photo-1499793983690-e29da59ef1c2?w=800&q=80",
-      "https://images.unsplash.com/photo-1556912172-45b7abe8b7e1?w=800&q=80",
-      "https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?w=800&q=80",
-      "https://images.unsplash.com/photo-1505691938895-1758d7feb511?w=800&q=80",
-      "https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?w=800&q=80"
+      "https://images.unsplash.com/photo-1615571022219-eb45cf7faa9d?w=1200&q=80",
+      "https://images.unsplash.com/photo-1631679706909-1844bbd07221?w=1200&q=80",
+      "https://images.unsplash.com/photo-1634830996534-989755ecf678?w=1200&q=80",
+      "https://images.unsplash.com/photo-1589154587853-da70e391f38a?w=1200&q=80",
+      "https://images.unsplash.com/photo-1632829882891-5047ccc421bc?w=1200&q=80"
     ],
     "pricePerNight": 420,
-    "rating": 4.83,
-    "reviewCount": 96,
-    "isGuestFavorite": true,
+    "rating": 4.75,
+    "reviewCount": 8,
+    "isGuestFavorite": false,
     "hostId": "h9",
     "category": "Beachfront",
-    "description": "A breezy beach bungalow with direct sand access, a private sun deck, and uninterrupted Pacific views from every room. Surfboards and beach chairs included.",
+    "description": "The house stands on pilings at La Costa Beach, and at high tide the waves run underneath it. Guests either find that thrilling or put in the earplugs we leave on the nightstand.\n\nTwo bedrooms and a sofa bed, all in pale linen and driftwood colors, with a kitchen that opens to the deck. You'll see dolphins most mornings and paddleboarders the rest of the day. Parking for two cars is right on the highway, so back in.",
     "propertyType": "Entire home",
     "maxGuests": 6,
     "bedrooms": 2,
@@ -335,9 +363,13 @@
       "Wifi",
       "Kitchen",
       "Free parking",
-      "Self check-in",
-      "Air conditioning",
-      "Washer"
+      "Washer",
+      "Dryer",
+      "TV",
+      "Beach access",
+      "Patio or balcony",
+      "Outdoor shower",
+      "Workspace"
     ],
     "sortOrder": 8
   },
@@ -347,23 +379,23 @@
     "location": {
       "city": "Athens",
       "country": "Greece",
-      "lat": 37.95,
-      "lng": 23.7
+      "lat": 37.885,
+      "lng": 23.928
     },
     "photos": [
-      "https://images.unsplash.com/photo-1510798831971-661eb04b3739?w=800&q=80",
-      "https://images.unsplash.com/photo-1556912172-45b7abe8b7e1?w=800&q=80",
-      "https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?w=800&q=80",
-      "https://images.unsplash.com/photo-1505691938895-1758d7feb511?w=800&q=80",
-      "https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?w=800&q=80"
+      "https://images.unsplash.com/photo-1722260613137-f8f5ac432d69?w=1200&q=80",
+      "https://images.unsplash.com/photo-1722260611626-d3080dfc6431?w=1200&q=80",
+      "https://images.unsplash.com/photo-1637661175651-fc1bd96f2d0b?w=1200&q=80",
+      "https://images.unsplash.com/photo-1660324391295-ab5df4558c70?w=1200&q=80",
+      "https://images.unsplash.com/photo-1722260612891-81562573cc82?w=1200&q=80"
     ],
     "pricePerNight": 160,
-    "rating": 4.77,
-    "reviewCount": 45,
+    "rating": 4.78,
+    "reviewCount": 9,
     "isGuestFavorite": false,
     "hostId": "h10",
     "category": "Countryside",
-    "description": "A rustic farmhouse surrounded by olive groves and rolling hills, with a stone terrace, herb garden, and sweeping views across the Athenian countryside.",
+    "description": "A working olive farm in the Mesogeia hills, half an hour from the center of Athens and fifteen minutes from the airport. The house wraps around a courtyard with an outdoor kitchen, a wood oven and one very old tree.\n\nThree double bedrooms, thick walls and stone floors that stay cool in August. Breakfast is bread, tomatoes, our own oil and whatever the hens decided. In late November you're welcome to help with the harvest, or to watch the rest of us do it with a glass in your hand.",
     "propertyType": "Entire home",
     "maxGuests": 6,
     "bedrooms": 3,
@@ -373,9 +405,12 @@
       "Wifi",
       "Kitchen",
       "Free parking",
-      "Self check-in",
       "Air conditioning",
-      "Washer"
+      "Washer",
+      "BBQ grill",
+      "Patio or balcony",
+      "Breakfast",
+      "Pets allowed"
     ],
     "sortOrder": 9
   },
@@ -385,23 +420,23 @@
     "location": {
       "city": "Kyoto",
       "country": "Japan",
-      "lat": 35.05,
-      "lng": 135.8
+      "lat": 35.03,
+      "lng": 135.805
     },
     "photos": [
-      "https://images.unsplash.com/photo-1521401830884-6c03c1c87ebb?w=800&q=80",
-      "https://images.unsplash.com/photo-1556912172-45b7abe8b7e1?w=800&q=80",
-      "https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?w=800&q=80",
-      "https://images.unsplash.com/photo-1505691938895-1758d7feb511?w=800&q=80",
-      "https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?w=800&q=80"
+      "https://images.unsplash.com/photo-1795265661160-a39c67dac9de?w=1200&q=80",
+      "https://images.unsplash.com/photo-1545569341-9eb8b30979d9?w=1200&q=80",
+      "https://images.unsplash.com/photo-1782392455081-a09db8267afb?w=1200&q=80",
+      "https://images.unsplash.com/photo-1754152728702-3aff14b2d83e?w=1200&q=80",
+      "https://images.unsplash.com/photo-1554671557-0def73b2e67e?w=1200&q=80"
     ],
     "pricePerNight": 285,
-    "rating": 4.97,
-    "reviewCount": 188,
+    "rating": 4.89,
+    "reviewCount": 9,
     "isGuestFavorite": true,
     "hostId": "h11",
     "category": "Amazing views",
-    "description": "A mountain-top retreat with 360-degree views of Kyoto's peaks and valleys, featuring a glass-enclosed lounge and an outdoor onsen for stargazing.",
+    "description": "A concrete and cedar house on the slope below Mount Hiei, with one enormous window. In the second half of November the whole valley turns red and nobody gets anything done.\n\nOne bedroom is Western, the other has futons on tatami. A narrow path behind the house joins the Kyoto Trail toward Ginkaku-ji, about forty minutes downhill. Taxis know the address, and bus 204 stops at the foot of the hill. Coming back up on foot takes twelve minutes and some conviction.",
     "propertyType": "Entire home",
     "maxGuests": 4,
     "bedrooms": 2,
@@ -411,9 +446,11 @@
       "Wifi",
       "Kitchen",
       "Free parking",
-      "Self check-in",
       "Air conditioning",
-      "Washer"
+      "Heating",
+      "Washer",
+      "Workspace",
+      "Patio or balcony"
     ],
     "sortOrder": 10
   },
@@ -423,23 +460,23 @@
     "location": {
       "city": "Wilmington",
       "country": "USA",
-      "lat": 34.24,
-      "lng": -77.9
+      "lat": 34.268,
+      "lng": -77.829
     },
     "photos": [
-      "https://images.unsplash.com/photo-1416331108676-a22ccb276e35?w=800&q=80",
-      "https://images.unsplash.com/photo-1556912172-45b7abe8b7e1?w=800&q=80",
-      "https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?w=800&q=80",
-      "https://images.unsplash.com/photo-1505691938895-1758d7feb511?w=800&q=80",
-      "https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?w=800&q=80"
+      "https://images.unsplash.com/photo-1580089999806-abea88b1bf4f?w=1200&q=80",
+      "https://images.unsplash.com/photo-1541004995602-b3e898709909?w=1200&q=80",
+      "https://images.unsplash.com/photo-1597122873418-da9838aa038b?w=1200&q=80",
+      "https://images.unsplash.com/photo-1623111771732-6eadcf47b60b?w=1200&q=80",
+      "https://images.unsplash.com/photo-1523103271472-bb1b4dbd386a?w=1200&q=80"
     ],
     "pricePerNight": 88,
-    "rating": 4.7,
-    "reviewCount": 28,
+    "rating": 4.5,
+    "reviewCount": 6,
     "isGuestFavorite": false,
     "hostId": "h12",
     "category": "Tiny homes",
-    "description": "A cleverly designed tiny cabin with built-in storage, a fold-down dining table, and a cozy loft bed—everything you need in a footprint that leaves you more time outdoors.",
+    "description": "I built this cabin on stilts between four longleaf pines, partly to see if I could. It has a bed built into the window, a two-burner kitchen, and a clawfoot tub that took five friends and a lot of pizza to get up the stairs.\n\nIt's small, so pack light and like each other. The fire pit is yours, firewood included. Wrightsville Beach is ten minutes by car. The stairs are steep, which makes it a poor fit for small kids or bad knees.",
     "propertyType": "Tiny home",
     "maxGuests": 2,
     "bedrooms": 1,
@@ -451,7 +488,8 @@
       "Free parking",
       "Self check-in",
       "Air conditioning",
-      "Washer"
+      "Heating",
+      "Fire pit"
     ],
     "sortOrder": 11
   },
@@ -461,23 +499,23 @@
     "location": {
       "city": "Lisbon",
       "country": "Portugal",
-      "lat": 38.7,
-      "lng": -9.2
+      "lat": 38.5105,
+      "lng": -9.173
     },
     "photos": [
-      "https://images.unsplash.com/photo-1500375592092-40eb2168fd21?w=800&q=80",
-      "https://images.unsplash.com/photo-1556912172-45b7abe8b7e1?w=800&q=80",
-      "https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?w=800&q=80",
-      "https://images.unsplash.com/photo-1505691938895-1758d7feb511?w=800&q=80",
-      "https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?w=800&q=80"
+      "https://images.unsplash.com/photo-1596678148183-537057e06fe4?w=1200&q=80",
+      "https://images.unsplash.com/photo-1758565811272-e79917ca0adc?w=1200&q=80",
+      "https://images.unsplash.com/photo-1578683010236-d716f9a3f461?w=1200&q=80",
+      "https://images.unsplash.com/photo-1758565811430-3423f31396f9?w=1200&q=80",
+      "https://images.unsplash.com/photo-1429736852349-4e2d01b7e360?w=1200&q=80"
     ],
     "pricePerNight": 330,
-    "rating": 4.91,
-    "reviewCount": 134,
+    "rating": 4.88,
+    "reviewCount": 8,
     "isGuestFavorite": true,
     "hostId": "h13",
     "category": "Lakefront",
-    "description": "A stunning modern glass house cantilevered over a tranquil lake, with floor-to-ceiling windows that dissolve the boundary between indoors and the glassy water below.",
+    "description": "Concrete, glass and water at Lagoa de Albufeira, forty minutes south of Lisbon. The lagoon is shallow and warm on one side of the dune, and the Atlantic is on the other. Pick one by the wind.\n\nThe bedrooms have floor-to-ceiling windows and blackout blinds, because you'll want both. The kitchen table seats ten. Two paddleboards and a small sailing dinghy are in the boathouse. In spring the reeds are full of birds and there's hardly anyone else around.",
     "propertyType": "Entire home",
     "maxGuests": 6,
     "bedrooms": 3,
@@ -489,7 +527,14 @@
       "Free parking",
       "Self check-in",
       "Air conditioning",
-      "Washer"
+      "Heating",
+      "Washer",
+      "Dryer",
+      "TV",
+      "Lake access",
+      "Patio or balcony",
+      "BBQ grill",
+      "EV charger"
     ],
     "sortOrder": 12
   },
@@ -499,23 +544,23 @@
     "location": {
       "city": "Lisbon",
       "country": "Portugal",
-      "lat": 38.71,
-      "lng": -9.13
+      "lat": 38.7166,
+      "lng": -9.1487
     },
     "photos": [
-      "https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?w=800&q=80",
-      "https://images.unsplash.com/photo-1556912172-45b7abe8b7e1?w=800&q=80",
-      "https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?w=800&q=80",
-      "https://images.unsplash.com/photo-1505691938895-1758d7feb511?w=800&q=80",
-      "https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?w=800&q=80"
+      "https://images.unsplash.com/photo-1615873968403-89e068629265?w=1200&q=80",
+      "https://images.unsplash.com/photo-1472070855221-4dff400df492?w=1200&q=80",
+      "https://images.unsplash.com/photo-1588796460718-f457ad1e1a1f?w=1200&q=80",
+      "https://images.unsplash.com/photo-1531835551805-16d864c8d311?w=1200&q=80",
+      "https://images.unsplash.com/photo-1650639958274-e7f73c733521?w=1200&q=80"
     ],
     "pricePerNight": 199,
-    "rating": 4.82,
-    "reviewCount": 77,
-    "isGuestFavorite": false,
+    "rating": 5,
+    "reviewCount": 7,
+    "isGuestFavorite": true,
     "hostId": "h14",
     "category": "Trending",
-    "description": "A curated designer apartment in central Lisbon featuring bespoke furniture, art-covered walls, and a terrace with views over the city's iconic pastel buildings.",
+    "description": "Behind a tiled façade in Príncipe Real, a second-floor apartment that my partner and I spent a year arguing about color for. Green won the living room and blue won the kitchen.\n\nTwo double bedrooms at the back, away from the street, and a desk with a proper chair and a monitor. The Saturday organic market is around the corner, and so are half the restaurants you've bookmarked. There's an elevator, which is not a given in this part of town.",
     "propertyType": "Entire apartment",
     "maxGuests": 4,
     "bedrooms": 2,
@@ -524,10 +569,13 @@
     "amenities": [
       "Wifi",
       "Kitchen",
-      "Free parking",
       "Self check-in",
       "Air conditioning",
-      "Washer"
+      "Heating",
+      "Washer",
+      "Dryer",
+      "TV",
+      "Workspace"
     ],
     "sortOrder": 13
   },
@@ -537,23 +585,23 @@
     "location": {
       "city": "Aspen",
       "country": "USA",
-      "lat": 39.21,
-      "lng": -106.79
+      "lat": 39.179,
+      "lng": -106.864
     },
     "photos": [
-      "https://images.unsplash.com/photo-1518732714860-b62714ce0c59?w=800&q=80",
-      "https://images.unsplash.com/photo-1556912172-45b7abe8b7e1?w=800&q=80",
-      "https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?w=800&q=80",
-      "https://images.unsplash.com/photo-1505691938895-1758d7feb511?w=800&q=80",
-      "https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?w=800&q=80"
+      "https://images.unsplash.com/photo-1587061949409-02df41d5e562?w=1200&q=80",
+      "https://images.unsplash.com/photo-1619284661713-89777e4886a4?w=1200&q=80",
+      "https://images.unsplash.com/photo-1612152598218-9acf01c968e3?w=1200&q=80",
+      "https://images.unsplash.com/photo-1585107328161-760c9df3b636?w=1200&q=80",
+      "https://images.unsplash.com/photo-1554246248-8e077b50f22e?w=1200&q=80"
     ],
     "pricePerNight": 240,
     "rating": 4.89,
-    "reviewCount": 119,
+    "reviewCount": 9,
     "isGuestFavorite": true,
     "hostId": "h15",
     "category": "Cabins",
-    "description": "A cozy forest cabin with a private hot tub on the deck, surrounded by tall aspens and pine. Soak under the stars after a day on the slopes.",
+    "description": "A log cabin off Maroon Creek Road with a cedar tub out back that's kept at 102 degrees whatever the weather. Snow on your hat, steam all around, not a light in sight: that's the whole pitch.\n\nInside there's a stone fireplace, two bedrooms with far too many blankets, and a shelf of field guides. I live a quarter mile away and I'm glad to share the good snowshoe routes, or to leave you completely alone. Aspen Highlands is seven minutes by car.",
     "propertyType": "Entire cabin",
     "maxGuests": 4,
     "bedrooms": 2,
@@ -564,8 +612,11 @@
       "Kitchen",
       "Free parking",
       "Self check-in",
-      "Air conditioning",
-      "Washer"
+      "Heating",
+      "Indoor fireplace",
+      "Hot tub",
+      "Patio or balcony",
+      "Fire pit"
     ],
     "sortOrder": 14
   },
@@ -575,23 +626,23 @@
     "location": {
       "city": "Malibu",
       "country": "USA",
-      "lat": 34.02,
-      "lng": -118.75
+      "lat": 34.0115,
+      "lng": -118.8012
     },
     "photos": [
-      "https://images.unsplash.com/photo-1564013799919-ab600027ffc6?w=800&q=80",
-      "https://images.unsplash.com/photo-1556912172-45b7abe8b7e1?w=800&q=80",
-      "https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?w=800&q=80",
-      "https://images.unsplash.com/photo-1505691938895-1758d7feb511?w=800&q=80",
-      "https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?w=800&q=80"
+      "https://images.unsplash.com/photo-1581314097914-2c31a2007d78?w=1200&q=80",
+      "https://images.unsplash.com/photo-1657311277146-7ea9e88a3701?w=1200&q=80",
+      "https://images.unsplash.com/photo-1617228065596-389e80530ad5?w=1200&q=80",
+      "https://images.unsplash.com/photo-1617228069096-4638a7ffc906?w=1200&q=80",
+      "https://images.unsplash.com/photo-1617228154841-0b8a2eb64c03?w=1200&q=80"
     ],
     "pricePerNight": 365,
-    "rating": 4.86,
-    "reviewCount": 103,
-    "isGuestFavorite": false,
+    "rating": 5,
+    "reviewCount": 7,
+    "isGuestFavorite": true,
     "hostId": "h16",
     "category": "Beachfront",
-    "description": "A charming beach cottage steps from the sand, with a west-facing deck perfectly positioned to catch golden-hour sunsets over the Pacific every evening.",
+    "description": "A 1930s cottage under the palms at Point Dume, three minutes from a gate that opens onto one of the quieter beaches in Malibu. West-facing, so plan dinner around the sunset.\n\nThere's a bedroom at each end of the house and a daybed in the garden room, which works well for two families or one that needs space. We keep beach chairs, a wagon and an unreasonable number of boogie boards in the shed. Rinse off outside, please. The floors are older than any of us.",
     "propertyType": "Entire cottage",
     "maxGuests": 6,
     "bedrooms": 2,
@@ -602,9 +653,1823 @@
       "Kitchen",
       "Free parking",
       "Self check-in",
-      "Air conditioning",
-      "Washer"
+      "Washer",
+      "TV",
+      "Beach access",
+      "Patio or balcony",
+      "BBQ grill",
+      "Outdoor shower"
     ],
     "sortOrder": 15
+  },
+  {
+    "id": "l17",
+    "title": "Trastevere apartment with a flowered balcony",
+    "location": {
+      "city": "Rome",
+      "country": "Italy",
+      "lat": 41.8889,
+      "lng": 12.4695
+    },
+    "photos": [
+      "https://images.unsplash.com/photo-1567454712336-28d821f4c217?w=1200&q=80",
+      "https://images.unsplash.com/photo-1560087769-6fa4e27520c1?w=1200&q=80",
+      "https://images.unsplash.com/photo-1586365116351-a2094a69e00e?w=1200&q=80",
+      "https://images.unsplash.com/photo-1617198998846-56e8a4c6e7b7?w=1200&q=80",
+      "https://images.unsplash.com/photo-1594873672629-61079318a5fd?w=1200&q=80"
+    ],
+    "pricePerNight": 165,
+    "rating": 4.75,
+    "reviewCount": 8,
+    "isGuestFavorite": false,
+    "hostId": "h17",
+    "category": "Trending",
+    "description": "Third floor of a pink palazzo two streets from Santa Maria in Trastevere. My aunt planted the balcony in 1987 and I'm only allowed to water it.\n\nHigh ceilings, tall windows, a mustard sofa and a kitchen where you can actually cook: the market in Piazza San Cosimato is four minutes away. The street is lively until around midnight. The bedrooms face the courtyard, where the loudest thing is a cat called Nerone. Sixty-two steps, no elevator, good calves.",
+    "propertyType": "Entire apartment",
+    "maxGuests": 4,
+    "bedrooms": 2,
+    "beds": 2,
+    "baths": 1,
+    "amenities": [
+      "Wifi",
+      "Kitchen",
+      "Air conditioning",
+      "Heating",
+      "Washer",
+      "TV",
+      "Patio or balcony"
+    ],
+    "sortOrder": 16
+  },
+  {
+    "id": "l18",
+    "title": "Haussmann apartment by Canal Saint-Martin",
+    "location": {
+      "city": "Paris",
+      "country": "France",
+      "lat": 48.8718,
+      "lng": 2.3637
+    },
+    "photos": [
+      "https://images.unsplash.com/photo-1606744888344-493238951221?w=1200&q=80",
+      "https://images.unsplash.com/photo-1545721264-d2ee31c813f2?w=1200&q=80",
+      "https://images.unsplash.com/photo-1600122174861-1a0ceeea24c2?w=1200&q=80",
+      "https://images.unsplash.com/photo-1595268396332-9af381e5935e?w=1200&q=80",
+      "https://images.unsplash.com/photo-1600122199524-7730c5568280?w=1200&q=80"
+    ],
+    "pricePerNight": 210,
+    "rating": 4.89,
+    "reviewCount": 9,
+    "isGuestFavorite": true,
+    "hostId": "h18",
+    "category": "Trending",
+    "description": "Panelled walls, a marble fireplace, parquet that creaks in the right places. It's a classic 1870s apartment on the fourth floor (with an elevator, a small one) between République and the canal.\n\nThe bedrooms look onto the courtyard and are quiet even on Saturdays. I've left a map of my own neighborhood on the table: where to get bread, which café has outlets, and the footbridge with the best view of the locks. Four métro lines are within a seven-minute walk.",
+    "propertyType": "Entire apartment",
+    "maxGuests": 4,
+    "bedrooms": 2,
+    "beds": 2,
+    "baths": 1.5,
+    "amenities": [
+      "Wifi",
+      "Kitchen",
+      "Self check-in",
+      "Heating",
+      "Washer",
+      "Dryer",
+      "TV",
+      "Workspace",
+      "Indoor fireplace"
+    ],
+    "sortOrder": 17
+  },
+  {
+    "id": "l19",
+    "title": "Bamboo villa above the rice terraces",
+    "location": {
+      "city": "Ubud",
+      "country": "Indonesia",
+      "lat": -8.433,
+      "lng": 115.279
+    },
+    "photos": [
+      "https://images.unsplash.com/photo-1644780400761-6a59d1268062?w=1200&q=80",
+      "https://images.unsplash.com/photo-1611892440504-42a792e24d32?w=1200&q=80",
+      "https://images.unsplash.com/photo-1651804279593-b502d1c05b4d?w=1200&q=80",
+      "https://images.unsplash.com/photo-1797570458733-a0fc942ac6ef?w=1200&q=80",
+      "https://images.unsplash.com/photo-1555400038-63f5ba517a47?w=1200&q=80"
+    ],
+    "pricePerNight": 280,
+    "rating": 4.88,
+    "reviewCount": 8,
+    "isGuestFavorite": true,
+    "hostId": "h19",
+    "category": "Amazing views",
+    "description": "My family has farmed this valley near Tegallalang for five generations. We built the villa from bamboo we grew, and the roof is replaced every four years by the same three uncles.\n\nTwo bedrooms, each with a bath that looks into the green, and a dining table open to the terraces. Breakfast comes up the path at eight: fruit, eggs, black rice pudding, strong coffee. You'll hear frogs at night and roosters well before eight. Ubud is twenty-five minutes by scooter or driver.",
+    "propertyType": "Entire villa",
+    "maxGuests": 4,
+    "bedrooms": 2,
+    "beds": 2,
+    "baths": 2,
+    "amenities": [
+      "Wifi",
+      "Kitchen",
+      "Free parking",
+      "Air conditioning",
+      "Breakfast",
+      "Patio or balcony",
+      "Pool",
+      "Outdoor shower"
+    ],
+    "sortOrder": 18
+  },
+  {
+    "id": "l20",
+    "title": "Beachfront cabana under the palms",
+    "location": {
+      "city": "Tulum",
+      "country": "Mexico",
+      "lat": 20.176,
+      "lng": -87.446
+    },
+    "photos": [
+      "https://images.unsplash.com/photo-1499793983690-e29da59ef1c2?w=1200&q=80",
+      "https://images.unsplash.com/photo-1627520975523-ef15d769aabc?w=1200&q=80",
+      "https://images.unsplash.com/photo-1646936345966-273c8cd3ce83?w=1200&q=80",
+      "https://images.unsplash.com/photo-1591797762236-77dd6dcaa956?w=1200&q=80",
+      "https://images.unsplash.com/photo-1558647253-37ebf24e0b79?w=1200&q=80"
+    ],
+    "pricePerNight": 340,
+    "rating": 4.86,
+    "reviewCount": 7,
+    "isGuestFavorite": true,
+    "hostId": "h20",
+    "category": "Beachfront",
+    "description": "A thatched cabana on the quiet southern stretch of the hotel zone, thirty steps from the water. One four-poster bed, one long veranda, two hammocks.\n\nPower is solar and we ask you to go easy on the air conditioning. Most nights the breeze does the job. Breakfast is served on the sand until eleven. Seaweed does arrive some weeks between May and August. We clear it by hand every morning, and I'll always tell you honestly what the beach looks like before you travel.",
+    "propertyType": "Entire home",
+    "maxGuests": 2,
+    "bedrooms": 1,
+    "beds": 1,
+    "baths": 1,
+    "amenities": [
+      "Wifi",
+      "Air conditioning",
+      "Beach access",
+      "Patio or balcony",
+      "Breakfast",
+      "Outdoor shower",
+      "Self check-in"
+    ],
+    "sortOrder": 19
+  },
+  {
+    "id": "l21",
+    "title": "A-frame with a wood-fired tub",
+    "location": {
+      "city": "Queenstown",
+      "country": "New Zealand",
+      "lat": -45.07,
+      "lng": 168.517
+    },
+    "photos": [
+      "https://images.unsplash.com/photo-1666934209832-f8daf644f622?w=1200&q=80",
+      "https://images.unsplash.com/photo-1631483143232-ce807c87960f?w=1200&q=80",
+      "https://images.unsplash.com/photo-1564605808007-8741d24a6a9c?w=1200&q=80",
+      "https://images.unsplash.com/photo-1666934209851-aeecb19afb4a?w=1200&q=80",
+      "https://images.unsplash.com/photo-1569409611258-a386734494fd?w=1200&q=80"
+    ],
+    "pricePerNight": 265,
+    "rating": 4.75,
+    "reviewCount": 8,
+    "isGuestFavorite": false,
+    "hostId": "h21",
+    "category": "Cabins",
+    "description": "Glass at the front, larch all the way up, and a cedar tub on the deck that takes about two hours to heat over a proper fire. Lighting it is half the fun, and I leave instructions and dry kindling.\n\nThe cabin is at Bob's Cove, fifteen minutes along the lake from Queenstown, and there's a track to the water from the gate. One bedroom downstairs, one on the mezzanine. The night sky is absurd. Bring groceries with you, because the nearest shop is back in town.",
+    "propertyType": "Entire cabin",
+    "maxGuests": 4,
+    "bedrooms": 2,
+    "beds": 3,
+    "baths": 1,
+    "amenities": [
+      "Wifi",
+      "Kitchen",
+      "Free parking",
+      "Self check-in",
+      "Heating",
+      "Hot tub",
+      "Patio or balcony",
+      "BBQ grill",
+      "Fire pit"
+    ],
+    "sortOrder": 20
+  },
+  {
+    "id": "l22",
+    "title": "Clifton apartment over the beach",
+    "location": {
+      "city": "Cape Town",
+      "country": "South Africa",
+      "lat": -33.938,
+      "lng": 18.377
+    },
+    "photos": [
+      "https://images.unsplash.com/photo-1541848212-388760a351b9?w=1200&q=80",
+      "https://images.unsplash.com/photo-1576485290814-1c72aa4bbb8e?w=1200&q=80",
+      "https://images.unsplash.com/photo-1554995207-c18c203602cb?w=1200&q=80",
+      "https://images.unsplash.com/photo-1631049307264-da0ec9d70304?w=1200&q=80",
+      "https://images.unsplash.com/photo-1591924450983-b8f7587ea332?w=1200&q=80"
+    ],
+    "pricePerNight": 310,
+    "rating": 4.86,
+    "reviewCount": 7,
+    "isGuestFavorite": true,
+    "hostId": "h22",
+    "category": "Beachfront",
+    "description": "The living room is basically a window. Clifton 4th is straight below, the Twelve Apostles are on the left, and there's a corner of the sofa where you can see both.\n\nTwo en-suite bedrooms, a kitchen with a gas hob, and an inverter that keeps the lights and wifi on during power cuts. A hundred and four steps go down to the sand (the same number, sadly, come back up). Camps Bay's restaurants are a twenty-minute walk along the coast road.",
+    "propertyType": "Entire apartment",
+    "maxGuests": 4,
+    "bedrooms": 2,
+    "beds": 2,
+    "baths": 2,
+    "amenities": [
+      "Wifi",
+      "Kitchen",
+      "Free parking",
+      "Self check-in",
+      "Air conditioning",
+      "Washer",
+      "Dryer",
+      "TV",
+      "Beach access",
+      "Patio or balcony",
+      "Workspace"
+    ],
+    "sortOrder": 21
+  },
+  {
+    "id": "l23",
+    "title": "Porch house near the Riverwalk",
+    "location": {
+      "city": "Wilmington",
+      "country": "USA",
+      "lat": 34.2302,
+      "lng": -77.9472
+    },
+    "photos": [
+      "https://images.unsplash.com/photo-1570129477492-45c003edd2be?w=1200&q=80",
+      "https://images.unsplash.com/photo-1548346624-cebe41d2433c?w=1200&q=80",
+      "https://images.unsplash.com/photo-1649083048269-8bfb755e7b87?w=1200&q=80",
+      "https://images.unsplash.com/photo-1649083048428-3d8ed23a3ce0?w=1200&q=80",
+      "https://images.unsplash.com/photo-1649083048149-919643cf6dd9?w=1200&q=80"
+    ],
+    "pricePerNight": 235,
+    "rating": 4.75,
+    "reviewCount": 8,
+    "isGuestFavorite": false,
+    "hostId": "h3",
+    "category": "Countryside",
+    "description": "White clapboard outside, light oak inside, and a porch with four rocking chairs that settles most arguments about what to do in the evening.\n\nThere are four bedrooms, two of them downstairs, so grandparents don't have to climb. The kitchen island seats six and there's a real coffee machine. The Riverwalk, the Saturday market and the good biscuit place are all under ten minutes on foot. The yard is fenced for dogs. Azalea season, in April, books up a year ahead.",
+    "propertyType": "Entire home",
+    "maxGuests": 8,
+    "bedrooms": 4,
+    "beds": 5,
+    "baths": 2.5,
+    "amenities": [
+      "Wifi",
+      "Kitchen",
+      "Free parking",
+      "Self check-in",
+      "Air conditioning",
+      "Heating",
+      "Washer",
+      "Dryer",
+      "TV",
+      "Patio or balcony",
+      "Workspace",
+      "Pets allowed"
+    ],
+    "sortOrder": 22
+  },
+  {
+    "id": "l24",
+    "title": "Koukaki penthouse facing the Acropolis",
+    "location": {
+      "city": "Athens",
+      "country": "Greece",
+      "lat": 37.9649,
+      "lng": 23.7255
+    },
+    "photos": [
+      "https://images.unsplash.com/photo-1445019980597-93fa8acb246c?w=1200&q=80",
+      "https://images.unsplash.com/photo-1603565816030-6b389eeb23cb?w=1200&q=80",
+      "https://images.unsplash.com/photo-1634954156587-45fcb6564120?w=1200&q=80",
+      "https://images.unsplash.com/photo-1586105251261-72a756497a11?w=1200&q=80",
+      "https://images.unsplash.com/photo-1600684388091-627109f3cd60?w=1200&q=80"
+    ],
+    "pricePerNight": 190,
+    "rating": 4.71,
+    "reviewCount": 7,
+    "isGuestFavorite": false,
+    "hostId": "h24",
+    "category": "Trending",
+    "description": "The apartment is nice. The roof is the reason to come. There are two loungers, a table for six and the Parthenon, lit until midnight, close enough to count the columns.\n\nDownstairs: two bedrooms, a 1960s sofa from my grandmother's shop, and a black kitchen that hides a surprisingly good oven. The Acropolis Museum is eight minutes on foot and the metro is five. It's a sixth floor with an elevator to the fifth. July is hot, so there's air conditioning in every room.",
+    "propertyType": "Entire apartment",
+    "maxGuests": 4,
+    "bedrooms": 2,
+    "beds": 3,
+    "baths": 1,
+    "amenities": [
+      "Wifi",
+      "Kitchen",
+      "Self check-in",
+      "Air conditioning",
+      "Washer",
+      "TV",
+      "Patio or balcony",
+      "Workspace"
+    ],
+    "sortOrder": 23
+  },
+  {
+    "id": "l25",
+    "title": "Restored machiya near Gion",
+    "location": {
+      "city": "Kyoto",
+      "country": "Japan",
+      "lat": 35.0037,
+      "lng": 135.7772
+    },
+    "photos": [
+      "https://images.unsplash.com/photo-1546313960-643391327716?w=1200&q=80",
+      "https://images.unsplash.com/photo-1792412776486-9a381d8c3984?w=1200&q=80",
+      "https://images.unsplash.com/photo-1792412776544-96ce20a071b6?w=1200&q=80",
+      "https://images.unsplash.com/photo-1718046254692-543196d7cba6?w=1200&q=80",
+      "https://images.unsplash.com/photo-1641870538280-1dd6690d419b?w=1200&q=80"
+    ],
+    "pricePerNight": 260,
+    "rating": 4.86,
+    "reviewCount": 7,
+    "isGuestFavorite": true,
+    "hostId": "h25",
+    "category": "Trending",
+    "description": "A wooden townhouse from 1912, restored with the carpenter whose grandfather worked on it the first time. Tatami rooms, paper screens, and a small moss garden you can look at for longer than you'd expect.\n\nYou'll sleep on futons (thick ones, I promise). The bath is deep and faces a slatted cedar wall. Please keep voices low outside after nine: this is a real neighborhood and Mrs. Tanaka has opinions. Yasaka Shrine is eight minutes away, and the good tofu shop opens at seven.",
+    "propertyType": "Entire home",
+    "maxGuests": 5,
+    "bedrooms": 2,
+    "beds": 4,
+    "baths": 1,
+    "amenities": [
+      "Wifi",
+      "Kitchen",
+      "Air conditioning",
+      "Heating",
+      "Washer",
+      "Patio or balcony"
+    ],
+    "sortOrder": 24
+  },
+  {
+    "id": "l26",
+    "title": "Alfama townhouse with river views",
+    "location": {
+      "city": "Lisbon",
+      "country": "Portugal",
+      "lat": 38.712,
+      "lng": -9.129
+    },
+    "photos": [
+      "https://images.unsplash.com/photo-1600493505371-f2f6153dbb29?w=1200&q=80",
+      "https://images.unsplash.com/photo-1600493504591-aa1849716b36?w=1200&q=80",
+      "https://images.unsplash.com/photo-1600493505423-474fea65ad9e?w=1200&q=80",
+      "https://images.unsplash.com/photo-1600494448655-ae58f58bb945?w=1200&q=80",
+      "https://images.unsplash.com/photo-1580323956656-26bbb1206e34?w=1200&q=80"
+    ],
+    "pricePerNight": 175,
+    "rating": 4.86,
+    "reviewCount": 7,
+    "isGuestFavorite": true,
+    "hostId": "h26",
+    "category": "Amazing views",
+    "description": "Three floors, one room wide, in the oldest part of the city. My parents kept the beams and I brought the plants. From the top window you can see across the rooftops to the river and watch the ferries come in.\n\nThree bedrooms, a big square kitchen table and two guitars you're welcome to play until ten. Taxis can't reach the door, so I meet guests at the Fado Museum and help with the bags. On Tuesdays and Saturdays the flea market sets up around the corner.",
+    "propertyType": "Entire home",
+    "maxGuests": 6,
+    "bedrooms": 3,
+    "beds": 4,
+    "baths": 2,
+    "amenities": [
+      "Wifi",
+      "Kitchen",
+      "Air conditioning",
+      "Heating",
+      "Washer",
+      "Dryer",
+      "TV",
+      "Patio or balcony",
+      "Workspace"
+    ],
+    "sortOrder": 25
+  },
+  {
+    "id": "l27",
+    "title": "Glass house above the canyon",
+    "location": {
+      "city": "Malibu",
+      "country": "USA",
+      "lat": 34.0468,
+      "lng": -118.756
+    },
+    "photos": [
+      "https://images.unsplash.com/photo-1582268611958-ebfd161ef9cf?w=1200&q=80",
+      "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=1200&q=80",
+      "https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?w=1200&q=80",
+      "https://images.unsplash.com/photo-1617104678098-de229db51175?w=1200&q=80",
+      "https://images.unsplash.com/photo-1600566752355-35792bedcfea?w=1200&q=80"
+    ],
+    "pricePerNight": 680,
+    "rating": 4.83,
+    "reviewCount": 6,
+    "isGuestFavorite": false,
+    "hostId": "h2",
+    "category": "Amazing views",
+    "description": "A 1961 post-and-beam up Latigo Canyon, taken back to its bones and put together again. Every main room opens to the pool, and the pool looks down the canyon to the Pacific.\n\nIt's quiet enough up here to hear owls. Three bedrooms, three baths, polished concrete underfoot and a very good stereo with a crate of records. The beach is twelve minutes down a road with some proper bends in it. Fires, including candles, aren't allowed outside from May through December.",
+    "propertyType": "Entire home",
+    "maxGuests": 6,
+    "bedrooms": 3,
+    "beds": 3,
+    "baths": 3,
+    "amenities": [
+      "Wifi",
+      "Kitchen",
+      "Free parking",
+      "Self check-in",
+      "Air conditioning",
+      "Heating",
+      "Washer",
+      "Dryer",
+      "TV",
+      "Pool",
+      "Indoor fireplace",
+      "Workspace",
+      "Patio or balcony",
+      "EV charger"
+    ],
+    "sortOrder": 26
+  },
+  {
+    "id": "l28",
+    "title": "Red Mountain chalet with fireplace",
+    "location": {
+      "city": "Aspen",
+      "country": "USA",
+      "lat": 39.2085,
+      "lng": -106.813
+    },
+    "photos": [
+      "https://images.unsplash.com/photo-1568605114967-8130f3a36994?w=1200&q=80",
+      "https://images.unsplash.com/photo-1574120581679-515650f5517f?w=1200&q=80",
+      "https://images.unsplash.com/photo-1556912172-45b7abe8b7e1?w=1200&q=80",
+      "https://images.unsplash.com/photo-1517912158475-fb0ab8c8eed1?w=1200&q=80",
+      "https://images.unsplash.com/photo-1549417229-5cb3c23e7223?w=1200&q=80"
+    ],
+    "pricePerNight": 620,
+    "rating": 4.86,
+    "reviewCount": 7,
+    "isGuestFavorite": true,
+    "hostId": "h1",
+    "category": "Cabins",
+    "description": "Timber frame, slate, and a great room with a fire that takes logs the size of a small child. The chalet sleeps ten in five bedrooms, including a bunk room that kids fight over.\n\nIt faces Aspen Mountain across the valley, so you can check the lift lines from the breakfast table. Boots dry overnight in the mudroom, skis are tuned on request, and the sauna is ready by four. A shuttle to the gondola is included from December to April. In summer the terrace is the best seat in town for the fireworks.",
+    "propertyType": "Entire cabin",
+    "maxGuests": 10,
+    "bedrooms": 5,
+    "beds": 7,
+    "baths": 4.5,
+    "amenities": [
+      "Wifi",
+      "Kitchen",
+      "Free parking",
+      "Self check-in",
+      "Heating",
+      "Washer",
+      "Dryer",
+      "TV",
+      "Indoor fireplace",
+      "Hot tub",
+      "Sauna",
+      "Patio or balcony",
+      "EV charger"
+    ],
+    "sortOrder": 27
+  },
+  {
+    "id": "l29",
+    "title": "Palazzo suite off Piazza Navona",
+    "location": {
+      "city": "Rome",
+      "country": "Italy",
+      "lat": 41.899,
+      "lng": 12.4731
+    },
+    "photos": [
+      "https://images.unsplash.com/photo-1590490360182-c33d57733427?w=1200&q=80",
+      "https://images.unsplash.com/photo-1573052905904-34ad8c27f0cc?w=1200&q=80",
+      "https://images.unsplash.com/photo-1782392399192-0828e79a941b?w=1200&q=80",
+      "https://images.unsplash.com/photo-1651065211159-355ed3d11a67?w=1200&q=80",
+      "https://images.unsplash.com/photo-1529260830199-42c24126f198?w=1200&q=80"
+    ],
+    "pricePerNight": 230,
+    "rating": 4.86,
+    "reviewCount": 7,
+    "isGuestFavorite": true,
+    "hostId": "h28",
+    "category": "Trending",
+    "description": "Your own suite on the noble floor of a 17th-century palazzo, with a private entrance from the marble staircase. The family still lives across the landing. You'll meet my mother, who'll want to know whether you've eaten.\n\nThere's a king bed, a sitting area with velvet armchairs, a bust nobody can identify and a marble bathroom. Breakfast is brought to the room between eight and ten. Piazza Navona is ninety seconds away, Campo de' Fiori four minutes, St. Peter's a pretty twenty-minute walk across the river.",
+    "propertyType": "Private room",
+    "maxGuests": 2,
+    "bedrooms": 1,
+    "beds": 1,
+    "baths": 1,
+    "amenities": [
+      "Wifi",
+      "Air conditioning",
+      "Heating",
+      "TV",
+      "Breakfast",
+      "Workspace"
+    ],
+    "sortOrder": 28
+  },
+  {
+    "id": "l30",
+    "title": "Top-floor atelier under the Paris rooftops",
+    "location": {
+      "city": "Paris",
+      "country": "France",
+      "lat": 48.8545,
+      "lng": 2.301
+    },
+    "photos": [
+      "https://images.unsplash.com/photo-1721743141802-f01a0437c19b?w=1200&q=80",
+      "https://images.unsplash.com/photo-1721742149306-879cf7498eb7?w=1200&q=80",
+      "https://images.unsplash.com/photo-1511739001486-6bfe10ce785f?w=1200&q=80",
+      "https://images.unsplash.com/photo-1730407787420-a23fcbc7dbe4?w=1200&q=80",
+      "https://images.unsplash.com/photo-1721742736264-b39b85aeb6bc?w=1200&q=80"
+    ],
+    "pricePerNight": 185,
+    "rating": 4.83,
+    "reviewCount": 6,
+    "isGuestFavorite": false,
+    "hostId": "h29",
+    "category": "Amazing views",
+    "description": "Three former maids' rooms joined into one bright atelier on the sixth floor, a few streets from the Champ de Mars. Open the arched window, lean out a little, and there's the Eiffel Tower. It sparkles for five minutes every hour after dark.\n\nWhite walls, sloping ceilings, a real bathtub and a kitchen just big enough for two people who get along. The elevator goes to the fifth floor and the last flight is on foot. Rue Cler, for cheese and roast chicken, is ten minutes away.",
+    "propertyType": "Entire apartment",
+    "maxGuests": 2,
+    "bedrooms": 1,
+    "beds": 1,
+    "baths": 1,
+    "amenities": [
+      "Wifi",
+      "Kitchen",
+      "Self check-in",
+      "Heating",
+      "Washer",
+      "Workspace"
+    ],
+    "sortOrder": 29
+  },
+  {
+    "id": "l31",
+    "title": "Jungle pool villa with outdoor living",
+    "location": {
+      "city": "Ubud",
+      "country": "Indonesia",
+      "lat": -8.468,
+      "lng": 115.247
+    },
+    "photos": [
+      "https://images.unsplash.com/photo-1434817247550-689f7c23be58?w=1200&q=80",
+      "https://images.unsplash.com/photo-1796152480551-f3e8e58e6003?w=1200&q=80",
+      "https://images.unsplash.com/photo-1581299894303-5a293523369b?w=1200&q=80",
+      "https://images.unsplash.com/photo-1796152480199-6adba76c3765?w=1200&q=80",
+      "https://images.unsplash.com/photo-1796152480748-19750fd081bf?w=1200&q=80"
+    ],
+    "pricePerNight": 360,
+    "rating": 4.83,
+    "reviewCount": 6,
+    "isGuestFavorite": false,
+    "hostId": "h30",
+    "category": "Amazing views",
+    "description": "The pool runs along the edge of the Ayung valley, with nothing past it but trees. Behind it is a double-height living room with no front wall at all: you'll want to spend the day exactly there.\n\nThree bedrooms, all with air conditioning, canopy nets and their own bathroom. The teak kitchen is yours, though most guests let Ibu Sari cook at least once (ask for the duck, a day ahead). A driver is easy to arrange and it's twenty minutes to the center of Ubud.",
+    "propertyType": "Entire villa",
+    "maxGuests": 6,
+    "bedrooms": 3,
+    "beds": 3,
+    "baths": 3,
+    "amenities": [
+      "Wifi",
+      "Kitchen",
+      "Free parking",
+      "Air conditioning",
+      "Washer",
+      "TV",
+      "Pool",
+      "Breakfast",
+      "Patio or balcony",
+      "Outdoor shower",
+      "Workspace"
+    ],
+    "sortOrder": 30
+  },
+  {
+    "id": "l32",
+    "title": "Casa with plunge pool in Aldea Zama",
+    "location": {
+      "city": "Tulum",
+      "country": "Mexico",
+      "lat": 20.1995,
+      "lng": -87.4585
+    },
+    "photos": [
+      "https://images.unsplash.com/photo-1574348882011-0029b2f4ab9b?w=1200&q=80",
+      "https://images.unsplash.com/photo-1566073771259-6a8506099945?w=1200&q=80",
+      "https://images.unsplash.com/photo-1571508601891-ca5e7a713859?w=1200&q=80",
+      "https://images.unsplash.com/photo-1507652313519-d4e9174996dd?w=1200&q=80",
+      "https://images.unsplash.com/photo-1615529182904-14819c35db37?w=1200&q=80"
+    ],
+    "pricePerNight": 170,
+    "rating": 4.67,
+    "reviewCount": 6,
+    "isGuestFavorite": false,
+    "hostId": "h31",
+    "category": "Trending",
+    "description": "Terracotta arches, a red hammock, and a pool to fall into when you get back from the ruins. The casa is in Aldea Zama, halfway between town and the beach, and both are ten minutes by bike. There are four bikes, with locks.\n\nTwo bedrooms, each with a bathroom, and a pink stone tub under a palm for no reason other than joy. Fiber internet that survives video calls. There's some construction around the neighborhood on weekday mornings, as there is all over Tulum.",
+    "propertyType": "Entire home",
+    "maxGuests": 4,
+    "bedrooms": 2,
+    "beds": 2,
+    "baths": 2,
+    "amenities": [
+      "Wifi",
+      "Kitchen",
+      "Free parking",
+      "Self check-in",
+      "Air conditioning",
+      "Washer",
+      "TV",
+      "Pool",
+      "Patio or balcony",
+      "Workspace"
+    ],
+    "sortOrder": 31
+  },
+  {
+    "id": "l33",
+    "title": "Lakefront house with a private jetty",
+    "location": {
+      "city": "Queenstown",
+      "country": "New Zealand",
+      "lat": -45.051,
+      "lng": 168.6905
+    },
+    "photos": [
+      "https://images.unsplash.com/photo-1574739782661-e603aa0dda2b?w=1200&q=80",
+      "https://images.unsplash.com/photo-1574739782812-9b064e1efeaf?w=1200&q=80",
+      "https://images.unsplash.com/photo-1574739782594-db4ead022697?w=1200&q=80",
+      "https://images.unsplash.com/photo-1569358848951-caba0a7a8b52?w=1200&q=80",
+      "https://images.unsplash.com/photo-1560448205-4d9b3e6bb6db?w=1200&q=80"
+    ],
+    "pricePerNight": 390,
+    "rating": 4.83,
+    "reviewCount": 6,
+    "isGuestFavorite": false,
+    "hostId": "h32",
+    "category": "Lakefront",
+    "description": "On the Kelvin Heights shore, with balconies on two floors and a jetty at the bottom of the garden. The water taxi to Queenstown takes ten minutes and beats looking for parking.\n\nFour bedrooms: the two upstairs wake up to the lake and Walter Peak. There's a drying room for ski gear and a shed with bikes for the flat track around the peninsula. The lake never gets above fifteen degrees or so. People jump in anyway, and there are always hot showers and a fire afterwards.",
+    "propertyType": "Entire home",
+    "maxGuests": 8,
+    "bedrooms": 4,
+    "beds": 5,
+    "baths": 3,
+    "amenities": [
+      "Wifi",
+      "Kitchen",
+      "Free parking",
+      "Self check-in",
+      "Heating",
+      "Washer",
+      "Dryer",
+      "TV",
+      "Indoor fireplace",
+      "Lake access",
+      "Patio or balcony",
+      "BBQ grill",
+      "EV charger"
+    ],
+    "sortOrder": 32
+  },
+  {
+    "id": "l34",
+    "title": "Bo-Kaap heritage house in full color",
+    "location": {
+      "city": "Cape Town",
+      "country": "South Africa",
+      "lat": -33.9207,
+      "lng": 18.4148
+    },
+    "photos": [
+      "https://images.unsplash.com/photo-1498182462175-4aaddb8e7f80?w=1200&q=80",
+      "https://images.unsplash.com/photo-1676807882724-1027059e6289?w=1200&q=80",
+      "https://images.unsplash.com/photo-1676807882731-3e668f9bfea5?w=1200&q=80",
+      "https://images.unsplash.com/photo-1623114112824-11c74f2b58dc?w=1200&q=80",
+      "https://images.unsplash.com/photo-1676807882764-039ef475fba4?w=1200&q=80"
+    ],
+    "pricePerNight": 125,
+    "rating": 4.83,
+    "reviewCount": 6,
+    "isGuestFavorite": false,
+    "hostId": "h33",
+    "category": "Trending",
+    "description": "My family has lived on this street since the 1940s. The house is magenta because my mother said it should be, and the doors are green because my father was allowed one decision.\n\nInside you'll find dark walls, brass, family furniture and a green kitchen under the stairs. Two double bedrooms sleep four. It's a steep, cobbled street and the call to prayer carries beautifully in the early morning. The city center is ten minutes down the hill, and the best koesisters are sold next door on Sundays.",
+    "propertyType": "Entire home",
+    "maxGuests": 4,
+    "bedrooms": 2,
+    "beds": 2,
+    "baths": 1,
+    "amenities": [
+      "Wifi",
+      "Kitchen",
+      "Self check-in",
+      "Heating",
+      "Washer",
+      "TV",
+      "Workspace"
+    ],
+    "sortOrder": 33
+  },
+  {
+    "id": "l35",
+    "title": "Vineyard farmhouse in the Castelli Romani",
+    "location": {
+      "city": "Rome",
+      "country": "Italy",
+      "lat": 41.817,
+      "lng": 12.715
+    },
+    "photos": [
+      "https://images.unsplash.com/photo-1641565099534-f426f6770f7b?w=1200&q=80",
+      "https://images.unsplash.com/photo-1648139018726-8b7530ee80cb?w=1200&q=80",
+      "https://images.unsplash.com/photo-1556909172-54557c7e4fb7?w=1200&q=80",
+      "https://images.unsplash.com/photo-1530334565651-210b286480b7?w=1200&q=80",
+      "https://images.unsplash.com/photo-1566827130010-05083a40e3a7?w=1200&q=80"
+    ],
+    "pricePerNight": 175,
+    "rating": 4.83,
+    "reviewCount": 6,
+    "isGuestFavorite": false,
+    "hostId": "h34",
+    "category": "Countryside",
+    "description": "A stone farmhouse among vines above Frascati, where Romans have always gone to escape the heat. Terracotta floors, chestnut beams, iron beds and a kitchen table with seventy years of knife marks.\n\nWe make a small, honest white wine and there'll be a bottle waiting. The train from Frascati reaches Termini in half an hour, and parking there is easy, so the city works well as a day trip. You do need a car. There's no air conditioning: the walls are sixty centimeters thick and do the job until late July.",
+    "propertyType": "Entire home",
+    "maxGuests": 6,
+    "bedrooms": 3,
+    "beds": 4,
+    "baths": 2,
+    "amenities": [
+      "Wifi",
+      "Kitchen",
+      "Free parking",
+      "Heating",
+      "Washer",
+      "Indoor fireplace",
+      "Patio or balcony",
+      "BBQ grill",
+      "Pets allowed"
+    ],
+    "sortOrder": 34
+  },
+  {
+    "id": "l36",
+    "title": "Plant-filled Montmartre garden flat",
+    "location": {
+      "city": "Paris",
+      "country": "France",
+      "lat": 48.8872,
+      "lng": 2.337
+    },
+    "photos": [
+      "https://images.unsplash.com/photo-1651407825801-eec2dcbd86bd?w=1200&q=80",
+      "https://images.unsplash.com/photo-1415381236043-0e35ef42ed03?w=1200&q=80",
+      "https://images.unsplash.com/photo-1651407825566-c68c66de2cfd?w=1200&q=80",
+      "https://images.unsplash.com/photo-1585145868143-c282f6f79eb4?w=1200&q=80",
+      "https://images.unsplash.com/photo-1615224572974-ed13e9ab0312?w=1200&q=80"
+    ],
+    "pricePerNight": 155,
+    "rating": 4.83,
+    "reviewCount": 6,
+    "isGuestFavorite": false,
+    "hostId": "h35",
+    "category": "Trending",
+    "description": "Forty-one plants, one bedroom, and a cobbled lane outside where the loudest sound is the neighbor's piano. The flat is on the garden level behind Rue Lepic, so you get Montmartre without two hundred stairs at the end of the day.\n\nThe bedroom is pink, the tub is pinker, and the desk by the window gets good light until four. A daybed in the living room suits a third guest. All I ask is that you water the big monstera on Thursdays. Instructions, and her name, are on the pot.",
+    "propertyType": "Entire apartment",
+    "maxGuests": 3,
+    "bedrooms": 1,
+    "beds": 2,
+    "baths": 1,
+    "amenities": [
+      "Wifi",
+      "Kitchen",
+      "Heating",
+      "Washer",
+      "Workspace",
+      "Indoor fireplace",
+      "Pets allowed"
+    ],
+    "sortOrder": 35
+  },
+  {
+    "id": "l37",
+    "title": "Treehouse in the jungle",
+    "location": {
+      "city": "Ubud",
+      "country": "Indonesia",
+      "lat": -8.446,
+      "lng": 115.262
+    },
+    "photos": [
+      "https://images.unsplash.com/photo-1649346671253-ce00c9b7b995?w=1200&q=80",
+      "https://images.unsplash.com/photo-1645118036983-2f8a6c3902d2?w=1200&q=80",
+      "https://images.unsplash.com/photo-1543244176-a2586eaf1278?w=1200&q=80",
+      "https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?w=1200&q=80",
+      "https://images.unsplash.com/photo-1444910069701-01b71164c92d?w=1200&q=80"
+    ],
+    "pricePerNight": 85,
+    "rating": 4.83,
+    "reviewCount": 6,
+    "isGuestFavorite": false,
+    "hostId": "h36",
+    "category": "Tiny homes",
+    "description": "One room among the palms, built around logs my father salvaged from an old joglo. You climb up by lantern, sleep under a net and wake to mist in the valley.\n\nThis is the jungle, not a hotel. There's a fan rather than air conditioning, geckos who consider it their home, and a hammock you'll fight over. Breakfast (banana pancakes, papaya, ginger tea) arrives by basket on a rope at whatever time you ask. Please don't leave fruit out overnight, because the monkeys can open zips.",
+    "propertyType": "Tiny home",
+    "maxGuests": 2,
+    "bedrooms": 1,
+    "beds": 1,
+    "baths": 1,
+    "amenities": [
+      "Wifi",
+      "Breakfast",
+      "Patio or balcony",
+      "Outdoor shower",
+      "Free parking"
+    ],
+    "sortOrder": 36
+  },
+  {
+    "id": "l38",
+    "title": "Ochre hacienda with bougainvillea courtyard",
+    "location": {
+      "city": "Tulum",
+      "country": "Mexico",
+      "lat": 20.2597,
+      "lng": -87.5397
+    },
+    "photos": [
+      "https://images.unsplash.com/photo-1671663707612-c60dd5d7501b?w=1200&q=80",
+      "https://images.unsplash.com/photo-1671663606281-44682198255a?w=1200&q=80",
+      "https://images.unsplash.com/photo-1671663603695-9b51119105c8?w=1200&q=80",
+      "https://images.unsplash.com/photo-1616627561839-074385245ff6?w=1200&q=80",
+      "https://images.unsplash.com/photo-1535230387253-9cd5be991a86?w=1200&q=80"
+    ],
+    "pricePerNight": 190,
+    "rating": 4.8,
+    "reviewCount": 5,
+    "isGuestFavorite": false,
+    "hostId": "h37",
+    "category": "Countryside",
+    "description": "Out on the Cobá road near Francisco Uh May, twenty minutes from the beach crowds. Ochre walls, carved doors from Valladolid and a courtyard where the bougainvillea has clearly won.\n\nThree bedrooms, each with a bathroom, open to the courtyard. The plaster kitchen has a comal and a big mortar, and Doña Lupe in the village will teach you to use both if you ask. Six cenotes lie within a fifteen-minute drive, and a couple of them you'll have to yourselves before ten. You need a car or a love of cycling.",
+    "propertyType": "Entire home",
+    "maxGuests": 6,
+    "bedrooms": 3,
+    "beds": 4,
+    "baths": 3,
+    "amenities": [
+      "Wifi",
+      "Kitchen",
+      "Free parking",
+      "Air conditioning",
+      "Washer",
+      "Patio or balcony",
+      "Workspace",
+      "BBQ grill",
+      "Pets allowed"
+    ],
+    "sortOrder": 37
+  },
+  {
+    "id": "l39",
+    "title": "Alpine chalet below the Remarkables",
+    "location": {
+      "city": "Queenstown",
+      "country": "New Zealand",
+      "lat": -45.079,
+      "lng": 168.737
+    },
+    "photos": [
+      "https://images.unsplash.com/photo-1646869091507-88e2141c7b62?w=1200&q=80",
+      "https://images.unsplash.com/photo-1580229064033-d6cf020b2cf2?w=1200&q=80",
+      "https://images.unsplash.com/photo-1591924265219-1ea350ab7279?w=1200&q=80",
+      "https://images.unsplash.com/photo-1595526114035-0d45ed16cfbf?w=1200&q=80",
+      "https://images.unsplash.com/photo-1554019896-fbbce526a6ab?w=1200&q=80"
+    ],
+    "pricePerNight": 330,
+    "rating": 4.83,
+    "reviewCount": 6,
+    "isGuestFavorite": false,
+    "hostId": "h32",
+    "category": "Cabins",
+    "description": "The mountain starts at the end of the garden. You can lie on the sofa and watch the light go from gold to pink to gone, which is most of what people do on their first evening.\n\nThe turnoff for the Remarkables ski road is eight minutes away, so you can be on the first chair without setting an unreasonable alarm. Four bedrooms, a vaulted living room, a hot tub and a serious boot rack. In winter you must carry chains, and there's a set in the garage that fits most rental SUVs.",
+    "propertyType": "Entire cabin",
+    "maxGuests": 8,
+    "bedrooms": 4,
+    "beds": 5,
+    "baths": 2.5,
+    "amenities": [
+      "Wifi",
+      "Kitchen",
+      "Free parking",
+      "Self check-in",
+      "Heating",
+      "Washer",
+      "Dryer",
+      "TV",
+      "Indoor fireplace",
+      "Hot tub",
+      "Patio or balcony"
+    ],
+    "sortOrder": 38
+  },
+  {
+    "id": "l40",
+    "title": "Constantia cottage among the vines",
+    "location": {
+      "city": "Cape Town",
+      "country": "South Africa",
+      "lat": -34.0283,
+      "lng": 18.42
+    },
+    "photos": [
+      "https://images.unsplash.com/photo-1434082033009-b81d41d32e1c?w=1200&q=80",
+      "https://images.unsplash.com/photo-1596204976717-1a9ff47f74ef?w=1200&q=80",
+      "https://images.unsplash.com/photo-1596205250168-c3583813eea0?w=1200&q=80",
+      "https://images.unsplash.com/photo-1596142332133-327e2a0ff006?w=1200&q=80",
+      "https://images.unsplash.com/photo-1505692952047-1a78307da8f2?w=1200&q=80"
+    ],
+    "pricePerNight": 160,
+    "rating": 4.8,
+    "reviewCount": 5,
+    "isGuestFavorite": false,
+    "hostId": "h38",
+    "category": "Countryside",
+    "description": "A whitewashed cottage on a small wine farm in the Constantia valley, twenty minutes from the center of Cape Town and about ten degrees calmer.\n\nThere's a brick fireplace for July and a braai under the oaks for January, with wood for both. You can walk to three tasting rooms through the vines, which solves the question of who's driving. Two bedrooms, one bathroom, one elderly labrador who visits at breakfast. The cottage has its own solar and battery, so power cuts pass unnoticed.",
+    "propertyType": "Entire cottage",
+    "maxGuests": 4,
+    "bedrooms": 2,
+    "beds": 2,
+    "baths": 1,
+    "amenities": [
+      "Wifi",
+      "Kitchen",
+      "Free parking",
+      "Air conditioning",
+      "Heating",
+      "Washer",
+      "TV",
+      "Indoor fireplace",
+      "BBQ grill",
+      "Patio or balcony",
+      "Pets allowed"
+    ],
+    "sortOrder": 39
+  },
+  {
+    "id": "l41",
+    "title": "Wrightsville Beach house on the dunes",
+    "location": {
+      "city": "Wilmington",
+      "country": "USA",
+      "lat": 34.2155,
+      "lng": -77.7905
+    },
+    "photos": [
+      "https://images.unsplash.com/photo-1597475681177-809cfdc76cd2?w=1200&q=80",
+      "https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?w=1200&q=80",
+      "https://images.unsplash.com/photo-1609347744403-2306e8a9ae27?w=1200&q=80",
+      "https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?w=1200&q=80",
+      "https://images.unsplash.com/photo-1671650910566-32e2bd7e5db8?w=1200&q=80"
+    ],
+    "pricePerNight": 345,
+    "rating": 4.86,
+    "reviewCount": 7,
+    "isGuestFavorite": true,
+    "hostId": "h23",
+    "category": "Beachfront",
+    "description": "Cedar shingles, sandy floors and a boardwalk from the back deck over the dunes. Three generations of us have spent every August here, and the rest of the year it's yours.\n\nFour bedrooms sleep eight. There's a big blonde-wood kitchen for the shrimp you'll buy off the boat at Motts, and beach chairs, umbrellas and a cart that has lived a hard life. The pier and the ice cream place are a ten-minute walk. From May to October loggerheads nest nearby, so outside lights go off at nine.",
+    "propertyType": "Entire home",
+    "maxGuests": 8,
+    "bedrooms": 4,
+    "beds": 5,
+    "baths": 3,
+    "amenities": [
+      "Wifi",
+      "Kitchen",
+      "Free parking",
+      "Self check-in",
+      "Air conditioning",
+      "Heating",
+      "Washer",
+      "Dryer",
+      "TV",
+      "Beach access",
+      "Outdoor shower",
+      "Patio or balcony",
+      "BBQ grill"
+    ],
+    "sortOrder": 40
+  },
+  {
+    "id": "l42",
+    "title": "Whitewashed hideaway in Anafiotika",
+    "location": {
+      "city": "Athens",
+      "country": "Greece",
+      "lat": 37.9725,
+      "lng": 23.7277
+    },
+    "photos": [
+      "https://images.unsplash.com/photo-1565050191491-0eef29b455db?w=1200&q=80",
+      "https://images.unsplash.com/photo-1617597837929-b34c021186f3?w=1200&q=80",
+      "https://images.unsplash.com/photo-1617597187306-8414885e309b?w=1200&q=80",
+      "https://images.unsplash.com/photo-1679939153964-2b9bd027f6e3?w=1200&q=80",
+      "https://images.unsplash.com/photo-1644068298141-6333cb147520?w=1200&q=80"
+    ],
+    "pricePerNight": 140,
+    "rating": 4.83,
+    "reviewCount": 6,
+    "isGuestFavorite": false,
+    "hostId": "h24",
+    "category": "Trending",
+    "description": "Builders from the island of Anafi put up these houses in the 1840s, right under the Acropolis, and made them look like home. That's why there's a Cycladic village in the middle of Athens, and why your suitcase won't enjoy the last hundred meters.\n\nIt's small and very calm: arched shutters, a round table, a corner sofa that becomes a bed, and a plaster bathroom with a deep tub. The lanes empty out after sunset. Cats come with the neighborhood. Plaka's tavernas are three minutes down the steps.",
+    "propertyType": "Entire home",
+    "maxGuests": 3,
+    "bedrooms": 1,
+    "beds": 2,
+    "baths": 1,
+    "amenities": [
+      "Wifi",
+      "Kitchen",
+      "Self check-in",
+      "Air conditioning",
+      "Heating",
+      "Patio or balcony",
+      "Workspace"
+    ],
+    "sortOrder": 41
+  },
+  {
+    "id": "l43",
+    "title": "Ryokan-style suite with garden bath",
+    "location": {
+      "city": "Kyoto",
+      "country": "Japan",
+      "lat": 35.017,
+      "lng": 135.669
+    },
+    "photos": [
+      "https://images.unsplash.com/photo-1434130777329-de6ce8f08591?w=1200&q=80",
+      "https://images.unsplash.com/photo-1648957670387-cf9cbac8b4c2?w=1200&q=80",
+      "https://images.unsplash.com/photo-1594927100512-2510da91509d?w=1200&q=80",
+      "https://images.unsplash.com/photo-1621963195287-b49c72376f31?w=1200&q=80",
+      "https://images.unsplash.com/photo-1565107252362-85ac461c3117?w=1200&q=80"
+    ],
+    "pricePerNight": 240,
+    "rating": 4.83,
+    "reviewCount": 6,
+    "isGuestFavorite": false,
+    "hostId": "h39",
+    "category": "Countryside",
+    "description": "A suite in our family inn in Arashiyama, looking onto a pond my grandfather dug by hand. Tatami, paper screens, and a deep cypress-scented tub that we fill for you at whatever hour you like.\n\nBreakfast is served in the room: grilled fish, rice, pickles, a soft egg, or toast if you'd rather. The bamboo path is a six-minute walk. Go at half past six, when it's only you and one man sweeping. We lay out the futons during dinner, and the front gate closes at eleven, but the side door is always open.",
+    "propertyType": "Private room",
+    "maxGuests": 2,
+    "bedrooms": 1,
+    "beds": 2,
+    "baths": 1,
+    "amenities": [
+      "Wifi",
+      "Air conditioning",
+      "Heating",
+      "Breakfast",
+      "Free parking",
+      "Patio or balcony"
+    ],
+    "sortOrder": 42
+  },
+  {
+    "id": "l44",
+    "title": "Blue-door fisherman's cottage by the beach",
+    "location": {
+      "city": "Lisbon",
+      "country": "Portugal",
+      "lat": 38.644,
+      "lng": -9.237
+    },
+    "photos": [
+      "https://images.unsplash.com/photo-1645110620070-f3f6ab9c34c9?w=1200&q=80",
+      "https://images.unsplash.com/photo-1645111091545-dd68eab44575?w=1200&q=80",
+      "https://images.unsplash.com/photo-1645111091305-6064ebfc03e2?w=1200&q=80",
+      "https://images.unsplash.com/photo-1592159714772-b44f85216622?w=1200&q=80",
+      "https://images.unsplash.com/photo-1715254934165-15112c612e76?w=1200&q=80"
+    ],
+    "pricePerNight": 135,
+    "rating": 4.8,
+    "reviewCount": 5,
+    "isGuestFavorite": false,
+    "hostId": "h26",
+    "category": "Beachfront",
+    "description": "My great-uncle fished from Costa da Caparica for fifty years and painted his gate the same blue as his boat. The boat is gone, the gate stays blue.\n\nThe cottage is three streets from the sand: a double room, a room with two singles, a pale kitchen and an outdoor shower for salty feet. Kilometers of beach run south from here, and the little train still goes along the dunes in summer. Lisbon is twenty-five minutes away over the bridge, except on Sunday evenings in August, when it's a hundred.",
+    "propertyType": "Entire cottage",
+    "maxGuests": 4,
+    "bedrooms": 2,
+    "beds": 3,
+    "baths": 1,
+    "amenities": [
+      "Wifi",
+      "Kitchen",
+      "Free parking",
+      "Self check-in",
+      "Washer",
+      "Beach access",
+      "Outdoor shower",
+      "Patio or balcony",
+      "BBQ grill",
+      "Pets allowed"
+    ],
+    "sortOrder": 43
+  },
+  {
+    "id": "l45",
+    "title": "Tiny A-frame in Topanga Canyon",
+    "location": {
+      "city": "Malibu",
+      "country": "USA",
+      "lat": 34.093,
+      "lng": -118.602
+    },
+    "photos": [
+      "https://images.unsplash.com/photo-1573812331441-d99117496acb?w=1200&q=80",
+      "https://images.unsplash.com/photo-1592178036775-70c41f818c13?w=1200&q=80",
+      "https://images.unsplash.com/photo-1592178036777-6cb668714b72?w=1200&q=80",
+      "https://images.unsplash.com/photo-1615874959474-d609969a20ed?w=1200&q=80",
+      "https://images.unsplash.com/photo-1592178036063-ccc176fc4c46?w=1200&q=80"
+    ],
+    "pricePerNight": 155,
+    "rating": 4.83,
+    "reviewCount": 6,
+    "isGuestFavorite": false,
+    "hostId": "h27",
+    "category": "Tiny homes",
+    "description": "A glass-fronted A-frame under the oaks, with a 1950s range that still works perfectly and a sleeping nook painted the green of the hillside. I built most of it from salvage and restored the rest.\n\nIt's just big enough for two people and a guitar. Topanga State Park starts at the end of the road, the general store does good breakfast burritos, and the beach is fifteen minutes down the canyon. Cell service is hopeless but the wifi is fast. You'll hear coyotes. They're all talk.",
+    "propertyType": "Tiny home",
+    "maxGuests": 2,
+    "bedrooms": 1,
+    "beds": 1,
+    "baths": 1,
+    "amenities": [
+      "Wifi",
+      "Kitchen",
+      "Free parking",
+      "Self check-in",
+      "Heating",
+      "Workspace",
+      "Outdoor shower",
+      "Patio or balcony",
+      "Pets allowed"
+    ],
+    "sortOrder": 44
+  },
+  {
+    "id": "l46",
+    "title": "Monti loft with Colosseum views",
+    "location": {
+      "city": "Rome",
+      "country": "Italy",
+      "lat": 41.8945,
+      "lng": 12.4935
+    },
+    "photos": [
+      "https://images.unsplash.com/photo-1634822929277-0c51ca0e8846?w=1200&q=80",
+      "https://images.unsplash.com/photo-1503779652954-5aca6f9f37d8?w=1200&q=80",
+      "https://images.unsplash.com/photo-1622372738946-62e02505feb3?w=1200&q=80",
+      "https://images.unsplash.com/photo-1595526051245-4506e0005bd0?w=1200&q=80",
+      "https://images.unsplash.com/photo-1639990189358-3a16d54623b8?w=1200&q=80"
+    ],
+    "pricePerNight": 215,
+    "rating": 4.67,
+    "reviewCount": 6,
+    "isGuestFavorite": false,
+    "hostId": "h28",
+    "category": "Amazing views",
+    "description": "Walk to the corner and the Colosseum fills the end of the street. Walk back and you're in a tall, quiet loft with a black kitchen, a big sofa and blinds that actually close.\n\nTwo bedrooms, a deep tub with a tray for your spritz, and an elevator. Monti is the oldest neighborhood in the city and still feels like a village: a fountain, a few steps, everyone sitting on them. The metro is four minutes away and the airport bus stops at Termini, a twelve-minute walk. City tax is paid on arrival.",
+    "propertyType": "Entire apartment",
+    "maxGuests": 4,
+    "bedrooms": 2,
+    "beds": 2,
+    "baths": 1,
+    "amenities": [
+      "Wifi",
+      "Kitchen",
+      "Self check-in",
+      "Air conditioning",
+      "Heating",
+      "Washer",
+      "Dryer",
+      "TV",
+      "Workspace"
+    ],
+    "sortOrder": 45
+  },
+  {
+    "id": "l47",
+    "title": "Marais flat with a plant-lined bedroom",
+    "location": {
+      "city": "Paris",
+      "country": "France",
+      "lat": 48.86,
+      "lng": 2.362
+    },
+    "photos": [
+      "https://images.unsplash.com/photo-1721613884660-14099d377f02?w=1200&q=80",
+      "https://images.unsplash.com/photo-1722152253464-4ad8cbec563f?w=1200&q=80",
+      "https://images.unsplash.com/photo-1721614460144-e2686cf98737?w=1200&q=80",
+      "https://images.unsplash.com/photo-1721614462689-9f61b9349541?w=1200&q=80",
+      "https://images.unsplash.com/photo-1722152254540-691e14b6ee3a?w=1200&q=80"
+    ],
+    "pricePerNight": 195,
+    "rating": 4.67,
+    "reviewCount": 6,
+    "isGuestFavorite": false,
+    "hostId": "h29",
+    "category": "Trending",
+    "description": "Behind a heavy blue door on a side street of the Marais: tall white double doors, a bedroom like a small greenhouse, and a second one painted almost black that people report sleeping ten hours in.\n\nThe long table seats eight, and the Enfants Rouges market will fill it. You're on the second floor over a courtyard with a chestnut tree, so it's quiet at the back and lively at the front. The Picasso museum is three minutes away. There's no elevator, but the stairs are wide and kind.",
+    "propertyType": "Entire apartment",
+    "maxGuests": 4,
+    "bedrooms": 2,
+    "beds": 2,
+    "baths": 1,
+    "amenities": [
+      "Wifi",
+      "Kitchen",
+      "Self check-in",
+      "Heating",
+      "Washer",
+      "Dryer",
+      "TV",
+      "Workspace"
+    ],
+    "sortOrder": 46
+  },
+  {
+    "id": "l48",
+    "title": "Modernist tropical house in Sayan",
+    "location": {
+      "city": "Ubud",
+      "country": "Indonesia",
+      "lat": -8.5005,
+      "lng": 115.2417
+    },
+    "photos": [
+      "https://images.unsplash.com/photo-1797570458222-d356bfd1330b?w=1200&q=80",
+      "https://images.unsplash.com/photo-1796152478678-3bd62f3843fc?w=1200&q=80",
+      "https://images.unsplash.com/photo-1796152479981-3ff08aad3bdf?w=1200&q=80",
+      "https://images.unsplash.com/photo-1796152478438-fa06465757e6?w=1200&q=80",
+      "https://images.unsplash.com/photo-1796152511460-f56026e0c463?w=1200&q=80"
+    ],
+    "pricePerNight": 210,
+    "rating": 4.8,
+    "reviewCount": 5,
+    "isGuestFavorite": false,
+    "hostId": "h30",
+    "category": "Trending",
+    "description": "Concrete, teak and palms, designed by a friend who studied in São Paulo and came home with ideas. It stays cool without trying, because the whole house is built around the breeze off the river.\n\nTwo bedrooms with their own bathrooms, a curved sofa everyone photographs, and a TV room for rainy afternoons. The desk faces the garden and the internet is fiber. Sayan is the quiet side of Ubud: ten minutes by scooter to the center, two minutes on foot to a warung with excellent nasi campur.",
+    "propertyType": "Entire home",
+    "maxGuests": 4,
+    "bedrooms": 2,
+    "beds": 2,
+    "baths": 2,
+    "amenities": [
+      "Wifi",
+      "Kitchen",
+      "Free parking",
+      "Self check-in",
+      "Air conditioning",
+      "Washer",
+      "TV",
+      "Workspace",
+      "Patio or balcony"
+    ],
+    "sortOrder": 47
+  },
+  {
+    "id": "l49",
+    "title": "Overwater casita on Kaan Luum lagoon",
+    "location": {
+      "city": "Tulum",
+      "country": "Mexico",
+      "lat": 20.119,
+      "lng": -87.5137
+    },
+    "photos": [
+      "https://images.unsplash.com/photo-1648314287050-a96a72c6588f?w=1200&q=80",
+      "https://images.unsplash.com/photo-1602002418082-a4443e081dd1?w=1200&q=80",
+      "https://images.unsplash.com/photo-1542132231-1e3c2fc7fe24?w=1200&q=80",
+      "https://images.unsplash.com/photo-1512918728675-ed5a9ecdebfd?w=1200&q=80",
+      "https://images.unsplash.com/photo-1446944987594-eb9bb99c6e22?w=1200&q=80"
+    ],
+    "pricePerNight": 295,
+    "rating": 4.8,
+    "reviewCount": 5,
+    "isGuestFavorite": false,
+    "hostId": "h20",
+    "category": "Lakefront",
+    "description": "A turquoise casita on stilts over water so clear and shallow that you can walk fifty meters out and still be up to your waist. The curved glass room is for the hours when the sun is too much.\n\nAt the end of the pier there's a palapa with two hammocks and, most evenings, a pair of ospreys. Breakfast comes by kayak. Please skip sunscreen before swimming, even the reef-safe kind: the lagoon is a protected sinkhole and we'd like to keep it. Tulum town is fifteen minutes by car.",
+    "propertyType": "Entire home",
+    "maxGuests": 2,
+    "bedrooms": 1,
+    "beds": 1,
+    "baths": 1,
+    "amenities": [
+      "Wifi",
+      "Air conditioning",
+      "Free parking",
+      "Breakfast",
+      "Lake access",
+      "Patio or balcony",
+      "Outdoor shower"
+    ],
+    "sortOrder": 48
+  },
+  {
+    "id": "l50",
+    "title": "High-country cottage near Arrowtown",
+    "location": {
+      "city": "Queenstown",
+      "country": "New Zealand",
+      "lat": -44.95,
+      "lng": 168.8
+    },
+    "photos": [
+      "https://images.unsplash.com/photo-1647275403148-fdf95ac43f2b?w=1200&q=80",
+      "https://images.unsplash.com/photo-1773098587088-f0a3aaab48a8?w=1200&q=80",
+      "https://images.unsplash.com/photo-1773098587128-6b3f56533245?w=1200&q=80",
+      "https://images.unsplash.com/photo-1773098587137-1a62971cfedb?w=1200&q=80",
+      "https://images.unsplash.com/photo-1649771444788-bdaa73c53c26?w=1200&q=80"
+    ],
+    "pricePerNight": 185,
+    "rating": 4.8,
+    "reviewCount": 5,
+    "isGuestFavorite": false,
+    "hostId": "h21",
+    "category": "Countryside",
+    "description": "A stone shepherd's cottage at the foot of Coronet Peak, looking down a valley that turns completely gold in April. My grandparents raised five kids in it, so you'll fit.\n\nWood panelling, a log burner, a sunny kitchen and beds made with linen that has been washed a thousand times. Merinos graze up to the fence. Arrowtown's bakery is a six-minute drive, and the ski-field road is even closer. The hot water is generous but not endless, so space out the showers if there are five of you.",
+    "propertyType": "Entire cottage",
+    "maxGuests": 5,
+    "bedrooms": 2,
+    "beds": 3,
+    "baths": 1,
+    "amenities": [
+      "Wifi",
+      "Kitchen",
+      "Free parking",
+      "Heating",
+      "Washer",
+      "TV",
+      "Indoor fireplace",
+      "Patio or balcony",
+      "Pets allowed"
+    ],
+    "sortOrder": 49
+  },
+  {
+    "id": "l51",
+    "title": "Camps Bay villa with pool",
+    "location": {
+      "city": "Cape Town",
+      "country": "South Africa",
+      "lat": -33.955,
+      "lng": 18.3835
+    },
+    "photos": [
+      "https://images.unsplash.com/photo-1580587771525-78b9dba3b914?w=1200&q=80",
+      "https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea?w=1200&q=80",
+      "https://images.unsplash.com/photo-1600585152220-90363fe7e115?w=1200&q=80",
+      "https://images.unsplash.com/photo-1598928636135-d146006ff4be?w=1200&q=80",
+      "https://images.unsplash.com/photo-1571896349842-33c89424de2d?w=1200&q=80"
+    ],
+    "pricePerNight": 480,
+    "rating": 4.83,
+    "reviewCount": 6,
+    "isGuestFavorite": false,
+    "hostId": "h22",
+    "category": "Amazing views",
+    "description": "The Twelve Apostles go up behind the house and the Atlantic goes out in front of it. In between there's a pool, a long terrace and a braai that has seen some very good evenings.\n\nFour bedrooms, each with its own bathroom, spread over two floors, plus a kitchen that caterers approve of. The beach is a seven-minute walk down (allow twelve coming up). The southeaster can blow hard in December, and the pool side of the house is sheltered on purpose. Full battery backup. Dogs are welcome, and ours recommends the rug.",
+    "propertyType": "Entire villa",
+    "maxGuests": 8,
+    "bedrooms": 4,
+    "beds": 4,
+    "baths": 4,
+    "amenities": [
+      "Wifi",
+      "Kitchen",
+      "Free parking",
+      "Self check-in",
+      "Air conditioning",
+      "Washer",
+      "Dryer",
+      "TV",
+      "Pool",
+      "BBQ grill",
+      "Patio or balcony",
+      "Workspace",
+      "EV charger",
+      "Pets allowed"
+    ],
+    "sortOrder": 50
+  },
+  {
+    "id": "l52",
+    "title": "Riverfront cottage with a private pier",
+    "location": {
+      "city": "Wilmington",
+      "country": "USA",
+      "lat": 34.269,
+      "lng": -77.957
+    },
+    "photos": [
+      "https://images.unsplash.com/photo-1566519321778-afdaa3f48c36?w=1200&q=80",
+      "https://images.unsplash.com/photo-1719216324463-92a973ebf910?w=1200&q=80",
+      "https://images.unsplash.com/photo-1591965293770-91e8a1535b3f?w=1200&q=80",
+      "https://images.unsplash.com/photo-1635286756403-9d401732a2e0?w=1200&q=80",
+      "https://images.unsplash.com/photo-1513735377487-a2f16b343977?w=1200&q=80"
+    ],
+    "pricePerNight": 150,
+    "rating": 4.67,
+    "reviewCount": 6,
+    "isGuestFavorite": false,
+    "hostId": "h23",
+    "category": "Lakefront",
+    "description": "An old boathouse on the Northeast Cape Fear River, up on stilts, with a pier, a bench and an unfair share of sunsets. The bed is tucked under the harbor window beside a wood stove, and the sofa pulls out for two more.\n\nBring a fishing rod or borrow one of ours, and use the canoe whenever you like. You'll see herons, tugboats and now and then an alligator who keeps to himself on the far bank (swim elsewhere). Downtown Wilmington is twelve minutes by car, and the nearest good coffee is five.",
+    "propertyType": "Entire cottage",
+    "maxGuests": 4,
+    "bedrooms": 1,
+    "beds": 2,
+    "baths": 1,
+    "amenities": [
+      "Wifi",
+      "Kitchen",
+      "Free parking",
+      "Self check-in",
+      "Air conditioning",
+      "Heating",
+      "Indoor fireplace",
+      "Lake access",
+      "Patio or balcony"
+    ],
+    "sortOrder": 51
+  },
+  {
+    "id": "l53",
+    "title": "Seafront villa on the Athens Riviera",
+    "location": {
+      "city": "Athens",
+      "country": "Greece",
+      "lat": 37.819,
+      "lng": 23.803
+    },
+    "photos": [
+      "https://images.unsplash.com/photo-1613977257592-4871e5fcd7c4?w=1200&q=80",
+      "https://images.unsplash.com/photo-1638885930125-85350348d266?w=1200&q=80",
+      "https://images.unsplash.com/photo-1638886043487-72d203fa66b6?w=1200&q=80",
+      "https://images.unsplash.com/photo-1562438668-bcf0ca6578f0?w=1200&q=80",
+      "https://images.unsplash.com/photo-1777052854737-7893f50de539?w=1200&q=80"
+    ],
+    "pricePerNight": 430,
+    "rating": 4.8,
+    "reviewCount": 5,
+    "isGuestFavorite": false,
+    "hostId": "h40",
+    "category": "Beachfront",
+    "description": "Five bedrooms on the water at Varkiza, for the kind of trip where three families say \"we should do this every year\" and then do. Everyone meets at the pool, or under the umbrellas on the lower terrace, where steps lead straight into the sea.\n\nThe kitchen is built for a crowd and the fish market is four minutes away. Athens is forty minutes by car, less by the coastal tram and metro if you're patient. The pool has a fence and an alarm for little ones. A cleaner comes every third day.",
+    "propertyType": "Entire villa",
+    "maxGuests": 10,
+    "bedrooms": 5,
+    "beds": 6,
+    "baths": 4,
+    "amenities": [
+      "Wifi",
+      "Kitchen",
+      "Free parking",
+      "Self check-in",
+      "Air conditioning",
+      "Heating",
+      "Washer",
+      "Dryer",
+      "TV",
+      "Pool",
+      "Beach access",
+      "BBQ grill",
+      "Outdoor shower",
+      "Patio or balcony",
+      "EV charger"
+    ],
+    "sortOrder": 52
+  },
+  {
+    "id": "l54",
+    "title": "Sunny flat by the Kamo River",
+    "location": {
+      "city": "Kyoto",
+      "country": "Japan",
+      "lat": 35.0228,
+      "lng": 135.771
+    },
+    "photos": [
+      "https://images.unsplash.com/photo-1553444852-026c68b15819?w=1200&q=80",
+      "https://images.unsplash.com/photo-1629794225613-ee03311ad8aa?w=1200&q=80",
+      "https://images.unsplash.com/photo-1587201604632-236779f6ded5?w=1200&q=80",
+      "https://images.unsplash.com/photo-1628602813485-4e8b09442e98?w=1200&q=80",
+      "https://images.unsplash.com/photo-1564844479-57d9e7358ffd?w=1200&q=80"
+    ],
+    "pricePerNight": 120,
+    "rating": 4.83,
+    "reviewCount": 6,
+    "isGuestFavorite": false,
+    "hostId": "h25",
+    "category": "Trending",
+    "description": "A second-floor flat with yellow curtains that make every morning look sunny, including the ones that aren't. The river path is a minute from the door: joggers, herons, students playing the trumpet badly.\n\nOne bedroom with a real mattress, a sofa bed, a sage green kitchen and a bath deep enough to matter after ten temples. Two bicycles are included and they're the best way to see the city. Keihan line, three stops to Gion. Garbage rules are on the fridge. I'm sorry about the garbage rules.",
+    "propertyType": "Entire apartment",
+    "maxGuests": 3,
+    "bedrooms": 1,
+    "beds": 2,
+    "baths": 1,
+    "amenities": [
+      "Wifi",
+      "Kitchen",
+      "Self check-in",
+      "Air conditioning",
+      "Heating",
+      "Washer",
+      "TV",
+      "Workspace"
+    ],
+    "sortOrder": 53
+  },
+  {
+    "id": "l55",
+    "title": "Tiny garden house on the Appian Way",
+    "location": {
+      "city": "Rome",
+      "country": "Italy",
+      "lat": 41.857,
+      "lng": 12.511
+    },
+    "photos": [
+      "https://images.unsplash.com/photo-1660324466502-d09dff329587?w=1200&q=80",
+      "https://images.unsplash.com/photo-1582224163312-0735047647c6?w=1200&q=80",
+      "https://images.unsplash.com/photo-1585412727051-ce3879e4dcb9?w=1200&q=80",
+      "https://images.unsplash.com/photo-1660324472966-64a5875d4126?w=1200&q=80",
+      "https://images.unsplash.com/photo-1635286771551-9d7241ce7811?w=1200&q=80"
+    ],
+    "pricePerNight": 90,
+    "rating": 0,
+    "reviewCount": 0,
+    "isGuestFavorite": false,
+    "hostId": "h17",
+    "category": "Tiny homes",
+    "description": "The gardener's house at the bottom of an old villa's garden, five steps from the Appian Way. A white bedroom, a little kitchen with wooden shelves, and a courtyard full of terracotta jars where you'll eat every meal.\n\nOn Sundays the road closes to cars and you can cycle over the original Roman stones past tombs and umbrella pines. Bus 118 takes about thirty minutes to the Colosseum. It's a new listing, although the house itself has been here since 1921, and so, I think, has the tortoise.",
+    "propertyType": "Tiny home",
+    "maxGuests": 2,
+    "bedrooms": 1,
+    "beds": 1,
+    "baths": 1,
+    "amenities": [
+      "Wifi",
+      "Kitchen",
+      "Free parking",
+      "Air conditioning",
+      "Heating",
+      "Patio or balcony",
+      "Pets allowed"
+    ],
+    "sortOrder": 54
+  },
+  {
+    "id": "l56",
+    "title": "Country house in the Vexin",
+    "location": {
+      "city": "Paris",
+      "country": "France",
+      "lat": 49.088,
+      "lng": 1.897
+    },
+    "photos": [
+      "https://images.unsplash.com/photo-1779777847962-4b01e7406620?w=1200&q=80",
+      "https://images.unsplash.com/photo-1600210491892-03d54c0aaf87?w=1200&q=80",
+      "https://images.unsplash.com/photo-1633109611134-c41b5c0bbc1a?w=1200&q=80",
+      "https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?w=1200&q=80",
+      "https://images.unsplash.com/photo-1495709162665-628e115576f6?w=1200&q=80"
+    ],
+    "pricePerNight": 225,
+    "rating": 4.8,
+    "reviewCount": 5,
+    "isGuestFavorite": false,
+    "hostId": "h18",
+    "category": "Countryside",
+    "description": "An hour from Paris and roughly a century away from it. The house has pale shutters, arched windows, wide beams, and a courtyard table where lunch has been known to become dinner.\n\nFour bedrooms sleep eight, and there's a navy kitchen with a proper oven for whatever you carry home from the Magny market on Saturday. Giverny is twenty-five minutes away, best at opening time in May. The village has a bakery (closed Mondays, like everything) and footpaths in every direction. Bikes and boots are in the barn.",
+    "propertyType": "Entire home",
+    "maxGuests": 8,
+    "bedrooms": 4,
+    "beds": 5,
+    "baths": 2,
+    "amenities": [
+      "Wifi",
+      "Kitchen",
+      "Free parking",
+      "Heating",
+      "Washer",
+      "Dryer",
+      "Indoor fireplace",
+      "Patio or balcony",
+      "BBQ grill",
+      "Workspace",
+      "Pets allowed"
+    ],
+    "sortOrder": 55
+  },
+  {
+    "id": "l57",
+    "title": "Rice-field cottage with open-air bath",
+    "location": {
+      "city": "Ubud",
+      "country": "Indonesia",
+      "lat": -8.476,
+      "lng": 115.271
+    },
+    "photos": [
+      "https://images.unsplash.com/photo-1582344340575-7315a8ad9a46?w=1200&q=80",
+      "https://images.unsplash.com/photo-1588091945247-53255386d4e3?w=1200&q=80",
+      "https://images.unsplash.com/photo-1650372142282-bbf64def8645?w=1200&q=80",
+      "https://images.unsplash.com/photo-1466443679475-4c93a5aa58ed?w=1200&q=80",
+      "https://images.unsplash.com/photo-1475332956403-efc195a97cce?w=1200&q=80"
+    ],
+    "pricePerNight": 65,
+    "rating": 4.8,
+    "reviewCount": 5,
+    "isGuestFavorite": false,
+    "hostId": "h19",
+    "category": "Countryside",
+    "description": "The simplest place we have and the one my cousins ask for. A white bed, a stone shower under the open sky, and paddies all around that go from mirror to bright green to gold and back three times a year.\n\nYou reach it on foot, a ten-minute walk along the irrigation path, and my nephew will carry your bags. Breakfast is included and dinner is a phone call away. There's a fan, a net and no television. Come if you like early mornings, because the ducks go to work at six and they aren't quiet about it.",
+    "propertyType": "Entire cottage",
+    "maxGuests": 2,
+    "bedrooms": 1,
+    "beds": 1,
+    "baths": 1,
+    "amenities": [
+      "Wifi",
+      "Breakfast",
+      "Outdoor shower",
+      "Patio or balcony",
+      "Pets allowed"
+    ],
+    "sortOrder": 56
+  },
+  {
+    "id": "l58",
+    "title": "Sunlit penthouse with rooftop pool",
+    "location": {
+      "city": "Tulum",
+      "country": "Mexico",
+      "lat": 20.1975,
+      "lng": -87.4735
+    },
+    "photos": [
+      "https://images.unsplash.com/photo-1610641818989-c2051b5e2cfd?w=1200&q=80",
+      "https://images.unsplash.com/photo-1602872030276-17d4d67bb130?w=1200&q=80",
+      "https://images.unsplash.com/photo-1602872030219-ad2b9a54315c?w=1200&q=80",
+      "https://images.unsplash.com/photo-1609766857041-ed402ea8069a?w=1200&q=80",
+      "https://images.unsplash.com/photo-1584143987552-0ab1f595af6f?w=1200&q=80"
+    ],
+    "pricePerNight": 255,
+    "rating": 4.8,
+    "reviewCount": 5,
+    "isGuestFavorite": false,
+    "hostId": "h31",
+    "category": "Amazing views",
+    "description": "Two levels at the top of a small building in La Veleta, with a floating staircase, a yellow sofa and a roof pool lined with palms. From up there you see jungle in one direction and, on clear days, a thin blue line of Caribbean in the other.\n\nBoth bedrooms have blackout curtains and their own bathroom. The kitchen is long enough for everyone to help. The beach road is fifteen minutes by scooter. The elevator serves every floor, a backup generator covers the building, and rooftop music stops at ten.",
+    "propertyType": "Entire apartment",
+    "maxGuests": 4,
+    "bedrooms": 2,
+    "beds": 2,
+    "baths": 2,
+    "amenities": [
+      "Wifi",
+      "Kitchen",
+      "Free parking",
+      "Self check-in",
+      "Air conditioning",
+      "Washer",
+      "Dryer",
+      "TV",
+      "Pool",
+      "Workspace",
+      "Patio or balcony",
+      "BBQ grill"
+    ],
+    "sortOrder": 57
+  },
+  {
+    "id": "l59",
+    "title": "Off-grid tiny house by the lake",
+    "location": {
+      "city": "Queenstown",
+      "country": "New Zealand",
+      "lat": -45.0535,
+      "lng": 168.5893
+    },
+    "photos": [
+      "https://images.unsplash.com/photo-1643328480151-95e89cf1b173?w=1200&q=80",
+      "https://images.unsplash.com/photo-1578172440623-2d471e30ed59?w=1200&q=80",
+      "https://images.unsplash.com/photo-1581783458534-001a466b5487?w=1200&q=80",
+      "https://images.unsplash.com/photo-1643327225550-d6b4f44d6d67?w=1200&q=80",
+      "https://images.unsplash.com/photo-1540808450974-f61b32d7db7d?w=1200&q=80"
+    ],
+    "pricePerNight": 145,
+    "rating": 4.75,
+    "reviewCount": 4,
+    "isGuestFavorite": false,
+    "hostId": "h21",
+    "category": "Tiny homes",
+    "description": "A black box with a gold inside, parked where the light pollution stops. On a few winter nights a year you can see the aurora from bed. On all the others you get the Milky Way, which is hardly a consolation prize.\n\nSolar power, rainwater, a gas hob and a composting toilet that is honestly fine. There's no wifi, on purpose, and one bar of signal if you stand by the gate. The lake is two minutes through the beech trees. Queenstown is twelve minutes by car, for when you miss people.",
+    "propertyType": "Tiny home",
+    "maxGuests": 2,
+    "bedrooms": 1,
+    "beds": 1,
+    "baths": 1,
+    "amenities": [
+      "Kitchen",
+      "Free parking",
+      "Self check-in",
+      "Heating",
+      "Lake access",
+      "Patio or balcony",
+      "Fire pit"
+    ],
+    "sortOrder": 58
+  },
+  {
+    "id": "l60",
+    "title": "Architect's cabin on the rocks",
+    "location": {
+      "city": "Cape Town",
+      "country": "South Africa",
+      "lat": -34.2003,
+      "lng": 18.3745
+    },
+    "photos": [
+      "https://images.unsplash.com/photo-1623189183698-5248635274ca?w=1200&q=80",
+      "https://images.unsplash.com/photo-1623189616579-e94869766903?w=1200&q=80",
+      "https://images.unsplash.com/photo-1570737209810-87a8e7245f88?w=1200&q=80",
+      "https://images.unsplash.com/photo-1623189616571-7c8a39f98eff?w=1200&q=80",
+      "https://images.unsplash.com/photo-1579967723783-bf14bd2c3df9?w=1200&q=80"
+    ],
+    "pricePerNight": 230,
+    "rating": 5,
+    "reviewCount": 2,
+    "isGuestFavorite": false,
+    "hostId": "h41",
+    "category": "Cabins",
+    "description": "I designed this cabin at Scarborough for storms: a dark timber tower at the end of a boardwalk, with a white wooden room that catches the sun from noon until it drops into the sea.\n\nIt's stripped back on purpose. Two bedrooms, one long window, a good stove and almost nothing on the walls. Cape Point is fifteen minutes south and the penguins at Boulders are twenty minutes east. Baboons do patrol the village, so keep the doors latched when you go out. The cabin only opened this spring and you'll be among the first to stay.",
+    "propertyType": "Entire cabin",
+    "maxGuests": 4,
+    "bedrooms": 2,
+    "beds": 2,
+    "baths": 1,
+    "amenities": [
+      "Wifi",
+      "Kitchen",
+      "Free parking",
+      "Self check-in",
+      "Heating",
+      "Washer",
+      "Beach access",
+      "Workspace",
+      "Patio or balcony"
+    ],
+    "sortOrder": 59
   }
 ]

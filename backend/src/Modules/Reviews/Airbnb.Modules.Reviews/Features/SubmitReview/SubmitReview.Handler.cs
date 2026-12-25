@@ -10,7 +10,7 @@ namespace Airbnb.Modules.Reviews;
 internal static partial class SubmitReview
 {
     // On images.unsplash.com, which next.config.ts allows; callers can't choose an avatar (spec §3).
-    internal const string DefaultAvatar = "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=120&q=80";
+    internal const string DefaultAvatar = "https://images.unsplash.com/photo-1557682224-5b8590cd9ec5?w=200&h=200&fit=crop&q=80";
 
     internal sealed class Handler(
         ReviewsDbContext db,

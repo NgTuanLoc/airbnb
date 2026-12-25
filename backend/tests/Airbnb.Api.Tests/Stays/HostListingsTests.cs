@@ -145,11 +145,11 @@ public sealed class HostListingsTests(InfrastructureFixture infrastructure)
     }
 
     [Theory]
-    [InlineData("cityId", "\"paris\"", "Pick a city")]
+    [InlineData("cityId", "\"atlantis\"", "Pick a city")]
     [InlineData("category", "\"Castles\"", "Pick a category")]
     [InlineData("propertyType", "\"Castle\"", "Pick a property type")]
     [InlineData("baths", "1.25", "Baths go in steps of 0.5")]
-    [InlineData("amenities", "[\"Sauna\"]", "Unknown amenity")]
+    [InlineData("amenities", "[\"Helipad\"]", "Unknown amenity")]
     [InlineData("amenities", "[\"Wifi\",\"Wifi\"]", "Amenities must be unique")]
     [InlineData("photos", "[\"https://evil.example/x.jpg\"]", "Pick 1 to 5 photos")]
     [InlineData("photos", "[\"/api/photos/0123456789abcdef0123456789abcdef\",\"/api/photos/0123456789abcdef0123456789abcdef\"]", "Pick 1 to 5 photos")]

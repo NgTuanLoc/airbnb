@@ -177,7 +177,7 @@ var gateway = builder.AddYarp("gateway")
 
 // ---- The API (src/Airbnb.Api) ----
 
-// Applies every module's migrations and seeds empty tables, then exits. In the cluster it runs as a Job.
+// Applies every module's migrations and inserts missing seeds, then exits. In the cluster it runs as a Job.
 var migrations = builder.AddDotnetProject("migrations", "../Airbnb.MigrationService")
     .WithReference(db).WaitFor(db)
     .RunsOnceOnLocalCluster();

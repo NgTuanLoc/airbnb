@@ -25,15 +25,9 @@ internal sealed class ReviewsDbContext(DbContextOptions<ReviewsDbContext> option
         });
     }
 
-    // Runs inside MigrateAsync; inserts only into an empty table, so restarts never duplicate data.
-    internal static async Task SeedAsync(ReviewsDbContext db, CancellationToken cancellationToken)
-    {
-        if (!await db.Reviews.AnyAsync(cancellationToken))
-        {
-            db.Reviews.AddRange(SeedData.Load<Review>(typeof(ReviewsDbContext).Assembly, "reviews.json"));
-            await db.SaveChangesAsync(cancellationToken);
-        }
-    }
+    // Runs inside MigrateAsync.
+    internal static Task SeedAsync(ReviewsDbContext db, CancellationToken cancellationToken) =>
+        SeedData.InsertAsync<Review>(db, "reviews.json", cancellationToken);
 }
 
 // Lets `dotnet ef migrations add` build the context without a running host.

@@ -36,7 +36,7 @@ internal static partial class HostListings
             && input.Photos.All(HostListingOptions.IsPhoto) && input.Photos.Distinct().Count() == input.Photos.Count, "Pick 1 to 5 photos"),
     ];
 
-    private static string? Problem(Input input) => Array.Find(Rules, rule => !rule.IsMet(input)).Error;
+    internal static string? Problem(Input input) => Array.Find(Rules, rule => !rule.IsMet(input)).Error;
 
     private static string HostId(ClaimsPrincipal user) => user.FindFirstValue(ClaimTypes.NameIdentifier)!;
 

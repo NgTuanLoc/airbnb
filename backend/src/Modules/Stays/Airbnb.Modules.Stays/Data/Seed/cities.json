@@ -3,8 +3,8 @@
     "id": "wilmington",
     "name": "Wilmington",
     "subLabel": "Cottage rentals",
-    "image": "https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?w=600&q=80",
-    "listingCount": 124,
+    "image": "https://images.unsplash.com/photo-1428899530170-95753c69f40d?w=600&q=80",
+    "listingCount": 5,
     "sortOrder": 0
   },
   {
@@ -12,23 +12,23 @@
     "name": "Athens",
     "subLabel": "Villa rentals",
     "image": "https://images.unsplash.com/photo-1555993539-1732b0258235?w=600&q=80",
-    "listingCount": 211,
+    "listingCount": 5,
     "sortOrder": 1
   },
   {
     "id": "aspen",
     "name": "Aspen",
     "subLabel": "Cabin rentals",
-    "image": "https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?w=600&q=80",
-    "listingCount": 87,
+    "image": "https://images.unsplash.com/photo-1455789743510-55194918fe8d?w=600&q=80",
+    "listingCount": 5,
     "sortOrder": 2
   },
   {
     "id": "malibu",
     "name": "Malibu",
     "subLabel": "Beach house rentals",
-    "image": "https://images.unsplash.com/photo-1505691938895-1758d7feb511?w=600&q=80",
-    "listingCount": 156,
+    "image": "https://images.unsplash.com/photo-1495385645691-cdb15d6899b3?w=600&q=80",
+    "listingCount": 5,
     "sortOrder": 3
   },
   {
@@ -36,7 +36,7 @@
     "name": "Kyoto",
     "subLabel": "Ryokan rentals",
     "image": "https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?w=600&q=80",
-    "listingCount": 98,
+    "listingCount": 5,
     "sortOrder": 4
   },
   {
@@ -44,7 +44,55 @@
     "name": "Lisbon",
     "subLabel": "Apartment rentals",
     "image": "https://images.unsplash.com/photo-1585208798174-6cedd86e019a?w=600&q=80",
-    "listingCount": 178,
+    "listingCount": 5,
     "sortOrder": 5
+  },
+  {
+    "id": "rome",
+    "name": "Rome",
+    "subLabel": "Palazzo rentals",
+    "image": "https://images.unsplash.com/photo-1552432552-06c0b0a94dda?w=600&q=80",
+    "listingCount": 5,
+    "sortOrder": 6
+  },
+  {
+    "id": "paris",
+    "name": "Paris",
+    "subLabel": "Apartment rentals",
+    "image": "https://images.unsplash.com/photo-1550052324-71f5b84044a8?w=600&q=80",
+    "listingCount": 5,
+    "sortOrder": 7
+  },
+  {
+    "id": "ubud",
+    "name": "Ubud",
+    "subLabel": "Jungle villa rentals",
+    "image": "https://images.unsplash.com/photo-1547110015-16f48666ba95?w=600&q=80",
+    "listingCount": 5,
+    "sortOrder": 8
+  },
+  {
+    "id": "tulum",
+    "name": "Tulum",
+    "subLabel": "Casa rentals",
+    "image": "https://images.unsplash.com/photo-1622396090030-858a147a0c7e?w=600&q=80",
+    "listingCount": 5,
+    "sortOrder": 9
+  },
+  {
+    "id": "queenstown",
+    "name": "Queenstown",
+    "subLabel": "Chalet rentals",
+    "image": "https://images.unsplash.com/photo-1469521669194-babb45599def?w=600&q=80",
+    "listingCount": 5,
+    "sortOrder": 10
+  },
+  {
+    "id": "cape-town",
+    "name": "Cape Town",
+    "subLabel": "Sea-view rentals",
+    "image": "https://images.unsplash.com/photo-1567870446970-d63d899d754a?w=600&q=80",
+    "listingCount": 5,
+    "sortOrder": 11
   }
 ]

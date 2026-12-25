@@ -7,7 +7,7 @@ internal static partial class HostListingOptions
 {
     internal sealed record HostCity(string Id, string Name, string Country, double Lat, double Lng);
 
-    // The six cities the site knows, with coordinates, so a host listing gets a map pin without geocoding.
+    // The cities the site knows (cities.json), with coordinates, so a host listing gets a map pin without geocoding.
     internal static readonly HostCity[] Cities =
     [
         new("wilmington", "Wilmington", "USA", 34.22, -77.94),
@@ -16,16 +16,26 @@ internal static partial class HostListingOptions
         new("malibu", "Malibu", "USA", 34.03, -118.69),
         new("kyoto", "Kyoto", "Japan", 35.01, 135.77),
         new("lisbon", "Lisbon", "Portugal", 38.72, -9.14),
+        new("rome", "Rome", "Italy", 41.9, 12.48),
+        new("paris", "Paris", "France", 48.86, 2.34),
+        new("ubud", "Ubud", "Indonesia", -8.51, 115.26),
+        new("tulum", "Tulum", "Mexico", 20.21, -87.46),
+        new("queenstown", "Queenstown", "New Zealand", -45.02, 168.69),
+        new("cape-town", "Cape Town", "South Africa", -33.95, 18.46),
     ];
 
     internal static readonly string[] PropertyTypes =
-        ["Entire home", "Entire cabin", "Entire villa", "Entire apartment", "Entire cottage", "Tiny home", "Private room"];
+        ["Entire home", "Entire cabin", "Entire villa", "Entire apartment", "Entire loft", "Entire cottage", "Tiny home", "Private room"];
 
     internal static readonly string[] Categories =
         ["Cabins", "Beachfront", "Countryside", "Amazing views", "Tiny homes", "Lakefront", "Trending"];
 
     internal static readonly string[] Amenities =
-        ["Wifi", "Kitchen", "Free parking", "Self check-in", "Air conditioning", "Washer", "Pool", "Hot tub", "Workspace", "Pets allowed"];
+    [
+        "Wifi", "Kitchen", "Free parking", "Self check-in", "Air conditioning", "Heating", "Washer", "Dryer", "TV", "Workspace",
+        "Pool", "Hot tub", "Sauna", "Indoor fireplace", "Fire pit", "Patio or balcony", "BBQ grill", "Outdoor shower",
+        "Beach access", "Lake access", "Breakfast", "EV charger", "Pets allowed",
+    ];
 
     internal const int MaxPhotos = 5;
 
