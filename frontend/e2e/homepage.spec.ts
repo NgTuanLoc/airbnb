@@ -5,7 +5,8 @@ test("homepage shows the search bar, property cards, and city grid", async ({ pa
   await expect(page.getByRole("button", { name: "Search" })).toBeVisible();
   // at least one property card heading is rendered from /api/listings
   await expect(page.getByRole("heading", { level: 3 }).first()).toBeVisible();
-  await expect(page.getByText("Inspiration for future getaways")).toBeVisible();
+  // By role: while the page streams in, React keeps a hidden second copy for a moment, which getByText would also match.
+  await expect(page.getByRole("heading", { name: "Inspiration for future getaways" })).toBeVisible();
 });
 
 test("category filter updates the grid", async ({ page }) => {
