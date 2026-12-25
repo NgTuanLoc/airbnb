@@ -1,12 +1,15 @@
 import { notFound } from "next/navigation";
 import { getRepositories } from "@/lib/repositories";
-import { TopNav, Footer, RatingDisplay } from "@/components/design-system";
+import { TopNav, Footer } from "@/components/design-system";
 import { ListingGallery } from "@/components/features/listing/listing-gallery";
+import { ReviewsSection } from "@/components/features/listing/reviews-grid";
 
 export default async function ServiceDetailPage({ params }: Readonly<{ params: Promise<{ id: string }> }>) {
   const { id } = await params;
-  const service = await getRepositories().services.findById(id);
+  const repos = getRepositories();
+  const service = await repos.services.findById(id);
   if (!service) notFound();
+  const reviews = await repos.reviews.findByListingId(service.id);
 
   return (
     <div className="min-h-screen bg-canvas">
@@ -25,12 +28,9 @@ export default async function ServiceDetailPage({ params }: Readonly<{ params: P
           <div className="flex flex-col">
             <section className="border-b border-hairline pb-8">
               <h2 className="mb-3 text-display-sm text-ink">About this service</h2>
-              <p className="text-body-md text-body">{service.description}</p>
+              <p className="whitespace-pre-line text-body-md text-body">{service.description}</p>
             </section>
-            <section className="pt-8">
-              <RatingDisplay value={service.rating} />
-              <p className="mt-2 text-center text-body-sm text-muted">{service.reviewCount} reviews</p>
-            </section>
+            <ReviewsSection rating={service.rating} reviewCount={service.reviewCount} reviews={reviews} />
           </div>
 
           <div className="md:sticky md:top-24 md:self-start">

@@ -41,7 +41,7 @@ export const experiencesEnvelopeSchema = envelopeSchema(z.array(ExperienceDto));
 export const servicesEnvelopeSchema = envelopeSchema(z.array(ServiceDto));
 
 /** The backend's review shape; the HTTP repository maps it to the frontend `Review`. */
-export const reviewDtoSchema = GeneratedReviewDto.extend({ subjectType: z.enum(["stay", "experience"]) });
+export const reviewDtoSchema = GeneratedReviewDto.extend({ subjectType: z.enum(["stay", "experience", "service"]) });
 
 export type ReviewDto = z.infer<typeof reviewDtoSchema>;
 

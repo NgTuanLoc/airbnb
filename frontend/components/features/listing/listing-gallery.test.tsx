@@ -34,6 +34,18 @@ describe("ListingGallery", () => {
     expect(screen.getAllByRole("img")[1].parentElement!.className).toContain("hidden md:block");
   });
 
+  test.each([
+    [2, ["col-span-2 row-span-2"]],
+    [3, ["col-span-2", "col-span-2"]],
+    [4, ["col-span-2", "", ""]],
+    [5, ["", "", "", ""]],
+  ])("with %i photos, the others fill the half beside the cover", (count, spans) => {
+    render(<ListingGallery photos={photos.slice(0, count)} title="Cozy cabin" />);
+
+    const others = screen.getAllByRole("img").slice(1).map((image) => image.parentElement!.className);
+    expect(others).toEqual(spans.map((span) => `relative hidden md:block ${span}`.trim()));
+  });
+
   test("clicking a photo opens the viewer on that photo", async () => {
     render(<ListingGallery photos={photos} title="Cozy cabin" />);
 

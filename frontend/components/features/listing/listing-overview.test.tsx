@@ -38,6 +38,11 @@ test("a listing without reviews says New instead of a rating and review count", 
   expect(screen.queryByText(/0 reviews/)).not.toBeInTheDocument();
 });
 
+test("a single review is one review", () => {
+  render(<ListingOverview listing={{ ...listing, reviewCount: 1 }} />);
+  expect(screen.getByText(/4\.92 · 1 review ·/)).toBeInTheDocument();
+});
+
 test("shows the views note when there is one, in the ink tokens", () => {
   const { rerender } = render(<ListingOverview listing={listing} />);
   expect(screen.queryByText(/in the past week/)).not.toBeInTheDocument();

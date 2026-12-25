@@ -2,14 +2,14 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getSession } from "@/lib/auth/get-session";
 import { getRepositories } from "@/lib/repositories";
-import { TopNav, Footer, RatingDisplay, HostCard, buttonClassName } from "@/components/design-system";
+import { TopNav, Footer, HostCard, buttonClassName } from "@/components/design-system";
 import { MessageHostButton } from "@/components/features/chat/message-host-button";
 import { loginPath } from "@/lib/auth/next-path";
 import { ListingGallery } from "@/components/features/listing/listing-gallery";
 import { ListingOverview } from "@/components/features/listing/listing-overview";
 import { ListingViewBeacon } from "@/components/features/listing/listing-view-beacon";
 import { AmenityList } from "@/components/features/listing/amenity-list";
-import { ReviewsGrid } from "@/components/features/listing/reviews-grid";
+import { ReviewsSection } from "@/components/features/listing/reviews-grid";
 import { ReservationPanel } from "@/components/features/reservation/reservation-panel";
 import { NearbyExperiences, NearbyStays, ThingsToKnow, WhereYoullBe } from "@/components/features/listing/room-sections";
 import { guestViewsText } from "@/lib/insights/views";
@@ -84,7 +84,7 @@ export default async function RoomPage({
           <div className="flex flex-col">
             <section className="border-b border-hairline pb-8">
               <h2 className="mb-3 text-display-sm text-ink">About this place</h2>
-              <p className="text-body-md text-body">{listing.description}</p>
+              <p className="whitespace-pre-line text-body-md text-body">{listing.description}</p>
             </section>
 
             <AmenityList amenities={listing.amenities} />
@@ -102,19 +102,7 @@ export default async function RoomPage({
               </div>
             )}
 
-            <section className="pt-8">
-              {listing.reviewCount === 0 ? (
-                <p className="text-center text-title-md text-ink">New · No reviews yet</p>
-              ) : (
-                <>
-                  <RatingDisplay value={listing.rating} />
-                  <p className="mb-6 mt-2 text-center text-body-sm text-muted">
-                    {listing.isGuestFavorite ? "Guest favorite · " : ""}{listing.reviewCount} reviews
-                  </p>
-                </>
-              )}
-              <ReviewsGrid reviews={reviews} />
-            </section>
+            <ReviewsSection rating={listing.rating} reviewCount={listing.reviewCount} isGuestFavorite={listing.isGuestFavorite} reviews={reviews} />
           </div>
 
           <div className="md:sticky md:top-24 md:self-start">{sidePanel}</div>

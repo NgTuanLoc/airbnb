@@ -1,8 +1,8 @@
 import { notFound } from "next/navigation";
 import { getRepositories } from "@/lib/repositories";
-import { TopNav, Footer, RatingDisplay, HostCard } from "@/components/design-system";
+import { TopNav, Footer, HostCard } from "@/components/design-system";
 import { ListingGallery } from "@/components/features/listing/listing-gallery";
-import { ReviewsGrid } from "@/components/features/listing/reviews-grid";
+import { ReviewsSection } from "@/components/features/listing/reviews-grid";
 
 export default async function ExperienceDetailPage({ params }: Readonly<{ params: Promise<{ id: string }> }>) {
   const { id } = await params;
@@ -32,7 +32,7 @@ export default async function ExperienceDetailPage({ params }: Readonly<{ params
           <div className="flex flex-col">
             <section className="border-b border-hairline pb-8">
               <h2 className="mb-3 text-display-sm text-ink">About this experience</h2>
-              <p className="text-body-md text-body">{experience.description}</p>
+              <p className="whitespace-pre-line text-body-md text-body">{experience.description}</p>
             </section>
 
             {host && (
@@ -41,13 +41,7 @@ export default async function ExperienceDetailPage({ params }: Readonly<{ params
               </div>
             )}
 
-            <section className="pt-8">
-              <RatingDisplay value={experience.rating} />
-              <p className="mb-6 mt-2 text-center text-body-sm text-muted">
-                {experience.reviewCount} reviews
-              </p>
-              <ReviewsGrid reviews={reviews} />
-            </section>
+            <ReviewsSection rating={experience.rating} reviewCount={experience.reviewCount} reviews={reviews} />
           </div>
 
           <div className="md:sticky md:top-24 md:self-start">

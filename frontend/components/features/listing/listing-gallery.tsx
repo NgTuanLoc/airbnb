@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Image from "next/image";
 import { Grid2x2 } from "lucide-react";
+import { cn } from "@/lib/utils";
 import { PhotoLightbox } from "./photo-lightbox";
 
 export interface ListingGalleryProps {
@@ -10,9 +11,16 @@ export interface ListingGalleryProps {
   title: string;
 }
 
+// How the photos after the cover fill the other half of the mosaic, by how many there are; four take a quarter each.
+const OTHER_TILES: Record<number, string[]> = {
+  1: ["col-span-2 row-span-2"],
+  2: ["col-span-2", "col-span-2"],
+  3: ["col-span-2"],
+};
+
 // The cover spans the mosaic; the other photos are hidden below md, so there the cover takes the whole width.
 function tileClass(index: number, tiles: number): string {
-  if (index > 0) return "relative hidden md:block";
+  if (index > 0) return cn("relative hidden md:block", OTHER_TILES[tiles - 1]?.[index - 1]);
   return tiles === 1 ? "relative col-span-4 row-span-2" : "relative col-span-4 row-span-2 md:col-span-2";
 }
 

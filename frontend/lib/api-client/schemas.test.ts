@@ -93,9 +93,15 @@ describe("reviewDtoSchema", () => {
     expect(reviewDtoSchema.parse({ ...dto, createdAt: "2026-03-01T00:00:00Z" }).createdAt).toBe("2026-03-01T00:00:00Z");
   });
 
+  test("takes reviews of stays, experiences and services", () => {
+    for (const subjectType of ["stay", "experience", "service"]) {
+      expect(reviewDtoSchema.parse({ ...dto, subjectType }).subjectType).toBe(subjectType);
+    }
+  });
+
   test("rejects a preformatted date and an unknown subject type", () => {
     expect(() => reviewDtoSchema.parse({ ...dto, createdAt: "March 2026" })).toThrow();
-    expect(() => reviewDtoSchema.parse({ ...dto, subjectType: "service" })).toThrow();
+    expect(() => reviewDtoSchema.parse({ ...dto, subjectType: "host" })).toThrow();
   });
 });
 

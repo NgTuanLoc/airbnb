@@ -32,7 +32,7 @@ export function ListingOverview({ listing, viewsNote }: Readonly<ListingOverview
       </ul>
       <p className="text-body-sm text-ink">
         <span aria-hidden>★ </span>
-        {listing.reviewCount === 0 ? "New" : `${listing.rating.toFixed(2)} · ${listing.reviewCount} reviews`} ·{" "}
+        {listing.reviewCount === 0 ? "New" : `${listing.rating.toFixed(2)} · ${listing.reviewCount} review${listing.reviewCount === 1 ? "" : "s"}`} ·{" "}
         <span className="text-muted">{listing.location.city}, {listing.location.country}</span>
       </p>
       {viewsNote && (
