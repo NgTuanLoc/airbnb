@@ -44,13 +44,14 @@ afterEach(() => vi.unstubAllGlobals());
 describe("createHttpRepositories", () => {
   const repos = createHttpRepositories(BASE);
 
-  test("listings.findAll sends the filters with the mock's 'anywhere'/'All' semantics", async () => {
-    const fetchMock = stubBackend({ "/api/listings?category=Cabins&guests=2": [listings[0]] });
+  test("listings.findAll sends the filters with the mock's 'anywhere'/'All' semantics, and asks for all the API gives", async () => {
+    const fetchMock = stubBackend({ "/api/listings?limit=100&category=Cabins&guests=2": [listings[0]], "/api/listings?limit=100": [] });
 
     const result = await repos.listings.findAll({ location: "anywhere", category: "Cabins", guests: 2 });
+    await repos.listings.findAll();
 
     expect(result).toEqual([listings[0]]);
-    expect(requestedPaths(fetchMock)).toEqual(["/api/listings?category=Cabins&guests=2"]);
+    expect(requestedPaths(fetchMock)).toEqual(["/api/listings?limit=100&category=Cabins&guests=2", "/api/listings?limit=100"]);
   });
 
   test("experiences and services skip the 'All' category and encode real ones", async () => {

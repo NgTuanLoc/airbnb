@@ -46,7 +46,7 @@ export function SearchResultsList({ listings, isLoading, location }: Readonly<Se
   return (
     <div className="flex flex-col gap-4">
       <h1 className="text-title-md text-ink">
-        {listings.length} stays in {place}
+        {listings.length} stay{listings.length === 1 ? "" : "s"} in {place}
       </h1>
       <div className={gridClass}>
         {listings.map((listing) => (

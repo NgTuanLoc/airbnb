@@ -17,6 +17,12 @@ describe("ExperienceCard", () => {
     expect(screen.getByText(/\$65 \/ person/i)).toBeInTheDocument();
   });
 
+  test("says where it is, how long it takes and how guests rate it", () => {
+    render(<ExperienceCard experience={exp} />);
+    expect(screen.getByText("Rome, Italy · 3 hours")).toBeInTheDocument();
+    expect(screen.getByText("4.90")).toBeInTheDocument();
+  });
+
   test("shows the New badge when the experience is new", () => {
     render(<ExperienceCard experience={{ ...exp, isNew: true }} />);
     expect(screen.getByText(/new/i)).toBeInTheDocument();

@@ -1,5 +1,6 @@
 import Image from "next/image";
 import type { Service } from "@/lib/types";
+import { CardRating } from "./rating-display";
 
 export function ServiceCard({ service }: Readonly<{ service: Service }>) {
   return (
@@ -13,8 +14,11 @@ export function ServiceCard({ service }: Readonly<{ service: Service }>) {
           className="object-cover transition-transform duration-300 ease-out group-hover:scale-105"
         />
       </div>
-      <h3 className="text-title-md text-ink">{service.title}</h3>
-      <p className="text-body-sm text-muted">{service.provider}</p>
+      <div className="flex items-start justify-between gap-2">
+        <h3 className="text-title-md text-ink">{service.title}</h3>
+        <CardRating rating={service.rating} reviewCount={service.reviewCount} />
+      </div>
+      <p className="text-body-sm text-muted">{service.provider} · {service.city}</p>
       <p className="text-body-sm text-ink">From ${service.price}</p>
     </article>
   );

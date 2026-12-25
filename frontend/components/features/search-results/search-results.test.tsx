@@ -47,7 +47,7 @@ describe("SearchResults", () => {
   test("renders the results list and map for the location", async () => {
     useSearchListings.mockReturnValue({ data: [make("l1")], isLoading: false, isError: false });
     render(<SearchResults location="Aspen" />);
-    expect(screen.getByRole("heading", { name: /1 stays in aspen/i })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /1 stay in aspen/i })).toBeInTheDocument();
     // ListingMap is loaded via next/dynamic (ssr:false), so it mounts after the dynamic import resolves.
     expect(await screen.findByTestId("listing-map")).toBeInTheDocument();
   });

@@ -1,6 +1,7 @@
 import Image from "next/image";
 import type { Experience } from "@/lib/types";
 import { NewBadge } from "./badges";
+import { CardRating } from "./rating-display";
 
 export function ExperienceCard({ experience }: Readonly<{ experience: Experience }>) {
   return (
@@ -19,7 +20,13 @@ export function ExperienceCard({ experience }: Readonly<{ experience: Experience
           </div>
         )}
       </div>
-      <h3 className="text-title-md text-ink">{experience.title}</h3>
+      <div className="flex items-start justify-between gap-2">
+        <h3 className="text-title-md text-ink">{experience.title}</h3>
+        <CardRating rating={experience.rating} reviewCount={experience.reviewCount} />
+      </div>
+      <p className="text-body-sm text-muted">
+        {experience.location.city}, {experience.location.country} · {experience.durationHours} hours
+      </p>
       <p className="text-body-sm text-muted">From ${experience.pricePerPerson} / person</p>
     </article>
   );

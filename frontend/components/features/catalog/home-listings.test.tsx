@@ -41,6 +41,20 @@ describe("HomeListings", () => {
     await waitFor(() => expect(spy).toHaveBeenCalledWith("Beachfront"));
   });
 
+  test("shows 24 places at first and more on request, starting over with each category", async () => {
+    const places = Array.from({ length: 30 }, (_, i) => make(`l${i}`, "Cabins", `Cabin ${i}`));
+    vi.spyOn(api, "fetchListings").mockResolvedValue(places);
+    renderWithClient(<HomeListings />);
+    expect(await screen.findAllByRole("article")).toHaveLength(24);
+
+    await userEvent.click(screen.getByRole("button", { name: "Show more" }));
+    expect(screen.getAllByRole("article")).toHaveLength(30);
+    expect(screen.queryByRole("button", { name: "Show more" })).not.toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole("button", { name: "Cabins" }));
+    expect(screen.getAllByRole("article")).toHaveLength(24);
+  });
+
   test("shows an error message when the query fails", async () => {
     vi.spyOn(api, "fetchListings").mockRejectedValue(new Error("boom"));
     renderWithClient(<HomeListings />);

@@ -12,8 +12,17 @@ describe("ServiceCard", () => {
   test("renders the title, provider, and price", () => {
     render(<ServiceCard service={service} />);
     expect(screen.getByText("Portrait session")).toBeInTheDocument();
-    expect(screen.getByText("Mara Lensworth")).toBeInTheDocument();
+    expect(screen.getByText(/Mara Lensworth/)).toBeInTheDocument();
     expect(screen.getByText(/\$180/)).toBeInTheDocument();
+  });
+
+  test("says where it is and how guests rate it, or that it's new", () => {
+    const { rerender } = render(<ServiceCard service={service} />);
+    expect(screen.getByText("Mara Lensworth · Lisbon")).toBeInTheDocument();
+    expect(screen.getByText("4.90")).toBeInTheDocument();
+
+    rerender(<ServiceCard service={{ ...service, rating: 0, reviewCount: 0 }} />);
+    expect(screen.getByText("New")).toBeInTheDocument();
   });
 
   test("uses the title-md token for the title", () => {

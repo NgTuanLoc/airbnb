@@ -64,7 +64,8 @@ export function createHttpRepositories(baseUrl: string): Repositories {
 
   return {
     listings: {
-      findAll: (filters = {}) => list(`/api/listings${listingQueryString(filters)}`, listingSchema),
+      // ponytail: 100 is the most the API gives at once. Follow its pages when the catalog outgrows that.
+      findAll: (filters = {}) => list(`/api/listings?limit=100${listingQueryString(filters).replace("?", "&")}`, listingSchema),
       findById: byId("listings", listingSchema),
     },
     experiences: {

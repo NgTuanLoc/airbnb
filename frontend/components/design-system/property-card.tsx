@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import type { Listing } from "@/lib/types";
 import { GuestFavoriteBadge } from "./badges";
+import { CardRating } from "./rating-display";
 
 export function PropertyCard({
   listing,
@@ -37,10 +38,7 @@ export function PropertyCard({
         </div>
         <div className="flex items-start justify-between">
           <h3 className="text-title-sm text-ink">{listing.title}</h3>
-          <span className="flex items-center gap-1 text-body-sm text-ink">
-            <span aria-hidden>★</span>
-            {listing.reviewCount === 0 ? "New" : listing.rating.toFixed(2)}
-          </span>
+          <CardRating rating={listing.rating} reviewCount={listing.reviewCount} />
         </div>
         <p className="text-body-sm text-muted">{listing.location.city}, {listing.location.country}</p>
         <p className="text-body-sm text-ink">

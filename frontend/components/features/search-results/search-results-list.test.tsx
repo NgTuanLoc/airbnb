@@ -32,6 +32,11 @@ describe("SearchResultsList", () => {
     expect(screen.getByText("Listing l1")).toBeInTheDocument();
   });
 
+  test("a single result is one stay", () => {
+    render(<SearchResultsList listings={[make("l1")]} location="Aspen" />);
+    expect(screen.getByRole("heading", { name: "1 stay in Aspen" })).toBeInTheDocument();
+  });
+
   test("renders skeletons while loading", () => {
     render(<SearchResultsList listings={[]} isLoading location="Aspen" />);
     expect(screen.getAllByTestId("result-skeleton").length).toBeGreaterThan(0);
