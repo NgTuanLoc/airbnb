@@ -30,7 +30,13 @@ public sealed class InfrastructureFixture : IAsyncLifetime
 {
     private const int AmqpPort = 5672;
 
-    private readonly PostgreSqlContainer _postgres = new PostgreSqlBuilder("postgres:18.3").Build();
+    // xUnit runs a test class per core at once, each with its own API and connection pool, where the outbox relays alone
+    // keep a connection each: past Postgres's default of 100 on a many-core machine.
+    private const int MaxConnections = 500;
+
+    private readonly PostgreSqlContainer _postgres = new PostgreSqlBuilder("postgres:18.3")
+        .WithCommand("-c", $"max_connections={MaxConnections}")
+        .Build();
     private readonly RedisContainer _redis = new RedisBuilder("redis:8.6").Build();
 
     // The AMQP broker, as in the AppHost: LavinMQ, or RabbitMQ with MESSAGING_BROKER=RabbitMQ. Readiness by port, not the
