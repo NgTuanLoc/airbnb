@@ -14,6 +14,7 @@ export function ListingOverview({ listing, viewsNote }: Readonly<ListingOverview
     { icon: Bed, label: `${listing.beds} bed${listing.beds === 1 ? "" : "s"}` },
     { icon: Bath, label: `${listing.baths} bath${listing.baths === 1 ? "" : "s"}` },
   ];
+  const reviews = `${listing.reviewCount} review${listing.reviewCount === 1 ? "" : "s"}`;
 
   return (
     <header className="flex flex-col gap-2 py-6">
@@ -32,7 +33,7 @@ export function ListingOverview({ listing, viewsNote }: Readonly<ListingOverview
       </ul>
       <p className="text-body-sm text-ink">
         <span aria-hidden>★ </span>
-        {listing.reviewCount === 0 ? "New" : `${listing.rating.toFixed(2)} · ${listing.reviewCount} review${listing.reviewCount === 1 ? "" : "s"}`} ·{" "}
+        {listing.reviewCount === 0 ? "New" : `${listing.rating.toFixed(2)} · ${reviews}`} ·{" "}
         <span className="text-muted">{listing.location.city}, {listing.location.country}</span>
       </p>
       {viewsNote && (
