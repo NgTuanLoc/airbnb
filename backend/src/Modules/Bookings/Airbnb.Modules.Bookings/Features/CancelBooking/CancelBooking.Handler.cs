@@ -46,6 +46,7 @@ internal static partial class CancelBooking
 
         booking.Status = BookingStatus.Cancelled;
         booking.CancelledAt = time.GetUtcNow();
+        db.Audit("booking.cancelled", guestId, "booking", booking.Id, new Dictionary<string, string> { ["from"] = wasPending ? "pending" : "confirmed" });
         if (!wasPending)
         {
             // The cancellation and its BookingCancelled event commit together (outbox). A pending booking was never

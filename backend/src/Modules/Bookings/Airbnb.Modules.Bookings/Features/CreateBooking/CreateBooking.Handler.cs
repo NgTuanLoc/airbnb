@@ -1,4 +1,6 @@
+using System.Globalization;
 using System.Security.Claims;
+using Airbnb.Messaging;
 using Airbnb.Modules.Bookings.Data;
 using Airbnb.Modules.Bookings.Payments;
 using Airbnb.Modules.Stays.Contracts;
@@ -104,6 +106,14 @@ internal static partial class CreateBooking
                 CreatedAt = time.GetUtcNow(),
             };
             db.Bookings.Add(booking);
+            db.Audit("booking.requested", guestId, "booking", booking.Id, new Dictionary<string, string>
+            {
+                ["listingId"] = booking.ListingId,
+                ["checkIn"] = booking.CheckIn.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
+                ["checkOut"] = booking.CheckOut.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
+                ["guests"] = (booking.Adults + booking.Children).ToString(CultureInfo.InvariantCulture),
+                ["total"] = booking.Total.ToString("0.00", CultureInfo.InvariantCulture),
+            });
             if (!await TrySaveAsync(cancellationToken))
             {
                 return TypedResults.Conflict(ApiResponse.Fail(Taken));
@@ -120,11 +130,11 @@ internal static partial class CreateBooking
                     break;
                 case ChargeStatus.InvalidCard:
                     // Nothing was charged and nothing is worth keeping: the guest fixes a typo and books again.
-                    await ReleaseAsync(booking, cancellationToken);
+                    await ReleaseAsync(booking, "invalid_card", cancellationToken);
                     return TypedResults.BadRequest(ApiResponse.Fail(InvalidCard, "invalid_card"));
                 case ChargeStatus.Unavailable:
                     // Refused before any charge: free the nights rather than hold them for a reconciler that can't settle them.
-                    await ReleaseAsync(booking, cancellationToken);
+                    await ReleaseAsync(booking, "payments_unavailable", cancellationToken);
                     return TypedResults.Json(ApiResponse.Fail("Payments are unavailable right now. Try again later."),
                         statusCode: StatusCodes.Status503ServiceUnavailable);
             }
@@ -166,7 +176,20 @@ internal static partial class CreateBooking
             return false;
         }
 
-        private Task<int> ReleaseAsync(Booking booking, CancellationToken cancellationToken) =>
-            db.Bookings.Where(b => b.Id == booking.Id && b.Status == BookingStatus.Pending).ExecuteDeleteAsync(cancellationToken);
+        // Frees the nights of a booking nothing was charged for, recording why, unless something settled it meanwhile:
+        // Status is the concurrency token, so only a still-pending booking is deleted.
+        private async Task ReleaseAsync(Booking booking, string reason, CancellationToken cancellationToken)
+        {
+            db.Bookings.Remove(booking);
+            db.Audit("booking.released", null, "booking", booking.Id, new Dictionary<string, string> { ["reason"] = reason });
+            try
+            {
+                await db.SaveChangesAsync(cancellationToken);
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                // Settled meanwhile (the reconciler): the booking stays as it is.
+            }
+        }
     }
 }

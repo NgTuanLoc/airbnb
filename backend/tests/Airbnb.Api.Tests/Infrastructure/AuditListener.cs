@@ -14,11 +14,16 @@ internal sealed class AuditListener(BookingEventsTests.Listener listener) : IAsy
         new(await BookingEventsTests.Listener.StartAsync(infrastructure.MessagingConnectionString, AuditEvent.Exchange));
 
     // A subject's events in the order they were recorded, once `expected` of them have arrived (or after the timeout).
-    public async Task<List<AuditEvent>> ForAsync(string subjectId, int expected, TimeSpan? timeout = null) =>
+    public Task<List<AuditEvent>> ForAsync(string subjectId, int expected, TimeSpan? timeout = null) =>
+        WhereAsync(e => e.SubjectId == subjectId, expected, timeout);
+
+    // Like ForAsync, for any condition. Events that don't match are dropped from this listener's queue.
+    public async Task<List<AuditEvent>> WhereAsync(Func<AuditEvent, bool> matches, int expected, TimeSpan? timeout = null) =>
     [
-        .. (await listener.EventsAsync(body => body.GetProperty("subjectId").GetString() == subjectId, expected, timeout ?? EventTimeout))
-            .Select(e => e.Body.Deserialize<AuditEvent>(MessageJson.Options)!),
+        .. (await listener.EventsAsync(body => matches(Read(body)), expected, timeout ?? EventTimeout)).Select(e => Read(e.Body)),
     ];
+
+    private static AuditEvent Read(JsonElement body) => body.Deserialize<AuditEvent>(MessageJson.Options)!;
 
     // Each event as "action" plus its details, e.g. "account.signed-in method=password".
     public static List<string> Describe(IEnumerable<AuditEvent> events) =>

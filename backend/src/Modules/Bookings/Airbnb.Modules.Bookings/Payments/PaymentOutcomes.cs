@@ -16,12 +16,14 @@ internal static class PaymentOutcomes
         db.Publish(new BookingConfirmed(
             booking.Id, booking.ListingId, booking.ListingTitle, booking.GuestName, booking.GuestEmail,
             booking.CheckIn, booking.CheckOut, booking.Adults, booking.Children, booking.Total, time.GetUtcNow()));
+        db.Audit("booking.confirmed", null, "booking", booking.Id);
         return await SaveAsync(db, booking, cancellationToken);
     }
 
     public static Task<bool> DeclineAsync(BookingsDbContext db, Booking booking, CancellationToken cancellationToken)
     {
         booking.Status = BookingStatus.Declined;
+        db.Audit("booking.declined", null, "booking", booking.Id);
         return SaveAsync(db, booking, cancellationToken);
     }
 
