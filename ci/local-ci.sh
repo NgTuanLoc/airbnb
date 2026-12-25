@@ -62,5 +62,7 @@ else
 fi
 
 if [ "$signoff" = true ]; then
-  gh signoff
+  # By sha: plain `gh signoff` refuses while the local branch is ahead of its remote (main, before it's pushed), though
+  # the commit is already on GitHub through the branch pushed first.
+  gh signoff --commit "$head"
 fi
