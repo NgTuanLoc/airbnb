@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Airbnb.Audit/Airbnb.Audit.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Airbnb.Audit.Tests/Airbnb.Audit.Tests.csproj" />
+  </Folder>
+</Solution>

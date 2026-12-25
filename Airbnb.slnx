@@ -73,6 +73,11 @@
     <Project Path="services/assistant/src/Airbnb.Assistant/Airbnb.Assistant.csproj" />
     <Project Path="services/assistant/tests/Airbnb.Assistant.Tests/Airbnb.Assistant.Tests.csproj" />
   </Folder>
+  <Folder Name="/services/audit/">
+    <File Path="services/audit/CLAUDE.md" />
+    <Project Path="services/audit/src/Airbnb.Audit/Airbnb.Audit.csproj" />
+    <Project Path="services/audit/tests/Airbnb.Audit.Tests/Airbnb.Audit.Tests.csproj" />
+  </Folder>
   <Folder Name="/services/chat/">
     <File Path="services/chat/CLAUDE.md" />
     <Project Path="services/chat/src/Airbnb.Chat/Airbnb.Chat.csproj" />
