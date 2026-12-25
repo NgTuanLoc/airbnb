@@ -12,7 +12,7 @@ internal static partial class Register
     internal sealed class Handler(IdentityDbContext db, IPasswordHasher<User> hasher, TimeProvider time)
     {
         // Null when the email is taken.
-        public async Task<AuthSessionDto?> HandleAsync(Command command, CancellationToken cancellationToken)
+        public async Task<AuthSessionDto?> HandleAsync(Command command, string? ip, CancellationToken cancellationToken)
         {
             var email = Emails.Normalize(command.Email!);
             if (await db.Users.AnyAsync(u => u.Email == email, cancellationToken))
@@ -29,6 +29,7 @@ internal static partial class Register
             };
             user.PasswordHash = hasher.HashPassword(user, command.Password!);
             db.Users.Add(user);
+            db.AuditAccount("account.registered", user.Id, AccountAudit.Password);
             try
             {
                 await db.SaveChangesAsync(cancellationToken);
@@ -39,7 +40,7 @@ internal static partial class Register
                 return null;
             }
 
-            return await SessionStore.StartAsync(db, user, time, cancellationToken);
+            return await SessionStore.StartAsync(db, user, time, AccountAudit.Password, ip, cancellationToken);
         }
     }
 }

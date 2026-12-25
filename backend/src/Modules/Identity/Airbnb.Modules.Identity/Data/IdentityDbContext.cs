@@ -1,3 +1,4 @@
+using Airbnb.Messaging;
 using Airbnb.Modules.Identity.External;
 using Airbnb.SharedKernel.Persistence;
 using Microsoft.EntityFrameworkCore;
@@ -15,6 +16,8 @@ internal sealed class IdentityDbContext(DbContextOptions<IdentityDbContext> opti
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.HasDefaultSchema(IdentityModule.Schema);
+        // Audit events commit with the sign-in or account change they record.
+        modelBuilder.AddOutbox();
 
         modelBuilder.Entity<User>(user =>
         {

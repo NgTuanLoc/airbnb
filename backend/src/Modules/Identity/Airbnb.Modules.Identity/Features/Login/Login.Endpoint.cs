@@ -13,9 +13,9 @@ internal static partial class Login
 
     internal static void Map(IEndpointRouteBuilder api) =>
         api.MapPost("/auth/login", async Task<Results<Ok<ApiResponse<AuthSessionDto>>, JsonHttpResult<ApiResponse<object>>>> (
-            Command command, Handler handler, ILogger<Handler> logger, CancellationToken cancellationToken) =>
+            Command command, HttpContext context, Handler handler, ILogger<Handler> logger, CancellationToken cancellationToken) =>
         {
-            var (session, blocked) = await handler.HandleAsync(command, cancellationToken);
+            var (session, blocked) = await handler.HandleAsync(command, SessionStore.ClientIp(context), cancellationToken);
             if (blocked)
             {
                 LogBlocked(logger);

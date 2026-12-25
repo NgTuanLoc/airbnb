@@ -11,7 +11,7 @@ internal static partial class CompleteExternalLogin
 
     internal sealed class Handler(IdentityDbContext db, ExternalProviders providers, TimeProvider time)
     {
-        public async Task<ResultDto> HandleAsync(Command command, CancellationToken cancellationToken)
+        public async Task<ResultDto> HandleAsync(Command command, string? ip, CancellationToken cancellationToken)
         {
             var flow = await TakeFlowAsync(command.FlowId!, cancellationToken);
             if (flow is null || flow.ExpiresAt <= time.GetUtcNow())
@@ -30,7 +30,7 @@ internal static partial class CompleteExternalLogin
 
             return flow.LinkUserId is { } userId
                 ? new ResultDto(null, await RetryOnceAsync(() => ConnectAsync(userId, provider, identity, cancellationToken)))
-                : new ResultDto(await RetryOnceAsync(() => SignInAsync(provider, identity, cancellationToken)), null);
+                : new ResultDto(await RetryOnceAsync(() => SignInAsync(provider, identity, ip, cancellationToken)), null);
         }
 
         // Single use: only the request whose delete removes the row carries on, so neither a replayed callback nor a
@@ -61,7 +61,7 @@ internal static partial class CompleteExternalLogin
             }
         }
 
-        private async Task<AuthSessionDto> SignInAsync(IExternalProvider provider, ExternalIdentity identity, CancellationToken cancellationToken)
+        private async Task<AuthSessionDto> SignInAsync(IExternalProvider provider, ExternalIdentity identity, string? ip, CancellationToken cancellationToken)
         {
             var login = await db.ExternalLogins.Include(l => l.User)
                 .SingleOrDefaultAsync(l => l.Provider == provider.Key && l.Subject == identity.Subject, cancellationToken);
@@ -76,10 +76,11 @@ internal static partial class CompleteExternalLogin
             {
                 case AccountLinking.SignInAs:
                     login!.Email = identity.Email;
-                    return await SessionStore.StartAsync(db, login.User, time, cancellationToken);
+                    return await SessionStore.StartAsync(db, login.User, time, provider.Key, ip, cancellationToken);
                 case AccountLinking.ConnectAndSignIn:
                     db.ExternalLogins.Add(NewLogin(provider, identity, emailOwner!.Id, now));
-                    return await SessionStore.StartAsync(db, emailOwner, time, cancellationToken);
+                    db.AuditAccount("account.connection-added", emailOwner.Id, provider.Key);
+                    return await SessionStore.StartAsync(db, emailOwner, time, provider.Key, ip, cancellationToken);
                 case AccountLinking.CreateAccount:
                     var user = new User
                     {
@@ -91,7 +92,8 @@ internal static partial class CompleteExternalLogin
                     };
                     db.Users.Add(user);
                     db.ExternalLogins.Add(NewLogin(provider, identity, user.Id, now));
-                    return await SessionStore.StartAsync(db, user, time, cancellationToken);
+                    db.AuditAccount("account.registered", user.Id, provider.Key);
+                    return await SessionStore.StartAsync(db, user, time, provider.Key, ip, cancellationToken);
                 case AccountLinking.Refuse refuse:
                     throw new ExternalLoginException(refuse.Error);
                 default:
@@ -114,6 +116,7 @@ internal static partial class CompleteExternalLogin
                 case AccountLinking.Connect:
                     var user = await db.Users.SingleAsync(u => u.Id == userId, cancellationToken);
                     db.ExternalLogins.Add(NewLogin(provider, identity, userId, time.GetUtcNow()));
+                    db.AuditAccount("account.connection-added", userId, provider.Key);
                     // The person just proved they control the account's email: later sign-ins may link to it on their own.
                     if (user.EmailVerifiedAt is null && user.Email == identity.Email)
                     {

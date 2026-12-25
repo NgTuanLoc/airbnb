@@ -1,3 +1,5 @@
+using System.Diagnostics.CodeAnalysis;
+using Airbnb.Messaging;
 using Airbnb.Modules.Identity.Data;
 using Airbnb.Modules.Identity.External;
 using Airbnb.SharedKernel.Persistence;
@@ -15,6 +17,9 @@ public static class IdentityModule
 {
     internal const string Schema = "identity";
 
+    [SuppressMessage("Sonar", "S1075", Justification = "A service-discovery name, resolved from configuration, not a location")]
+    private const string AuditServiceUrl = "https+http://audit";
+
     public static IHostApplicationBuilder AddIdentityModule(this IHostApplicationBuilder builder)
     {
         builder.AddIdentityModuleDatabase();
@@ -30,10 +35,17 @@ public static class IdentityModule
             .AddScheme<AuthenticationSchemeOptions, SessionAuthenticationHandler>(SessionAuthentication.Scheme, configureOptions: null);
         builder.Services.AddAuthorization();
         builder.AddExternalLogins();
+        // The audit service (an Aspire service-discovery name: https when it offers it, else http), for recent activity.
+        builder.Services.AddHttpClient(RecentActivity.ClientName, client => client.BaseAddress = new Uri(AuditServiceUrl));
         // Checked here so a bad chat signing key fails the host at startup, not on the first token.
         _ = ChatToken.SigningKey(builder.Configuration);
         return builder;
     }
+
+    // The module's outbox, for its audit events (the app publishes them: PublishAuditEvents). Here because the DbContext
+    // is internal.
+    public static MessagingBuilder AddIdentityMessaging(this MessagingBuilder messaging) =>
+        messaging.AddOutbox<IdentityDbContext>();
 
     public static IHostApplicationBuilder AddIdentityModuleDatabase(this IHostApplicationBuilder builder) =>
         builder.AddModuleDbContext<IdentityDbContext>(Schema, IdentityDbContext.SeedAsync);
@@ -49,6 +61,11 @@ public static class IdentityModule
         CompleteExternalLogin.Map(api);
         ListConnections.Map(api);
         RemoveConnection.Map(api);
+        // Only with the audit service's key: without it the endpoint doesn't exist (404).
+        if (api.ServiceProvider.GetRequiredService<IConfiguration>()["Audit:ServiceKey"] is { Length: > 0 } auditKey)
+        {
+            RecentActivity.Map(api, auditKey);
+        }
         // Only when chat is on: without a signing key the endpoint doesn't exist (404).
         if (ChatToken.SigningKey(api.ServiceProvider.GetRequiredService<IConfiguration>()) is { } chatKey)
         {

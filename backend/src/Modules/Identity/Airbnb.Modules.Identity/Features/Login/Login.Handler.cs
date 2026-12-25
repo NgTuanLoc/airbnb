@@ -15,7 +15,7 @@ internal static partial class Login
             new PasswordHasher<User>().HashPassword(null!, Guid.NewGuid().ToString()));
 
         // Session null when the email or password is wrong; Blocked when the email has too many recent failures.
-        public async Task<(AuthSessionDto? Session, bool Blocked)> HandleAsync(Command command, CancellationToken cancellationToken)
+        public async Task<(AuthSessionDto? Session, bool Blocked)> HandleAsync(Command command, string? ip, CancellationToken cancellationToken)
         {
             var email = Emails.Normalize(command.Email!);
             // The attempt is counted before the password check, so concurrent requests can't all slip past the limit.
@@ -43,7 +43,7 @@ internal static partial class Login
                 user.PasswordHash = hasher.HashPassword(user, command.Password!);
             }
 
-            return (await SessionStore.StartAsync(db, user, time, cancellationToken), false);
+            return (await SessionStore.StartAsync(db, user, time, AccountAudit.Password, ip, cancellationToken), false);
         }
     }
 }

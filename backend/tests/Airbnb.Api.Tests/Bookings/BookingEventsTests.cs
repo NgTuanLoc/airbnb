@@ -24,14 +24,14 @@ public sealed class BookingEventsTests(InfrastructureFixture infrastructure)
         private Listener(IConnection connection, IChannel channel, string queue) =>
             (_connection, _channel, _queue) = (connection, channel, queue);
 
-        public static async Task<Listener> StartAsync(string connectionString)
+        public static async Task<Listener> StartAsync(string connectionString, string exchange = "booking-events")
         {
             var connection = await new ConnectionFactory { Uri = new Uri(connectionString) }.CreateConnectionAsync(Ct);
             var channel = await connection.CreateChannelAsync(cancellationToken: Ct);
             // The API declares the exchange at startup; declaring it here too (same settings) makes the order irrelevant.
-            await channel.ExchangeDeclareAsync("booking-events", ExchangeType.Topic, durable: true, cancellationToken: Ct);
+            await channel.ExchangeDeclareAsync(exchange, ExchangeType.Topic, durable: true, cancellationToken: Ct);
             var queue = (await channel.QueueDeclareAsync(exclusive: true, cancellationToken: Ct)).QueueName;
-            await channel.QueueBindAsync(queue, "booking-events", routingKey: "#", cancellationToken: Ct);
+            await channel.QueueBindAsync(queue, exchange, routingKey: "#", cancellationToken: Ct);
             return new Listener(connection, channel, queue);
         }
 

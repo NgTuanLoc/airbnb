@@ -77,8 +77,10 @@ var transientDatabaseErrors = new RetryPolicy(
     [TimeSpan.FromMilliseconds(100), TimeSpan.FromMilliseconds(500), TimeSpan.FromSeconds(2)],
     exception => exception is NpgsqlException { IsTransient: true });
 builder.AddMessaging()
+    .PublishAuditEvents()
     .AddReviewsMessaging()
     .AddBookingsMessaging()
+    .AddIdentityMessaging()
     .Consume<ReviewSubmitted, StaysReviewSubmittedHandler>("review-submitted", "stays.review-submitted", bindTo: "review-events", transientDatabaseErrors)
     .Consume<ReviewSubmitted, ExperiencesReviewSubmittedHandler>("review-submitted", "experiences.review-submitted", bindTo: "review-events", transientDatabaseErrors)
     .Consume<PaymentSucceeded, PaymentSucceededHandler>("payment-succeeded", "bookings.payments", bindTo: "payment-events", transientDatabaseErrors)

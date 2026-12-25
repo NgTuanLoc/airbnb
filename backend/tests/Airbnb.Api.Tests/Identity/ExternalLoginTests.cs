@@ -365,6 +365,28 @@ public sealed class ExternalLoginTests(InfrastructureFixture infrastructure)
     }
 
     [Fact]
+    public async Task External_sign_ins_record_the_new_account_each_sign_in_and_the_provider_they_connect()
+    {
+        await using var factory = Factory();
+        using var client = factory.CreateClient();
+        await using var audit = await AuditListener.StartAsync(infrastructure);
+        var google = new Person(NewSubject(), NewEmail());
+
+        var (_, first) = await SignInAsync(client, new { provider = "google" }, google);
+        await SignInAsync(client, new { provider = "github" }, new Person(NewSubject(), google.Email));
+        await SignInAsync(client, new { provider = "google" }, google);
+
+        Assert.Equal(
+        [
+            "account.registered method=google",
+            "account.signed-in method=google",
+            "account.connection-added method=github",
+            "account.signed-in method=github",
+            "account.signed-in method=google",
+        ], AuditListener.Describe(await audit.ForAsync(UserId(first), 5)));
+    }
+
+    [Fact]
     public async Task GitHub_signs_in_with_the_verified_primary_email()
     {
         await using var factory = Factory();
@@ -499,6 +521,27 @@ public sealed class ExternalLoginTests(InfrastructureFixture infrastructure)
         Assert.Equal(HttpStatusCode.NoContent, removed);
         Assert.Equal(HttpStatusCode.NotFound, gone);
         Assert.Equal("not_connected", Code(goneBody));
+    }
+
+    [Fact]
+    public async Task Connecting_and_disconnecting_a_provider_is_recorded()
+    {
+        await using var factory = Factory();
+        using var client = factory.CreateClient();
+        await using var audit = await AuditListener.StartAsync(infrastructure);
+        var (token, userId, _) = await AuthHelpers.RegisterAsync(client);
+
+        await SignInAsync(client, new { provider = "google", link = true }, new Person(NewSubject(), NewEmail()), token);
+        var (status, _) = await SendAsync(client, HttpMethod.Delete, "/api/auth/connections/google", token: token);
+
+        Assert.Equal(HttpStatusCode.NoContent, status);
+        Assert.Equal(
+        [
+            "account.registered method=password",
+            "account.signed-in method=password",
+            "account.connection-added method=google",
+            "account.connection-removed method=google",
+        ], AuditListener.Describe(await audit.ForAsync(userId, 4)));
     }
 
     [Fact]

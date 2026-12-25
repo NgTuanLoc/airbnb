@@ -11,11 +11,11 @@ internal static partial class CompleteExternalLogin
 {
     internal static void Map(IEndpointRouteBuilder api) =>
         api.MapPost("/auth/external/callback", async Task<Results<Ok<ApiResponse<ResultDto>>, JsonHttpResult<ApiResponse<object>>>> (
-            Command command, Handler handler, ILogger<Handler> logger, CancellationToken cancellationToken) =>
+            Command command, HttpContext context, Handler handler, ILogger<Handler> logger, CancellationToken cancellationToken) =>
         {
             try
             {
-                return TypedResults.Ok(ApiResponse.Ok(await handler.HandleAsync(command, cancellationToken)));
+                return TypedResults.Ok(ApiResponse.Ok(await handler.HandleAsync(command, SessionStore.ClientIp(context), cancellationToken)));
             }
             catch (ExternalLoginException exception)
             {

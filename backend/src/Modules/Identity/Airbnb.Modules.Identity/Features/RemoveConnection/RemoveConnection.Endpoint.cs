@@ -32,6 +32,7 @@ internal static partial class RemoveConnection
             }
 
             db.ExternalLogins.Remove(login);
+            db.AuditAccount("account.connection-removed", userId, provider);
             await db.SaveChangesAsync(cancellationToken);
             await transaction.CommitAsync(cancellationToken);
             return TypedResults.NoContent();
