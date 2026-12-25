@@ -50,8 +50,10 @@ reportgenerator -reports:"TestResults/*.cobertura.xml" -targetdir:TestResults/re
   - Folders don't change namespaces: everything is in the module's root namespace, except Stays' `Listings`/`Cities` and Identity's `External`, kept because EF's model snapshots name entity types by namespace.
 - Register a new module in `Airbnb.Api/Program.cs`, `Airbnb.MigrationService/Program.cs`, the tests' `InfrastructureFixture`, and `ModuleRulesTests`.
 - Cross-module calls go through `*.Contracts` projects (interfaces and records, referencing nothing of ours). A module references SharedKernel, `Airbnb.Messaging` and other modules' Contracts only; `ModuleRulesTests` checks exact assembly names.
-- **Migrations:** `dotnet tool restore`, then `dotnet ef migrations add <Name> --project src/Modules/<M>/Airbnb.Modules.<M> --startup-project src/Modules/<M>/Airbnb.Modules.<M> --output-dir Data/Migrations`. The MigrationService applies them and each DbContext's `UseAsyncSeeding` fills empty tables.
-- **Seed data:** each module's `Data/Seed/*.json`, edited by hand (the frontend's unit tests have their own fixtures, `frontend/lib/test/fixtures`).
+- **Migrations:** `dotnet tool restore`, then `dotnet ef migrations add <Name> --project src/Modules/<M>/Airbnb.Modules.<M> --startup-project src/Modules/<M>/Airbnb.Modules.<M> --output-dir Data/Migrations`. The MigrationService applies them and each DbContext's `UseAsyncSeeding` puts in the seeds (`SeedData.InsertAsync`).
+- **Seed data:** each module's `Data/Seed/*.json`, edited by hand (the frontend's unit tests have their own fixtures, `frontend/lib/test/fixtures`): 60 homes in 12 cities, 30 experiences, 24 services, 41 hosts and 635 reviews.
+  - The files agree with each other, and the unit tests' `SeedDataTests` checks it: ratings and review counts are what the seeded reviews add up to, `listingCount` is true, no photo or review is used twice, homes pass the host form's rules, and the first 50 cover every city and category (the assistant learns them from that page).
+  - A table that lacks any seed gets its whole set afresh; what users added stays. Edited rows alone don't reach an existing database: drop the Postgres volume.
 - **Caching:** queries are cached through `HybridCache` with keys prefixed by the module name and tagged with the module's cache tag.
 
 ## Messaging
@@ -73,7 +75,7 @@ reportgenerator -reports:"TestResults/*.cobertura.xml" -targetdir:TestResults/re
 - `ApiFactory` plus the assembly-wide `InfrastructureFixture`: one Testcontainers Postgres, Redis, AMQP broker, Azurite and Kafka per test run, started in sequence, with every module migrated and seeded once.
 - The broker is the AppHost's (`cloudamqp/lavinmq`, or RabbitMQ when `MESSAGING_BROKER=RabbitMQ`), readiness by port 5672: the default log check hangs when the host and Docker VM clocks disagree.
 - `new ApiFactory(infrastructure, postgresConnectionString: …, withMessaging: false)` is for tests that point the API at a dead database.
-- Write tests use subjects no read test asserts on (never `l1`/`e1`). The host listings they create (`HostListingRequests`: Lisbon, 120 a night, 4 guests) stay in the shared database, after the 16 seeds in the search, so read tests assert on the seeds only.
+- Write tests use subjects no read test asserts on (never `l1`/`e1`). The host listings they create (`HostListingRequests`: Lisbon, 120 a night, 4 guests) stay in the shared database, after the 60 seeds in the search, so read tests assert on the seeds only.
 
 ## AppHost
 
@@ -156,7 +158,7 @@ The payment service itself: `services/payments/CLAUDE.md`.
 
 Spec: `docs/superpowers/specs/2026-12-22-backend-owns-host-data-design.md`.
 - **Host listings** are rows of `stays.listings`: ids `hl-` + a version-7 GUID (which sorts by creation), `IsListed`, `CityId`. `HostListings` (session required; someone else's listing is a 404): `GET /api/host/listings` (mine, newest first, any status), `POST` (201), `PUT /{id}` (keeps the status), `PATCH /{id}/status` `{status: listed|unlisted}`.
-  - The rules (`HostListings.Rules`) and the choices (`HostListingOptions`: six cities with coordinates, property types, categories, amenities) mirror the frontend's host form; this copy decides. Photos are Unsplash gallery URLs or `/api/photos/<32 hex>` uploads.
+  - The rules (`HostListings.Rules`) and the choices (`HostListingOptions`: twelve cities with coordinates, property types, categories, amenities) mirror the frontend's host form; this copy decides. Photos are Unsplash gallery URLs or `/api/photos/<32 hex>` uploads.
   - The map pin is the city's center moved by up to ±0.02°, kept until the city changes. Writes clear the `stays` cache tag.
   - Search leaves unlisted listings out and puts host listings after the seeds, oldest first; `GET /api/listings/{id}` serves any status. `ListingDto` has `status` and, for host listings, `cityId`.
   - A first listing gives its host a profile: `IHostProfiles.EnsureAsync` (`Airbnb.Modules.Hosts.Contracts`) inserts a `hosts.hosts` row if there's none (default avatar, not a superhost, response rate 100, joined this year) and drops a cached 404.

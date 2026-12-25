@@ -59,7 +59,7 @@ union all select 'identity.users',          count(*) from identity.users
 union all select 'bookings.bookings',       count(*) from bookings.bookings;
 
 /*markdown
-**Analysis.** The catalog is small and fixed: 16 stays, 12 experiences and 12 services, all seeded from the frontend's mock data. `reviews`, `identity` and `bookings` hold what people actually do in the app, so their counts grow with use. While `bookings` is empty, the booking query in section 8 returns no rows; the same date logic is then shown on inline sample data.
+**Analysis.** The catalog is small: 60 stays in 12 cities, 30 experiences, 24 services and their 635 reviews, all from the modules' seed files. Listings and reviews grow as people use the app; `identity` and `bookings` hold nothing else, so they start empty. While `bookings` is empty, the booking query in section 8 returns no rows; the same date logic is then shown on inline sample data.
 */
 
 /*markdown
@@ -74,7 +74,7 @@ order by "PricePerNight", "Rating" desc
 limit 5;
 
 /*markdown
-**Analysis.** For four guests, Lisbon's city loft ($145) is the cheapest option. Price alone flatters small places, though: to compare value fairly you need **price per guest** (section 5).
+**Analysis.** For four guests, a heritage house in Cape Town ($125) is the cheapest option. Price alone flatters small places, though: to compare value fairly you need **price per guest** (section 5).
 */
 
 /*markdown
@@ -87,7 +87,7 @@ select "Location_City"                 as city,
        round(avg("PricePerNight"), 0)  as avg_price,
        min("PricePerNight")            as min_price,
        max("PricePerNight")            as max_price,
-       round(avg("Rating"), 2)         as avg_rating
+       round(avg("Rating") filter (where "ReviewCount" > 0), 2) as avg_rating
 from stays.listings
 group by "Location_City"
 having count(*) >= 2
@@ -95,9 +95,10 @@ order by avg_price desc;
 
 /*markdown
 **Analysis.**
-- **Malibu is the premium market.** Its average nightly price (about $442) is roughly three times Wilmington's (about $134).
-- **Ratings barely move with price.** Every city averages between 4.75 and 4.89, so in this catalog paying more buys location, not higher satisfaction.
-- **Kyoto has the widest spread** ($95–$285): one budget option and one premium option, with nothing in between.
+- **Malibu is the premium market.** Its average nightly price (about $432) is about two and a half times Rome's (about $175).
+- **Ratings barely move with price.** Every city averages between 4.66 and 4.86, so in this catalog paying more buys location, not higher satisfaction.
+- **An average can hide an outlier.** Aspen comes second at about $303, but only because of one $620 chalet: its other four homes cost $175–$260.
+- **A listing without reviews stores a rating of 0**, which is missing data and not a bad score. The `filter (where …)` clause leaves those rows out of one aggregate only; without it, a single unrated home would pull Rome down to 3.82.
 */
 
 /*markdown
@@ -107,7 +108,7 @@ Modules can't read each other's tables in the application code, but SQL can join
 
 select h."IsSuperhost"                    as superhost,
        count(*)                           as listings,
-       round(avg(l."Rating"), 3)          as avg_rating,
+       round(avg(l."Rating") filter (where l."ReviewCount" > 0), 3) as avg_rating,
        round(avg(l."PricePerNight"), 0)   as avg_price,
        round(avg(h."ResponseRate"), 0)    as avg_response_rate
 from stays.listings l
@@ -116,7 +117,7 @@ group by h."IsSuperhost"
 order by superhost desc;
 
 /*markdown
-**Analysis.** Superhosts run 10 of the 16 listings. Their listings rate higher (about **4.90 vs 4.77**), cost about **twice as much** (about $315 vs $145 a night), and the hosts answer more messages (**98% vs 89%** response rate). With only 16 rows this is a **correlation, not proof**: the premium Malibu villas may simply belong to superhosts. Section 6 shows how much price depends on city alone.
+**Analysis.** Superhosts run 39 of the 60 listings. Their listings rate a little higher (about **4.83 vs 4.77**), cost about **60% more** (about $280 vs $175 a night), and the hosts answer more messages (**98% vs 92%** response rate). This is a **correlation, not proof**: superhosts run nine of the ten homes in Malibu and Aspen, the two most expensive cities. Section 6 shows how much price depends on city alone.
 */
 
 /*markdown
@@ -132,13 +133,13 @@ select case
        count(*)                                             as listings,
        round(avg("PricePerNight"), 0)                       as avg_price,
        round(avg("PricePerNight" / "MaxGuests"), 1)         as avg_price_per_guest,
-       round(avg("Rating"), 2)                              as avg_rating
+       round(avg("Rating") filter (where "ReviewCount" > 0), 2) as avg_rating
 from stays.listings
 group by price_band
 order by price_band;
 
 /*markdown
-**Analysis.** Half the catalog (8 of 16) sits in the mid band. A premium night costs about **3.6×** a budget one (roughly $393 vs $109), but **per guest only about 1.4×** ($61 vs $43), because premium places sleep more people. For group trips, value per guest is the better ranking. Ratings rise slightly with price (4.75 → 4.89).
+**Analysis.** More than half the catalog (34 of 60) sits in the mid band. A premium night costs about **3.7×** a budget one (roughly $417 vs $112), but **per guest only about 1.6×** ($68 vs $43), because premium places sleep more people. For group trips, value per guest is the better ranking. Ratings rise slightly with price (4.76 → 4.85).
 */
 
 /*markdown
@@ -160,7 +161,7 @@ from priced
 order by city, price_rank_in_city;
 
 /*markdown
-**Analysis.** Within a city, prices still vary widely. Kyoto's top listing is about 50% above its city average while its budget option is about 50% below it. This per-city view is what the host earnings estimate needs: comparing a new Kyoto listing with the *overall* average would mislead.
+**Analysis.** Within a city, prices still vary widely. Aspen's top chalet costs about twice its city average, and Ubud's cheapest cottage about two thirds less than its own. Paris is the exception: all five homes are within about 20%. This per-city view is what the host earnings estimate needs: comparing a new Malibu listing with the *overall* average (about $243) would mislead.
 */
 
 /*markdown
@@ -188,9 +189,9 @@ limit 8;
 
 /*markdown
 **Analysis.**
-- **Amenities have no variance.** All 16 listings share the same six amenities, so amenity filters can't distinguish anything yet. This comes from the seed data; listings created by hosts can add more.
-- **`ReviewCount` is not a count of stored rows.** The cliffside home shows 201 reviews while 2 rows exist. The seeded counts are display numbers, and only *new* reviews increment them through the review messaging flow. Treat the column as the figure for display and the `reviews` table as a sample.
-- **Ratings are uniformly high.** Stored reviews average 5.0, so they carry no signal for ranking yet.
+- **A common amenity makes a poor filter.** All but one of the 60 homes have Wifi (the exception is an off-grid tiny house), so filtering on it changes almost nothing. A pool (8), a hot tub (4) or a sauna (1) really narrows a search.
+- **`ReviewCount` matches the stored rows.** It's a copy kept for speed: a new review updates it a moment later through the review messaging flow. A difference that lasts means a message was lost.
+- **Ratings are high and close together.** 82% of the reviews give five stars and 18% four, so homes average between 4.5 and 5.0. With six reviews, a single four-star one moves the average by 0.17: treat small gaps as noise.
 */
 
 /*markdown
@@ -281,8 +282,8 @@ order by indexname;
 
 /*markdown
 ## What the data says
-- **City drives price far more than quality.** Malibu costs about three times Wilmington, while ratings stay between 4.75 and 4.89 everywhere.
-- **Superhost listings rate higher and cost about twice as much.** The sample is small; control for city before drawing conclusions.
-- **Watch the denormalised counters.** `ReviewCount` is a display figure; the `reviews` table is a sample. Seeded amenities and ratings carry no signal yet.
+- **City drives price far more than quality.** Malibu costs about two and a half times Rome, while ratings stay between 4.66 and 4.86 everywhere.
+- **Superhost listings rate a little higher and cost about 60% more.** Part of that is location; compare within a city before drawing conclusions.
+- **Watch the zeros and the denormalised counters.** A rating of 0 means no reviews yet, and `ReviewCount` should equal the stored reviews.
 - **Bookings are empty until people book.** The overlap rule is enforced by the database itself, so the analysis can trust there are no double bookings.
 */

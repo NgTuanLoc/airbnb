@@ -43,12 +43,12 @@ npm run api:generate   # regenerate lib/api-client/generated from lib/api-client
 **`components/design-system/`**: tokenized atoms, exported through `components/design-system/index.ts`: `Button`, `TextInput`, `SearchBar`, `TopNav`, `Footer`, `PropertyCard`, `ExperienceCard`, `RatingDisplay`, `DatePickerDay`, `HostCard`, `NewBadge`, `GuestFavoriteBadge`, `SkipLink`, `BrandMark` (the logo loop, drawn for this clone in the spirit of the Bélo; `app/icon.svg` is the tab icon).
 
 **`components/features/<feature>/`**: composed feature components that assemble atoms and connect to data hooks, one folder per feature:
-- `catalog/`: `HomeListings` (category filter + property grid), `CategoryStrip`, `PropertyGrid`, `CityLinkGrid`, `ExperienceGrid`/`ExperienceListings`, `ServiceGrid`/`ServiceListings`
-- `listing/` (the room page): `ListingGallery` (opens `PhotoLightbox`: full-screen, swipe via scroll-snap, arrows and keys), `ListingOverview` (optional `viewsNote`), `ListingViewBeacon`, `AmenityList`, `ReviewsGrid`, `RoomMap` (maplibre, `ssr: false`, no scroll zoom; `RoomMapCanvas` draws it), and the room page bands in `room-sections.tsx`: `WhereYoullBe`, `ThingsToKnow` (only rules the app enforces), `NearbyExperiences`, `NearbyStays`
+- `catalog/`: `HomeListings` (category filter + property grid, 24 places at a time), `CategoryStrip`, `PropertyGrid`, `CityLinkGrid`, `ExperienceGrid`/`ExperienceListings`, `ServiceGrid`/`ServiceListings`
+- `listing/` (the room page): `ListingGallery` (opens `PhotoLightbox`: full-screen, swipe via scroll-snap, arrows and keys), `ListingOverview` (optional `viewsNote`), `ListingViewBeacon`, `AmenityList`, `ReviewsSection` (rating, count and `ReviewsGrid`, shared by the place, experience and service pages), `RoomMap` (maplibre, `ssr: false`, no scroll zoom; `RoomMapCanvas` draws it), and the room page bands in `room-sections.tsx`: `WhereYoullBe`, `ThingsToKnow` (only rules the app enforces), `NearbyExperiences`, `NearbyStays`
 - `reservation/`: `ReservationCard`, `ReservationPanel`, `ReservationBar`, `BookingCalendar`, `GuestStepper`, `PriceBreakdownList`
 - `bookings/`: `ConfirmBookingButton`, `CancelTripButton`, `RefreshWhilePending` (a pending trip's page re-renders every 3 s for up to 2 minutes, so a settled payment shows without a reload)
 - `search-bar/`: `HomeSearchBar`, `StickyHomeSearch`, `MobileSearch` and the destination, date and guest panels
-- `search-results/`: `SearchResults`, `SearchResultsList`, `FilterBar`, `FilterPanel`, `ListingMap`, `PriceMarker`
+- `search-results/`: `SearchResults`, `SearchResultsList`, `FilterBar`, `FilterPanel`, `ListingMap` (frames every result), `PriceMarker`
 - `auth/`: `AccountMenu`, `AccountLinks`, `LoginForm`, `RegisterForm`, `SocialButtons` (the "or" divider plus Continue with Google/GitHub/SSO), `SsoForm`, `ConnectedAccounts`, `AuthNotice`/`AuthSwitch`, `ProviderIcon`, `SessionProvider`
 - `host/`: `HostListingForm` (with `PhotoUploader`), `EarningsEstimate`, `HostNav`, `ListingStatusButton`
 - `wishlists/`: `SaveToWishlistDialog`, `WishlistHeartsProvider`
@@ -62,6 +62,7 @@ npm run api:generate   # regenerate lib/api-client/generated from lib/api-client
 
 - `lib/repositories/`: repository interfaces + `getRepositories()` (`index.ts`): the .NET API at `API_HTTP` (`apiBaseUrl()` in `lib/api-base-url.ts`; `apiUrl()` there makes every API call wait for a request, `connection()`, and throws without it).
   - `http/`: `apiFetch` + `createHttpRepositories(API_HTTP)`, Zod-validated; `http/http-{wishlist,booking,host-listing}-repository.ts` go through `http/api-call.ts` (`apiCall` sends the session cookie's token as the bearer).
+  - Listings are asked for 100 at a time, the most the API gives, and nothing pages past that yet.
   - The API's search and listing pages include host listings, it gives a host a profile with their first listing, and it prices a stay (`bookings.quote`).
 - `lib/api-routes/`: what route handlers share: `envelope.ts` (`ApiResponse<T>` type + `ok()`/`fail()` helpers), `request.ts`, `trace.ts`, `relay.ts`.
 - `app/api/*/route.ts`: `GET /api/{listings,experiences,services}` call `getRepositories()`.
@@ -109,7 +110,7 @@ Spec: `docs/superpowers/specs/2026-10-15-oauth-sso-design.md`. The backend Ident
 
 Any logged-in user can create listings (`/host/listings/new`): the API's Stays module keeps them and gives the host a profile.
 - Host listings have `hl-` ids and `hostId` = the user id; the API's search (listed ones only) and listing pages have them.
-- Photos come from `PHOTO_OPTIONS` (a fixed Unsplash gallery: next/image only allows configured hosts) or are uploads stored as `/api/photos/<id>` (`lib/host/uploaded-photos.ts`):
+- Photos come from `PHOTO_OPTIONS` (a fixed Unsplash gallery: next/image only allows configured hosts; a listing keeps one the gallery later drops) or are uploads stored as `/api/photos/<id>` (`lib/host/uploaded-photos.ts`):
   - `PhotoUploader` posts to `/api/host/photos` and polls `/api/host/photos/[id]`; `/api/photos/[id]` proxies the processed image.
   - The `createHostListing`/`updateHostListing` actions (`lib/host/actions.ts`) refuse pending, rejected or foreign uploads (`checkUploadedPhotos`, in the server-only `lib/host/photo-status.ts`; `uploaded-photos.ts` keeps the helpers the browser uses).
 - Hosts can't book their own listing, and nobody books an unlisted one: the API refuses, and `/book` sends a stay it refuses back to the listing.
