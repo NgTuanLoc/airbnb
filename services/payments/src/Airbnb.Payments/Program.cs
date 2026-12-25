@@ -35,9 +35,11 @@ builder.AddNpgsqlDbContext<PaymentsDbContext>("paymentsdb", settings => settings
 // Messaging (backend/src/Airbnb.Messaging, the "messaging" AMQP connection). A payment's status change and its event
 // commit together (the outbox). Outcomes go to the "payment-events" exchange for whoever listens (the monolith's
 // Bookings); cancellations arrive on this service's own queue on the monolith's "booking-events" exchange. A void's
-// RefundPayment commits with the void and waits on the payments.refunds queue until the provider has refunded.
+// RefundPayment commits with the void and waits on the payments.refunds queue until the provider has refunded. A refund
+// is recorded for the audit trail ("audit-events", services/audit).
 builder.AddMessaging()
     .AddOutbox<PaymentsDbContext>()
+    .PublishAuditEvents()
     .PublishToExchange<PaymentSucceeded>("payment-succeeded", "payment-events")
     .PublishToExchange<PaymentDeclined>("payment-declined", "payment-events")
     .PublishToQueue<RefundPayment>("refund-payment", "payments.refunds")

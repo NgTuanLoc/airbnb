@@ -30,11 +30,19 @@ internal static class Refunds
     public static async Task RefundAsync(string bookingId, ProviderClient provider, PaymentsDbContext db, TimeProvider time, CancellationToken cancellationToken)
     {
         await provider.RefundAsync(bookingId, cancellationToken);
-        // A voided payment stays voided: that's what the booking side asked for.
-        await db.Payments
+        // A voided payment stays voided: that's what the booking side asked for. Only the delivery that moves the payment
+        // records the refund for the audit trail, in the same transaction.
+        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
+        var refunded = await db.Payments
             .Where(p => p.BookingId == bookingId && p.Status == PaymentStatus.Succeeded)
             .ExecuteUpdateAsync(set => set
                 .SetProperty(p => p.Status, PaymentStatus.Refunded)
                 .SetProperty(p => p.UpdatedAt, time.GetUtcNow()), cancellationToken);
+        if (refunded > 0)
+        {
+            db.Audit("payment.refunded", null, "booking", bookingId);
+            await db.SaveChangesAsync(cancellationToken);
+        }
+        await transaction.CommitAsync(cancellationToken);
     }
 }

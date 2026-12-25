@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Text;
+using Airbnb.Messaging;
 using Microsoft.AspNetCore.Hosting;
 using Npgsql;
 
@@ -344,10 +345,11 @@ public sealed class PaymentsApiTests(PaymentsFixture fixture)
     }
 
     [Fact]
-    public async Task Booking_cancelled_refunds_at_the_provider()
+    public async Task Booking_cancelled_refunds_at_the_provider_and_records_it_once()
     {
         var bookingId = NewBookingId();
         using var charged = await PostAsync(Charge(bookingId, FakeProvider.Good));
+        await using var audit = await PaymentEventsListener.StartAsync(fixture.MessagingConnectionString, AuditEvent.Exchange);
         var cancelled = new
         {
             bookingId,
@@ -370,6 +372,8 @@ public sealed class PaymentsApiTests(PaymentsFixture fixture)
         }
         Assert.Equal("refunded", await StatusAsync(bookingId));
         Assert.Equal("refunded", fixture.Provider.StatusOf(bookingId));
+        var (_, recorded) = Assert.Single(await audit.EventsForAsync(bookingId, 2, EventWait));
+        Assert.Equal(("payment.refunded", "booking"), (recorded.GetProperty("action").GetString(), recorded.GetProperty("subjectType").GetString()));
     }
 
     private static async Task WaitUntilAsync(Func<bool> condition, TimeSpan timeout)
