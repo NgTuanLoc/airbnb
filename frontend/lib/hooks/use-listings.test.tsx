@@ -52,6 +52,19 @@ describe("useListings", () => {
     expect(result.current.hasNextPage).toBe(false);
   });
 
+  test("a page loaded by scrolling takes 600 ms at least, so its loading row shows rather than flashing by", async () => {
+    vi.spyOn(api, "fetchListings")
+      .mockResolvedValueOnce(page(Array.from({ length: 24 }, (_, i) => `l${i}`), 30))
+      .mockResolvedValueOnce(page(["l24"], 30));
+    const { result } = renderHook(() => useListings(), { wrapper });
+    await waitFor(() => expect(result.current.hasNextPage).toBe(true));
+
+    const started = performance.now();
+    await act(() => result.current.fetchNextPage());
+
+    expect(performance.now() - started).toBeGreaterThanOrEqual(590);
+  });
+
   test("keeps previous data while a new category query is fetching", async () => {
     const first = page(["a"], 1);
     const second = page(["b"], 1);

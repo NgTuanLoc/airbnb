@@ -25,7 +25,10 @@ test("scrolling to the end of the places loads more, with no button to press", a
 
   await places.last().scrollIntoViewIfNeeded();
 
+  // A row of placeholders shows while the next places load, then they take its place.
+  await expect(page.getByTestId("property-skeleton").first()).toBeVisible();
   await expect.poll(() => places.count()).toBeGreaterThan(24);
+  await expect(page.getByTestId("property-skeleton")).toHaveCount(0);
 });
 
 test("the open account menu sits above the sticky search bar", async ({ page }) => {

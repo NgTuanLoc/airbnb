@@ -78,12 +78,15 @@ describe("HomeListings", () => {
 
     scrollToTheEnd();
 
-    await waitFor(() => expect(screen.getAllByRole("article")).toHaveLength(30));
+    await waitFor(() => expect(screen.getAllByRole("article")).toHaveLength(30), { timeout: 3000 });
     expect(spy).toHaveBeenLastCalledWith("All", 2, 24);
     expect(watching.size).toBe(0);
+    // The places that came by scrolling rise into place; the first page's were simply there.
+    const rising = screen.getAllByRole("article").map((card) => card.classList.contains("rise-in"));
+    expect(rising).toEqual([...Array<boolean>(24).fill(false), ...Array<boolean>(6).fill(true)]);
   });
 
-  test("a row of placeholders stands in for the next places while they load", async () => {
+  test("a row of placeholders stands in for the next places while they load, and screen readers hear so", async () => {
     let finish: (page: ListingPage) => void = () => {};
     vi.spyOn(api, "fetchListings")
       .mockResolvedValueOnce(cabins(0, 24, 30))
@@ -94,9 +97,11 @@ describe("HomeListings", () => {
     scrollToTheEnd();
 
     expect(await screen.findAllByTestId("property-skeleton")).toHaveLength(4);
+    expect(screen.getByRole("status")).toHaveTextContent("Loading more places");
     act(() => finish(cabins(24, 6, 30)));
-    await waitFor(() => expect(screen.getAllByRole("article")).toHaveLength(30));
+    await waitFor(() => expect(screen.getAllByRole("article")).toHaveLength(30), { timeout: 3000 });
     expect(screen.queryByTestId("property-skeleton")).not.toBeInTheDocument();
+    expect(screen.getByRole("status")).toBeEmptyDOMElement();
   });
 
   test("a next page that fails says so, without asking again until Try again", async () => {
@@ -116,7 +121,10 @@ describe("HomeListings", () => {
 
     await userEvent.click(screen.getByRole("button", { name: "Try again" }));
 
-    await waitFor(() => expect(screen.getAllByRole("article")).toHaveLength(30));
+    // While it asks again, the loading row stands where the message was.
+    expect(await screen.findAllByTestId("property-skeleton")).toHaveLength(4);
+    expect(screen.queryByText("Couldn't load more places.")).not.toBeInTheDocument();
+    await waitFor(() => expect(screen.getAllByRole("article")).toHaveLength(30), { timeout: 3000 });
     expect(screen.queryByText("Couldn't load more places.")).not.toBeInTheDocument();
     expect(spy).toHaveBeenCalledTimes(3);
   });

@@ -168,6 +168,23 @@
   animation: bellRing 800ms ease-in-out;
 }
 
+/* The homepage's places loaded by scrolling rise into place one after another: PropertyGrid adds the class to each
+   card once, with its delay. */
+@keyframes riseIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.rise-in {
+  animation: riseIn 400ms ease-out both;
+}
+
 button:not(:disabled),
 [role="button"] {
   cursor: pointer;
@@ -179,7 +196,8 @@ button:not(:disabled),
   .search-morph-in,
   .sheet-slide-up,
   .toast,
-  .bell-ring {
+  .bell-ring,
+  .rise-in {
     animation: none;
   }
   html {

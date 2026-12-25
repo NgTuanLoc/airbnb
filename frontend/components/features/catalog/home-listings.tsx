@@ -3,13 +3,14 @@
 import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import { CATEGORIES } from "@/lib/types";
-import { useListings } from "@/lib/hooks/use-listings";
+import { PLACES_AT_ONCE, useListings } from "@/lib/hooks/use-listings";
 import { Button } from "@/components/design-system";
 import { CategoryStrip } from "./category-strip";
 import { PropertyGrid } from "./property-grid";
 
-// How near the screen the end of the grid gets before the next places start loading.
-const LOAD_AHEAD = "400px";
+// How near the screen the end of the grid gets before the next places start loading: near enough that their loading row
+// is seen.
+const LOAD_AHEAD = "200px";
 
 export function HomeListings() {
   const [active, setActive] = useState<string>("All");
@@ -42,11 +43,18 @@ export function HomeListings() {
         <p className="text-body-md text-error">Something went wrong loading places. Please try again.</p>
       ) : (
         <div className={cn("transition-opacity duration-200", isPlaceholderData && "opacity-60")}>
-          <PropertyGrid listings={listings} isLoading={isLoading} isLoadingMore={isFetchingNextPage} />
+          <PropertyGrid
+            listings={listings}
+            isLoading={isLoading}
+            isLoadingMore={isFetchingNextPage}
+            pageSize={PLACES_AT_ONCE}
+          />
           <div ref={end} />
         </div>
       )}
-      {isFetchNextPageError && (
+      <output className="sr-only">{isFetchingNextPage ? "Loading more places" : ""}</output>
+      {/* While it asks again, the loading row stands in for the message. */}
+      {isFetchNextPageError && !isFetchingNextPage && (
         <div className="flex flex-col items-center gap-3">
           <p role="alert" className="text-body-md text-error">{"Couldn't load more places."}</p>
           <Button variant="secondary" disabled={isFetching} onClick={() => void fetchNextPage()}>

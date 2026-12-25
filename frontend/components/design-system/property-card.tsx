@@ -1,5 +1,6 @@
 "use client";
 
+import type { Ref } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import type { Listing } from "@/lib/types";
@@ -10,15 +11,19 @@ export function PropertyCard({
   listing,
   saved = false,
   onToggleSave,
+  ref,
 }: Readonly<{
   listing: Listing;
   saved?: boolean;
   onToggleSave?: () => void;
+  /** The card's <article>, e.g. to animate its arrival. */
+  ref?: Ref<HTMLElement>;
 }>) {
   return (
-    <article className="group relative flex flex-col gap-2">
+    <article ref={ref} className="group relative flex flex-col gap-2">
       <Link href={`/rooms/${listing.id}`} className="flex flex-col gap-2">
-        <div className="relative aspect-square w-full overflow-hidden rounded-md">
+        {/* Grey until the photo loads, so a new card's photo fills in rather than popping out of nothing. */}
+        <div className="relative aspect-square w-full overflow-hidden rounded-md bg-surface-strong">
           {listing.photos[0] ? (
             <Image
               src={listing.photos[0]}

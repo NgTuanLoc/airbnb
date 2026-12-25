@@ -66,6 +66,12 @@ describe("PropertyCard", () => {
     expect(img.className).toContain("transition-transform");
   });
 
+  test("the photo's frame is grey until the photo loads", () => {
+    render(<PropertyCard listing={listing} />);
+    const frame = screen.getByRole("img", { name: listing.title }).parentElement as HTMLElement;
+    expect(frame.className).toContain("bg-surface-strong");
+  });
+
   test("a listing without reviews shows New instead of a rating", () => {
     render(<PropertyCard listing={{ ...listing, rating: 0, reviewCount: 0 }} />);
     expect(screen.getByText("New")).toBeInTheDocument();
