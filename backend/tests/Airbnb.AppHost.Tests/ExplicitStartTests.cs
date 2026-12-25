@@ -11,7 +11,8 @@ public sealed class ExplicitStartTests
     private static async Task<IResource> ResourceAsync(string name)
     {
         var ct = TestContext.Current.CancellationToken;
-        var appHost = await DistributedApplicationTestingBuilder.CreateAsync<Projects.Airbnb_AppHost>(ct);
+        // With the model, whatever the developer's user secrets say: Assistant:Dummy leaves Ollama and Open WebUI out.
+        var appHost = await DistributedApplicationTestingBuilder.CreateAsync<Projects.Airbnb_AppHost>(["--Assistant:Dummy=false"], ct);
         return Assert.Single(appHost.Resources, r => r.Name == name);
     }
 
