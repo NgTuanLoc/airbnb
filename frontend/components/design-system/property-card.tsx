@@ -2,10 +2,10 @@
 
 import type { Ref } from "react";
 import type { Route } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import type { Listing } from "@/lib/types";
 import { GuestFavoriteBadge } from "./badges";
+import { CardPhotoArrows, CardPhotoDots, CardPhotoTrack, usePhotoCarousel } from "./card-photos";
 import { CardRating } from "./rating-display";
 
 export function PropertyCard({
@@ -23,19 +23,15 @@ export function PropertyCard({
   /** The card's <article>, e.g. to animate its arrival. */
   ref?: Ref<HTMLElement>;
 }>) {
+  const { photos } = listing;
+  const carousel = usePhotoCarousel(photos.length);
   return (
-    <article ref={ref} className="group relative flex flex-col gap-2">
+    <article ref={ref} onPointerEnter={carousel.warmUp} className="group relative flex flex-col gap-2">
       <Link href={href ?? `/rooms/${listing.id}`} className="flex flex-col gap-2">
         {/* Grey until the photo loads, so a new card's photo fills in rather than popping out of nothing. */}
-        <div className="relative aspect-square w-full overflow-hidden rounded-md bg-surface-strong">
-          {listing.photos[0] ? (
-            <Image
-              src={listing.photos[0]}
-              alt={listing.title}
-              fill
-              sizes="(max-width: 744px) 100vw, 25vw"
-              className="object-cover transition-transform duration-300 ease-out group-hover:scale-105"
-            />
+        <div className="relative aspect-square w-full touch-pan-y touch-pinch-zoom overflow-hidden rounded-md bg-surface-strong">
+          {photos.length > 0 ? (
+            <CardPhotoTrack photos={photos} title={listing.title} carousel={carousel} />
           ) : (
             <div data-testid="photo-placeholder" aria-hidden className="size-full bg-surface-strong" />
           )}
@@ -44,6 +40,7 @@ export function PropertyCard({
               <GuestFavoriteBadge />
             </div>
           )}
+          {photos.length > 1 && <CardPhotoDots photos={photos} index={carousel.index} />}
         </div>
         <div className="flex items-start justify-between">
           <h3 className="text-title-sm text-ink">{listing.title}</h3>
@@ -54,6 +51,7 @@ export function PropertyCard({
           <span className="font-semibold">${listing.pricePerNight}</span> night
         </p>
       </Link>
+      {photos.length > 1 && <CardPhotoArrows count={photos.length} carousel={carousel} />}
       {onToggleSave && (
         <button
           type="button"

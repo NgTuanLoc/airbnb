@@ -1,5 +1,5 @@
 import { describe, expect, test, vi } from "vitest";
-import { render, screen, userEvent } from "@/lib/test-utils";
+import { fireEvent, render, screen, userEvent } from "@/lib/test-utils";
 import { PropertyCard } from "./property-card";
 import type { Listing } from "@/lib/types";
 
@@ -94,4 +94,71 @@ test("links to the listing detail page", () => {
   };
   render(<PropertyCard listing={listing} />);
   expect(screen.getByRole("link", { name: /cozy cabin/i })).toHaveAttribute("href", "/rooms/l1");
+});
+
+describe("PropertyCard photos", () => {
+  const several: Listing = { ...listing, photos: ["https://example.com/1.jpg", "https://example.com/2.jpg", "https://example.com/3.jpg"] };
+  const track = () => screen.getByTestId("photo-track");
+  const swipe = (fromX: number, toX: number, dy = 0) => {
+    fireEvent.touchStart(track(), { touches: [{ clientX: fromX, clientY: 100 }] });
+    fireEvent.touchMove(track(), { touches: [{ clientX: toX, clientY: 100 + dy }] });
+    fireEvent.touchEnd(track(), { changedTouches: [{ clientX: toX, clientY: 100 + dy }] });
+  };
+
+  test("the arrows move through the photos, each hidden at its end", async () => {
+    render(<PropertyCard listing={several} />);
+    const previous = screen.getByRole("button", { name: "Previous photo" });
+    const next = screen.getByRole("button", { name: "Next photo" });
+    expect(previous.className).toContain("invisible");
+    await userEvent.click(next);
+    expect(track().style.transform).toBe("translateX(-100%)");
+    await userEvent.click(next);
+    expect(next.className).toContain("invisible");
+    await userEvent.click(previous);
+    expect(track().style.transform).toBe("translateX(-100%)");
+  });
+
+  test("the arrows are for a mouse: kept out of the tab order and off touch screens", () => {
+    render(<PropertyCard listing={several} />);
+    const next = screen.getByRole("button", { name: "Next photo" });
+    expect(next).toHaveAttribute("tabindex", "-1");
+    expect(next.parentElement?.className).toContain("pointer-fine:flex");
+  });
+
+  test("a dot shows which photo is on screen", async () => {
+    render(<PropertyCard listing={several} />);
+    const dots = screen.getAllByTestId("photo-dot");
+    expect(dots).toHaveLength(3);
+    await userEvent.click(screen.getByRole("button", { name: "Next photo" }));
+    expect(dots[1].className).toContain("opacity-100");
+    expect(dots[0].className).toContain("opacity-60");
+  });
+
+  test("the other photos load once the guest shows interest, not with the page", () => {
+    const { container } = render(<PropertyCard listing={several} />);
+    expect(container.querySelectorAll("img")).toHaveLength(1);
+    fireEvent.pointerEnter(screen.getByRole("article"));
+    expect(container.querySelectorAll("img")).toHaveLength(3);
+  });
+
+  test("swiping left shows the next photo, swiping right the one before", () => {
+    render(<PropertyCard listing={several} />);
+    swipe(200, 120);
+    expect(track().style.transform).toBe("translateX(-100%)");
+    swipe(120, 200);
+    expect(track().style.transform).toBe("translateX(0%)");
+  });
+
+  test("a short or mostly up-and-down swipe keeps the photo", () => {
+    render(<PropertyCard listing={several} />);
+    swipe(200, 180);
+    swipe(200, 140, 120);
+    expect(track().style.transform).toBe("translateX(0%)");
+  });
+
+  test("a single photo has no arrows or dots", () => {
+    render(<PropertyCard listing={listing} />);
+    expect(screen.queryByRole("button", { name: "Next photo" })).not.toBeInTheDocument();
+    expect(screen.queryAllByTestId("photo-dot")).toHaveLength(0);
+  });
 });
