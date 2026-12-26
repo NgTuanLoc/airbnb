@@ -14,3 +14,8 @@ test("estimates a month from the city's average price and the nights", async () 
   await userEvent.selectOptions(screen.getByLabelText("City"), "kyoto");
   expect(screen.getByText("$665")).toBeInTheDocument(); // 95 × 7
 });
+
+test("the nights slider is drawn in ink, not the browser's blue", () => {
+  render(<EarningsEstimate cities={cities} />);
+  expect(screen.getByLabelText("Nights a month").className).toContain("accent-ink");
+});

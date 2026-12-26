@@ -24,3 +24,10 @@ describe("GuestStepper", () => {
     expect(screen.getByRole("button", { name: /increase children/i })).toBeDisabled();
   });
 });
+
+describe("GuestStepper layout", () => {
+  test("keeps a gap between each label and its buttons, even in a narrow panel", () => {
+    render(<GuestStepper value={{ adults: 0, children: 0 }} onChange={vi.fn()} maxGuests={4} />);
+    expect(screen.getByText("Children").parentElement?.className).toContain("gap-6");
+  });
+});

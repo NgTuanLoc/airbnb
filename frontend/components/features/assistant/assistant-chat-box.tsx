@@ -134,10 +134,10 @@ export function AssistantChatBox() {
         aria-expanded={open}
         aria-controls="assistant-panel"
         onClick={() => setOpen((isOpen) => !isOpen)}
-        className="fixed bottom-24 right-4 z-40 flex h-14 items-center gap-2 rounded-full bg-ink px-5 text-on-primary shadow-airbnb md:bottom-6 md:right-6"
+        className="fixed bottom-24 right-4 z-40 flex size-14 items-center justify-center gap-2 rounded-full bg-ink text-on-primary shadow-airbnb md:bottom-6 md:right-6 md:w-auto md:px-5"
       >
         <MessageCircle aria-hidden className="size-5" />
-        <span className="text-button-md">Ask</span>
+        <span className="sr-only text-button-md md:not-sr-only">Ask</span>
       </button>
       {open && (
         // Non-modal, so the page stays usable beside it on desktop. Escape closes it from anywhere inside.

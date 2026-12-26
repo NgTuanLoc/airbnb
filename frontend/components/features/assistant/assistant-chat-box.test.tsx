@@ -223,3 +223,12 @@ describe("AssistantChatBox", () => {
     expect(second.messages).toEqual([{ role: "user", text: "Hello?" }, { role: "user", text: "Hello again?" }]);
   });
 });
+
+describe("AssistantChatBox on phones", () => {
+  test("the Ask button shows just its icon below md, so it covers less of the page", () => {
+    render(<AssistantChatBox />);
+    const label = within(screen.getByRole("button", { name: "Ask the assistant" })).getByText("Ask");
+    expect(label.className).toContain("sr-only");
+    expect(label.className).toContain("md:not-sr-only");
+  });
+});

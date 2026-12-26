@@ -24,7 +24,7 @@ export function EarningsEstimate({ cities }: Readonly<{ cities: EarningsCity[] }
         {nights} {nights === 1 ? "night" : "nights"} a month at an average of ${city?.averagePrice ?? 0} a night
       </p>
       <label htmlFor="earnings-nights" className="text-caption text-muted">Nights a month</label>
-      <input id="earnings-nights" type="range" min={1} max={30} value={nights} onChange={(e) => setNights(Number(e.target.value))} />
+      <input id="earnings-nights" type="range" min={1} max={30} value={nights} onChange={(e) => setNights(Number(e.target.value))} className="accent-ink" />
       <label htmlFor="earnings-city" className="text-caption text-muted">City</label>
       <select id="earnings-city" value={cityId} onChange={(e) => setCityId(e.target.value)}
         className="h-12 rounded-sm border border-hairline bg-canvas px-3 text-body-md text-ink">

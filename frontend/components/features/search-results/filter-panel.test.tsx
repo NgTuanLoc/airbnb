@@ -31,3 +31,12 @@ describe("FilterPanel", () => {
     expect(onClose).toHaveBeenCalled();
   });
 });
+
+describe("FilterPanel layout", () => {
+  test("the price boxes shrink to fit the panel side by side", () => {
+    render(<FilterPanel initial={{}} onApply={vi.fn()} onClose={vi.fn()} />);
+    // A number box's default width would push the second one past the panel's edge.
+    expect(screen.getByLabelText("Minimum price").parentElement?.className).toContain("min-w-0");
+    expect(screen.getByLabelText("Maximum price").parentElement?.className).toContain("min-w-0");
+  });
+});

@@ -32,7 +32,7 @@ function Row({
   canIncrease: boolean;
 }>) {
   return (
-    <div className="flex items-center justify-between py-3">
+    <div className="flex items-center justify-between gap-6 py-3">
       <span className="text-body-md text-ink">{label}</span>
       <span className="flex items-center gap-4">
         <button type="button" aria-label={`Decrease ${label.toLowerCase()}`} disabled={!canDecrease} onClick={onDecrease} className={circleButton}>

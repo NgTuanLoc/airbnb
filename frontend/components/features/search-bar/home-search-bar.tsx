@@ -4,6 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { SearchBar, type SearchSegment } from "@/components/design-system";
 import { useSearchForm } from "@/lib/search/use-search-form";
+import { cn } from "@/lib/utils";
 import type { City } from "@/lib/types";
 import { DestinationPanel } from "./destination-panel";
 import { DatePanel } from "./date-panel";
@@ -62,7 +63,7 @@ export function HomeSearchBar({ cities, onActiveChange }: Readonly<HomeSearchBar
         onSearch={handleSearch}
       />
       {active && (
-        <div className="search-pop-in absolute left-0 top-full z-50 mt-3 rounded-md border border-hairline bg-canvas p-6 shadow-airbnb">
+        <div className={cn("search-pop-in absolute top-full z-50 mt-3 rounded-md border border-hairline bg-canvas p-6 shadow-airbnb", active === "who" ? "right-0" : "left-0")}>
           {active === "where" && (
             <DestinationPanel
               value={form.destination}

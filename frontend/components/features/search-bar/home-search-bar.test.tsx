@@ -135,3 +135,13 @@ describe("HomeSearchBar", () => {
     expect(screen.queryByRole("textbox", { name: "Where to?" })).not.toBeInTheDocument();
   });
 });
+
+describe("HomeSearchBar panels", () => {
+  test("the guests panel opens under Who, at the bar's right end", async () => {
+    render(<HomeSearchBar cities={cities} />);
+    await userEvent.click(screen.getByRole("button", { name: "Who" }));
+    const panel = screen.getByRole("button", { name: "Increase adults" }).closest(".search-pop-in");
+    expect(panel?.className).toContain("right-0");
+    expect(panel?.className).not.toContain("left-0");
+  });
+});

@@ -63,7 +63,7 @@ export function FilterPanel({ initial, onApply, onClose }: Readonly<FilterPanelP
         <section className="border-b border-hairline pb-4">
           <h3 className="mb-2 text-title-sm text-ink">Price range</h3>
           <div className="flex items-center gap-3">
-            <label className="flex flex-1 flex-col text-caption text-muted">
+            <label className="flex min-w-0 flex-1 flex-col text-caption text-muted">
               <span>Min</span>
               <input
                 type="number"
@@ -74,7 +74,7 @@ export function FilterPanel({ initial, onApply, onClose }: Readonly<FilterPanelP
                 className="h-12 rounded-sm border border-hairline px-3 text-body-md text-ink"
               />
             </label>
-            <label className="flex flex-1 flex-col text-caption text-muted">
+            <label className="flex min-w-0 flex-1 flex-col text-caption text-muted">
               <span>Max</span>
               <input
                 type="number"
