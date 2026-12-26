@@ -2,12 +2,15 @@
 
 import { PropertyCard, Skeleton } from "@/components/design-system";
 import { useWishlistHearts } from "@/components/features/wishlists/wishlist-hearts";
+import { roomPath } from "@/lib/search/filters";
 import type { Listing } from "@/lib/types";
 
 export interface SearchResultsListProps {
   listings: Listing[];
   isLoading?: boolean;
   location: string;
+  /** The search's dates and guests (stayQueryFrom), passed on to each place's page. */
+  stayQuery?: string;
 }
 
 const gridClass = "grid grid-cols-1 gap-6 md:grid-cols-2";
@@ -25,7 +28,7 @@ function ResultSkeleton() {
   );
 }
 
-export function SearchResultsList({ listings, isLoading, location }: Readonly<SearchResultsListProps>) {
+export function SearchResultsList({ listings, isLoading, location, stayQuery }: Readonly<SearchResultsListProps>) {
   const hearts = useWishlistHearts();
   const place = placeLabel(location);
 
@@ -53,6 +56,7 @@ export function SearchResultsList({ listings, isLoading, location }: Readonly<Se
           <PropertyCard
             key={listing.id}
             listing={listing}
+            href={roomPath(listing.id, stayQuery)}
             saved={hearts?.savedIds.has(listing.id) ?? false}
             onToggleSave={hearts ? () => hearts.toggle(listing) : undefined}
           />

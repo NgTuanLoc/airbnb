@@ -7,7 +7,7 @@ import { useRouter, usePathname, useSearchParams } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { CATEGORIES } from "@/lib/types";
 import { useSearchListings } from "@/lib/hooks/use-search-listings";
-import { filtersFromSearch, countActiveFilters } from "@/lib/search/filters";
+import { filtersFromSearch, countActiveFilters, stayQueryFrom } from "@/lib/search/filters";
 import { FilterBar } from "./filter-bar";
 import { FilterPanel, type FilterValues } from "./filter-panel";
 import { SearchResultsList } from "./search-results-list";
@@ -72,7 +72,7 @@ export function SearchResults({ location }: Readonly<SearchResultsProps>) {
             <p className="text-body-md text-error">Something went wrong loading stays. Please try again.</p>
           ) : (
             <div className={cn("transition-opacity duration-200", isPlaceholderData && "opacity-60")}>
-              <SearchResultsList listings={listings} isLoading={isLoading} location={location} />
+              <SearchResultsList listings={listings} isLoading={isLoading} location={location} stayQuery={stayQueryFrom(searchParams)} />
             </div>
           )}
         </div>

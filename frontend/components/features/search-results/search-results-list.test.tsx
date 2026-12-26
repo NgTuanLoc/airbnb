@@ -47,3 +47,15 @@ describe("SearchResultsList", () => {
     expect(screen.getByText(/no stays found/i)).toBeInTheDocument();
   });
 });
+
+describe("SearchResultsList links", () => {
+  test("each place opens with the search's dates and guests", () => {
+    render(<SearchResultsList listings={[make("l1")]} location="Aspen" stayQuery="checkIn=2027-01-03&checkOut=2027-01-08&adults=2" />);
+    expect(screen.getByRole("link")).toHaveAttribute("href", "/rooms/l1?checkIn=2027-01-03&checkOut=2027-01-08&adults=2");
+  });
+
+  test("a search without dates or guests links the plain page", () => {
+    render(<SearchResultsList listings={[make("l1")]} location="Aspen" />);
+    expect(screen.getByRole("link")).toHaveAttribute("href", "/rooms/l1");
+  });
+});

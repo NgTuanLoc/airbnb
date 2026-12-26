@@ -1,3 +1,4 @@
+import type { Route } from "next";
 import type { ListingFilters } from "@/lib/repositories/listing-repository";
 
 function num(value: string | null): number | undefined {
@@ -39,4 +40,21 @@ export function listingQueryString(filters: ListingFilters): string {
 export function countActiveFilters(filters: ListingFilters): number {
   const { minPrice, maxPrice, guests, bedrooms, beds, baths } = filters;
   return [minPrice, maxPrice, guests, bedrooms, beds, baths].filter((v) => v !== undefined).length;
+}
+
+/** A search's dates and guests in the room page's terms (it counts guests as adults), so a place opens with them. */
+export function stayQueryFrom(params: URLSearchParams): string {
+  const stay = new URLSearchParams();
+  for (const key of ["checkIn", "checkOut"] as const) {
+    const value = params.get(key);
+    if (value) stay.set(key, value);
+  }
+  const guests = params.get("guests");
+  if (guests) stay.set("adults", guests);
+  return stay.toString();
+}
+
+/** A place's page, opened with a search's stay details (stayQueryFrom) when there are any. */
+export function roomPath(id: string, stayQuery = ""): Route {
+  return (stayQuery ? `/rooms/${id}?${stayQuery}` : `/rooms/${id}`) as Route;
 }

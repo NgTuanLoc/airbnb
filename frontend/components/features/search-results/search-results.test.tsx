@@ -3,10 +3,11 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 const push = vi.fn();
+const nav = vi.hoisted(() => ({ search: "" }));
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push }),
   usePathname: () => "/s/Aspen",
-  useSearchParams: () => new URLSearchParams(""),
+  useSearchParams: () => new URLSearchParams(nav.search),
 }));
 
 vi.mock("./listing-map", () => ({
@@ -63,5 +64,15 @@ describe("SearchResults", () => {
     useSearchListings.mockReturnValue({ data: undefined, isLoading: false, isError: true });
     render(<SearchResults location="Aspen" />);
     expect(screen.getByText(/something went wrong/i)).toBeInTheDocument();
+  });
+});
+
+describe("SearchResults stay details", () => {
+  test("passes the search's dates and guests on to each place", () => {
+    nav.search = "guests=3&checkIn=2027-02-01&checkOut=2027-02-04";
+    useSearchListings.mockReturnValue({ data: [make("l1")], isLoading: false, isError: false });
+    render(<SearchResults location="Aspen" />);
+    expect(screen.getByRole("link", { name: /Listing l1/ })).toHaveAttribute("href", "/rooms/l1?checkIn=2027-02-01&checkOut=2027-02-04&adults=3");
+    nav.search = "";
   });
 });

@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { filtersFromSearch, listingQueryString, countActiveFilters } from "./filters";
+import { filtersFromSearch, listingQueryString, countActiveFilters, stayQueryFrom, roomPath } from "./filters";
 
 describe("filtersFromSearch", () => {
   test("reads the location and numeric params", () => {
@@ -35,5 +35,23 @@ describe("countActiveFilters", () => {
   test("counts modal filters but not location or category", () => {
     expect(countActiveFilters({ location: "Aspen", category: "Cabins", minPrice: 100, guests: 2 })).toBe(2);
     expect(countActiveFilters({ location: "Aspen", category: "Cabins" })).toBe(0);
+  });
+});
+
+describe("stayQueryFrom", () => {
+  test("keeps a search's dates and guests, in the room page's terms", () => {
+    const params = new URLSearchParams("guests=2&checkIn=2027-01-03&checkOut=2027-01-08&category=Cabins&minPrice=100");
+    expect(stayQueryFrom(params)).toBe("checkIn=2027-01-03&checkOut=2027-01-08&adults=2");
+  });
+
+  test("is empty when the search has neither", () => {
+    expect(stayQueryFrom(new URLSearchParams("category=Cabins"))).toBe("");
+  });
+});
+
+describe("roomPath", () => {
+  test("adds the stay details when there are any", () => {
+    expect(roomPath("l1", "checkIn=2027-01-03&checkOut=2027-01-08")).toBe("/rooms/l1?checkIn=2027-01-03&checkOut=2027-01-08");
+    expect(roomPath("l1")).toBe("/rooms/l1");
   });
 });
