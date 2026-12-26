@@ -293,14 +293,6 @@ if (bool.TryParse(builder.Configuration["Assistant:Dummy"], out var dummyModel) 
 {
     assistant.WithEnvironment("Assistant__Dummy", "true");
 }
-// Assistant:Claude=true answers with Claude (Haiku) instead of a local model: no Ollama either. Its Claude Console API key
-// is a secret parameter: Parameters:anthropic-api-key in the AppHost's user secrets, or the dashboard asks for it.
-else if (bool.TryParse(builder.Configuration["Assistant:Claude"], out var claudeModel) && claudeModel)
-{
-    var anthropicApiKey = builder.AddParameter("anthropic-api-key", secret: true);
-    assistant.WithEnvironment("Assistant__Claude", "true")
-        .WithEnvironment("ANTHROPIC_API_KEY", anthropicApiKey);
-}
 else
 {
     // A local model on Ollama, downloaded once into the data volume (about 2 GB for the default). Assistant:Model swaps

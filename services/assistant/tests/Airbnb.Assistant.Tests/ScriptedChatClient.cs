@@ -19,8 +19,6 @@ public sealed class ScriptedChatClient(params ScriptedChatClient.Turn[] turns) :
 
     public List<IReadOnlyList<ChatMessage>> Received { get; } = [];
 
-    public List<ChatOptions?> ReceivedOptions { get; } = [];
-
     public static FunctionCallContent Call(string name, Dictionary<string, object?> arguments) =>
         new($"call_{Guid.NewGuid():N}", name, arguments);
 
@@ -28,7 +26,6 @@ public sealed class ScriptedChatClient(params ScriptedChatClient.Turn[] turns) :
         IEnumerable<ChatMessage> messages, ChatOptions? options = null, [EnumeratorCancellation] CancellationToken cancellationToken = default)
     {
         Received.Add([.. messages]);
-        ReceivedOptions.Add(options);
         var turn = _turns.Count > 0 ? _turns.Dequeue() : new Says("(no more turns)");
         switch (turn)
         {
