@@ -21,10 +21,15 @@ builder.Services.ConfigureHttpClientDefaults(http => http.RemoveAllResilienceHan
 builder.Services.AddSingleton(TimeProvider.System);
 
 // Aspire's Ollama client integration (connection "assistant-model"), with tools run between the model's turns; or, with
-// Assistant:Dummy, a fixed answer instead of a model (no Ollama at all).
+// Assistant:Dummy, a fixed answer instead of a model (no Ollama at all); or, with Assistant:ClaudeCode, the Claude Code
+// CLI signed in on this machine (a local demo on the developer's own subscription).
 if (builder.Configuration.GetValue<bool>("Assistant:Dummy"))
 {
     builder.Services.AddChatClient(new DummyChatClient()).UseAssistantPipeline();
+}
+else if (builder.Configuration.GetValue<bool>("Assistant:ClaudeCode"))
+{
+    builder.Services.AddChatClient(new ClaudeCodeChatClient(ClaudeCodeCli.RunAsync)).UseAssistantPipeline();
 }
 else
 {

@@ -293,6 +293,12 @@ if (bool.TryParse(builder.Configuration["Assistant:Dummy"], out var dummyModel) 
 {
     assistant.WithEnvironment("Assistant__Dummy", "true");
 }
+// Assistant:ClaudeCode=true answers with the Claude Code CLI signed in on this machine (`claude -p`, Haiku), on the
+// developer's own subscription: for a local demo only, never deployed. No Ollama either.
+else if (bool.TryParse(builder.Configuration["Assistant:ClaudeCode"], out var claudeCode) && claudeCode)
+{
+    assistant.WithEnvironment("Assistant__ClaudeCode", "true");
+}
 else
 {
     // A local model on Ollama, downloaded once into the data volume (about 2 GB for the default). Assistant:Model swaps
