@@ -4,6 +4,7 @@ import { startTransition, useActionState, useState } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
+import { Check } from "lucide-react";
 import { Button, TextInput } from "@/components/design-system";
 import { AMENITY_OPTIONS, HOST_CATEGORIES, HOST_CITIES, MAX_PHOTOS, PHOTO_OPTIONS, PROPERTY_TYPES } from "@/lib/host/options";
 import { createHostListing, updateHostListing } from "@/lib/host/actions";
@@ -15,11 +16,11 @@ import { PhotoUploader } from "./photo-uploader";
 type Field = keyof HostListingInput;
 type Errors = Partial<Record<Field, string>>;
 
-const STEPS: { title: string; fields: Field[] }[] = [
-  { title: "Tell us about your place", fields: ["title", "propertyType", "category", "description"] },
-  { title: "Where is it, and how big?", fields: ["cityId", "maxGuests", "bedrooms", "beds", "baths"] },
-  { title: "Amenities and photos", fields: ["amenities", "photos"] },
-  { title: "Set your price and review", fields: ["pricePerNight"] },
+const STEPS: { label: string; title: string; fields: Field[] }[] = [
+  { label: "Basics", title: "Tell us about your place", fields: ["title", "propertyType", "category", "description"] },
+  { label: "Location & size", title: "Where is it, and how big?", fields: ["cityId", "maxGuests", "bedrooms", "beds", "baths"] },
+  { label: "Amenities & photos", title: "Amenities and photos", fields: ["amenities", "photos"] },
+  { label: "Price & review", title: "Set your price and review", fields: ["pricePerNight"] },
 ];
 
 const EMPTY: HostListingInput = {
@@ -36,6 +37,8 @@ export function HostListingForm(props: HostListingFormProps) {
   const queryClient = useQueryClient();
   const [values, setValues] = useState<HostListingInput>(props.mode === "edit" ? props.initial : EMPTY);
   const [step, setStep] = useState(0);
+  // Creating goes step by step (the step bar reaches only steps already passed); editing reaches every step at once.
+  const [furthest, setFurthest] = useState(props.mode === "edit" ? STEPS.length - 1 : 0);
   const [errors, setErrors] = useState<Errors>({});
   // Uploads still being processed: they hold a photo slot, and the form waits for them rather than saving without them.
   const [pendingUploads, setPendingUploads] = useState(0);
@@ -61,7 +64,9 @@ export function HostListingForm(props: HostListingFormProps) {
     const stepErrors = errorsFor(STEPS[step].fields);
     if (STEPS[step].fields.includes("photos") && pendingUploads > 0) stepErrors.photos = PHOTOS_PROCESSING;
     setErrors(stepErrors);
-    if (Object.keys(stepErrors).length === 0) setStep((s) => s + 1);
+    if (Object.keys(stepErrors).length > 0) return;
+    setStep(step + 1);
+    setFurthest(Math.max(furthest, step + 1));
   }
 
   // Busy until the listings page shows (the navigation is part of the action), so a second click can't publish twice.
@@ -74,11 +79,18 @@ export function HostListingForm(props: HostListingFormProps) {
     return null;
   }, null);
 
+  // Saves from any step: a mistake elsewhere opens its step instead, with the error showing.
   function submit() {
     const parsed = hostListingInputSchema.safeParse(values);
-    if (parsed.success) startTransition(() => save(parsed.data));
-    else setErrors(errorsFor(STEPS.flatMap((s) => s.fields)));
+    const found = parsed.success ? {} : errorsFor(STEPS.flatMap((s) => s.fields));
+    if (pendingUploads > 0) found.photos = PHOTOS_PROCESSING;
+    setErrors(found);
+    const firstWrong = STEPS.findIndex((s) => s.fields.some((field) => found[field]));
+    if (firstWrong >= 0) setStep(firstWrong);
+    else if (parsed.success) startTransition(() => save(parsed.data));
   }
+
+  const hasErrors = (index: number) => STEPS[index].fields.some((field) => errors[field]);
 
   function togglePhoto(url: string) {
     if (values.photos.includes(url)) set("photos", values.photos.filter((p) => p !== url));
@@ -123,8 +135,48 @@ export function HostListingForm(props: HostListingFormProps) {
   );
 
   return (
-    <div className="mx-auto flex w-full max-w-[720px] flex-col gap-6">
-      <p className="text-body-sm text-muted">Step {step + 1} of {STEPS.length}</p>
+    <div className="mx-auto grid w-full max-w-[1120px] grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_320px]">
+    <div className="flex min-w-0 flex-col gap-6">
+      <nav aria-label="Listing steps">
+        <ol className="grid grid-cols-4 gap-2">
+          {STEPS.map((s, index) => {
+            const current = index === step;
+            const done = index <= furthest && !current;
+            return (
+              <li key={s.label}>
+                <button
+                  type="button"
+                  onClick={() => setStep(index)}
+                  disabled={index > furthest || submitting}
+                  aria-current={current ? "step" : undefined}
+                  className="group flex w-full flex-col gap-2 rounded-sm text-left disabled:cursor-not-allowed"
+                >
+                  <span className={cn("h-1 w-full rounded-full transition-colors", index <= furthest || current ? "bg-ink" : "bg-hairline")} />
+                  <span className="flex items-center gap-2">
+                    <span
+                      aria-hidden
+                      className={cn(
+                        "relative flex size-7 shrink-0 items-center justify-center rounded-full border text-caption transition-colors",
+                        current && "border-ink bg-ink text-on-primary",
+                        done && "border-ink bg-canvas text-ink group-hover:bg-surface-soft",
+                        !current && !done && "border-hairline text-muted",
+                      )}
+                    >
+                      {done && !hasErrors(index) ? <Check className="size-4" /> : index + 1}
+                      {hasErrors(index) && <span className="absolute -right-0.5 -top-0.5 size-2.5 rounded-full bg-error" />}
+                    </span>
+                    <span className={cn("hidden text-body-sm sm:inline", current ? "font-semibold text-ink" : "text-muted group-enabled:group-hover:text-ink")}>
+                      {s.label}
+                    </span>
+                    <span className="sr-only sm:hidden">{s.label}</span>
+                    {hasErrors(index) && <span className="sr-only">, has a problem</span>}
+                  </span>
+                </button>
+              </li>
+            );
+          })}
+        </ol>
+      </nav>
       <h1 className="text-display-md text-ink">{STEPS[step].title}</h1>
 
       {step === 0 && (
@@ -210,14 +262,49 @@ export function HostListingForm(props: HostListingFormProps) {
 
       {formError && <p role="alert" className="text-body-sm text-error">{formError}</p>}
 
-      <div className="flex justify-between border-t border-hairline pt-4">
+      <div className="flex justify-between gap-3 border-t border-hairline pt-4">
         <Button type="button" variant="tertiary" onClick={() => setStep((s) => s - 1)} disabled={step === 0 || submitting}>Back</Button>
-        {isLast ? (
-          <Button type="button" onClick={submit} disabled={submitting}>{props.mode === "create" ? "Publish" : "Save"}</Button>
-        ) : (
-          <Button type="button" onClick={goNext}>Next</Button>
-        )}
+        <div className="flex gap-3">
+          {!isLast && <Button type="button" variant={props.mode === "edit" ? "secondary" : "primary"} onClick={goNext}>Next</Button>}
+          {props.mode === "edit" && <Button type="button" onClick={submit} disabled={submitting}>Save</Button>}
+          {props.mode === "create" && isLast && <Button type="button" onClick={submit} disabled={submitting}>Publish</Button>}
+        </div>
       </div>
     </div>
+    <ListingPreview values={values} />
+    </div>
+  );
+}
+
+/** The listing as guests will see its card, following the form as it's filled in. */
+function ListingPreview({ values }: Readonly<{ values: HostListingInput }>) {
+  const city = HOST_CITIES.find((c) => c.id === values.cityId);
+  const cover = values.photos[0];
+  return (
+    <section aria-label="Preview" className="hidden lg:block">
+      <div className="sticky top-24 flex flex-col gap-3 rounded-md p-4 shadow-airbnb">
+        <p className="text-caption text-muted">What guests will see</p>
+        <div className="relative aspect-square w-full overflow-hidden rounded-md bg-surface-strong">
+          {cover ? (
+            <Image src={cover} alt="" fill sizes="320px" className="object-cover" />
+          ) : (
+            <span className="absolute inset-0 flex items-center justify-center text-body-sm text-muted">Add a photo</span>
+          )}
+          {values.photos.length > 1 && (
+            <span className="absolute bottom-2 right-2 rounded-full bg-canvas px-2 py-0.5 text-caption text-ink">{values.photos.length} photos</span>
+          )}
+        </div>
+        <div className="flex flex-col gap-0.5">
+          <p className={cn("text-title-sm", values.title.trim() ? "text-ink" : "text-muted")}>{values.title.trim() || "Your listing's title"}</p>
+          <p className="text-body-sm text-muted">{city ? `${city.name}, ${city.country}` : "Pick a city"}</p>
+          <p className="text-body-sm text-muted">
+            {[values.propertyType, `${values.maxGuests} guests`, `${values.bedrooms} bedrooms`].filter(Boolean).join(" · ")}
+          </p>
+          <p className="mt-1 text-body-md text-ink">
+            <span className="font-semibold">${values.pricePerNight}</span> night
+          </p>
+        </div>
+      </div>
+    </section>
   );
 }

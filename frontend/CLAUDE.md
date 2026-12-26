@@ -50,7 +50,7 @@ npm run api:generate   # regenerate lib/api-client/generated from lib/api-client
 - `search-bar/`: `HomeSearchBar`, `StickyHomeSearch`, `MobileSearch` and the destination, date and guest panels
 - `search-results/`: `SearchResults`, `SearchResultsList`, `FilterBar`, `FilterPanel`, `ListingMap` (frames every result), `PriceMarker`
 - `auth/`: `AccountMenu`, `AccountLinks`, `LoginForm`, `RegisterForm`, `SocialButtons` (the "or" divider plus Continue with Google/GitHub/SSO), `SsoForm`, `ConnectedAccounts`, `AuthNotice`/`AuthSwitch`, `ProviderIcon`, `SessionProvider`
-- `host/`: `HostListingForm` (with `PhotoUploader`), `EarningsEstimate`, `HostNav`, `ListingStatusButton`
+- `host/`: `HostListingForm` (with `PhotoUploader`; four steps under a step bar: creating goes step by step and reaches back only to steps passed, editing reaches every step and saves from any of them, a mistake elsewhere opening its step; a live preview card beside it from `lg`), `EarningsEstimate`, `HostNav`, `ListingStatusButton`
 - `wishlists/`: `SaveToWishlistDialog`, `WishlistHeartsProvider`
 - `nav/`: `MobileNav`
 - `chat/`: `MessageHostButton`, `InboxList`, `ConversationThread`, `useChatConnection`

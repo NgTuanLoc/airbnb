@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, test, vi } from "vitest";
-import { render, screen, userEvent, waitFor } from "@/lib/test-utils";
+import { render, screen, userEvent, waitFor, within } from "@/lib/test-utils";
 import { hostListingInputSchema } from "@/lib/host/schemas";
 import { validInput } from "@/lib/host/test-fixtures";
 
@@ -36,6 +36,8 @@ async function fillStepOne() {
 }
 
 const next = () => userEvent.click(screen.getByRole("button", { name: "Next" }));
+const steps = () => within(screen.getByRole("navigation", { name: "Listing steps" }));
+const editing = () => render(<HostListingForm mode="edit" listingId="hl-1" initial={hostListingInputSchema.parse(validInput)} />);
 
 describe("HostListingForm", () => {
   test("won't leave step 1 until its fields are valid", async () => {
@@ -179,6 +181,68 @@ describe("HostListingForm", () => {
 
     expect(await screen.findByRole("alert")).toHaveTextContent("Listing not found");
     expect(push).not.toHaveBeenCalled();
+  });
+
+  test("editing jumps straight to any step from the step bar", async () => {
+    editing();
+
+    await userEvent.click(steps().getByRole("button", { name: /Amenities & photos/ }));
+
+    expect(screen.getByRole("heading", { name: "Amenities and photos" })).toBeInTheDocument();
+    expect(steps().getByRole("button", { name: /Amenities & photos/ })).toHaveAttribute("aria-current", "step");
+  });
+
+  test("editing saves from any step, without going through the rest", async () => {
+    api.updateHostListing.mockResolvedValue(saved("hl-1"));
+    editing();
+
+    await userEvent.clear(screen.getByLabelText("Title"));
+    await userEvent.type(screen.getByLabelText("Title"), "Sunny cabin with a sauna");
+    await userEvent.click(screen.getByRole("button", { name: "Save" }));
+
+    expect(api.updateHostListing).toHaveBeenCalledWith("hl-1", expect.objectContaining({ title: "Sunny cabin with a sauna" }));
+  });
+
+  test("saving with a mistake on another step opens that step and saves nothing", async () => {
+    editing();
+    await userEvent.click(steps().getByRole("button", { name: /Price & review/ }));
+    await userEvent.clear(screen.getByLabelText("Price per night"));
+    await userEvent.type(screen.getByLabelText("Price per night"), "1");
+    await userEvent.click(steps().getByRole("button", { name: /Basics/ }));
+
+    await userEvent.click(screen.getByRole("button", { name: "Save" }));
+
+    expect(screen.getByRole("heading", { name: "Set your price and review" })).toBeInTheDocument();
+    expect(screen.getByLabelText("Price per night")).toHaveAttribute("aria-invalid", "true");
+    expect(steps().getByRole("button", { name: /Price & review/ })).toHaveAccessibleName(/has a problem/);
+    expect(api.updateHostListing).not.toHaveBeenCalled();
+  });
+
+  test("creating can go back to a finished step from the step bar, but not ahead", async () => {
+    render(<HostListingForm mode="create" />);
+    expect(steps().getByRole("button", { name: /Location & size/ })).toBeDisabled();
+
+    await fillStepOne();
+    await next();
+    await userEvent.click(steps().getByRole("button", { name: /Basics/ }));
+
+    expect(screen.getByRole("heading", { name: "Tell us about your place" })).toBeInTheDocument();
+    expect(steps().getByRole("button", { name: /Location & size/ })).toBeEnabled();
+    expect(steps().getByRole("button", { name: /Amenities & photos/ })).toBeDisabled();
+    expect(screen.queryByRole("button", { name: "Publish" })).not.toBeInTheDocument();
+  });
+
+  test("a preview of the listing follows the form as it's filled in", async () => {
+    editing();
+    const preview = within(screen.getByRole("region", { name: "Preview" }));
+    expect(preview.getByText("Sunny cabin by the lake")).toBeInTheDocument();
+    expect(preview.getByText("Aspen, USA")).toBeInTheDocument();
+    expect(preview.getByText("$180")).toBeInTheDocument();
+
+    await userEvent.clear(screen.getByLabelText("Title"));
+    await userEvent.type(screen.getByLabelText("Title"), "Lake house");
+
+    expect(preview.getByText("Lake house")).toBeInTheDocument();
   });
 
   test("Back is disabled while the listing is being saved", async () => {
