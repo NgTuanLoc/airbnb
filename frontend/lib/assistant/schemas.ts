@@ -20,6 +20,8 @@ export const foundListingSchema = z.object({
   city: z.string(),
   pricePerNight: z.number(),
   rating: z.number(),
+  /** The place's first photo, if it has one. */
+  photo: z.string().nullish(),
 });
 
 /** One event of the answer's stream (server-sent events). */

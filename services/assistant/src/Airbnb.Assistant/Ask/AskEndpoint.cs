@@ -49,7 +49,7 @@ public static class AskEndpoint
             }
             if (found.Last.Count > 0)
             {
-                var listings = found.Last.Take(MaxCards).Select(l => new { id = l.Id, title = l.Title, city = l.Location.City, pricePerNight = l.PricePerNight, rating = l.Rating });
+                var listings = found.Last.Take(MaxCards).Select(l => new { id = l.Id, title = l.Title, city = l.Location.City, pricePerNight = l.PricePerNight, rating = l.Rating, photo = l.Photos?.FirstOrDefault() });
                 await WriteAsync(http, "listings", new { type = "listings", listings }, timeout.Token);
             }
             await WriteAsync(http, "done", new { type = "done" }, timeout.Token);

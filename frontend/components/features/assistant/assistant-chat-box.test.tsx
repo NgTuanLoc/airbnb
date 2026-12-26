@@ -94,6 +94,29 @@ describe("AssistantChatBox", () => {
     expect(place).toHaveTextContent("$180");
   });
 
+  test("each place it found shows with its photo, or a grey square when it has none", async () => {
+    answersWith(
+      { type: "text", text: "Two cabins." },
+      {
+        type: "listings",
+        listings: [
+          { id: "l13", title: "Pine cabin", city: "Aspen", pricePerNight: 180, rating: 4.8, photo: "https://example.com/pine-1.jpg" },
+          { id: "l14", title: "Lakeside loft", city: "Aspen", pricePerNight: 150, rating: 4.9, photo: null },
+        ],
+      },
+      { type: "done" },
+    );
+    render(<AssistantChatBox />);
+
+    await openAndAsk("Cabins in Aspen?");
+
+    const pine = await screen.findByRole("link", { name: /Pine cabin/ });
+    expect(pine.querySelector("img")?.getAttribute("src")).toContain(encodeURIComponent("https://example.com/pine-1.jpg"));
+    const loft = screen.getByRole("link", { name: /Lakeside loft/ });
+    expect(loft.querySelector("img")).toBeNull();
+    expect(loft.querySelector("[data-testid='photo-placeholder']")).not.toBeNull();
+  });
+
   test("shows the model's Markdown as plain text", async () => {
     // Small models write Markdown even when told not to, and a mark can be split across the stream's pieces.
     answersWith({ type: "text", text: "### Two picks\nThe *" }, { type: "text", text: "*Pine cabin** is $180 a night." }, { type: "done" });

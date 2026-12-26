@@ -8,12 +8,13 @@ namespace Airbnb.Assistant.Tests;
 // /api/listings/{id}/quote. Records every request; Down makes every call fail.
 public sealed class FakeCatalog : HttpMessageHandler
 {
-    public static object Listing(string id, string title, string city, decimal price, double rating = 4.8, string category = "Cabins") => new
+    public static object Listing(
+        string id, string title, string city, decimal price, double rating = 4.8, string category = "Cabins", string[]? photos = null) => new
     {
         id,
         title,
         location = new { city, country = "USA", lat = 0, lng = 0 },
-        photos = Array.Empty<string>(),
+        photos = photos ?? [],
         pricePerNight = price,
         rating,
         reviewCount = 12,
@@ -31,7 +32,7 @@ public sealed class FakeCatalog : HttpMessageHandler
 
     public List<object> Listings { get; } =
     [
-        Listing("l13", "Pine cabin", "Aspen", 180),
+        Listing("l13", "Pine cabin", "Aspen", 180, photos: ["https://example.com/pine-1.jpg", "https://example.com/pine-2.jpg"]),
         Listing("l14", "Lakeside loft", "Aspen", 150, rating: 4.9),
         Listing("l2", "Beach villa", "Malibu", 540, category: "Beachfront"),
     ];

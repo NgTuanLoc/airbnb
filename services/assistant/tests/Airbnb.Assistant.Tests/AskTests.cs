@@ -139,7 +139,22 @@ public sealed class AskTests
         Assert.Equal(["text", "listings", "done"], events.Select(TypeOf));
         var cards = events.Single(e => TypeOf(e) == "listings").GetProperty("listings").EnumerateArray().ToList();
         Assert.Equal(["l14", "l13"], cards.Select(c => c.GetProperty("id").GetString()));
-        Assert.Equal(["title", "city", "pricePerNight", "rating"], cards[0].EnumerateObject().Select(p => p.Name).Skip(1));
+        Assert.Equal(["title", "city", "pricePerNight", "rating", "photo"], cards[0].EnumerateObject().Select(p => p.Name).Skip(1));
+    }
+
+    // A card shows the place's first photo, or none when it has no photos.
+    [Fact]
+    public async Task Listing_cards_carry_each_places_first_photo()
+    {
+        var model = new ScriptedChatClient(new Calls(Call("search_listings", new() { ["city"] = "Aspen" })), new Says("Two cabins."));
+        await using var factory = new AssistantFactory(model);
+
+        var (events, _) = await AskAsync(factory, Question("Aspen?"));
+
+        var cards = events.Single(e => TypeOf(e) == "listings").GetProperty("listings").EnumerateArray()
+            .ToDictionary(c => c.GetProperty("id").GetString()!, c => c.GetProperty("photo"));
+        Assert.Equal("https://example.com/pine-1.jpg", cards["l13"].GetString());
+        Assert.Equal(JsonValueKind.Null, cards["l14"].ValueKind);
     }
 
     [Fact]

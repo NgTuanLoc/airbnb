@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { MessageCircle, X } from "lucide-react";
@@ -179,10 +180,25 @@ export function AssistantChatBox() {
                   <span className="sr-only">{turn.role === "user" ? "You" : "Assistant"}: </span>
                   {turn.text ? <span>{turn.role === "assistant" ? plainText(turn.text) : turn.text}</span> : busy && index === turns.length - 1 && <span className="text-muted">Thinking…</span>}
                   {turn.listings && turn.listings.length > 0 && (
-                    <span className="mt-2 flex flex-col gap-1">
+                    <span className="mt-2 flex flex-col gap-2">
                       {turn.listings.map((listing) => (
-                        <Link key={listing.id} href={`/rooms/${encodeURIComponent(listing.id)}`} className="rounded-sm bg-canvas px-2 py-1 text-ink underline">
-                          {listing.title} · {listing.city} · ${listing.pricePerNight} a night · ★ {listing.rating}
+                        <Link
+                          key={listing.id}
+                          href={`/rooms/${encodeURIComponent(listing.id)}`}
+                          className="flex items-center gap-3 rounded-sm bg-canvas p-2 text-ink"
+                        >
+                          {listing.photo ? (
+                            // The title beside it names the place, so the photo is decoration.
+                            <Image src={listing.photo} alt="" width={64} height={64} className="size-16 shrink-0 rounded-sm object-cover" />
+                          ) : (
+                            <span data-testid="photo-placeholder" className="size-16 shrink-0 rounded-sm bg-surface-strong" />
+                          )}
+                          <span className="flex min-w-0 flex-col">
+                            <span className="font-semibold underline">{listing.title}</span>
+                            <span className="text-muted">
+                              {listing.city} · ${listing.pricePerNight} a night · <span className="whitespace-nowrap">★ {listing.rating}</span>
+                            </span>
+                          </span>
                         </Link>
                       ))}
                     </span>

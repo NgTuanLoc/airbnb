@@ -22,7 +22,8 @@ public sealed record CatalogListing(
     int Bedrooms,
     int Beds,
     double Baths,
-    List<string>? Amenities);
+    List<string>? Amenities,
+    List<string>? Photos);
 
 public sealed record ListingSearch(string? City, string? Category, int? Guests, int? MinPrice, int? MaxPrice, int? Bedrooms);
 
