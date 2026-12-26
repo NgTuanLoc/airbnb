@@ -5,6 +5,10 @@ export default function SearchLoading() {
   return (
     <div className="flex min-h-screen flex-col">
       <TopNav active="homes" />
+      {/* The search band (ResultsSearchBar): the phone pill, or the desktop bar. */}
+      <div className="flex justify-center border-b border-hairline px-6 py-4 md:px-10 xl:px-20">
+        <Skeleton radius="full" className="h-14 w-full md:h-16 md:w-[484px]" />
+      </div>
       <div className="flex items-center gap-3 border-b border-hairline px-6 py-4">
         {Array.from({ length: 6 }).map((_, i) => (
           <Skeleton key={i} radius="full" className="h-8 w-20" />

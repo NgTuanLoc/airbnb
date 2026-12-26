@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { Search, X } from "lucide-react";
 import { Button } from "@/components/design-system";
 import { useModalDialog } from "@/lib/hooks/use-modal-dialog";
-import { useSearchForm } from "@/lib/search/use-search-form";
+import { searchSummary, useSearchForm, type SearchValues } from "@/lib/search/use-search-form";
 import type { City } from "@/lib/types";
 import { DestinationPanel } from "./destination-panel";
 import { DatePanel } from "./date-panel";
@@ -18,8 +18,9 @@ const SECTIONS: { key: Section; label: string }[] = [
   { key: "who", label: "Who" },
 ];
 
-export function MobileSearch({ cities }: Readonly<{ cities: City[] }>) {
+export function MobileSearch({ cities, initial }: Readonly<{ cities: City[]; initial?: SearchValues }>) {
   const [open, setOpen] = useState(false);
+  const summary = initial ? searchSummary(initial) : null;
   return (
     <>
       <button
@@ -29,18 +30,18 @@ export function MobileSearch({ cities }: Readonly<{ cities: City[] }>) {
       >
         <Search aria-hidden className="size-5 text-ink" />
         <span className="flex flex-col">
-          <span className="text-title-sm text-ink">Start your search</span>
-          <span className="text-caption text-muted">Anywhere · Any week · Add guests</span>
+          <span className="text-title-sm text-ink">{summary ? summary.where : "Start your search"}</span>
+          <span className="text-caption text-muted">{summary ? `${summary.when} · ${summary.who}` : "Anywhere · Any week · Add guests"}</span>
         </span>
       </button>
-      {open && <MobileSearchDialog cities={cities} onClose={() => setOpen(false)} />}
+      {open && <MobileSearchDialog cities={cities} initial={initial} onClose={() => setOpen(false)} />}
     </>
   );
 }
 
-function MobileSearchDialog({ cities, onClose }: Readonly<{ cities: City[]; onClose: () => void }>) {
+function MobileSearchDialog({ cities, initial, onClose }: Readonly<{ cities: City[]; initial?: SearchValues; onClose: () => void }>) {
   const router = useRouter();
-  const form = useSearchForm();
+  const form = useSearchForm(initial);
   const [section, setSection] = useState<Section>("where");
   const dialogRef = useRef<HTMLDialogElement>(null);
   const whenHeaderRef = useRef<HTMLButtonElement>(null);

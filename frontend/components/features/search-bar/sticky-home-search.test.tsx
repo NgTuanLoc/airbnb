@@ -57,3 +57,15 @@ describe("StickyHomeSearch", () => {
     expect(where.closest(".hidden.md\\:block")).not.toBeNull();
   });
 });
+
+describe("StickyHomeSearch from a search", () => {
+  test("the collapsed pill shows the search it starts from", () => {
+    collapsed.value = true;
+    const aspen = { destination: "Aspen", checkIn: new Date(2031, 2, 5), checkOut: new Date(2031, 2, 8), guests: { adults: 2, children: 0 } };
+    render(<StickyHomeSearch cities={cities} initial={aspen} />);
+    const pill = screen.getByTestId("search-pill");
+    expect(pill).toHaveTextContent("Aspen");
+    expect(pill).toHaveTextContent("Mar 5 – Mar 8");
+    expect(pill).toHaveTextContent("2 guests");
+  });
+});

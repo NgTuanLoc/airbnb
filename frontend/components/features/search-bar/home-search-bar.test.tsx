@@ -145,3 +145,13 @@ describe("HomeSearchBar panels", () => {
     expect(panel?.className).not.toContain("left-0");
   });
 });
+
+describe("HomeSearchBar from a search", () => {
+  test("starts from the search it's given", async () => {
+    const aspen = { destination: "Aspen", checkIn: new Date(2031, 2, 5), checkOut: new Date(2031, 2, 8), guests: { adults: 2, children: 0 } };
+    render(<HomeSearchBar cities={cities} initial={aspen} />);
+    expect(screen.getByRole("button", { name: "Where" })).toHaveTextContent("Aspen");
+    await userEvent.click(screen.getByRole("button", { name: "Search" }));
+    expect(push).toHaveBeenCalledWith("/s/Aspen?guests=2&checkIn=2031-03-05&checkOut=2031-03-08");
+  });
+});

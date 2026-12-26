@@ -3,7 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { SearchBar, type SearchSegment } from "@/components/design-system";
-import { useSearchForm } from "@/lib/search/use-search-form";
+import { useSearchForm, type SearchValues } from "@/lib/search/use-search-form";
 import { cn } from "@/lib/utils";
 import type { City } from "@/lib/types";
 import { DestinationPanel } from "./destination-panel";
@@ -14,13 +14,15 @@ interface HomeSearchBarProps {
   /** The destinations Where suggests. */
   cities: City[];
   onActiveChange?: (active: SearchSegment | null) => void;
+  /** The search to start from (a results page's own); empty by default. */
+  initial?: SearchValues;
 }
 
-export function HomeSearchBar({ cities, onActiveChange }: Readonly<HomeSearchBarProps>) {
+export function HomeSearchBar({ cities, onActiveChange, initial }: Readonly<HomeSearchBarProps>) {
   const router = useRouter();
   const containerRef = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState<SearchSegment | null>(null);
-  const form = useSearchForm();
+  const form = useSearchForm(initial);
   // Cache Components keep a page hidden for Back: no panel is open when it shows again.
   useLayoutEffect(() => () => setActive(null), []);
 

@@ -59,3 +59,14 @@ describe("MobileSearch", () => {
     expect(pill).toHaveFocus();
   });
 });
+
+describe("MobileSearch from a search", () => {
+  test("the pill sums up the search it starts from, and the dialog starts from it", async () => {
+    const aspen = { destination: "Aspen", checkIn: new Date(2031, 2, 5), checkOut: new Date(2031, 2, 8), guests: { adults: 2, children: 0 } };
+    render(<MobileSearch cities={cities} initial={aspen} />);
+    const pill = screen.getByRole("button", { name: /Aspen/ });
+    expect(pill).toHaveTextContent("Mar 5 – Mar 8 · 2 guests");
+    await userEvent.click(pill);
+    expect(screen.getByRole("textbox", { name: "Where to?" })).toHaveValue("Aspen");
+  });
+});
