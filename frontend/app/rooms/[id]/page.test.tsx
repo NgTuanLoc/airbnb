@@ -67,6 +67,11 @@ describe("RoomPage", () => {
     expect(screen.getByRole("button", { name: /^reserve$/i })).toBeInTheDocument();
   });
 
+  test("offers Share beside the title", async () => {
+    render(await RoomPage({ params: Promise.resolve({ id: "l1" }), searchParams: Promise.resolve({}) }));
+    expect(screen.getByRole("button", { name: "Share" })).toBeInTheDocument();
+  });
+
   test("calls notFound for an unknown id", async () => {
     await expect(
       RoomPage({ params: Promise.resolve({ id: "does-not-exist" }), searchParams: Promise.resolve({}) }),

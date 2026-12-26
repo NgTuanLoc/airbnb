@@ -7,6 +7,7 @@ import { MessageHostButton } from "@/components/features/chat/message-host-butto
 import { loginPath } from "@/lib/auth/next-path";
 import { ListingGallery } from "@/components/features/listing/listing-gallery";
 import { ListingOverview } from "@/components/features/listing/listing-overview";
+import { ListingActions } from "@/components/features/listing/listing-actions";
 import { ListingViewBeacon } from "@/components/features/listing/listing-view-beacon";
 import { AmenityList } from "@/components/features/listing/amenity-list";
 import { ReviewsSection } from "@/components/features/listing/reviews-grid";
@@ -77,7 +78,7 @@ export default async function RoomPage({
       <TopNav active="homes" />
       <main id="main" className="mx-auto max-w-270 px-6 md:px-10 pb-16">
         {!isOwner && <ListingViewBeacon listingId={listing.id} />}
-        <ListingOverview listing={listing} viewsNote={guestViewsText(views)} />
+        <ListingOverview listing={listing} viewsNote={guestViewsText(views)} actions={<ListingActions listing={listing} />} />
         <ListingGallery photos={listing.photos} title={listing.title} />
 
         <div className="mt-8 grid grid-cols-1 gap-12 md:grid-cols-[1fr_320px] lg:grid-cols-[1.7fr_1fr]">

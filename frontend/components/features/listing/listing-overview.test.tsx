@@ -51,3 +51,11 @@ test("shows the views note when there is one, in the ink tokens", () => {
   const note = screen.getByText("48 views in the past week");
   expect(note.className).toContain("text-ink");
 });
+
+describe("ListingOverview actions", () => {
+  test("shows the actions it's given beside the title", () => {
+    render(<ListingOverview listing={listing} actions={<button type="button">Share</button>} />);
+    const title = screen.getByRole("heading", { level: 1 });
+    expect(title.parentElement).toContainElement(screen.getByRole("button", { name: "Share" }));
+  });
+});

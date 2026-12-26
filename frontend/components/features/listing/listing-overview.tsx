@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import type { Listing } from "@/lib/types";
 import { Users, DoorOpen, Bed, Bath, Eye } from "lucide-react";
 
@@ -5,9 +6,11 @@ export interface ListingOverviewProps {
   listing: Listing;
   /** How often the listing was viewed lately, e.g. "48 views in the past week". */
   viewsNote?: string | null;
+  /** Shown at the title's right (Share and Save). */
+  actions?: ReactNode;
 }
 
-export function ListingOverview({ listing, viewsNote }: Readonly<ListingOverviewProps>) {
+export function ListingOverview({ listing, viewsNote, actions }: Readonly<ListingOverviewProps>) {
   const stats = [
     { icon: Users, label: `${listing.maxGuests} guests` },
     { icon: DoorOpen, label: `${listing.bedrooms} bedroom${listing.bedrooms === 1 ? "" : "s"}` },
@@ -18,7 +21,10 @@ export function ListingOverview({ listing, viewsNote }: Readonly<ListingOverview
 
   return (
     <header className="flex flex-col gap-2 py-6">
-      <h1 className="text-display-xl text-ink">{listing.title}</h1>
+      <div className="flex items-start justify-between gap-4">
+        <h1 className="text-display-xl text-ink">{listing.title}</h1>
+        {actions}
+      </div>
       <p className="text-body-md text-ink">{listing.propertyType}</p>
       <ul className="flex flex-wrap items-center gap-x-6 gap-y-2">
         {stats.map((stat) => {
