@@ -1,7 +1,9 @@
 using System.Threading.RateLimiting;
+using Anthropic;
 using Airbnb.Assistant.Ask;
 using Airbnb.Assistant.Tools;
 using Microsoft.AspNetCore.HttpOverrides;
+using Microsoft.Extensions.AI;
 using Scalar.AspNetCore;
 
 // The assistant (docs/superpowers/specs/2026-10-29-assistant-design.md): answers guests' questions with the AppHost's
@@ -21,10 +23,22 @@ builder.Services.ConfigureHttpClientDefaults(http => http.RemoveAllResilienceHan
 builder.Services.AddSingleton(TimeProvider.System);
 
 // Aspire's Ollama client integration (connection "assistant-model"), with tools run between the model's turns; or, with
-// Assistant:Dummy, a fixed answer instead of a model (no Ollama at all).
+// Assistant:Dummy, a fixed answer instead of a model (no Ollama at all); or, with Assistant:Claude, Claude through the
+// Anthropic SDK (ANTHROPIC_API_KEY, which the AppHost passes from its secret parameter).
 if (builder.Configuration.GetValue<bool>("Assistant:Dummy"))
 {
     builder.Services.AddChatClient(new DummyChatClient()).UseAssistantPipeline();
+}
+else if (builder.Configuration.GetValue<bool>("Assistant:Claude"))
+{
+    var apiKey = builder.Configuration["ANTHROPIC_API_KEY"];
+    if (string.IsNullOrWhiteSpace(apiKey))
+    {
+        throw new InvalidOperationException("Assistant:Claude needs ANTHROPIC_API_KEY: a Claude Console API key");
+    }
+    builder.Services.AddChatClient(new AnthropicClient { ApiKey = apiKey }.AsIChatClient(AssistantChat.ClaudeModel))
+        .UseClaudeOptions()
+        .UseAssistantPipeline();
 }
 else
 {
