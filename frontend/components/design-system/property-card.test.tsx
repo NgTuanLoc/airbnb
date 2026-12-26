@@ -134,10 +134,12 @@ describe("PropertyCard photos", () => {
     expect(dots[0].className).toContain("opacity-60");
   });
 
-  test("the other photos load once the guest shows interest, not with the page", () => {
+  test("only the next photo loads ahead: once the guest shows interest, then one more per turn", async () => {
     const { container } = render(<PropertyCard listing={several} />);
     expect(container.querySelectorAll("img")).toHaveLength(1);
     fireEvent.pointerEnter(screen.getByRole("article"));
+    expect(container.querySelectorAll("img")).toHaveLength(2);
+    await userEvent.click(screen.getByRole("button", { name: "Next photo" }));
     expect(container.querySelectorAll("img")).toHaveLength(3);
   });
 

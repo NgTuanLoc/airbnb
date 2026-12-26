@@ -11,7 +11,7 @@ const SWIPE_PX = 40;
 /** A card's photo carousel: which photo is on screen, and the finger dragging it. */
 export interface PhotoCarousel {
   index: number;
-  /** Whether the photos after the cover may load: once the guest shows interest, not with the page. */
+  /** Whether the next photo may load ahead: once the guest shows interest, not with the page. */
   warm: boolean;
   warmUp: () => void;
   go: (step: number) => void;
@@ -84,7 +84,8 @@ export function CardPhotoTrack({ photos, title, carousel }: Readonly<{ photos: s
     >
       {photos.map((src, i) => (
         <div key={src + i} className="relative size-full shrink-0 overflow-hidden bg-surface-strong">
-          {(i === 0 || carousel.warm) && (
+          {/* The cover, the ones seen, and one ahead: sweeping a pointer over a grid loads a photo a card, not every photo. */}
+          {(i === 0 || (carousel.warm && i <= carousel.index + 1)) && (
             <Image
               src={src}
               alt={i === 0 ? title : ""}

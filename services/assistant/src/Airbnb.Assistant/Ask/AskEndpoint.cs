@@ -43,7 +43,7 @@ public static class AskEndpoint
             var options = new ChatOptions { Tools = tools.All(), MaxOutputTokens = MaxOutputTokens, Temperature = 0.2f };
 
             var updates = chat.GetStreamingResponseAsync(messages, options, timeout.Token).Where(update => !string.IsNullOrEmpty(update.Text));
-            await foreach (var update in updates)
+            await foreach (var update in updates.WithCancellation(cancellationToken))
             {
                 await WriteAsync(http, "text", new { type = "text", text = update.Text }, timeout.Token);
             }
