@@ -323,12 +323,12 @@ else
             .WithEnvironment("Aspire__OllamaSharp__SelectedModel", modelName);
     }
 }
-// In the cluster the Next server calls the assistant from its pod's address, not loopback: trust the pod network's
-// X-Forwarded-For so each guest keeps their own rate limit (Docker Desktop's pods are on a 10.x network; the assistant
-// isn't exposed outside the cluster).
-if (isCluster)
+// Assistant:TrustedProxyNetworks (comma-separated CIDRs, e.g. your cluster's pod CIDR) lets the assistant trust
+// X-Forwarded-For from the Next server when it isn't on loopback, as in the cluster, so each guest keeps their own rate
+// limit. Unset, only loopback is trusted: right for `aspire run`; in the cluster every guest then shares one limit.
+if (builder.Configuration["Assistant:TrustedProxyNetworks"] is { Length: > 0 } trustedProxyNetworks)
 {
-    assistant.WithEnvironment("Assistant__TrustedProxyNetworks", "10.0.0.0/8");
+    assistant.WithEnvironment("Assistant__TrustedProxyNetworks", trustedProxyNetworks);
 }
 
 // ---- Notifications (services/notifications) ----
