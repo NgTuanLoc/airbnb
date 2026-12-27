@@ -1,0 +1,58 @@
+@import "tailwindcss";
+
+/* The console's tokens, light and dark: light-dark() follows color-scheme, which data-theme on <html> sets (System
+   leaves it to the operating system). Only these colours exist: Tailwind's palette is off. */
+@theme {
+  --color-*: initial;
+  --color-ink: light-dark(#1c2433, #e8ecf2);
+  --color-slate: light-dark(#5b6576, #98a2b3);
+  --color-paper: light-dark(#ffffff, #1a1f28);
+  --color-canvas: light-dark(#f5f6f8, #12161d);
+  --color-rule: light-dark(#e2e5ea, #2a3140);
+  --color-pulse: light-dark(#e31c5f, #ff5c82);
+  --color-on-pulse: light-dark(#ffffff, #12161d);
+  --color-slot1: light-dark(#257de0, #338ced);
+  --color-slot2: light-dark(#f47230, #e76624);
+  --color-slot3: light-dark(#00b894, #00a888);
+  --color-good: #0aac23;
+  --color-warning: #fbb315;
+  --color-serious: #f18a59;
+  --color-critical: #dc3c3d;
+
+  --font-sans: "Instrument Sans Variable", ui-sans-serif, system-ui, sans-serif;
+
+  /* 12 / 13 / 14 / 16 / 20 / 28 / 48 px. */
+  --text-*: initial;
+  --text-xs: 0.75rem;
+  --text-xs--line-height: 1rem;
+  --text-sm: 0.8125rem;
+  --text-sm--line-height: 1.125rem;
+  --text-base: 0.875rem;
+  --text-base--line-height: 1.25rem;
+  --text-md: 1rem;
+  --text-md--line-height: 1.5rem;
+  --text-lg: 1.25rem;
+  --text-lg--line-height: 1.75rem;
+  --text-xl: 1.75rem;
+  --text-xl--line-height: 2.25rem;
+  --text-display: 3rem;
+  --text-display--line-height: 1;
+
+  --radius-panel: 12px;
+}
+
+:root {
+  color-scheme: light dark;
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+body {
+  @apply bg-canvas font-sans text-base text-ink antialiased;
+}
