@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using Airbnb.Admin;
 using Microsoft.AspNetCore.HttpOverrides;
 using Scalar.AspNetCore;
@@ -8,8 +9,18 @@ using Scalar.AspNetCore;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.AddServiceDefaults();
+// None of ServiceDefaults' resilience handlers: a read that fails comes back at once as a 502 and the SPA's query
+// retries it, rather than the operator waiting through retries stacked on retries; a health check is one try in 2 s.
+// The API is marked for evaluation (EXTEXP0001).
+#pragma warning disable EXTEXP0001
+builder.Services.ConfigureHttpClientDefaults(http => http.RemoveAllResilienceHandlers());
+#pragma warning restore EXTEXP0001
+// The OpenAPI document is the SPA's contract, so it says what goes over the wire: numbers are only numbers.
+builder.Services.ConfigureHttpJsonOptions(options => options.SerializerOptions.NumberHandling = JsonNumberHandling.Strict);
 builder.Services.AddOpenApi();
 builder.AddSession();
+builder.AddForwarding();
+builder.AddServiceHealth();
 
 var app = builder.Build();
 
@@ -29,5 +40,7 @@ if (app.Environment.IsDevelopment())
 }
 
 app.MapSession();
+app.MapForwarding();
+app.MapServiceHealth();
 
 await app.RunAsync();
