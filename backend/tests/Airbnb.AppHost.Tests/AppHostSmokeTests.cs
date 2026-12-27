@@ -48,13 +48,16 @@ public sealed class AppHostSmokeTests
     // A small model on CPU: loading it, then writing a sentence.
     private static readonly TimeSpan AnswerTimeout = TimeSpan.FromMinutes(3);
 
+    // The admin console's password, which `aspire run` generates (admin-password).
+    private const string AdminPassword = "smoke-test-password";
+
     [Fact]
     public async Task The_frontend_serves_backend_data_under_aspire()
     {
         var ct = TestContext.Current.CancellationToken;
         // The assistant runs a small model here (about 400 MB) so a first run's download, CI's every time, stays short.
         var appHost = await DistributedApplicationTestingBuilder.CreateAsync<Projects.Airbnb_AppHost>(
-            ["--Assistant:Model=qwen2.5:0.5b"], ct);
+            ["--Assistant:Model=qwen2.5:0.5b", $"--Parameters:admin-password={AdminPassword}"], ct);
         await using var app = await appHost.BuildAsync(ct);
         await app.StartAsync(ct);
 
@@ -89,6 +92,7 @@ public sealed class AppHostSmokeTests
         await A_booking_is_paid_and_emailed(app, api, ct);
         await A_declined_card_books_nothing(api, ct);
         await A_sign_in_shows_in_recent_activity(app, api, ct);
+        await The_admin_console_reads_the_stack(app, ct);
         await A_slow_card_is_confirmed_by_the_providers_webhook(api, ct);
         await A_guest_chats_with_a_demo_host_through_the_gateway(app, ct);
         // Before the assistant, so the model downloads meanwhile on a first run.
@@ -289,6 +293,34 @@ public sealed class AppHostSmokeTests
         }
         while (actions.Count < 2 && DateTime.UtcNow < deadline);
         Assert.Equal(["account.signed-in", "account.registered"], actions);
+    }
+
+    // The admin console end to end: the operator signs in with the AppHost's admin-password; the console's backend reads
+    // the API's admin endpoints and the audit trail with keys the browser never holds, and checks every service. The
+    // operator's page, from Vite, hands /api to that backend.
+    internal static async Task The_admin_console_reads_the_stack(DistributedApplication app, CancellationToken ct)
+    {
+        using var startup = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        startup.CancelAfter(StartupTimeout);
+        await app.ResourceNotifications.WaitForResourceHealthyAsync("admin", startup.Token);
+        using var console = new HttpClient(new HttpClientHandler { CookieContainer = new CookieContainer() })
+        {
+            BaseAddress = app.GetEndpoint("admin", "http"),
+        };
+
+        using var signedIn = await console.PostAsJsonAsync("/api/session", new { password = AdminPassword }, ct);
+        Assert.Equal(HttpStatusCode.NoContent, signedIn.StatusCode);
+        var listings = await console.GetFromJsonAsync<JsonElement>("/api/admin/listings?limit=1", ct);
+        Assert.InRange(listings.GetProperty("meta").GetProperty("total").GetInt32(), 1, int.MaxValue);
+        using var audit = await console.GetAsync("/api/audit/entries?limit=1", ct);
+        Assert.True(audit.IsSuccessStatusCode, await audit.Content.ReadAsStringAsync(ct));
+        var services = await console.GetFromJsonAsync<JsonElement>("/api/services", ct);
+        Assert.Equal(7, services.GetArrayLength());
+
+        await app.ResourceNotifications.WaitForResourceHealthyAsync("admin-web", startup.Token);
+        using var page = new HttpClient { BaseAddress = app.GetEndpoint("admin-web", "http") };
+        using var anonymous = await page.GetAsync("/api/session", ct);
+        Assert.Equal(HttpStatusCode.Unauthorized, anonymous.StatusCode);
     }
 
     // The payment service's decline reaches the guest as a 402 with its reason.

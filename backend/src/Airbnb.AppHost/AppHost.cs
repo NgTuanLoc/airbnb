@@ -102,6 +102,8 @@ var notificationsAdminKey = builder.AddGeneratedKey("notifications-admin-key");
 var acmeClientSecret = builder.AddGeneratedKey("sso-acme-client-secret");
 var paymentProviderKey = builder.AddGeneratedKey("payment-provider-key"); // the payment service's API key at the provider
 var paymentWebhookSecret = builder.AddGeneratedKey("payment-webhook-secret"); // what the provider signs webhooks with
+var adminApiKey = builder.AddGeneratedKey("admin-api-key"); // the admin console's key to the API's /api/admin endpoints
+var adminPassword = builder.AddGeneratedKey("admin-password"); // what the operator signs in to the admin console with
 
 // ---- Payments (services/payments) ----
 
@@ -208,6 +210,7 @@ var api = builder.AddDotnetProject("api", "../Airbnb.Api", o => o.LaunchProfileN
     .WithEnvironment("Audit__ServiceKey", auditServiceKey)
     .WithEnvironment("Identity__ChatToken__SigningKey", chatTokenKey)
     .WithEnvironment("Insights__AdminKey", insightsAdminKey)
+    .WithEnvironment("Admin__Key", adminApiKey)
     .AsHttpApi()
     .WithAdminCommand("/api/insights/rebuild", "Rebuild view stats", insightsAdminKey, new HttpCommandOptions
     {
@@ -358,6 +361,34 @@ var notifications = builder.AddDotnetProject("notifications", "../../../services
 frontend.WithEnvironment("CHAT_HUB_URL", ReferenceExpression.Create($"{gatewayUrl}/chat/hub"))
     .WithEnvironment("ASSISTANT_HTTP", assistant.GetEndpoint("http"))
     .WithEnvironment("NOTIFICATIONS_HTTP", notifications.GetEndpoint("http"));
+
+// ---- The admin console (admin/) ----
+
+// The operator's view of the running site: activity, rooms, bookings, income and accounts, read-only. Its backend holds
+// the keys (the API's admin key, the audit service's) and signs the operator in with admin-password: the browser holds
+// only its cookie. Each service's light is its /health, so the console references them all and waits for none.
+// `aspire run` only: the local cluster has no operator yet.
+if (!isCluster)
+{
+    var admin = builder.AddDotnetProject("admin", "../../../admin/src/Airbnb.Admin", o => o.LaunchProfileName = "http")
+        .WithEnvironment("Admin__Password", adminPassword)
+        .WithEnvironment("Admin__ApiKey", adminApiKey)
+        .WithEnvironment("Admin__AuditKey", auditServiceKey)
+        .WithEnvironment("Admin__SiteUrl", frontendUrl)
+        .AsHttpApi();
+    IResourceBuilder<IResourceWithServiceDiscovery>[] watched = [api, audit, payments, paymentProvider, notifications, chat, assistant];
+    for (var i = 0; i < watched.Length; i++)
+    {
+        admin.WithReference(watched[i]).WithEnvironment($"Admin__Services__{i}", watched[i].Resource.Name);
+    }
+
+    // Port 3001, beside the site's 3000. Vite hands /api to the console's backend (admin/web/vite.config.ts).
+    builder.AddViteApp("admin-web", "../../../admin/web")
+        .WithEndpoint("http", endpoint => endpoint.Port = 3001)
+        .WithHttpHealthCheck("/")
+        .WithReference(admin).WaitFor(admin)
+        .WithUrlForEndpoint("http", url => url.DisplayText = "Admin console");
+}
 
 // ---- Sign-in ----
 
