@@ -15,7 +15,7 @@ namespace Airbnb.Assistant.Tests;
 // pipeline, the tools, the prompt, the stream.
 public sealed class AssistantFactory(
     IChatClient? model = null, FakeCatalog? catalog = null, int questionsPerMinute = 1000, HttpMessageHandler? ollama = null,
-    bool dummy = false)
+    bool dummy = false, string? trustedProxyNetworks = null)
     : WebApplicationFactory<Program>
 {
     public static readonly DateTimeOffset Today = new(2030, 4, 20, 9, 0, 0, TimeSpan.Zero);
@@ -28,7 +28,8 @@ public sealed class AssistantFactory(
             .UseSetting("ConnectionStrings:assistant-model", "Endpoint=http://ollama.test;Model=qwen2.5:0.5b")
             .UseSetting("Assistant:CatalogUrl", "http://catalog.test")
             .UseSetting("Assistant:QuestionsPerMinute", questionsPerMinute.ToString())
-            .UseSetting("Assistant:Dummy", dummy.ToString());
+            .UseSetting("Assistant:Dummy", dummy.ToString())
+            .UseSetting("Assistant:TrustedProxyNetworks", trustedProxyNetworks);
         builder.ConfigureTestServices(services =>
         {
             if (model is not null)

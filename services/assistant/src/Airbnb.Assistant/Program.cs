@@ -60,8 +60,17 @@ builder.Services.AddRateLimiter(options =>
 
 var app = builder.Build();
 
-// The browser's IP from X-Forwarded-For, trusted only from loopback proxies (the default): the Next server.
-app.UseForwardedHeaders(new ForwardedHeadersOptions { ForwardedHeaders = ForwardedHeaders.XForwardedFor });
+// The browser's IP from X-Forwarded-For, trusted from the Next server only: loopback under `aspire run` (the default),
+// plus the networks in Assistant:TrustedProxyNetworks (comma-separated CIDRs) where Next reaches this service from
+// another address, as in the cluster. From any other caller the header is ignored, so a guest can't pick their own
+// rate-limit bucket; without the cluster's network, every guest would share the Next pod's one bucket.
+var forwarded = new ForwardedHeadersOptions { ForwardedHeaders = ForwardedHeaders.XForwardedFor };
+foreach (var network in (app.Configuration["Assistant:TrustedProxyNetworks"] ?? "")
+    .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+{
+    forwarded.KnownIPNetworks.Add(System.Net.IPNetwork.Parse(network));
+}
+app.UseForwardedHeaders(forwarded);
 app.UseDefaultExceptionHandler();
 app.UseRateLimiter();
 app.MapDefaultEndpoints();

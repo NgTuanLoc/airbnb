@@ -323,6 +323,13 @@ else
             .WithEnvironment("Aspire__OllamaSharp__SelectedModel", modelName);
     }
 }
+// In the cluster the Next server calls the assistant from its pod's address, not loopback: trust the pod network's
+// X-Forwarded-For so each guest keeps their own rate limit (Docker Desktop's pods are on a 10.x network; the assistant
+// isn't exposed outside the cluster).
+if (isCluster)
+{
+    assistant.WithEnvironment("Assistant__TrustedProxyNetworks", "10.0.0.0/8");
+}
 
 // ---- Notifications (services/notifications) ----
 
