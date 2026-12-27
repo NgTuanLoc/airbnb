@@ -59,4 +59,11 @@ public static class BookingsModule
         CancelBooking.Map(api);
         return api;
     }
+
+    // The operator console's reads; Program.cs maps them under /api/admin, behind the admin key.
+    public static IEndpointRouteBuilder MapBookingsAdminEndpoints(this IEndpointRouteBuilder admin)
+    {
+        AdminBookings.Map(admin);
+        return admin;
+    }
 }

@@ -136,5 +136,6 @@ api.MapWishlistsEndpoints();
 // The operator console's reads (admin/): GETs behind X-Admin-Key, in the admin document only.
 var admin = api.MapGroup("/admin").WithGroupName(AdminDocument).RequireAdminKey();
 admin.MapStaysAdminEndpoints();
+admin.MapBookingsAdminEndpoints();
 
 await app.RunAsync();
