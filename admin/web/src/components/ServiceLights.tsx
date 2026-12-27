@@ -18,6 +18,7 @@ export function ServiceLights() {
       <h2 id="services-heading" className="px-2 text-sm text-slate">
         Services
       </h2>
+      {services.isPending && <p className="px-2 text-sm text-slate">Checking…</p>}
       {services.isError && <p className="px-2 text-sm text-slate">Couldn't check the services.</p>}
       <ul aria-label="Services" aria-busy={services.isPending} className="grid">
         {services.data?.map(({ name, status, latencyMs }) => {

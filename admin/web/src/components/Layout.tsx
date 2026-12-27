@@ -41,7 +41,7 @@ export function Layout() {
         ref={menu}
         onClose={() => setMenuOpen(false)}
         aria-label="Menu"
-        className="m-0 h-dvh max-h-none w-[260px] max-w-[85vw] border-r border-rule bg-paper p-0 text-ink backdrop:bg-ink/40"
+        className="m-0 h-dvh max-h-none w-[260px] max-w-[85vw] border-r border-rule bg-paper p-0 text-ink backdrop:bg-[#12161d]/60"
       >
         {menuOpen && (
           <div className="relative h-full">
