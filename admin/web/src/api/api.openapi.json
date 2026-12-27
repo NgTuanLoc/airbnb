@@ -168,6 +168,84 @@
           }
         }
       }
+    },
+    "/api/admin/income": {
+      "get": {
+        "tags": [
+          "Airbnb.Api"
+        ],
+        "parameters": [
+          {
+            "name": "From",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "To",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "TimeZone",
+            "in": "query",
+            "schema": {
+              "maxLength": 64,
+              "minLength": 0,
+              "type": "string",
+              "default": "UTC"
+            }
+          },
+          {
+            "name": "Interval",
+            "in": "query",
+            "schema": {
+              "maxLength": 8,
+              "minLength": 0,
+              "type": "string",
+              "default": "day"
+            }
+          },
+          {
+            "name": "ListingId",
+            "in": "query",
+            "schema": {
+              "maxLength": 64,
+              "minLength": 0,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfIncomeReportDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfObject"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -268,6 +346,55 @@
           }
         }
       },
+      "ApiResponseOfIncomeReportDto": {
+        "required": [
+          "success"
+        ],
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "data": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/IncomeReportDto"
+              }
+            ]
+          },
+          "error": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "meta": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/PageMeta"
+              }
+            ]
+          },
+          "code": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "traceId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
       "ApiResponseOfIReadOnlyListOfAdminBookingDto": {
         "required": [
           "success"
@@ -361,6 +488,130 @@
               "null",
               "string"
             ]
+          }
+        }
+      },
+      "ApiResponseOfObject": {
+        "required": [
+          "success"
+        ],
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "data": { },
+          "error": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "meta": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/PageMeta"
+              }
+            ]
+          },
+          "code": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "traceId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "IncomeBucketDto": {
+        "required": [
+          "start",
+          "grossBookings",
+          "serviceFees",
+          "confirmedBookings"
+        ],
+        "type": "object",
+        "properties": {
+          "start": {
+            "type": "string",
+            "format": "date"
+          },
+          "grossBookings": {
+            "type": "number",
+            "format": "double"
+          },
+          "serviceFees": {
+            "type": "number",
+            "format": "double"
+          },
+          "confirmedBookings": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "IncomeReportDto": {
+        "required": [
+          "totals",
+          "series",
+          "topListings"
+        ],
+        "type": "object",
+        "properties": {
+          "totals": {
+            "$ref": "#/components/schemas/IncomeTotalsDto"
+          },
+          "series": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IncomeBucketDto"
+            }
+          },
+          "topListings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TopListingDto"
+            }
+          }
+        }
+      },
+      "IncomeTotalsDto": {
+        "required": [
+          "grossBookings",
+          "serviceFees",
+          "confirmedBookings",
+          "nights",
+          "cancelledBookings"
+        ],
+        "type": "object",
+        "properties": {
+          "grossBookings": {
+            "type": "number",
+            "format": "double"
+          },
+          "serviceFees": {
+            "type": "number",
+            "format": "double"
+          },
+          "confirmedBookings": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "nights": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "cancelledBookings": {
+            "type": "integer",
+            "format": "int32"
           }
         }
       },
@@ -504,6 +755,36 @@
             "format": "int32"
           },
           "limit": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "TopListingDto": {
+        "required": [
+          "listingId",
+          "title",
+          "grossBookings",
+          "confirmedBookings",
+          "nights"
+        ],
+        "type": "object",
+        "properties": {
+          "listingId": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "grossBookings": {
+            "type": "number",
+            "format": "double"
+          },
+          "confirmedBookings": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "nights": {
             "type": "integer",
             "format": "int32"
           }
