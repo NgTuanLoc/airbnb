@@ -1,5 +1,5 @@
 import type { AdminBooking } from "../api/admin";
-import type { AuditEntry } from "../api/audit";
+import type { AuditEntry, DailyCount } from "../api/audit";
 import { formatMoney } from "./format";
 
 // The audit trail's entries as the operator reads them: a category per kind of thing, and a plain sentence per action
@@ -17,6 +17,35 @@ const categoryOfKind = new Map<string, Category>([
 // account.* → accounts, listing.* → rooms, booking.* and payment.* → bookings.
 export function categoryOfAction(action: string): Category | undefined {
   return categoryOfKind.get(action.split(".", 1)[0]);
+}
+
+// A local day's entries by category; new accounts are its registrations.
+export type CategoryDay = { date: string; newAccounts: number } & Record<Category, number>;
+
+// Each local day from `from` to `to`, days without entries included, from the audit service's counts per day and action
+// (counted in the browser's time zone). Actions of no category aren't counted.
+export function dailyByCategory(rows: readonly DailyCount[], from: Date, to: Date): CategoryDay[] {
+  const days = new Map<string, CategoryDay>();
+  for (let day = from; day.getTime() < to.getTime(); day = new Date(day.getFullYear(), day.getMonth(), day.getDate() + 1)) {
+    const date = calendarDate(day);
+    days.set(date, { date, accounts: 0, rooms: 0, bookings: 0, newAccounts: 0 });
+  }
+  for (const { date, action, count } of rows) {
+    const day = days.get(date);
+    const category = categoryOfAction(action);
+    if (!day || !category) continue;
+    day[category] += count;
+    if (action === "account.registered") day.newAccounts += count;
+  }
+  return [...days.values()];
+}
+
+export const newAccounts = (days: readonly CategoryDay[]) => days.reduce((sum, day) => sum + day.newAccounts, 0);
+
+// "2026-12-21": the local calendar date, as the audit service writes it.
+function calendarDate(date: Date) {
+  const twoDigits = (n: number) => String(n).padStart(2, "0");
+  return `${date.getFullYear()}-${twoDigits(date.getMonth() + 1)}-${twoDigits(date.getDate())}`;
 }
 
 const subjectTypes = { accounts: "user", rooms: "listing", bookings: "booking" } as const;

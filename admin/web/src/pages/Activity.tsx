@@ -1,8 +1,7 @@
 import { keepPreviousData, useInfiniteQuery, useQueryClient, type InfiniteData } from "@tanstack/react-query";
 import { getRouteApi, Link } from "@tanstack/react-router";
-import { getNamedEntries, type NamedEntries } from "../api/audit";
-import { Feed } from "../components/Feed";
-import { LoadError } from "../components/LoadError";
+import { getNamedEntries, LIVE_MS, type NamedEntries } from "../api/audit";
+import { FeedContent, LiveLabel } from "../components/Feed";
 import { PageHeader } from "../components/PageHeader";
 import { Panel } from "../components/Panel";
 import { subjectTypeOf, type Category, type Names } from "../lib/activity";
@@ -10,7 +9,6 @@ import { subjectTypeOf, type Category, type Names } from "../lib/activity";
 const route = getRouteApi("/_console/activity");
 
 const PAGE_SIZE = 50;
-const LIVE_MS = 5_000;
 
 const tabs: readonly { label: string; category?: Category }[] = [
   { label: "All" },
@@ -57,12 +55,12 @@ export function Activity() {
         pending={feed.isPending}
         refreshing={feed.isPlaceholderData}
       >
-        <FeedBody
-          entries={pages.flatMap((page) => page.entries)}
-          names={mergeNames(pages)}
+        {/* A new category starts its own feed: what it shows first isn't new. */}
+        <FeedContent
+          key={category ?? "all"}
+          feed={{ entries: pages.flatMap((page) => page.entries), names: mergeNames(pages) }}
           live={live}
           asOf={feed.dataUpdatedAt}
-          feedKey={category ?? "all"}
           error={feed.error}
           onRetry={() => void feed.refetch()}
         />
@@ -102,14 +100,7 @@ function CategoryTabs() {
 }
 
 function LiveStatus({ live, onBackToNewest }: Readonly<{ live: boolean; onBackToNewest: () => void }>) {
-  if (live) {
-    return (
-      <p className="flex items-center gap-2 text-sm text-slate">
-        <span aria-hidden="true" className="size-2 rounded-full bg-pulse motion-safe:animate-pulse" />
-        Live, every 5 seconds
-      </p>
-    );
-  }
+  if (live) return <LiveLabel>Live, every 5 seconds</LiveLabel>;
   return (
     <p className="flex flex-wrap items-center gap-x-3 text-sm text-slate">
       Paused while older entries are open
@@ -118,23 +109,6 @@ function LiveStatus({ live, onBackToNewest }: Readonly<{ live: boolean; onBackTo
       </button>
     </p>
   );
-}
-
-type FeedBodyProps = Readonly<{
-  entries: NamedEntries["entries"];
-  names: Names;
-  live: boolean;
-  asOf: number;
-  feedKey: string;
-  error: Error | null;
-  onRetry: () => void;
-}>;
-
-function FeedBody({ entries, names, live, asOf, feedKey, error, onRetry }: FeedBodyProps) {
-  if (error && entries.length === 0) return <LoadError what="the activity" error={error} onRetry={onRetry} />;
-  if (entries.length === 0) return <p className="text-slate">Nothing yet. What happens on the site shows up here.</p>;
-  // A new category starts its own feed: what it shows first isn't new.
-  return <Feed key={feedKey} entries={entries} names={names} asOf={asOf} live={live} />;
 }
 
 // Every page's names together.

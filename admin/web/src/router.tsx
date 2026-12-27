@@ -15,6 +15,7 @@ import { Layout } from "./components/Layout";
 import { NotFound, RouteError } from "./components/RouteError";
 import { Activity } from "./pages/Activity";
 import { Income } from "./pages/Income";
+import { Overview } from "./pages/Overview";
 import { Placeholder } from "./pages/Placeholder";
 import { SignIn } from "./pages/SignIn";
 
@@ -54,7 +55,7 @@ const overviewRoute = createRoute({
   path: "/",
   validateSearch: z.object({ range: range(["7d", "30d", "90d"], "30d") }),
   search: { middlewares: [stripSearchParams({ range: "30d" })] },
-  component: () => <Placeholder title="Overview" />,
+  component: Overview,
 });
 
 const activityRoute = createRoute({

@@ -1,9 +1,10 @@
 import { Link } from "@tanstack/react-router";
 import { useId, useState, type ReactNode } from "react";
-import type { AuditEntry } from "../api/audit";
+import type { AuditEntry, NamedEntries } from "../api/audit";
 import { describe, type Names, type Part } from "../lib/activity";
 import { cx } from "../lib/cx";
 import { formatDay, formatTime } from "../lib/format";
+import { LoadError } from "./LoadError";
 
 type FeedProps = Readonly<{
   entries: readonly AuditEntry[];
@@ -13,6 +14,33 @@ type FeedProps = Readonly<{
   // Polling: entries that arrive slide in with the pulse mark.
   live?: boolean;
 }>;
+
+type FeedContentProps = Readonly<{
+  feed?: NamedEntries;
+  asOf: number;
+  live?: boolean;
+  error: Error | null;
+  onRetry: () => void;
+}>;
+
+// The feed; or, with no entries, why: it couldn't be read, or nothing has happened yet.
+export function FeedContent({ feed, asOf, live, error, onRetry }: FeedContentProps) {
+  if (!feed?.entries.length) {
+    if (error) return <LoadError what="the activity" error={error} onRetry={onRetry} />;
+    return <p className="text-slate">Nothing yet. What happens on the site shows up here.</p>;
+  }
+  return <Feed entries={feed.entries} names={feed.names} asOf={asOf} live={live} />;
+}
+
+// The live mark: a pulsing pink dot (still under reduced motion) and what it means.
+export function LiveLabel({ children }: Readonly<{ children: ReactNode }>) {
+  return (
+    <p className="flex items-center gap-2 text-sm text-slate">
+      <span aria-hidden="true" className="size-2 rounded-full bg-pulse motion-safe:animate-pulse" />
+      {children}
+    </p>
+  );
+}
 
 // The audit trail in sentences, newest first, under a heading per day ("Today", "Yesterday", "Monday, 21 December").
 export function Feed({ entries, names, asOf, live = false }: FeedProps) {

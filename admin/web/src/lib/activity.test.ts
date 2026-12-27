@@ -1,10 +1,14 @@
-import { expect, test } from "vitest";
+import { afterEach, expect, test, vi } from "vitest";
 import { z } from "zod";
 import type { AuditEntry } from "../api/audit";
 import { ApiResponseOfIReadOnlyListOfAdminBookingDto } from "../api/generated/api";
 import { AuditEntryDto } from "../api/generated/audit";
 import { bookings, entries } from "../test/fixtures";
-import { categoryOfAction, collectIds, describe, type Names, type Part } from "./activity";
+import { categoryOfAction, collectIds, dailyByCategory, describe, newAccounts, type Names, type Part } from "./activity";
+
+afterEach(() => {
+  vi.unstubAllEnvs();
+});
 
 const names: Names = {
   accounts: new Map([
@@ -108,4 +112,41 @@ test("an action's category is its kind of subject", () => {
   expect(categoryOfAction("booking.confirmed")).toBe("bookings");
   expect(categoryOfAction("payment.refunded")).toBe("bookings");
   expect(categoryOfAction("review.posted")).toBeUndefined();
+});
+
+test("daily counts group by category with every day present", () => {
+  const rows = [
+    { date: "2026-12-21", action: "account.registered", count: 2 },
+    { date: "2026-12-21", action: "account.signed-in", count: 5 },
+    { date: "2026-12-23", action: "listing.updated", count: 1 },
+    { date: "2026-12-27", action: "booking.requested", count: 2 },
+    { date: "2026-12-27", action: "payment.refunded", count: 1 },
+    { date: "2026-12-27", action: "review.posted", count: 4 },
+    { date: "2026-12-28", action: "account.registered", count: 9 },
+  ];
+
+  const days = dailyByCategory(rows, new Date(2026, 11, 21), new Date(2026, 11, 28));
+
+  expect(days.map((day) => day.date)).toEqual([
+    "2026-12-21",
+    "2026-12-22",
+    "2026-12-23",
+    "2026-12-24",
+    "2026-12-25",
+    "2026-12-26",
+    "2026-12-27",
+  ]);
+  expect(days[0]).toEqual({ date: "2026-12-21", accounts: 7, rooms: 0, bookings: 0, newAccounts: 2 });
+  expect(days[1]).toEqual({ date: "2026-12-22", accounts: 0, rooms: 0, bookings: 0, newAccounts: 0 });
+  expect(days[2]).toEqual({ date: "2026-12-23", accounts: 0, rooms: 1, bookings: 0, newAccounts: 0 });
+  expect(days[6]).toEqual({ date: "2026-12-27", accounts: 0, rooms: 0, bookings: 3, newAccounts: 0 });
+  expect(newAccounts(days)).toBe(2);
+});
+
+test("a day the clocks change on is one day", () => {
+  vi.stubEnv("TZ", "America/New_York");
+
+  const days = dailyByCategory([], new Date(2026, 9, 30), new Date(2026, 10, 3));
+
+  expect(days.map((day) => day.date)).toEqual(["2026-10-30", "2026-10-31", "2026-11-01", "2026-11-02"]);
 });

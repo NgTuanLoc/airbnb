@@ -1,6 +1,7 @@
 import { queryOptions, type QueryClient } from "@tanstack/react-query";
 import { z } from "zod";
-import { collectIds, type Names } from "../lib/activity";
+import { collectIds, dailyByCategory, type Names } from "../lib/activity";
+import { browserTimeZone, type Span } from "../lib/ranges";
 import { namesFor } from "./admin";
 import { getJson, queryString } from "./client";
 import { AuditEntryDto, DailyCountDto } from "./generated/audit";
@@ -8,6 +9,10 @@ import { AuditEntryDto, DailyCountDto } from "./generated/audit";
 // The audit trail, through the console's backend: who did what to which account, room or booking.
 
 export type AuditEntry = z.output<typeof AuditEntryDto>;
+export type DailyCount = z.output<typeof DailyCountDto>;
+
+// The audit trail is read again every 5 seconds wherever it shows live.
+export const LIVE_MS = 5_000;
 export type EntriesParams = {
   subjectType?: string;
   subjectId?: string;
@@ -32,11 +37,12 @@ export const entriesQuery = (params: EntriesParams) =>
     queryFn: ({ client }) => getNamedEntries(client, params),
   });
 
-// Entries per local day and action, from `from` to `to` (the audit service counts them in `timeZone`).
-export const dailyQuery = ({ from, to, timeZone }: { from: Date; to: Date; timeZone: string }) => {
-  const params = { from: from.toISOString(), to: to.toISOString(), timeZone };
+// The span's local days with their entries by category (the audit service counts them in the browser's time zone).
+export const dailyQuery = ({ from, to }: Span) => {
+  const params = { from: from.toISOString(), to: to.toISOString(), timeZone: browserTimeZone() };
   return queryOptions({
     queryKey: ["daily", params],
-    queryFn: () => getJson(`/api/audit/entries/daily${queryString(params)}`, z.array(DailyCountDto)),
+    queryFn: async () =>
+      dailyByCategory(await getJson(`/api/audit/entries/daily${queryString(params)}`, z.array(DailyCountDto)), from, to),
   });
 };
