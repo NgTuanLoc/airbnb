@@ -137,5 +137,6 @@ api.MapWishlistsEndpoints();
 var admin = api.MapGroup("/admin").WithGroupName(AdminDocument).RequireAdminKey();
 admin.MapStaysAdminEndpoints();
 admin.MapBookingsAdminEndpoints();
+admin.MapIdentityAdminEndpoints();
 
 await app.RunAsync();

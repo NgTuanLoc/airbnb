@@ -74,6 +74,13 @@ public static class IdentityModule
         return api;
     }
 
+    // The operator console's reads; Program.cs maps them under /api/admin, behind the admin key.
+    public static IEndpointRouteBuilder MapIdentityAdminEndpoints(this IEndpointRouteBuilder admin)
+    {
+        AdminAccounts.Map(admin);
+        return admin;
+    }
+
     // Google, GitHub and SSO sign-in (OAuth spec §1). Misconfigured providers fail the host at startup.
     private static void AddExternalLogins(this IHostApplicationBuilder builder)
     {
