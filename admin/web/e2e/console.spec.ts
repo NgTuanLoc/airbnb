@@ -36,7 +36,11 @@ test("an operator signs in, looks around and signs out", async ({ page }) => {
   await goTo(page, "Income");
   await page.getByRole("combobox", { name: "Range" }).selectOption("12m");
   await expect(page).toHaveURL(/range=12m/);
-  await expect(page.getByRole("region", { name: "Gross bookings per month" })).toBeVisible();
+  const chart = page.getByRole("region", { name: "Gross bookings per month" });
+  await expect(chart).toBeVisible();
+  // Hovering a column shows its total and parts.
+  await chart.locator(".recharts-bar-rectangle").last().hover();
+  await expect(chart.locator(".recharts-tooltip-wrapper")).toContainText("gross");
 
   const menu = page.getByRole("button", { name: "Open the menu" });
   if (await menu.isVisible()) await menu.click();

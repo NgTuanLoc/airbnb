@@ -20,10 +20,11 @@ export function SignIn() {
 
   const [error, submit, pending] = useActionState(async (_previous: string | undefined, form: FormData) => {
     try {
-      const result = await signIn(String(form.get("password") ?? ""));
+      const password = form.get("password");
+      const result = await signIn(typeof password === "string" ? password : "");
       if (result !== "ok") return refusals[result];
-    } catch (caught) {
-      return caught instanceof Error ? caught.message : String(caught);
+    } catch (error_) {
+      return error_ instanceof Error ? error_.message : String(error_);
     }
     queryClient.removeQueries({ queryKey: sessionQuery.queryKey });
     await router.navigate({ href: safeNext(next) });

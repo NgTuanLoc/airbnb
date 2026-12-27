@@ -26,7 +26,11 @@ export type CategoryDay = { date: string; newAccounts: number } & Record<Categor
 // (counted in the browser's time zone). Actions of no category aren't counted.
 export function dailyByCategory(rows: readonly DailyCount[], from: Date, to: Date): CategoryDay[] {
   const days = new Map<string, CategoryDay>();
-  for (let day = from; day.getTime() < to.getTime(); day = new Date(day.getFullYear(), day.getMonth(), day.getDate() + 1)) {
+  for (
+    let day = from;
+    day.getTime() < to.getTime();
+    day = new Date(day.getFullYear(), day.getMonth(), day.getDate() + 1)
+  ) {
     const date = calendarDate(day);
     days.set(date, { date, accounts: 0, rooms: 0, bookings: 0, newAccounts: 0 });
   }
@@ -71,7 +75,8 @@ export function collectIds(entries: readonly AuditEntry[]): Ids {
     subjects.get(entry.subjectType)?.add(entry.subjectId);
     if (entry.action === "booking.requested" && entry.details.listingId) listings.add(entry.details.listingId);
   }
-  return { accounts: [...accounts].toSorted(), listings: [...listings].toSorted(), bookings: [...bookings].toSorted() };
+  const sorted = (set: Set<string>) => [...set].toSorted((a, b) => a.localeCompare(b));
+  return { accounts: sorted(accounts), listings: sorted(listings), bookings: sorted(bookings) };
 }
 
 export type Names = {
@@ -111,7 +116,12 @@ export function describe(entry: AuditEntry, names: Names): Part[] {
       return [actor, " requested ", room(details.listingId), stay(details)];
     case "booking.confirmed":
     case "booking.declined":
-      return [booking(subjectId, names, "The booking"), " for ", bookedRoom(subjectId, names), ` was ${outcome(entry.action)}`];
+      return [
+        booking(subjectId, names, "The booking"),
+        " for ",
+        bookedRoom(subjectId, names),
+        ` was ${outcome(entry.action)}`,
+      ];
     case "booking.released":
       return [released(details.reason)];
     case "booking.cancelled":
@@ -159,7 +169,7 @@ function withMethod(method: string | undefined) {
 }
 
 function changes(changed: string | undefined) {
-  return changed ? [`: ${changed.split(",").join(", ")}`] : [];
+  return changed ? [`: ${changed.replaceAll(",", ", ")}`] : [];
 }
 
 const DAY_MS = 86_400_000;

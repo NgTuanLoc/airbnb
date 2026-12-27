@@ -46,7 +46,8 @@ const consoleRoute = createRoute({
   id: "_console",
   beforeLoad: async ({ context, location }) => {
     try {
-      await context.queryClient.ensureQueryData(sessionQuery);
+      // Cached once known (a later 401 removes it, below), fetched otherwise.
+      await context.queryClient.query({ ...sessionQuery, staleTime: "static" });
     } catch (error) {
       if (error instanceof Unauthorized) throw redirect({ to: "/sign-in", search: { next: location.href } });
       throw error;
@@ -151,7 +152,8 @@ export function createAppRouter(queryClient: QueryClient, history?: RouterHistor
   // A 401 on any later read means the session ran out: sign in again and come back. (The session's own 401 is the
   // guard's, above.)
   queryClient.getQueryCache().subscribe((event) => {
-    if (event.type !== "updated" || event.action.type !== "error" || !(event.action.error instanceof Unauthorized)) return;
+    if (event.type !== "updated" || event.action.type !== "error" || !(event.action.error instanceof Unauthorized))
+      return;
     if (event.query.queryKey[0] === sessionQuery.queryKey[0] || router.state.location.pathname === "/sign-in") return;
     queryClient.removeQueries({ queryKey: sessionQuery.queryKey });
     void router.navigate({ to: "/sign-in", search: { next: router.state.location.href } });

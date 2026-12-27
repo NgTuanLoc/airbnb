@@ -39,8 +39,9 @@ export function Activity() {
   const pages = feed.data?.pages ?? [];
   const live = pages.length <= 1;
   const backToNewest = () =>
-    queryClient.setQueryData<InfiniteData<NamedEntries, string | undefined>>(queryKey, (data) =>
-      data && { pages: data.pages.slice(0, 1), pageParams: data.pageParams.slice(0, 1) },
+    queryClient.setQueryData<InfiniteData<NamedEntries, string | undefined>>(
+      queryKey,
+      (data) => data && { pages: data.pages.slice(0, 1), pageParams: data.pageParams.slice(0, 1) },
     );
 
   return (
@@ -103,7 +104,7 @@ function LiveStatus({ live, onBackToNewest }: Readonly<{ live: boolean; onBackTo
   if (live) return <LiveLabel>Live, every 5 seconds</LiveLabel>;
   return (
     <p className="flex flex-wrap items-center gap-x-3 text-sm text-slate">
-      Paused while older entries are open
+      Paused while older entries are open{" "}
       <button type="button" onClick={onBackToNewest} className="font-medium text-ink underline underline-offset-[3px]">
         Back to the newest
       </button>

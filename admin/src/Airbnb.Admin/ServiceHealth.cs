@@ -33,7 +33,7 @@ internal static class ServiceHealth
         var watch = Stopwatch.StartNew();
         try
         {
-            using var response = await client.GetAsync($"http://{name}/health", cancellationToken);
+            using var response = await client.GetAsync($"https+http://{name}/health", cancellationToken);
             return new(name, response.IsSuccessStatusCode ? "healthy" : "unhealthy", (int)watch.ElapsedMilliseconds);
         }
         // Whatever kept the answer away (refused, timed out, a name service discovery can't resolve), unless the operator left.

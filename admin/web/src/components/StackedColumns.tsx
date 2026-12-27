@@ -53,12 +53,23 @@ export function StackedColumns<K extends string>(props: StackedColumnsProps<K>) 
       </ul>
       <BarChart data={data} responsive style={{ width: "100%", height: 260 }} margin={{ top: 20, right: 4, left: 4 }}>
         <CartesianGrid vertical={false} stroke="var(--color-rule)" />
-        <XAxis dataKey="label" tickLine={false} axisLine={{ stroke: "var(--color-rule)" }} tick={axisTick} minTickGap={24} />
-        <YAxis tickFormatter={tick} allowDecimals={false} tickLine={false} axisLine={false} tick={axisTick} width={56} />
+        <XAxis
+          dataKey="label"
+          tickLine={false}
+          axisLine={{ stroke: "var(--color-rule)" }}
+          tick={axisTick}
+          minTickGap={24}
+        />
+        <YAxis
+          tickFormatter={tick}
+          allowDecimals={false}
+          tickLine={false}
+          axisLine={false}
+          tick={axisTick}
+          width={56}
+        />
         <Tooltip
-          content={(tooltip: TooltipContentProps) => (
-            <ColumnTooltip tooltip={tooltip} parts={parts} format={format} totalName={totalName} />
-          )}
+          content={<ColumnTooltip parts={parts} format={format} totalName={totalName} />}
           cursor={{ fill: "var(--color-canvas)" }}
           isAnimationActive={false}
         />
@@ -109,16 +120,18 @@ function capLabel({ index, value, viewBox }: LabelProps, busiest: number, format
   );
 }
 
+// Recharts clones the element with the hovered column's active and payload.
 type ColumnTooltipProps<K extends string> = Readonly<{
-  tooltip: TooltipContentProps;
+  active?: TooltipContentProps["active"];
+  payload?: TooltipContentProps["payload"];
   parts: readonly StackPart<K>[];
   format: (value: number) => string;
   totalName: string;
 }>;
 
-function ColumnTooltip<K extends string>({ tooltip, parts, format, totalName }: ColumnTooltipProps<K>) {
-  const column: (Column<K> & { total: number }) | undefined = tooltip.payload?.[0]?.payload;
-  if (!tooltip.active || !column) return null;
+function ColumnTooltip<K extends string>({ active, payload, parts, format, totalName }: ColumnTooltipProps<K>) {
+  const column: (Column<K> & { total: number }) | undefined = payload?.[0]?.payload;
+  if (!active || !column) return null;
   return (
     <div className="grid gap-1 rounded-lg border border-rule bg-paper px-3 py-2 text-sm">
       <p className="text-slate">{column.label}</p>

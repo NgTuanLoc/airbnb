@@ -9,11 +9,14 @@ internal static class Forwarding
 {
     public const string ApiClient = "api";
     public const string AuditClient = "audit";
+    // Service discovery's names: https when the upstream has it, else http.
+    private const string ApiUrl = "https+http://api";
+    private const string AuditUrl = "https+http://audit";
 
     public static void AddForwarding(this WebApplicationBuilder builder)
     {
-        builder.Services.AddHttpClient(ApiClient, client => client.BaseAddress = new Uri("http://api"));
-        builder.Services.AddHttpClient(AuditClient, client => client.BaseAddress = new Uri("http://audit"));
+        builder.Services.AddHttpClient(ApiClient, client => client.BaseAddress = new Uri(ApiUrl));
+        builder.Services.AddHttpClient(AuditClient, client => client.BaseAddress = new Uri(AuditUrl));
     }
 
     public static IEndpointRouteBuilder MapForwarding(this IEndpointRouteBuilder app)
@@ -33,7 +36,7 @@ internal static class Forwarding
 
     // No "." or ".." segment, however it's spelled: the upstream URL would step out of the admin endpoints.
     internal static bool IsSafe(string path) =>
-        !path.Split('/', '\\').Any(segment => Uri.UnescapeDataString(segment) is "." or "..");
+        !path.Split(['/', '\\']).Any(segment => Uri.UnescapeDataString(segment) is "." or "..");
 
     private static async Task<IResult> ForwardAsync(HttpContext context, IHttpClientFactory clients, Upstream upstream, string path)
     {

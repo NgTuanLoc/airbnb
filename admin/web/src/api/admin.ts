@@ -74,9 +74,9 @@ const NAMES_FRESH_MS = 60_000;
 export async function namesFor(client: QueryClient, ids: Ids): Promise<Names> {
   const fresh = { staleTime: NAMES_FRESH_MS };
   const [accounts, listings, bookings] = await Promise.all([
-    itemsOf(ids.accounts, () => client.fetchQuery({ ...accountsQuery({ ids: ids.accounts }), ...fresh })),
-    itemsOf(ids.listings, () => client.fetchQuery({ ...listingsQuery({ ids: ids.listings }), ...fresh })),
-    itemsOf(ids.bookings, () => client.fetchQuery({ ...bookingsQuery({ ids: ids.bookings }), ...fresh })),
+    itemsOf(ids.accounts, () => client.query({ ...accountsQuery({ ids: ids.accounts }), ...fresh })),
+    itemsOf(ids.listings, () => client.query({ ...listingsQuery({ ids: ids.listings }), ...fresh })),
+    itemsOf(ids.bookings, () => client.query({ ...bookingsQuery({ ids: ids.bookings }), ...fresh })),
   ]);
   return {
     accounts: new Map(accounts.map((account) => [account.id, account.name])),
@@ -86,7 +86,10 @@ export async function namesFor(client: QueryClient, ids: Ids): Promise<Names> {
 }
 
 // No ids, no request.
-async function itemsOf<T>(ids: readonly string[], fetch: () => Promise<{ items: readonly T[] }>): Promise<readonly T[]> {
+async function itemsOf<T>(
+  ids: readonly string[],
+  fetch: () => Promise<{ items: readonly T[] }>,
+): Promise<readonly T[]> {
   if (ids.length === 0) return [];
   return fetch().then(
     (page) => page.items,
