@@ -1,5 +1,5 @@
 // One of the API's list envelopes, filtered and paged the way the endpoint is asked to (search by title or name, status,
-// ids, listingId, page); `total` stands in for a long list.
+// ids, listingId, guestId, hostId, page); `total` stands in for a long list.
 type Envelope = { data: readonly Record<string, unknown>[] };
 
 export function listAnswer(envelope: Envelope, { total, text = "title" }: { total?: number; text?: string } = {}) {
@@ -11,7 +11,7 @@ export function listAnswer(envelope: Envelope, { total, text = "title" }: { tota
       (item) =>
         (!search || String(item[text]).toLowerCase().includes(search)) &&
         (!params.get("status") || item.status === params.get("status")) &&
-        (!params.get("listingId") || item.listingId === params.get("listingId")) &&
+        ["listingId", "guestId", "hostId"].every((key) => !params.get(key) || item[key] === params.get(key)) &&
         (!ids || ids.includes(String(item.id))),
     );
     const page = Number(params.get("page") ?? 1);

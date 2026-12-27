@@ -13,12 +13,13 @@ import { Unauthorized } from "./api/client";
 import { sessionQuery } from "./api/session";
 import { Layout } from "./components/Layout";
 import { NotFound, RouteError } from "./components/RouteError";
+import { Account } from "./pages/Account";
+import { Accounts } from "./pages/Accounts";
 import { Activity } from "./pages/Activity";
 import { Booking } from "./pages/Booking";
 import { Bookings } from "./pages/Bookings";
 import { Income } from "./pages/Income";
 import { Overview } from "./pages/Overview";
-import { Placeholder } from "./pages/Placeholder";
 import { Room } from "./pages/Room";
 import { Rooms } from "./pages/Rooms";
 import { SignIn } from "./pages/SignIn";
@@ -114,13 +115,13 @@ const accountsRoute = createRoute({
   path: "accounts",
   validateSearch: z.object({ search: text, page }),
   search: { middlewares: [stripSearchParams({ page: 1 })] },
-  component: () => <Placeholder title="Accounts" />,
+  component: Accounts,
 });
 
 const accountRoute = createRoute({
   getParentRoute: () => consoleRoute,
   path: "accounts/$id",
-  component: () => <Placeholder title="Account" />,
+  component: Account,
 });
 
 const routeTree = rootRoute.addChildren([

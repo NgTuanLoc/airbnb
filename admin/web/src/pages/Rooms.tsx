@@ -1,14 +1,12 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { getRouteApi, Link } from "@tanstack/react-router";
+import { getRouteApi } from "@tanstack/react-router";
 import { useCallback } from "react";
-import { listingsQuery, type Listing } from "../api/admin";
+import { listingsQuery } from "../api/admin";
 import { PageHeader } from "../components/PageHeader";
 import { PagedTable } from "../components/PagedTable";
+import { ROOM_COLUMNS } from "../components/RoomColumns";
 import { SearchBox } from "../components/SearchBox";
 import { Select } from "../components/Select";
-import { StatusBadge } from "../components/StatusBadge";
-import { linkClass, type Column } from "../components/Table";
-import { formatMoney } from "../lib/format";
 
 const route = getRouteApi("/_console/rooms");
 
@@ -18,38 +16,6 @@ const STATUSES = [
   { value: "unlisted", label: "Unlisted" },
 ] as const;
 
-const COLUMNS: readonly Column<Listing>[] = [
-  {
-    header: "Room",
-    cell: (room) => (
-      <div className="flex items-center gap-3">
-        <img src={room.photos[0]} alt="" className="h-9 w-12 shrink-0 rounded-md bg-canvas object-cover" />
-        <Link to="/rooms/$id" params={{ id: room.id }} className={`font-medium ${linkClass}`}>
-          {room.title}
-        </Link>
-      </div>
-    ),
-  },
-  {
-    header: "City",
-    cell: (room) => `${room.location.city}, ${room.location.country}`,
-  },
-  {
-    header: "Per night",
-    numeric: true,
-    cell: (room) => formatMoney(room.pricePerNight),
-  },
-  {
-    header: "Rating",
-    numeric: true,
-    cell: (room) => (
-      <>
-        {room.rating.toFixed(1)} <span className="text-slate">({room.reviewCount})</span>
-      </>
-    ),
-  },
-  { header: "Status", cell: (room) => <StatusBadge status={room.status} /> },
-];
 
 // Every room on the site, listed or not, 50 a page; a new search or status starts at the first page.
 export function Rooms() {
@@ -95,7 +61,7 @@ export function Rooms() {
       <PagedTable
         query={rooms}
         caption="Rooms"
-        columns={COLUMNS}
+        columns={ROOM_COLUMNS}
         rowKey={(room) => room.id}
         empty="No rooms match."
         onPage={(next) => void navigate({ search: (prev) => ({ ...prev, page: next }) })}

@@ -1,0 +1,39 @@
+import { Link } from "@tanstack/react-router";
+import type { Listing } from "../api/admin";
+import { formatMoney } from "../lib/format";
+import { StatusBadge } from "./StatusBadge";
+import { linkClass, type Column } from "./Table";
+
+// A list of rooms' columns: a thumbnail beside the title that opens the room.
+export const ROOM_COLUMNS: readonly Column<Listing>[] = [
+  {
+    header: "Room",
+    cell: (room) => (
+      <div className="flex items-center gap-3">
+        <img src={room.photos[0]} alt="" className="h-9 w-12 shrink-0 rounded-md bg-canvas object-cover" />
+        <Link to="/rooms/$id" params={{ id: room.id }} className={`font-medium ${linkClass}`}>
+          {room.title}
+        </Link>
+      </div>
+    ),
+  },
+  {
+    header: "City",
+    cell: (room) => `${room.location.city}, ${room.location.country}`,
+  },
+  {
+    header: "Per night",
+    numeric: true,
+    cell: (room) => formatMoney(room.pricePerNight),
+  },
+  {
+    header: "Rating",
+    numeric: true,
+    cell: (room) => (
+      <>
+        {room.rating.toFixed(1)} <span className="text-slate">({room.reviewCount})</span>
+      </>
+    ),
+  },
+  { header: "Status", cell: (room) => <StatusBadge status={room.status} /> },
+];
