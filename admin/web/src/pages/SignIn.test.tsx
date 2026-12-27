@@ -29,11 +29,15 @@ test("signing in goes to next", async () => {
   await waitFor(() => expect(router.state.location.href).toBe("/rooms?page=2"));
 });
 
-test.each(["//evil.example", "https://evil.example", "javascript:alert(1)", "/\\evil.example"])(
-  "sign-in ignores a next that leaves the console: %s",
-  async (next) => {
-    const { router } = await signInAt(`/sign-in?next=${encodeURIComponent(next)}`, 204);
+test.each([
+  "//evil.example",
+  "https://evil.example",
+  "javascript:alert(1)",
+  "/\\evil.example",
+  "/\t/evil.example",
+  "/\n/evil.example",
+])("sign-in ignores a next that leaves the console: %s", async (next) => {
+  const { router } = await signInAt(`/sign-in?next=${encodeURIComponent(next)}`, 204);
 
-    await waitFor(() => expect(router.state.location.pathname).toBe("/"));
-  },
-);
+  await waitFor(() => expect(router.state.location.pathname).toBe("/"));
+});

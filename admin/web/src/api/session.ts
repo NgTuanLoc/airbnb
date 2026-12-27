@@ -33,8 +33,10 @@ export async function signOut(): Promise<void> {
   await fetch("/api/session", { method: "DELETE" });
 }
 
-// Where to go after signing in: a path in the console, never another site ("//host" and "/\host" are other sites too).
+// Where to go after signing in: a path in the console, never another site. Resolved the way the browser will ("//host",
+// "/\host" and "/<tab>/host" are other sites), and kept only if it stays here.
 export function safeNext(next: string | undefined): string {
-  if (!next?.startsWith("/") || next.startsWith("//") || next.startsWith("/\\")) return "/";
-  return next;
+  if (!next?.startsWith("/")) return "/";
+  const url = new URL(next, location.origin);
+  return url.origin === location.origin ? url.pathname + url.search + url.hash : "/";
 }
