@@ -13,23 +13,26 @@ type FeedProps = Readonly<{
   asOf: number;
   // Polling: entries that arrive slide in with the pulse mark.
   live?: boolean;
+  // Each entry's trace id under it, to find the request in the Aspire dashboard.
+  showsTraces?: boolean;
 }>;
 
 type FeedContentProps = Readonly<{
   feed?: NamedEntries;
   asOf: number;
   live?: boolean;
+  showsTraces?: boolean;
   error: Error | null;
   onRetry: () => void;
 }>;
 
 // The feed; or, with no entries, why: it couldn't be read, or nothing has happened yet.
-export function FeedContent({ feed, asOf, live, error, onRetry }: FeedContentProps) {
+export function FeedContent({ feed, asOf, live, showsTraces, error, onRetry }: FeedContentProps) {
   if (!feed?.entries.length) {
     if (error) return <LoadError what="the activity" error={error} onRetry={onRetry} />;
     return <p className="text-slate">Nothing yet. What happens on the site shows up here.</p>;
   }
-  return <Feed entries={feed.entries} names={feed.names} asOf={asOf} live={live} />;
+  return <Feed entries={feed.entries} names={feed.names} asOf={asOf} live={live} showsTraces={showsTraces} />;
 }
 
 // The live mark: a pulsing pink dot (still under reduced motion) and what it means.
@@ -43,14 +46,20 @@ export function LiveLabel({ children }: Readonly<{ children: ReactNode }>) {
 }
 
 // The audit trail in sentences, newest first, under a heading per day ("Today", "Yesterday", "Monday, 21 December").
-export function Feed({ entries, names, asOf, live = false }: FeedProps) {
+export function Feed({ entries, names, asOf, live = false, showsTraces = false }: FeedProps) {
   const arrived = useArrivals(entries);
   return (
     <div className="grid gap-6">
       {byDay(entries, new Date(asOf)).map((day) => (
         <Day key={day.label} label={day.label}>
           {day.entries.map((entry) => (
-            <Entry key={entry.id} entry={entry} names={names} isNew={live && arrived.has(entry.id)} />
+            <Entry
+              key={entry.id}
+              entry={entry}
+              names={names}
+              isNew={live && arrived.has(entry.id)}
+              showsTrace={showsTraces}
+            />
           ))}
         </Day>
       ))}
@@ -70,7 +79,9 @@ function Day({ label, children }: Readonly<{ label: string; children: ReactNode 
   );
 }
 
-function Entry({ entry, names, isNew }: Readonly<{ entry: AuditEntry; names: Names; isNew: boolean }>) {
+type EntryProps = Readonly<{ entry: AuditEntry; names: Names; isNew: boolean; showsTrace: boolean }>;
+
+function Entry({ entry, names, isNew, showsTrace }: EntryProps) {
   return (
     <li
       data-new={isNew || undefined}
@@ -79,15 +90,25 @@ function Entry({ entry, names, isNew }: Readonly<{ entry: AuditEntry; names: Nam
       <time dateTime={entry.occurredAt} className="pt-px text-sm text-slate">
         {formatTime(entry.occurredAt)}
       </time>
-      <p className="min-w-0">
-        {isNew && (
-          <>
-            <span aria-hidden="true" className="mr-2 inline-block size-2 rounded-full bg-pulse motion-safe:animate-fade" />
-            <span className="sr-only">New: </span>
-          </>
+      <div className="min-w-0">
+        <p>
+          {isNew && (
+            <>
+              <span
+                aria-hidden="true"
+                className="mr-2 inline-block size-2 rounded-full bg-pulse motion-safe:animate-fade"
+              />
+              <span className="sr-only">New: </span>
+            </>
+          )}
+          <Sentence parts={describe(entry, names)} />
+        </p>
+        {showsTrace && entry.traceId && (
+          <p className="mt-0.5 text-xs text-slate">
+            Trace <code className="font-mono break-all select-all">{entry.traceId}</code>
+          </p>
         )}
-        <Sentence parts={describe(entry, names)} />
-      </p>
+      </div>
     </li>
   );
 }

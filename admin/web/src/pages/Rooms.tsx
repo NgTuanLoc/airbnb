@@ -2,14 +2,12 @@ import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { getRouteApi, Link } from "@tanstack/react-router";
 import { useCallback } from "react";
 import { listingsQuery, type Listing } from "../api/admin";
-import { Loaded } from "../components/Loaded";
 import { PageHeader } from "../components/PageHeader";
-import { Pager } from "../components/Pager";
-import { Panel } from "../components/Panel";
+import { PagedTable } from "../components/PagedTable";
 import { SearchBox } from "../components/SearchBox";
 import { Select } from "../components/Select";
 import { StatusBadge } from "../components/StatusBadge";
-import { linkClass, Table, type Column } from "../components/Table";
+import { linkClass, type Column } from "../components/Table";
 import { formatMoney } from "../lib/format";
 
 const route = getRouteApi("/_console/rooms");
@@ -94,25 +92,14 @@ export function Rooms() {
           </>
         }
       />
-      <Loaded query={rooms} what="the rooms">
-        {(list) => (
-          <Panel refreshing={rooms.isPlaceholderData}>
-            <Table
-              caption="Rooms"
-              columns={COLUMNS}
-              rows={list.items}
-              rowKey={(room) => room.id}
-              empty="No rooms match."
-            />
-            <Pager
-              page={list.page}
-              limit={list.limit}
-              total={list.total}
-              onPage={(next) => void navigate({ search: (prev) => ({ ...prev, page: next }) })}
-            />
-          </Panel>
-        )}
-      </Loaded>
+      <PagedTable
+        query={rooms}
+        caption="Rooms"
+        columns={COLUMNS}
+        rowKey={(room) => room.id}
+        empty="No rooms match."
+        onPage={(next) => void navigate({ search: (prev) => ({ ...prev, page: next }) })}
+      />
     </>
   );
 }

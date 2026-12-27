@@ -14,6 +14,8 @@ import { sessionQuery } from "./api/session";
 import { Layout } from "./components/Layout";
 import { NotFound, RouteError } from "./components/RouteError";
 import { Activity } from "./pages/Activity";
+import { Booking } from "./pages/Booking";
+import { Bookings } from "./pages/Bookings";
 import { Income } from "./pages/Income";
 import { Overview } from "./pages/Overview";
 import { Placeholder } from "./pages/Placeholder";
@@ -90,13 +92,13 @@ const bookingsRoute = createRoute({
     page,
   }),
   search: { middlewares: [stripSearchParams({ page: 1 })] },
-  component: () => <Placeholder title="Bookings" />,
+  component: Bookings,
 });
 
 const bookingRoute = createRoute({
   getParentRoute: () => consoleRoute,
   path: "bookings/$id",
-  component: () => <Placeholder title="Booking" />,
+  component: Booking,
 });
 
 const incomeRoute = createRoute({

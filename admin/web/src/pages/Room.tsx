@@ -2,18 +2,21 @@ import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { getRouteApi, Link } from "@tanstack/react-router";
 import { ExternalLink } from "lucide-react";
 import { useId, useState, type ReactNode } from "react";
-import { bookingsQuery, incomeQuery, listingsQuery, type AdminBooking, type Listing } from "../api/admin";
+import { bookingsQuery, incomeQuery, listingsQuery, type Listing } from "../api/admin";
 import { entriesQuery } from "../api/audit";
 import { sessionQuery } from "../api/session";
 import { FeedContent } from "../components/Feed";
 import { KpiStrip } from "../components/KpiStrip";
 import { Loaded } from "../components/Loaded";
+import { Missing } from "../components/Missing";
 import { PageHeader } from "../components/PageHeader";
-import { Pager } from "../components/Pager";
+import { GUEST, STATUS, STAY, TOTAL } from "../components/BookingColumns";
+import { PagedTable } from "../components/PagedTable";
 import { Panel } from "../components/Panel";
 import { StatusBadge } from "../components/StatusBadge";
-import { linkClass, Table, type Column } from "../components/Table";
-import { formatMoney, formatStay } from "../lib/format";
+import { linkClass } from "../components/Table";
+import { formatMoney } from "../lib/format";
+import { plural } from "../lib/plural";
 import { CONFIRMED, GROSS, kpi, NIGHTS } from "../lib/income";
 import { rangeOf } from "../lib/ranges";
 
@@ -30,19 +33,8 @@ export function Room() {
   });
   return (
     <Loaded query={room} what="the room">
-      {(found) => (found ? <RoomPage room={found} /> : <NoRoom />)}
+      {(found) => (found ? <RoomPage room={found} /> : <Missing what="room" to="/rooms" />)}
     </Loaded>
-  );
-}
-
-function NoRoom() {
-  return (
-    <>
-      <PageHeader title="This room doesn't exist" purpose="It may have been deleted, or the link has a typo." />
-      <Link to="/rooms" className="font-medium underline underline-offset-[3px]">
-        Back to rooms
-      </Link>
-    </>
   );
 }
 
@@ -103,8 +95,6 @@ function Photos({ room }: Readonly<{ room: Listing }>) {
   );
 }
 
-const plural = (count: number, one: string, many = `${one}s`) => `${count} ${count === 1 ? one : many}`;
-
 function Facts({ room }: Readonly<{ room: Listing }>) {
   const facts: [string, ReactNode][] = [
     ["Status", <StatusBadge key="status" status={room.status} />],
@@ -153,29 +143,7 @@ function RoomIncome({ id }: Readonly<{ id: string }>) {
   );
 }
 
-const BOOKING_COLUMNS: readonly Column<AdminBooking>[] = [
-  {
-    header: "Guest",
-    cell: (booking) => (
-      <Link to="/bookings/$id" params={{ id: booking.id }} className={`font-medium ${linkClass}`}>
-        {booking.guestName}
-      </Link>
-    ),
-  },
-  {
-    header: "Stay",
-    cell: (booking) => <span className="whitespace-nowrap">{formatStay(booking.checkIn, booking.checkOut)}</span>,
-  },
-  {
-    header: "Total",
-    numeric: true,
-    cell: (booking) => formatMoney(booking.total, { cents: true }),
-  },
-  {
-    header: "Status",
-    cell: (booking) => <StatusBadge status={booking.status} />,
-  },
-];
+const BOOKING_COLUMNS = [GUEST, STAY, TOTAL, STATUS];
 
 function RoomBookings({ id }: Readonly<{ id: string }>) {
   const [page, setPage] = useState(1);
@@ -184,20 +152,15 @@ function RoomBookings({ id }: Readonly<{ id: string }>) {
     placeholderData: keepPreviousData,
   });
   return (
-    <Loaded query={bookings} what="the room's bookings" title="Bookings">
-      {(list) => (
-        <Panel title="Bookings" refreshing={bookings.isPlaceholderData}>
-          <Table
-            caption="Bookings"
-            columns={BOOKING_COLUMNS}
-            rows={list.items}
-            rowKey={(booking) => booking.id}
-            empty="No bookings yet."
-          />
-          <Pager page={list.page} limit={list.limit} total={list.total} onPage={setPage} />
-        </Panel>
-      )}
-    </Loaded>
+    <PagedTable
+      query={bookings}
+      caption="Bookings"
+      titled
+      columns={BOOKING_COLUMNS}
+      rowKey={(booking) => booking.id}
+      empty="No bookings yet."
+      onPage={setPage}
+    />
   );
 }
 
