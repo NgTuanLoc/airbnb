@@ -1,0 +1,21 @@
+{
+  "success": true,
+  "data": [
+    {
+      "id": "usr_maria",
+      "name": "Maria Silva",
+      "email": "maria@example.com",
+      "joinedAt": "2026-12-27T11:50:01.770+00:00",
+      "signInMethods": ["google"]
+    },
+    {
+      "id": "usr_tom",
+      "name": "Tom Ito",
+      "email": "tom@example.com",
+      "joinedAt": "2026-12-21T06:00:00.000+00:00",
+      "signInMethods": ["password", "github"]
+    }
+  ],
+  "error": null,
+  "meta": { "total": 2, "page": 1, "limit": 100 }
+}

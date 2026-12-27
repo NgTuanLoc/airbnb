@@ -13,6 +13,7 @@ import { Unauthorized } from "./api/client";
 import { sessionQuery } from "./api/session";
 import { Layout } from "./components/Layout";
 import { NotFound, RouteError } from "./components/RouteError";
+import { Activity } from "./pages/Activity";
 import { Placeholder } from "./pages/Placeholder";
 import { SignIn } from "./pages/SignIn";
 
@@ -59,7 +60,7 @@ const activityRoute = createRoute({
   getParentRoute: () => consoleRoute,
   path: "activity",
   validateSearch: z.object({ category: z.enum(["accounts", "rooms", "bookings"]).optional().catch(undefined) }),
-  component: () => <Placeholder title="Activity" />,
+  component: Activity,
 });
 
 const roomsRoute = createRoute({

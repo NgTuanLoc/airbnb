@@ -1,0 +1,49 @@
+{
+  "success": true,
+  "data": [
+    {
+      "id": "l1",
+      "title": "Ocean View Loft",
+      "location": { "city": "Lisbon", "country": "Portugal", "lat": 38.7223, "lng": -9.1393 },
+      "photos": ["https://images.example/l1-1.jpg", "https://images.example/l1-2.jpg"],
+      "pricePerNight": 240,
+      "rating": 4.9,
+      "reviewCount": 128,
+      "isGuestFavorite": true,
+      "hostId": "usr_tom",
+      "category": "beach",
+      "description": "A bright loft over the water, ten minutes from the old town.",
+      "propertyType": "Loft",
+      "maxGuests": 4,
+      "bedrooms": 2,
+      "beds": 2,
+      "baths": 1,
+      "amenities": ["Wifi", "Kitchen", "Washer"],
+      "status": "listed",
+      "cityId": null
+    },
+    {
+      "id": "l2",
+      "title": "Cozy cabin in the pines",
+      "location": { "city": "Asheville", "country": "United States", "lat": 35.5951, "lng": -82.5515 },
+      "photos": ["https://images.example/l2-1.jpg"],
+      "pricePerNight": 135,
+      "rating": 4.7,
+      "reviewCount": 54,
+      "isGuestFavorite": false,
+      "hostId": "usr_tom",
+      "category": "cabins",
+      "description": "A wood cabin with a stove, a porch and the forest all around.",
+      "propertyType": "Cabin",
+      "maxGuests": 3,
+      "bedrooms": 1,
+      "beds": 2,
+      "baths": 1,
+      "amenities": ["Wifi", "Fireplace"],
+      "status": "unlisted",
+      "cityId": null
+    }
+  ],
+  "error": null,
+  "meta": { "total": 2, "page": 1, "limit": 100 }
+}

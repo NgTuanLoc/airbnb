@@ -1,0 +1,145 @@
+[
+  {
+    "id": "019b5f6e-0000-7000-8000-000000000001",
+    "action": "booking.confirmed",
+    "actorId": null,
+    "subjectType": "booking",
+    "subjectId": "bk_1",
+    "occurredAt": "2026-12-27T11:58:00.512+00:00",
+    "recordedAt": "2026-12-27T11:58:01.104+00:00",
+    "traceId": "9a8770c8220619ff499ba593eee4ba1b",
+    "details": {}
+  },
+  {
+    "id": "019b5f6e-0000-7000-8000-000000000002",
+    "action": "booking.requested",
+    "actorId": "usr_maria",
+    "subjectType": "booking",
+    "subjectId": "bk_1",
+    "occurredAt": "2026-12-27T11:52:10.208+00:00",
+    "recordedAt": "2026-12-27T11:52:10.871+00:00",
+    "traceId": "4bf92f3577b34da6a3ce929d0e0e4736",
+    "details": { "listingId": "l1", "checkIn": "2027-01-10", "checkOut": "2027-01-13", "guests": "2", "total": "812.00" }
+  },
+  {
+    "id": "019b5f6e-0000-7000-8000-000000000003",
+    "action": "account.signed-in",
+    "actorId": "usr_maria",
+    "subjectType": "user",
+    "subjectId": "usr_maria",
+    "occurredAt": "2026-12-27T11:50:02.040+00:00",
+    "recordedAt": "2026-12-27T11:50:02.390+00:00",
+    "traceId": "0af7651916cd43dd8448eb211c80319c",
+    "details": { "method": "google", "ip": "203.0.113.7" }
+  },
+  {
+    "id": "019b5f6e-0000-7000-8000-000000000004",
+    "action": "account.registered",
+    "actorId": "usr_maria",
+    "subjectType": "user",
+    "subjectId": "usr_maria",
+    "occurredAt": "2026-12-27T11:50:01.770+00:00",
+    "recordedAt": "2026-12-27T11:50:02.388+00:00",
+    "traceId": "0af7651916cd43dd8448eb211c80319c",
+    "details": { "method": "google" }
+  },
+  {
+    "id": "019b5f6e-0000-7000-8000-000000000005",
+    "action": "listing.updated",
+    "actorId": "usr_tom",
+    "subjectType": "listing",
+    "subjectId": "l1",
+    "occurredAt": "2026-12-27T10:15:00.000+00:00",
+    "recordedAt": "2026-12-27T10:15:00.402+00:00",
+    "traceId": null,
+    "details": { "changed": "price,photos" }
+  },
+  {
+    "id": "019b5f6e-0000-7000-8000-000000000006",
+    "action": "listing.created",
+    "actorId": "usr_tom",
+    "subjectType": "listing",
+    "subjectId": "l1",
+    "occurredAt": "2026-12-27T09:30:00.000+00:00",
+    "recordedAt": "2026-12-27T09:30:00.311+00:00",
+    "traceId": null,
+    "details": { "title": "Ocean View Loft" }
+  },
+  {
+    "id": "019b5f6e-0000-7000-8000-000000000007",
+    "action": "booking.released",
+    "actorId": null,
+    "subjectType": "booking",
+    "subjectId": "bk_gone",
+    "occurredAt": "2026-12-26T18:05:00.000+00:00",
+    "recordedAt": "2026-12-26T18:05:00.520+00:00",
+    "traceId": null,
+    "details": { "reason": "invalid_card" }
+  },
+  {
+    "id": "019b5f6e-0000-7000-8000-000000000008",
+    "action": "payment.refunded",
+    "actorId": null,
+    "subjectType": "booking",
+    "subjectId": "bk_2",
+    "occurredAt": "2026-12-26T17:21:00.000+00:00",
+    "recordedAt": "2026-12-26T17:21:01.007+00:00",
+    "traceId": null,
+    "details": {}
+  },
+  {
+    "id": "019b5f6e-0000-7000-8000-000000000009",
+    "action": "booking.cancelled",
+    "actorId": "usr_maria",
+    "subjectType": "booking",
+    "subjectId": "bk_2",
+    "occurredAt": "2026-12-26T17:20:00.000+00:00",
+    "recordedAt": "2026-12-26T17:20:00.300+00:00",
+    "traceId": null,
+    "details": { "from": "confirmed" }
+  },
+  {
+    "id": "019b5f6e-0000-7000-8000-000000000010",
+    "action": "account.connection-added",
+    "actorId": "usr_tom",
+    "subjectType": "user",
+    "subjectId": "usr_tom",
+    "occurredAt": "2026-12-21T08:00:00.000+00:00",
+    "recordedAt": "2026-12-21T08:00:00.200+00:00",
+    "traceId": null,
+    "details": { "method": "github" }
+  },
+  {
+    "id": "019b5f6e-0000-7000-8000-000000000011",
+    "action": "listing.unlisted",
+    "actorId": "usr_tom",
+    "subjectType": "listing",
+    "subjectId": "l2",
+    "occurredAt": "2026-12-21T07:30:00.000+00:00",
+    "recordedAt": "2026-12-21T07:30:00.150+00:00",
+    "traceId": null,
+    "details": {}
+  },
+  {
+    "id": "019b5f6e-0000-7000-8000-000000000012",
+    "action": "booking.declined",
+    "actorId": null,
+    "subjectType": "booking",
+    "subjectId": "bk_3",
+    "occurredAt": "2026-12-21T07:10:00.000+00:00",
+    "recordedAt": "2026-12-21T07:10:00.410+00:00",
+    "traceId": null,
+    "details": {}
+  },
+  {
+    "id": "019b5f6e-0000-7000-8000-000000000013",
+    "action": "account.registered",
+    "actorId": "usr_tom",
+    "subjectType": "user",
+    "subjectId": "usr_tom",
+    "occurredAt": "2026-12-21T06:00:00.000+00:00",
+    "recordedAt": "2026-12-21T06:00:00.250+00:00",
+    "traceId": null,
+    "details": { "method": "password" }
+  }
+]

@@ -39,6 +39,24 @@
   --text-display--line-height: 1;
 
   --radius-panel: 12px;
+
+  /* Motion only for what changed: an entry that arrives slides 8 px down into the feed and fades in, and its pulse
+     mark fades over 3 seconds. Used with motion-safe: nothing moves under reduced motion. */
+  --animate-enter: enter 250ms ease-out;
+  --animate-fade: fade 3s ease-in forwards;
+
+  @keyframes enter {
+    from {
+      opacity: 0;
+      transform: translateY(-8px);
+    }
+  }
+
+  @keyframes fade {
+    to {
+      opacity: 0;
+    }
+  }
 }
 
 :root {
