@@ -10,6 +10,7 @@ import { KpiStrip } from "../components/KpiStrip";
 import { Loaded } from "../components/Loaded";
 import { Missing } from "../components/Missing";
 import { PageHeader } from "../components/PageHeader";
+import { Photo } from "../components/Photo";
 import { GUEST, STATUS, STAY, TOTAL } from "../components/BookingColumns";
 import { PagedTable } from "../components/PagedTable";
 import { Panel } from "../components/Panel";
@@ -84,11 +85,7 @@ function Photos({ room }: Readonly<{ room: Listing }>) {
     <ul className="grid grid-cols-2 gap-2 md:grid-cols-4">
       {room.photos.slice(0, PHOTOS).map((photo, i) => (
         <li key={photo}>
-          <img
-            src={photo}
-            alt={`${room.title}, ${i + 1} of ${room.photos.length}`}
-            className="aspect-[4/3] w-full rounded-panel bg-canvas object-cover"
-          />
+          <Photo src={photo} alt={`${room.title}, ${i + 1} of ${room.photos.length}`} className="aspect-[4/3] w-full rounded-panel" />
         </li>
       ))}
     </ul>

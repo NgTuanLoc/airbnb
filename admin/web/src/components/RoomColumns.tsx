@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import type { Listing } from "../api/admin";
 import { formatMoney } from "../lib/format";
+import { Photo } from "./Photo";
 import { StatusBadge } from "./StatusBadge";
 import { linkClass, type Column } from "./Table";
 
@@ -10,7 +11,7 @@ export const ROOM_COLUMNS: readonly Column<Listing>[] = [
     header: "Room",
     cell: (room) => (
       <div className="flex items-center gap-3">
-        <img src={room.photos[0]} alt="" className="h-9 w-12 shrink-0 rounded-md bg-canvas object-cover" />
+        <Photo src={room.photos[0]} alt="" className="h-9 w-12 shrink-0 rounded-md" />
         <Link to="/rooms/$id" params={{ id: room.id }} className={`font-medium ${linkClass}`}>
           {room.title}
         </Link>
