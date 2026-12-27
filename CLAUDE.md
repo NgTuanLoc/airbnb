@@ -7,7 +7,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 Monorepo. The root solution, `Airbnb.slnx`, holds every .NET project (the backend's and the services') for the IDE, `dotnet build`/`dotnet test` and the Sonar scan. Each service also keeps its own solution (`dotnet test` in its folder), and CI names test projects directly.
 
 - `frontend/`: the Next.js 16 app. All frontend commands run from `frontend/`.
-- `backend/`: ASP.NET Core (.NET 11) modular monolith orchestrated by Aspire 17. Its AppHost runs everything, the services and the frontend included.
+- `backend/`: ASP.NET Core (.NET 11) modular monolith orchestrated by Aspire 17. Its AppHost runs everything, the services, the frontend and the admin console included.
+- `admin/`: the operator console (`admin/CLAUDE.md`): a .NET backend that holds the keys and a React SPA (`admin/web`, port 3001), reading the API's `/api/admin` and the audit trail. SPA commands run from `admin/web/`.
 - `services/`: microservices, each with its own solution (`Airbnb.<Name>.slnx`), sharing only `backend/src/Airbnb.ServiceDefaults`:
   - `notifications/`: booking emails, review reminders and the site's announcements.
   - `payments/`: card payments, plus the fake payment provider they go through.
@@ -36,6 +37,7 @@ Every .NET project, backend and services, takes these from the repo root:
 | `aspire run` | `backend/` (PowerShell, Docker running) | the whole stack and the Aspire dashboard |
 | `dotnet test --solution Airbnb.slnx` | the root | every .NET test project |
 | `npm test` / `npm run e2e` | `frontend/` | Vitest / Playwright (against `aspire run`) |
+| `npm test` / `npm run e2e` | `admin/web/` | Vitest / Playwright (against a fake upstream; stop `aspire run`'s console first) |
 | `sh ci/local-ci.sh` | the root | what CI runs |
 | `pwsh tools/sonar/scan.ps1` | the root | the SonarQube scan |
 
@@ -47,6 +49,6 @@ The area CLAUDE.md files have the rest.
 
 ## Code quality (SonarQube)
 
-`pwsh tools/sonar/scan.ps1` (Docker) runs SonarQube Community Build on localhost:9000 and scans two projects, `airbnb-dotnet` (backend, services and the repo's other files) and `airbnb-frontend`, with the tests' coverage (`-SkipTests` reuses the last run's).
+`pwsh tools/sonar/scan.ps1` (Docker) runs SonarQube Community Build on localhost:9000 and scans three projects, `airbnb-dotnet` (backend, services, the admin backend and the repo's other files), `airbnb-frontend` and `airbnb-admin-web`, with the tests' coverage (`-SkipTests` reuses the last run's).
 - Open issues land in `tools/sonar/.local/issues-<project>.json` (gitignored, like the generated admin password and token). Versions are pinned at the top of the script; see its README.
 - Keep it at zero issues. Suppress a false positive in code with its reason, never in the dashboard: `// NOSONAR: why` on the reported line (for JSX, the element's first line); in C#, `[SuppressMessage("Sonar", "Sxxxx", Justification = "...")]` or `#pragma warning disable X // why`.

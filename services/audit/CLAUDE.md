@@ -15,4 +15,6 @@ Its own solution (`Airbnb.Audit.slnx`); the SDK, build settings and package vers
 ## Reading
 
 - `GET /entries?subjectType&subjectId&actorId&action&before&limit`: newest first (by `occurredAt`, then id), every given filter must match, `limit` 1–200 (default 50, else 400), `before` an `occurredAt` to page back from.
+- `GET /entries/daily?from&to&timeZone`: how many of each action on each local day of the time zone (IANA, default UTC), counted by the database, for the admin console's chart. 400 unless `from` < `to`, the range is at most 400 days and the zone is known.
+- Both are in the service's OpenAPI document, which `AuditContractTests` compares with `admin/web/src/api/audit.openapi.json` (rewrites it and fails when it changed).
 - Header `X-Service-Key` = `Audit:ServiceKey` (fixed-time compare; 401 when wrong, 404 when the service has no key). The API has it for a guest's own activity (`GET /api/auth/activity`, `backend/CLAUDE.md`, Identity); operators read the trail in Scalar (`/scalar`) with the `audit-service-key` parameter from the dashboard.
