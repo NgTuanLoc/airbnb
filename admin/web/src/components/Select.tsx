@@ -1,14 +1,16 @@
-type RangeSelectProps<K extends string> = Readonly<{
+type SelectProps<K extends string> = Readonly<{
+  // For screen readers: "Range", "Status".
+  label: string;
   value: K;
   options: readonly Readonly<{ value: K; label: string }>[];
   onChange: (value: K) => void;
 }>;
 
-// The page's date range: the browser's own select, labelled for screen readers.
-export function RangeSelect<K extends string>({ value, options, onChange }: RangeSelectProps<K>) {
+// A filter: the browser's own select.
+export function Select<K extends string>({ label, value, options, onChange }: SelectProps<K>) {
   return (
     <label>
-      <span className="sr-only">Range</span>
+      <span className="sr-only">{label}</span>
       <select
         value={value}
         onChange={(event) => {

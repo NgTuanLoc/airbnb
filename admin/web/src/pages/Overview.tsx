@@ -9,7 +9,7 @@ import { KpiStrip, type KpiItem } from "../components/KpiStrip";
 import { Loaded } from "../components/Loaded";
 import { PageHeader } from "../components/PageHeader";
 import { Panel } from "../components/Panel";
-import { RangeSelect } from "../components/RangeSelect";
+import { Select } from "../components/Select";
 import { StackedColumns, type StackPart } from "../components/StackedColumns";
 import { TopRoomsPanel } from "../components/TopRooms";
 import { newAccounts, type Category, type CategoryDay } from "../lib/activity";
@@ -55,7 +55,7 @@ export function Overview() {
         title="Overview"
         purpose="How the marketplace is doing, and what is happening now"
         filters={
-          <RangeSelect value={range} options={RANGES} onChange={(value) => void navigate({ search: { range: value } })} />
+          <Select label="Range" value={range} options={RANGES} onChange={(value) => void navigate({ search: { range: value } })} />
         }
       />
       <div className="grid gap-6">

@@ -88,3 +88,15 @@ const bucketMonth = new Intl.DateTimeFormat("en-GB", { month: "short", year: "nu
 export function formatBucket(start: string, interval: Interval) {
   return (interval === "month" ? bucketMonth : bucketDay).format(new Date(start));
 }
+
+// A stay from check-in to check-out, calendar dates: "10–13 Jan 2027".
+const stayDates = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+
+export function formatStay(checkIn: string, checkOut: string) {
+  return stayDates.formatRange(new Date(checkIn), new Date(checkOut));
+}
+
+// A calendar date or an instant's day: "27 Dec 2026".
+export function formatDate(iso: string) {
+  return stayDates.format(new Date(iso));
+}

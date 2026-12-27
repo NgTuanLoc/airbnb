@@ -50,12 +50,13 @@ export const accountsQuery = (params: ListParams) =>
     queryFn: () => getPage(`/api/admin/accounts${search(params)}`, ApiResponseOfIReadOnlyListOfAdminAccountDto),
   });
 
-// What confirmed bookings brought in over the span, bucketed by `interval` in the browser's time zone. The report keeps
+// What confirmed bookings brought in over the span (one room's, given its id), bucketed by `interval` in the browser's
+// time zone. The report keeps
 // the interval it was asked for, so a chart still showing it while the next range loads labels it right.
 export type IncomeReport = NonNullable<z.output<typeof ApiResponseOfIncomeReportDto>["data"]> & { interval: Interval };
 
-export const incomeQuery = ({ from, to }: Span, interval: Interval) => {
-  const params = { from: from.toISOString(), to: to.toISOString(), timeZone: browserTimeZone(), interval };
+export const incomeQuery = ({ from, to }: Span, interval: Interval, listingId?: string) => {
+  const params = { from: from.toISOString(), to: to.toISOString(), timeZone: browserTimeZone(), interval, listingId };
   return queryOptions({
     queryKey: ["income", params],
     queryFn: async (): Promise<IncomeReport> => ({

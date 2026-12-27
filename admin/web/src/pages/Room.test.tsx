@@ -1,0 +1,83 @@
+import { screen, within } from "@testing-library/react";
+import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import { bookings, entries, income, listings, NOW } from "../test/fixtures";
+import { listAnswer } from "../test/lists";
+import { renderApp } from "../test/render";
+import { sessionRoute, stubApi } from "../test/stub-api";
+
+beforeEach(() => {
+  vi.useFakeTimers({ now: NOW, shouldAdvanceTime: true });
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+});
+
+function stubRoom() {
+  return stubApi({
+    "/api/session": sessionRoute(204, true),
+    "/api/services": [],
+    "/api/admin/listings": listAnswer(listings),
+    "/api/admin/bookings": listAnswer(bookings),
+    "/api/admin/accounts": {
+      success: true,
+      data: [],
+      meta: { total: 0, page: 1, limit: 100 },
+    },
+    "/api/admin/income": income.current,
+    "/api/audit/entries": (url: URL) =>
+      Response.json(entries.filter((entry) => entry.subjectId === url.searchParams.get("subjectId"))),
+  });
+}
+
+const callsTo = (calls: URL[], path: string) => calls.filter((url) => url.pathname === path);
+
+test("a room shows its facts, income for 90 days, bookings, history and its page on the site", async () => {
+  const api = stubRoom();
+  renderApp("/rooms/l1");
+
+  expect(await screen.findByRole("heading", { level: 1, name: "Ocean View Loft" })).toBeInTheDocument();
+  expect(screen.getByRole("link", { name: "Open on the site" })).toHaveAttribute("href", "http://site.test/rooms/l1");
+  expect(callsTo(api.calls, "/api/admin/listings")[0].searchParams.get("ids")).toBe("l1");
+
+  const facts = screen.getByRole("region", { name: "Facts" });
+  for (const text of ["Listed", "Lisbon, Portugal", "$240", "4.9 (128 reviews)", "4 guests", "Loft"]) {
+    expect(facts).toHaveTextContent(text);
+  }
+
+  const room = await screen.findByRole("region", {
+    name: "Income, last 90 days",
+  });
+  expect(await within(room).findByRole("figure", { name: "Gross bookings" })).toHaveTextContent("$48.2K");
+  const incomeCall = callsTo(api.calls, "/api/admin/income")[0].searchParams;
+  expect(incomeCall.get("listingId")).toBe("l1");
+  expect(incomeCall.get("interval")).toBe("week");
+
+  const booked = screen.getByRole("region", { name: "Bookings" });
+  const guests = await within(booked).findAllByRole("link", {
+    name: "Maria Silva",
+  });
+  const booking = guests.find((link) => link.getAttribute("href") === "/bookings/bk_1") as HTMLElement;
+  expect(booking.closest("tr")).toHaveTextContent(/10.13 Jan 2027/);
+  expect(booking.closest("tr")).toHaveTextContent("$812.00");
+  expect(within(booked).queryByText("Cozy cabin in the pines")).toBeNull();
+  expect(callsTo(api.calls, "/api/admin/bookings")[0].searchParams.get("listingId")).toBe("l1");
+
+  const history = screen.getByRole("region", { name: "History" });
+  expect(await within(history).findByText(/edited/)).toBeInTheDocument();
+  const historyCall = callsTo(api.calls, "/api/audit/entries")[0].searchParams;
+  expect([historyCall.get("subjectType"), historyCall.get("subjectId")]).toEqual(["listing", "l1"]);
+});
+
+test("a room that doesn't exist says so", async () => {
+  stubRoom();
+  renderApp("/rooms/nope");
+
+  expect(
+    await screen.findByRole("heading", {
+      level: 1,
+      name: "This room doesn't exist",
+    }),
+  ).toBeInTheDocument();
+  expect(screen.getByRole("link", { name: "Back to rooms" })).toHaveAttribute("href", "/rooms");
+});

@@ -17,6 +17,8 @@ import { Activity } from "./pages/Activity";
 import { Income } from "./pages/Income";
 import { Overview } from "./pages/Overview";
 import { Placeholder } from "./pages/Placeholder";
+import { Room } from "./pages/Room";
+import { Rooms } from "./pages/Rooms";
 import { SignIn } from "./pages/SignIn";
 
 // Search values come from the address bar: anything unexpected falls back instead of failing the page. A default stays
@@ -70,13 +72,13 @@ const roomsRoute = createRoute({
   path: "rooms",
   validateSearch: z.object({ search: text, status: z.enum(["listed", "unlisted"]).optional().catch(undefined), page }),
   search: { middlewares: [stripSearchParams({ page: 1 })] },
-  component: () => <Placeholder title="Rooms" />,
+  component: Rooms,
 });
 
 const roomRoute = createRoute({
   getParentRoute: () => consoleRoute,
   path: "rooms/$id",
-  component: () => <Placeholder title="Room" />,
+  component: Room,
 });
 
 const bookingsRoute = createRoute({

@@ -6,7 +6,7 @@ import { ChartPanel, type ChartTable } from "../components/ChartPanel";
 import { KpiStrip } from "../components/KpiStrip";
 import { Loaded } from "../components/Loaded";
 import { PageHeader } from "../components/PageHeader";
-import { RangeSelect } from "../components/RangeSelect";
+import { Select } from "../components/Select";
 import { StackedColumns, type StackPart } from "../components/StackedColumns";
 import { TopRoomsPanel } from "../components/TopRooms";
 import { formatBucket, formatMoney, moneyFormatFor } from "../lib/format";
@@ -45,7 +45,7 @@ export function Income() {
         title="Income"
         purpose="What the marketplace earned, and from which rooms"
         filters={
-          <RangeSelect value={range} options={RANGES} onChange={(value) => void navigate({ search: { range: value } })} />
+          <Select label="Range" value={range} options={RANGES} onChange={(value) => void navigate({ search: { range: value } })} />
         }
       />
       <Loaded query={current} what="the income">
