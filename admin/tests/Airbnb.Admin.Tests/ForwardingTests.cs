@@ -124,5 +124,7 @@ public sealed class ForwardingTests
     [InlineData("a/./b", false)]
     [InlineData("%2e%2e/x", false)]
     [InlineData(@"a\..\b", false)]
+    [InlineData("..%2Fx", false)]
+    [InlineData("a%5C..%5Cb", false)]
     public void Only_paths_that_stay_put_are_safe(string path, bool safe) => Assert.Equal(safe, Forwarding.IsSafe(path));
 }

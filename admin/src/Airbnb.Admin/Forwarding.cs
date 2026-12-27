@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Net;
 
 namespace Airbnb.Admin;
@@ -10,7 +11,9 @@ internal static class Forwarding
     public const string ApiClient = "api";
     public const string AuditClient = "audit";
     // Service discovery's names: https when the upstream has it, else http.
+    [SuppressMessage("Sonar", "S1075", Justification = "A service-discovery name, resolved from configuration, not a location")]
     private const string ApiUrl = "https+http://api";
+    [SuppressMessage("Sonar", "S1075", Justification = "A service-discovery name, resolved from configuration, not a location")]
     private const string AuditUrl = "https+http://audit";
 
     public static void AddForwarding(this WebApplicationBuilder builder)
@@ -34,9 +37,10 @@ internal static class Forwarding
         return app;
     }
 
-    // No "." or ".." segment, however it's spelled: the upstream URL would step out of the admin endpoints.
+    // No "." or ".." segment, however it's spelled (escaped, or between escaped separators): the upstream URL would step
+    // out of the admin endpoints.
     internal static bool IsSafe(string path) =>
-        !path.Split(['/', '\\']).Any(segment => Uri.UnescapeDataString(segment) is "." or "..");
+        !Uri.UnescapeDataString(path).Replace('\\', '/').Split('/').Any(segment => segment is "." or "..");
 
     private static async Task<IResult> ForwardAsync(HttpContext context, IHttpClientFactory clients, Upstream upstream, string path)
     {
