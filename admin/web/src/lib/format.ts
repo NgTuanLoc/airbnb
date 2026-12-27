@@ -1,10 +1,59 @@
+import type { Interval } from "./ranges";
+
 // Figures and times as the console shows them, in the operator's own time zone. Money is in US dollars, as the site
 // charges: whole amounts without cents.
 const wholeDollars = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
 const dollarsAndCents = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", minimumFractionDigits: 2 });
+const compactDollars = new Intl.NumberFormat("en-US", {
+  style: "currency",
+  currency: "USD",
+  notation: "compact",
+  maximumFractionDigits: 1,
+});
+const wholeNumber = new Intl.NumberFormat("en-US");
+const compactNumber = new Intl.NumberFormat("en-US", { notation: "compact", maximumFractionDigits: 1 });
+const percent = new Intl.NumberFormat("en-US", { style: "percent", maximumFractionDigits: 0 });
 
-export function formatMoney(amount: number) {
+// Past this, a figure is compact: $48.2K, 12.9K.
+const COMPACT_FROM = 10_000;
+
+// "$812", "$319.20"; with cents, in a table's column: "$812.00"; compact, a figure in a tile: whole dollars, and
+// "$48.2K" past 10,000.
+export function formatMoney(amount: number, { cents = false, compact = false } = {}) {
+  if (cents) return dollarsAndCents.format(amount);
+  if (compact) return moneyFormatFor(Math.abs(amount))(amount);
   return (Number.isInteger(amount) ? wholeDollars : dollarsAndCents).format(amount);
+}
+
+// One style for a set of amounts (an axis, a chart's labels): compact when the largest reaches 10,000.
+export function moneyFormatFor(largest: number): (amount: number) => string {
+  return (amount) => (largest >= COMPACT_FROM ? compactDollars : wholeDollars).format(amount);
+}
+
+// "1,284"; compact: "12.9K" past 10,000.
+export function formatCount(count: number, { compact = false } = {}) {
+  return (compact && Math.abs(count) >= COMPACT_FROM ? compactNumber : wholeNumber).format(count);
+}
+
+export type FigureKind = "money" | "count";
+export type Change = { text: string; direction: "up" | "down" | "flat" };
+
+// A tile's figure.
+export function formatFigure(value: number, kind: FigureKind) {
+  return kind === "money" ? formatMoney(value, { compact: true }) : formatCount(value, { compact: true });
+}
+
+// The change from `previous` to `current`: a percentage, or against a previous zero the plain difference ("4", "$812").
+// The direction is drawn beside it.
+export function change(current: number, previous: number, kind: FigureKind): Change {
+  if (previous === 0) {
+    if (current === 0) return { text: "0%", direction: "flat" };
+    return { text: formatFigure(Math.abs(current), kind), direction: current > 0 ? "up" : "down" };
+  }
+  const ratio = (current - previous) / Math.abs(previous);
+  const text = percent.format(Math.abs(ratio));
+  if (text === "0%") return { text, direction: "flat" };
+  return { text, direction: ratio > 0 ? "up" : "down" };
 }
 
 const clock = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit" });
@@ -29,4 +78,13 @@ export function formatDay(iso: string, now: Date) {
 
 function startOfDay(date: Date) {
   return new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
+}
+
+// A report bucket's start, a calendar date ("2026-12-21"): "21 Dec" for a day or a week, "Dec 2026" for a month. Read
+// in UTC, where the date parses, so it never shifts to the day before.
+const bucketDay = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
+const bucketMonth = new Intl.DateTimeFormat("en-GB", { month: "short", year: "numeric", timeZone: "UTC" });
+
+export function formatBucket(start: string, interval: Interval) {
+  return (interval === "month" ? bucketMonth : bucketDay).format(new Date(start));
 }

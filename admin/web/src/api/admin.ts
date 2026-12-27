@@ -1,8 +1,10 @@
 import { queryOptions, type QueryClient } from "@tanstack/react-query";
 import type { z } from "zod";
 import type { Ids, Names } from "../lib/activity";
-import { getPage, queryString } from "./client";
+import type { Interval } from "../lib/ranges";
+import { getData, getPage, queryString } from "./client";
 import {
+  ApiResponseOfIncomeReportDto,
   ApiResponseOfIReadOnlyListOfAdminAccountDto,
   ApiResponseOfIReadOnlyListOfAdminBookingDto,
   ApiResponseOfIReadOnlyListOfListingDto,
@@ -46,6 +48,20 @@ export const accountsQuery = (params: ListParams) =>
   queryOptions({
     queryKey: ["accounts", params],
     queryFn: () => getPage(`/api/admin/accounts${search(params)}`, ApiResponseOfIReadOnlyListOfAdminAccountDto),
+  });
+
+// What confirmed bookings brought in from `from` to `to` (instants), bucketed by `interval` in `timeZone`. The report
+// keeps the interval it was asked for, so a chart still showing it while the next range loads labels it right.
+export type IncomeParams = { from: string; to: string; timeZone: string; interval: Interval };
+export type IncomeReport = NonNullable<z.output<typeof ApiResponseOfIncomeReportDto>["data"]> & { interval: Interval };
+
+export const incomeQuery = (params: IncomeParams) =>
+  queryOptions({
+    queryKey: ["income", params],
+    queryFn: async (): Promise<IncomeReport> => ({
+      ...(await getData(`/api/admin/income${queryString(params)}`, ApiResponseOfIncomeReportDto)),
+      interval: params.interval,
+    }),
   });
 
 // Names stay fresh a minute: the feed polls every 5 seconds and shouldn't ask for the same ones each time.

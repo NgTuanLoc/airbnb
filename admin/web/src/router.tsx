@@ -14,6 +14,7 @@ import { sessionQuery } from "./api/session";
 import { Layout } from "./components/Layout";
 import { NotFound, RouteError } from "./components/RouteError";
 import { Activity } from "./pages/Activity";
+import { Income } from "./pages/Income";
 import { Placeholder } from "./pages/Placeholder";
 import { SignIn } from "./pages/SignIn";
 
@@ -100,7 +101,7 @@ const incomeRoute = createRoute({
   path: "income",
   validateSearch: z.object({ range: range(["7d", "30d", "90d", "12m"], "30d") }),
   search: { middlewares: [stripSearchParams({ range: "30d" })] },
-  component: () => <Placeholder title="Income" />,
+  component: Income,
 });
 
 const accountsRoute = createRoute({

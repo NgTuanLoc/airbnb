@@ -2,6 +2,7 @@ import { keepPreviousData, useInfiniteQuery, useQueryClient, type InfiniteData }
 import { getRouteApi, Link } from "@tanstack/react-router";
 import { getNamedEntries, type NamedEntries } from "../api/audit";
 import { Feed } from "../components/Feed";
+import { LoadError } from "../components/LoadError";
 import { PageHeader } from "../components/PageHeader";
 import { Panel } from "../components/Panel";
 import { subjectTypeOf, type Category, type Names } from "../lib/activity";
@@ -130,16 +131,7 @@ type FeedBodyProps = Readonly<{
 }>;
 
 function FeedBody({ entries, names, live, asOf, feedKey, error, onRetry }: FeedBodyProps) {
-  if (error && entries.length === 0) {
-    return (
-      <div className="grid justify-items-start gap-3">
-        <p>Couldn't read the activity: {error.message}</p>
-        <button type="button" onClick={onRetry} className="rounded-lg border border-rule px-3 py-1.5 text-sm font-medium">
-          Try again
-        </button>
-      </div>
-    );
-  }
+  if (error && entries.length === 0) return <LoadError what="the activity" error={error} onRetry={onRetry} />;
   if (entries.length === 0) return <p className="text-slate">Nothing yet. What happens on the site shows up here.</p>;
   // A new category starts its own feed: what it shows first isn't new.
   return <Feed key={feedKey} entries={entries} names={names} asOf={asOf} live={live} />;

@@ -44,6 +44,16 @@ export async function getJson<S extends z.ZodType>(path: string, schema: S): Pro
   return parsed.data;
 }
 
+// The item in the API's envelope.
+export async function getData<S extends z.ZodType<{ data?: unknown }>>(
+  path: string,
+  schema: S,
+): Promise<NonNullable<z.output<S>["data"]>> {
+  const { data } = await getJson(path, schema);
+  if (!data) throw new ApiError("The answer had an unexpected shape", 200);
+  return data;
+}
+
 type PageMeta = { total: number; page: number; limit: number };
 type PageEnvelope = z.ZodType<{ data?: readonly unknown[] | null; meta?: PageMeta | null }>;
 

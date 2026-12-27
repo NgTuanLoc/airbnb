@@ -1,0 +1,451 @@
+{
+  "current": {
+    "success": true,
+    "data": {
+      "totals": {
+        "grossBookings": 48210,
+        "serviceFees": 5785.2,
+        "confirmedBookings": 37,
+        "nights": 141,
+        "cancelledBookings": 3
+      },
+      "series": [
+        {
+          "start": "2026-11-28",
+          "grossBookings": 980,
+          "serviceFees": 117.6,
+          "confirmedBookings": 1
+        },
+        {
+          "start": "2026-11-29",
+          "grossBookings": 2240,
+          "serviceFees": 268.8,
+          "confirmedBookings": 2
+        },
+        {
+          "start": "2026-11-30",
+          "grossBookings": 0,
+          "serviceFees": 0,
+          "confirmedBookings": 0
+        },
+        {
+          "start": "2026-12-01",
+          "grossBookings": 1120,
+          "serviceFees": 134.4,
+          "confirmedBookings": 1
+        },
+        {
+          "start": "2026-12-02",
+          "grossBookings": 2610,
+          "serviceFees": 313.2,
+          "confirmedBookings": 2
+        },
+        {
+          "start": "2026-12-03",
+          "grossBookings": 1240,
+          "serviceFees": 148.8,
+          "confirmedBookings": 1
+        },
+        {
+          "start": "2026-12-04",
+          "grossBookings": 0,
+          "serviceFees": 0,
+          "confirmedBookings": 0
+        },
+        {
+          "start": "2026-12-05",
+          "grossBookings": 2830,
+          "serviceFees": 339.6,
+          "confirmedBookings": 2
+        },
+        {
+          "start": "2026-12-06",
+          "grossBookings": 1450,
+          "serviceFees": 174,
+          "confirmedBookings": 1
+        },
+        {
+          "start": "2026-12-07",
+          "grossBookings": 905,
+          "serviceFees": 108.6,
+          "confirmedBookings": 1
+        },
+        {
+          "start": "2026-12-08",
+          "grossBookings": 0,
+          "serviceFees": 0,
+          "confirmedBookings": 0
+        },
+        {
+          "start": "2026-12-09",
+          "grossBookings": 2415,
+          "serviceFees": 289.8,
+          "confirmedBookings": 2
+        },
+        {
+          "start": "2026-12-10",
+          "grossBookings": 1860,
+          "serviceFees": 223.2,
+          "confirmedBookings": 1
+        },
+        {
+          "start": "2026-12-11",
+          "grossBookings": 2950,
+          "serviceFees": 354,
+          "confirmedBookings": 2
+        },
+        {
+          "start": "2026-12-12",
+          "grossBookings": 1335,
+          "serviceFees": 160.2,
+          "confirmedBookings": 1
+        },
+        {
+          "start": "2026-12-13",
+          "grossBookings": 2760,
+          "serviceFees": 331.2,
+          "confirmedBookings": 2
+        },
+        {
+          "start": "2026-12-14",
+          "grossBookings": 0,
+          "serviceFees": 0,
+          "confirmedBookings": 0
+        },
+        {
+          "start": "2026-12-15",
+          "grossBookings": 1190,
+          "serviceFees": 142.8,
+          "confirmedBookings": 1
+        },
+        {
+          "start": "2026-12-16",
+          "grossBookings": 2480,
+          "serviceFees": 297.6,
+          "confirmedBookings": 2
+        },
+        {
+          "start": "2026-12-17",
+          "grossBookings": 1640,
+          "serviceFees": 196.8,
+          "confirmedBookings": 1
+        },
+        {
+          "start": "2026-12-18",
+          "grossBookings": 980,
+          "serviceFees": 117.6,
+          "confirmedBookings": 1
+        },
+        {
+          "start": "2026-12-19",
+          "grossBookings": 3120,
+          "serviceFees": 374.4,
+          "confirmedBookings": 2
+        },
+        {
+          "start": "2026-12-20",
+          "grossBookings": 2655,
+          "serviceFees": 318.6,
+          "confirmedBookings": 2
+        },
+        {
+          "start": "2026-12-21",
+          "grossBookings": 1275,
+          "serviceFees": 153,
+          "confirmedBookings": 1
+        },
+        {
+          "start": "2026-12-22",
+          "grossBookings": 0,
+          "serviceFees": 0,
+          "confirmedBookings": 0
+        },
+        {
+          "start": "2026-12-23",
+          "grossBookings": 2890,
+          "serviceFees": 346.8,
+          "confirmedBookings": 2
+        },
+        {
+          "start": "2026-12-24",
+          "grossBookings": 4150,
+          "serviceFees": 498,
+          "confirmedBookings": 3
+        },
+        {
+          "start": "2026-12-25",
+          "grossBookings": 1385,
+          "serviceFees": 166.2,
+          "confirmedBookings": 1
+        },
+        {
+          "start": "2026-12-26",
+          "grossBookings": 938,
+          "serviceFees": 112.56,
+          "confirmedBookings": 1
+        },
+        {
+          "start": "2026-12-27",
+          "grossBookings": 812,
+          "serviceFees": 97.44,
+          "confirmedBookings": 1
+        }
+      ],
+      "topListings": [
+        {
+          "listingId": "l1",
+          "title": "Ocean View Loft",
+          "grossBookings": 12180,
+          "confirmedBookings": 8,
+          "nights": 29
+        },
+        {
+          "listingId": "l7",
+          "title": "Glass house above the vineyards",
+          "grossBookings": 9450,
+          "confirmedBookings": 5,
+          "nights": 21
+        },
+        {
+          "listingId": "l2",
+          "title": "Cozy cabin in the pines",
+          "grossBookings": 7236,
+          "confirmedBookings": 7,
+          "nights": 25
+        },
+        {
+          "listingId": "l4",
+          "title": "Treehouse with a view of the bay",
+          "grossBookings": 5920,
+          "confirmedBookings": 4,
+          "nights": 16
+        },
+        {
+          "listingId": "l9",
+          "title": "Sunny studio near the old town",
+          "grossBookings": 4315,
+          "confirmedBookings": 5,
+          "nights": 18
+        }
+      ]
+    },
+    "error": null,
+    "meta": null,
+    "code": null,
+    "traceId": "4bf92f3577b34da6a3ce929d0e0e4736"
+  },
+  "previous": {
+    "success": true,
+    "data": {
+      "totals": {
+        "grossBookings": 40175,
+        "serviceFees": 5021,
+        "confirmedBookings": 30,
+        "nights": 150,
+        "cancelledBookings": 1
+      },
+      "series": [
+        {
+          "start": "2026-10-29",
+          "grossBookings": 1339,
+          "serviceFees": 167.37,
+          "confirmedBookings": 1
+        },
+        {
+          "start": "2026-10-30",
+          "grossBookings": 1339,
+          "serviceFees": 167.37,
+          "confirmedBookings": 1
+        },
+        {
+          "start": "2026-10-31",
+          "grossBookings": 1339,
+          "serviceFees": 167.37,
+          "confirmedBookings": 1
+        },
+        {
+          "start": "2026-11-01",
+          "grossBookings": 1339,
+          "serviceFees": 167.37,
+          "confirmedBookings": 1
+        },
+        {
+          "start": "2026-11-02",
+          "grossBookings": 1339,
+          "serviceFees": 167.37,
+          "confirmedBookings": 1
+        },
+        {
+          "start": "2026-11-03",
+          "grossBookings": 1339,
+          "serviceFees": 167.37,
+          "confirmedBookings": 1
+        },
+        {
+          "start": "2026-11-04",
+          "grossBookings": 1339,
+          "serviceFees": 167.37,
+          "confirmedBookings": 1
+        },
+        {
+          "start": "2026-11-05",
+          "grossBookings": 1339,
+          "serviceFees": 167.37,
+          "confirmedBookings": 1
+        },
+        {
+          "start": "2026-11-06",
+          "grossBookings": 1339,
+          "serviceFees": 167.37,
+          "confirmedBookings": 1
+        },
+        {
+          "start": "2026-11-07",
+          "grossBookings": 1339,
+          "serviceFees": 167.37,
+          "confirmedBookings": 1
+        },
+        {
+          "start": "2026-11-08",
+          "grossBookings": 1339,
+          "serviceFees": 167.37,
+          "confirmedBookings": 1
+        },
+        {
+          "start": "2026-11-09",
+          "grossBookings": 1339,
+          "serviceFees": 167.37,
+          "confirmedBookings": 1
+        },
+        {
+          "start": "2026-11-10",
+          "grossBookings": 1339,
+          "serviceFees": 167.37,
+          "confirmedBookings": 1
+        },
+        {
+          "start": "2026-11-11",
+          "grossBookings": 1339,
+          "serviceFees": 167.37,
+          "confirmedBookings": 1
+        },
+        {
+          "start": "2026-11-12",
+          "grossBookings": 1339,
+          "serviceFees": 167.37,
+          "confirmedBookings": 1
+        },
+        {
+          "start": "2026-11-13",
+          "grossBookings": 1339,
+          "serviceFees": 167.37,
+          "confirmedBookings": 1
+        },
+        {
+          "start": "2026-11-14",
+          "grossBookings": 1339,
+          "serviceFees": 167.37,
+          "confirmedBookings": 1
+        },
+        {
+          "start": "2026-11-15",
+          "grossBookings": 1339,
+          "serviceFees": 167.37,
+          "confirmedBookings": 1
+        },
+        {
+          "start": "2026-11-16",
+          "grossBookings": 1339,
+          "serviceFees": 167.37,
+          "confirmedBookings": 1
+        },
+        {
+          "start": "2026-11-17",
+          "grossBookings": 1339,
+          "serviceFees": 167.37,
+          "confirmedBookings": 1
+        },
+        {
+          "start": "2026-11-18",
+          "grossBookings": 1339,
+          "serviceFees": 167.37,
+          "confirmedBookings": 1
+        },
+        {
+          "start": "2026-11-19",
+          "grossBookings": 1339,
+          "serviceFees": 167.37,
+          "confirmedBookings": 1
+        },
+        {
+          "start": "2026-11-20",
+          "grossBookings": 1339,
+          "serviceFees": 167.37,
+          "confirmedBookings": 1
+        },
+        {
+          "start": "2026-11-21",
+          "grossBookings": 1339,
+          "serviceFees": 167.37,
+          "confirmedBookings": 1
+        },
+        {
+          "start": "2026-11-22",
+          "grossBookings": 1339,
+          "serviceFees": 167.37,
+          "confirmedBookings": 1
+        },
+        {
+          "start": "2026-11-23",
+          "grossBookings": 1339,
+          "serviceFees": 167.37,
+          "confirmedBookings": 1
+        },
+        {
+          "start": "2026-11-24",
+          "grossBookings": 1339,
+          "serviceFees": 167.37,
+          "confirmedBookings": 1
+        },
+        {
+          "start": "2026-11-25",
+          "grossBookings": 1339,
+          "serviceFees": 167.37,
+          "confirmedBookings": 1
+        },
+        {
+          "start": "2026-11-26",
+          "grossBookings": 1339,
+          "serviceFees": 167.37,
+          "confirmedBookings": 1
+        },
+        {
+          "start": "2026-11-27",
+          "grossBookings": 1344,
+          "serviceFees": 167.27,
+          "confirmedBookings": 1
+        }
+      ],
+      "topListings": [
+        {
+          "listingId": "l1",
+          "title": "Ocean View Loft",
+          "grossBookings": 10712,
+          "confirmedBookings": 8,
+          "nights": 31
+        },
+        {
+          "listingId": "l2",
+          "title": "Cozy cabin in the pines",
+          "grossBookings": 8034,
+          "confirmedBookings": 6,
+          "nights": 30
+        }
+      ]
+    },
+    "error": null,
+    "meta": null,
+    "code": null,
+    "traceId": "4bf92f3577b34da6a3ce929d0e0e4736"
+  }
+}
