@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Airbnb.Admin.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
+    <PackageReference Include="Scalar.AspNetCore" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Platform plumbing only (telemetry, health, resilience, service discovery); nothing of the monolith's domain. -->
+    <ProjectReference Include="..\..\..\backend\src\Airbnb.ServiceDefaults\Airbnb.ServiceDefaults.csproj" />
+  </ItemGroup>
+
+</Project>

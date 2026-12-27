@@ -11,6 +11,13 @@
     <File Path="CLAUDE.md" />
     <File Path="README.md" />
   </Folder>
+  <Folder Name="/admin/" />
+  <Folder Name="/admin/src/">
+    <Project Path="admin/src/Airbnb.Admin/Airbnb.Admin.csproj" />
+  </Folder>
+  <Folder Name="/admin/tests/">
+    <Project Path="admin/tests/Airbnb.Admin.Tests/Airbnb.Admin.Tests.csproj" />
+  </Folder>
   <Folder Name="/backend/">
     <File Path="backend/CLAUDE.md" />
     <File Path="backend/dotnet-tools.json" />
