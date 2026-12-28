@@ -129,7 +129,7 @@ reportgenerator -reports:"TestResults/*.cobertura.xml" -targetdir:TestResults/re
 
 ## Operator reads (`/api/admin`)
 
-- GETs for the admin console (`admin/CLAUDE.md`): `/api/admin/listings` (Stays), `/bookings` and `/income` (Bookings) and `/accounts` (Identity), each in its module's `Features/Admin*`. Mapped by `Program.cs` in one group behind `RequireAdminKey` (`Airbnb.SharedKernel/AdminKey.cs`: header `X-Admin-Key` = `Admin:Key`, fixed-time compare; 401 when wrong, 404 when the API has no key). The AppHost gives the API and the console the same `admin-api-key` parameter.
+- GETs for the admin console (`admin/CLAUDE.md`): `/api/admin/listings` (Stays); `/bookings` (`checkIn` for a day's arrivals), `/stays` (`from`, `to`: every confirmed stay with a night in the range, at most 92 nights, for nights booked per room and city) and `/income` (Bookings); and `/accounts` (Identity), each in its module's `Features/Admin*`. Mapped by `Program.cs` in one group behind `RequireAdminKey` (`Airbnb.SharedKernel/AdminKey.cs`: header `X-Admin-Key` = `Admin:Key`, fixed-time compare; 401 when wrong, 404 when the API has no key). The AppHost gives the API and the console the same `admin-api-key` parameter.
 - They're in their own OpenAPI document, `admin` (`/openapi/admin.json`), not the frontend's: `AdminContractTests` compares it with `admin/web/src/api/api.openapi.json`, rewrites that file and fails when they differ (then `npm run api:generate` in `admin/web`).
 
 ## Bookings
