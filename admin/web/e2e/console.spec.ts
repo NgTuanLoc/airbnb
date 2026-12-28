@@ -38,9 +38,9 @@ test("an operator signs in, looks around and signs out", async ({ page }) => {
   await expect(page).toHaveURL(/range=12m/);
   const chart = page.getByRole("region", { name: "Gross bookings per month" });
   await expect(chart).toBeVisible();
-  // Hovering a column shows its total and parts.
-  await chart.locator(".recharts-bar-rectangle").last().hover();
-  await expect(chart.locator(".recharts-tooltip-wrapper")).toContainText("gross");
+  // Hovering a column reads it out over the chart.
+  await chart.getByRole("group", { name: "Gross bookings per month" }).getByRole("button").first().hover();
+  await expect(chart.getByText(/^[A-Z][a-z]{2} \d{4}: \$[\d,.]+[KM]? from \d+ bookings?$/)).toBeVisible();
 
   const menu = page.getByRole("button", { name: "Open the menu" });
   if (await menu.isVisible()) await menu.click();

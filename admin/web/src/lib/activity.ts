@@ -1,5 +1,6 @@
 import type { AdminBooking } from "../api/admin";
 import type { AuditEntry, DailyCount } from "../api/audit";
+import { calendarDate } from "./dates";
 import { formatMoney } from "./format";
 
 // The audit trail's entries as the operator reads them: a category per kind of thing, and a plain sentence per action
@@ -45,12 +46,6 @@ export function dailyByCategory(rows: readonly DailyCount[], from: Date, to: Dat
 }
 
 export const newAccounts = (days: readonly CategoryDay[]) => days.reduce((sum, day) => sum + day.newAccounts, 0);
-
-// "2026-12-21": the local calendar date, as the audit service writes it.
-function calendarDate(date: Date) {
-  const twoDigits = (n: number) => String(n).padStart(2, "0");
-  return `${date.getFullYear()}-${twoDigits(date.getMonth() + 1)}-${twoDigits(date.getDate())}`;
-}
 
 const subjectTypes = { accounts: "user", rooms: "listing", bookings: "booking" } as const;
 

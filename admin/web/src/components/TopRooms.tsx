@@ -47,7 +47,7 @@ function TopRoomsChart({ rooms }: Readonly<{ rooms: readonly Room[] }>) {
             </Link>
             {/* The right margin keeps room for the longest bar's label. */}
             <div className="relative mt-1.5 mr-16 h-3">
-              <div className="h-full rounded-r-[4px] bg-slot1" style={{ width: `${share}%` }} />
+              <div className="h-full rounded-r-[4px] bg-bar" style={{ width: `${share}%` }} />
               <span
                 className="absolute top-1/2 -translate-y-1/2 pl-2 text-sm leading-none whitespace-nowrap"
                 style={{ left: `${share}%` }}

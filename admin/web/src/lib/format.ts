@@ -94,9 +94,12 @@ function startOfDay(date: Date) {
 // in UTC, where the date parses, so it never shifts to the day before.
 const bucketDay = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
 const bucketMonth = new Intl.DateTimeFormat("en-GB", { month: "short", year: "numeric", timeZone: "UTC" });
+const bucketMonthAlone = new Intl.DateTimeFormat("en-GB", { month: "short", timeZone: "UTC" });
 
-export function formatBucket(start: string, interval: Interval) {
-  return (interval === "month" ? bucketMonth : bucketDay).format(new Date(start));
+// Short: a month without its year ("Dec"), under a chart's column.
+export function formatBucket(start: string, interval: Interval, { short = false } = {}) {
+  if (interval !== "month") return bucketDay.format(new Date(start));
+  return (short ? bucketMonthAlone : bucketMonth).format(new Date(start));
 }
 
 // A stay from check-in to check-out, calendar dates: "10–13 Jan 2027".

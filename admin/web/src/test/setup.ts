@@ -9,5 +9,4 @@ afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
   localStorage.clear();
-  delete document.documentElement.dataset.theme;
 });

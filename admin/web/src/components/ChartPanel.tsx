@@ -1,5 +1,4 @@
 import { useState, type ReactNode } from "react";
-import { cx } from "../lib/cx";
 import { Panel } from "./Panel";
 
 // A chart's numbers as a table: the first cell of each row names it.
@@ -10,7 +9,7 @@ export type ChartTable = Readonly<{
 
 type ChartPanelProps = Readonly<{ title: string; table: ChartTable; refreshing?: boolean; children: ReactNode }>;
 
-// A chart in a panel, with a Table toggle that shows the same numbers: the way to read them without the chart.
+// A chart under its heading, with a way to read the same numbers as a table instead.
 export function ChartPanel({ title, table, refreshing, children }: ChartPanelProps) {
   const [showsTable, setShowsTable] = useState(false);
   return (
@@ -20,11 +19,10 @@ export function ChartPanel({ title, table, refreshing, children }: ChartPanelPro
       actions={
         <button
           type="button"
-          aria-pressed={showsTable}
           onClick={() => setShowsTable((shown) => !shown)}
-          className="rounded-md border border-rule px-2.5 py-1 text-sm text-slate hover:text-ink aria-pressed:bg-canvas aria-pressed:font-medium aria-pressed:text-ink"
+          className="min-h-11 cursor-pointer font-semibold underline underline-offset-[3px] hover:text-brand-deep"
         >
-          Table
+          {showsTable ? "View as chart" : "View as table"}
         </button>
       }
     >
@@ -33,32 +31,34 @@ export function ChartPanel({ title, table, refreshing, children }: ChartPanelPro
   );
 }
 
+const cell = "border-b border-hairline py-2";
+
 function DataTable({ caption, table }: Readonly<{ caption: string; table: ChartTable }>) {
   const [head, ...figures] = table.columns;
   return (
-    <div className="max-h-[22rem] overflow-auto">
-      <table className="w-full text-sm">
+    <div className="max-h-[344px] overflow-y-auto">
+      <table className="w-full font-figures text-title tabular-nums">
         <caption className="sr-only">{caption}</caption>
         <thead className="sticky top-0 bg-paper">
           <tr>
-            <th scope="col" className="pb-2 text-left font-medium text-slate">
+            <th scope="col" className={`${cell} text-left font-medium text-muted`}>
               {head}
             </th>
             {figures.map((column) => (
-              <th key={column} scope="col" className="pb-2 pl-4 text-right font-medium text-slate">
+              <th key={column} scope="col" className={`${cell} pl-4 text-right font-medium text-muted`}>
                 {column}
               </th>
             ))}
           </tr>
         </thead>
-        <tbody className="divide-y divide-rule">
+        <tbody>
           {table.rows.map(({ key, cells: [name, ...values] }) => (
             <tr key={key}>
-              <th scope="row" className="py-1.5 text-left font-normal">
+              <th scope="row" className={`${cell} text-left font-medium`}>
                 {name}
               </th>
               {values.map((value, i) => (
-                <td key={figures[i]} className={cx("py-1.5 pl-4 text-right tabular-nums")}>
+                <td key={figures[i]} className={`${cell} pl-4 text-right`}>
                   {value}
                 </td>
               ))}

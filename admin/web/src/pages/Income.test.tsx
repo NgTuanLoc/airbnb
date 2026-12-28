@@ -55,7 +55,12 @@ test("an empty range shows zeros and no NaN", async () => {
     ...income.current,
     data: {
       totals: { grossBookings: 0, serviceFees: 0, confirmedBookings: 0, nights: 0, cancelledBookings: 0 },
-      series: income.current.data.series.map((bucket) => ({ ...bucket, grossBookings: 0, serviceFees: 0, confirmedBookings: 0 })),
+      series: income.current.data.series.map((bucket) => ({
+        ...bucket,
+        grossBookings: 0,
+        serviceFees: 0,
+        confirmedBookings: 0,
+      })),
       topListings: [],
     },
   };
@@ -65,8 +70,23 @@ test("an empty range shows zeros and no NaN", async () => {
   await vi.waitFor(() => expect(tile("Gross bookings")).toHaveTextContent("$00% vs prior 30 days"));
   expect(tile("Confirmed bookings")).toHaveTextContent("00%");
   expect(tile("Average booking")).toHaveTextContent("—");
-  expect(screen.getByRole("region", { name: "Top rooms by gross" })).toHaveTextContent("No confirmed bookings in this range");
+  expect(screen.getByRole("region", { name: "Top rooms by gross" })).toHaveTextContent(
+    "No confirmed bookings in this range",
+  );
   expect(document.body.textContent).not.toMatch(/NaN|Infinity|undefined/);
+});
+
+test("the chart reads out the latest day, then the day in focus", async () => {
+  stubIncome(byRange);
+  const { user } = renderApp("/income");
+
+  const panel = await screen.findByRole("region", { name: "Gross bookings per day" });
+  expect(within(panel).getByText("27 Dec: $812 from 1 booking")).toBeInTheDocument();
+  await user.click(within(panel).getByRole("button", { name: "27 Dec: $812 from 1 booking" }));
+  await user.keyboard("{ArrowLeft}{ArrowLeft}{ArrowLeft}");
+
+  expect(within(panel).getByRole("button", { name: "24 Dec: $4,150 from 3 bookings" })).toHaveFocus();
+  expect(within(panel).getByText("24 Dec: $4,150 from 3 bookings")).toBeInTheDocument();
 });
 
 test("the table view shows the chart's numbers", async () => {
@@ -74,9 +94,9 @@ test("the table view shows the chart's numbers", async () => {
   const { user } = renderApp("/income");
 
   const panel = await screen.findByRole("region", { name: "Gross bookings per day" });
-  await user.click(within(panel).getByRole("button", { name: "Table" }));
+  await user.click(within(panel).getByRole("button", { name: "View as table" }));
 
-  expect(within(panel).getByRole("button", { name: "Table" })).toHaveAttribute("aria-pressed", "true");
+  expect(within(panel).getByRole("button", { name: "View as chart" })).toBeInTheDocument();
   const rows = within(within(panel).getByRole("table", { name: "Gross bookings per day" })).getAllByRole("row");
   expect(rows).toHaveLength(31);
   expect([...(rows[0]?.children ?? [])].map((cell) => cell.textContent)).toEqual([
@@ -86,7 +106,12 @@ test("the table view shows the chart's numbers", async () => {
     "Gross bookings",
   ]);
   const christmasEve = rows.find((row) => row.firstElementChild?.textContent === "24 Dec");
-  expect([...(christmasEve?.children ?? [])].map((cell) => cell.textContent)).toEqual(["24 Dec", "$3,652.00", "$498.00", "$4,150.00"]);
+  expect([...(christmasEve?.children ?? [])].map((cell) => cell.textContent)).toEqual([
+    "24 Dec",
+    "$3,652.00",
+    "$498.00",
+    "$4,150.00",
+  ]);
 });
 
 test("choosing 90 days asks for weekly buckets", async () => {

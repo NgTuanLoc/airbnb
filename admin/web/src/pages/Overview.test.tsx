@@ -56,7 +56,9 @@ test("happening now shows the 8 newest entries and links to all activity", async
 
   const happening = await screen.findByRole("region", { name: "Happening now" });
   await vi.waitFor(() => expect(within(happening).getAllByRole("listitem")).toHaveLength(8));
-  expect(within(happening).getAllByRole("listitem")[0]).toHaveTextContent("The booking for Ocean View Loft was confirmed");
+  expect(within(happening).getAllByRole("listitem")[0]).toHaveTextContent(
+    "The booking for Ocean View Loft was confirmed",
+  );
   expect(within(happening).getByRole("link", { name: "View all activity" })).toHaveAttribute("href", "/activity");
   expect(calls.find((url) => url.pathname === "/api/audit/entries")?.searchParams.get("limit")).toBe("8");
 });
@@ -67,7 +69,7 @@ test("the activity chart's table lists each day's bookings, accounts and rooms",
 
   // The panel stands in, titled, while the counts load; then the chart's panel takes its place.
   const activityPanel = () => screen.getByRole("region", { name: "Activity per day" });
-  await user.click(await vi.waitFor(() => within(activityPanel()).getByRole("button", { name: "Table" })));
+  await user.click(await vi.waitFor(() => within(activityPanel()).getByRole("button", { name: "View as table" })));
 
   const panel = activityPanel();
   const rows = within(within(panel).getByRole("table", { name: "Activity per day" })).getAllByRole("row");

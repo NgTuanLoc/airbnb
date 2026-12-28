@@ -4,17 +4,18 @@ import { useState } from "react";
 import { incomeQuery } from "../api/admin";
 import { dailyQuery, entriesQuery, LIVE_MS } from "../api/audit";
 import { ChartPanel } from "../components/ChartPanel";
+import { ColumnChart } from "../components/ColumnChart";
 import { FeedContent, LiveLabel } from "../components/Feed";
 import { KpiStrip, type KpiItem } from "../components/KpiStrip";
 import { Loaded } from "../components/Loaded";
 import { PageHeader } from "../components/PageHeader";
 import { Panel } from "../components/Panel";
 import { Select } from "../components/Select";
-import { StackedColumns, type StackPart } from "../components/StackedColumns";
 import { TopRoomsPanel } from "../components/TopRooms";
 import { newAccounts, type Category, type CategoryDay } from "../lib/activity";
 import { change, formatBucket, formatCount, formatFigure } from "../lib/format";
 import { CONFIRMED, FEES, GROSS, kpi } from "../lib/income";
+import { plural } from "../lib/plural";
 import { rangeOf, type RangeKey } from "../lib/ranges";
 
 const route = getRouteApi("/_console/");
@@ -25,11 +26,12 @@ const RANGES: readonly { value: Exclude<RangeKey, "12m">; label: string; versus:
   { value: "90d", label: "Last 90 days", versus: "prior 90 days" },
 ];
 
-const PARTS: readonly StackPart<Category>[] = [
-  { key: "bookings", name: "Bookings", color: "var(--color-slot1)", swatch: "bg-slot1" },
-  { key: "accounts", name: "Accounts", color: "var(--color-slot2)", swatch: "bg-slot2" },
-  { key: "rooms", name: "Rooms", color: "var(--color-slot3)", swatch: "bg-slot3" },
+const PARTS: readonly Readonly<{ key: Category; name: string }>[] = [
+  { key: "bookings", name: "Bookings" },
+  { key: "accounts", name: "Accounts" },
+  { key: "rooms", name: "Rooms" },
 ];
+const total = (day: CategoryDay) => day.bookings + day.accounts + day.rooms;
 
 const HAPPENING_NOW = 8;
 const TOP_ROOMS = 5;
@@ -46,7 +48,8 @@ export function Overview() {
   const daily = useQuery({ ...dailyQuery(span), placeholderData: keepPreviousData });
   const dailyBefore = useQuery({ ...dailyQuery(span.previous), placeholderData: keepPreviousData });
   // Changes only between two answers for the chosen range, never one still showing the last range.
-  const totalsBefore = income.isPlaceholderData || incomeBefore.isPlaceholderData ? undefined : incomeBefore.data?.totals;
+  const totalsBefore =
+    income.isPlaceholderData || incomeBefore.isPlaceholderData ? undefined : incomeBefore.data?.totals;
   const daysBefore = daily.isPlaceholderData || dailyBefore.isPlaceholderData ? undefined : dailyBefore.data;
 
   return (
@@ -55,7 +58,12 @@ export function Overview() {
         title="Overview"
         purpose="How the marketplace is doing, and what is happening now"
         filters={
-          <Select label="Range" value={range} options={RANGES} onChange={(value) => void navigate({ search: { range: value } })} />
+          <Select
+            label="Range"
+            value={range}
+            options={RANGES}
+            onChange={(value) => void navigate({ search: { range: value } })}
+          />
         }
       />
       <div className="grid gap-6">
@@ -90,7 +98,10 @@ export function Overview() {
 }
 
 // Registrations in the range, against the range before, with their trend per day.
-function newAccountsTile(days: readonly CategoryDay[] | undefined, before: readonly CategoryDay[] | undefined): KpiItem {
+function newAccountsTile(
+  days: readonly CategoryDay[] | undefined,
+  before: readonly CategoryDay[] | undefined,
+): KpiItem {
   const label = "New accounts";
   if (!days) return { label, value: "—" };
   const value = newAccounts(days);
@@ -132,13 +143,18 @@ function ActivityPerDay({ days, refreshing }: Readonly<{ days: readonly Category
   };
   return (
     <ChartPanel title="Activity per day" table={table} refreshing={refreshing}>
-      <StackedColumns
-        columns={columns}
-        parts={PARTS}
+      <ColumnChart
+        title="Activity per day"
+        columns={columns.map((column) => ({ key: column.date, label: column.label, value: total(column) }))}
         format={formatCount}
         tick={formatCount}
-        totalName="in all"
-        labelsBusiest
+        whole
+        highlight={columns.length - 1}
+        readout={(i) => {
+          const day = columns[i];
+          const parts = PARTS.map((part) => `${formatCount(day[part.key])} on ${part.name.toLowerCase()}`);
+          return `${day.label}, ${plural(total(day), "action")}: ${parts.slice(0, -1).join(", ")} and ${parts.at(-1)}`;
+        }}
       />
     </ChartPanel>
   );

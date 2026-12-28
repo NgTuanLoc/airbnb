@@ -24,6 +24,9 @@ test("money is compact past 10,000", () => {
 test("a bucket reads as its calendar date, whatever the zone", () => {
   expect(formatBucket("2026-12-21", "day")).toBe("21 Dec");
   expect(formatBucket("2026-12-01", "month")).toBe("Dec 2026");
+  // Under a column, where the readout says the year.
+  expect(formatBucket("2026-12-01", "month", { short: true })).toBe("Dec");
+  expect(formatBucket("2026-12-21", "week", { short: true })).toBe("21 Dec");
 });
 
 test("a change reads as more, less or the same as what it is compared with", () => {
