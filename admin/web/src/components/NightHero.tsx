@@ -7,7 +7,7 @@ import { formatCount } from "../lib/format";
 import { busiestCities, type CityShare } from "../lib/occupancy";
 import { plural } from "../lib/plural";
 import { LoadError } from "./LoadError";
-import { Building, BUILDINGS } from "./Skyline";
+import { Building, BUILDINGS, NIGHT_SKY, Sky } from "./Skyline";
 
 const SPANS = [
   { nights: 1, name: "Tonight" },
@@ -18,8 +18,6 @@ type Nights = (typeof SPANS)[number]["nights"];
 
 const percent = new Intl.NumberFormat("en-US", { style: "percent", maximumFractionDigits: 0 });
 const dayAndMonth = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", timeZone: "UTC" });
-const NIGHT_SKY =
-  "radial-gradient(70% 46% at 62% 84%, rgb(255 178 84 / 0.34), rgb(255 178 84 / 0)), linear-gradient(180deg, var(--color-ink) 0%, var(--color-dusk) 60%, var(--color-glow) 100%)";
 const INSET = "px-[clamp(20px,3vw,40px)]";
 
 type NightHeroProps = Readonly<{ rooms: UseQueryResult<readonly Listing[]>; today: string }>;
@@ -196,38 +194,5 @@ function Legend({ unit }: Readonly<{ unit: string }>) {
       </span>
       <span>The busiest cities. Each window stands for 5% of a city's {unit}s.</span>
     </div>
-  );
-}
-
-function Sky() {
-  const stars = [
-    [742, 150, 1.6],
-    [866, 128, 1.2],
-    [590, 164, 1.2],
-    [1012, 160, 1.8],
-    [428, 176, 1.5],
-    [252, 190, 1.2],
-    [1108, 118, 1.2],
-  ];
-  return (
-    <svg
-      aria-hidden="true"
-      width="100%"
-      height="100%"
-      viewBox="0 0 1344 500"
-      preserveAspectRatio="xMidYMax slice"
-      className="absolute inset-0"
-    >
-      <path
-        d="M0 330c90-56 190-70 300-24 90-70 210-92 330-30 110-64 250-70 350-6 120-60 250-54 364 10v220H0z"
-        opacity=".7"
-        className="fill-hill"
-      />
-      <g className="fill-star">
-        {stars.map(([x, y, r]) => (
-          <circle key={x} cx={x} cy={y} r={r} />
-        ))}
-      </g>
-    </svg>
   );
 }

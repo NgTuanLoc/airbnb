@@ -34,6 +34,7 @@ test("an account shows its bookings as a guest, rooms as a host and activity", a
   expect(await screen.findByRole("heading", { level: 1, name: "Tom Ito" })).toBeInTheDocument();
   const about = screen.getByRole("region", { name: "Account" });
   for (const text of ["tom@example.com", "21 Dec 2026", "Password, GitHub"]) expect(about).toHaveTextContent(text);
+  expect(within(about).getByText("TI")).toHaveAttribute("aria-hidden", "true");
 
   const rooms = screen.getByRole("region", { name: "Rooms as a host" });
   expect(await within(rooms).findByRole("link", { name: "Ocean View Loft" })).toHaveAttribute("href", "/rooms/l1");

@@ -3,7 +3,9 @@ import { getRouteApi, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { accountsQuery, bookingsQuery, listingsQuery, type AdminAccount, type AdminBooking } from "../api/admin";
 import { entriesQuery } from "../api/audit";
+import { Avatar } from "../components/Avatar";
 import { ROOM, STATUS, TOTAL } from "../components/BookingColumns";
+import { FactList } from "../components/FactList";
 import { FeedContent } from "../components/Feed";
 import { Loaded } from "../components/Loaded";
 import { Missing } from "../components/Missing";
@@ -53,29 +55,11 @@ function AccountPage({ account }: Readonly<{ account: AdminAccount }>) {
     ...listingsQuery({ hostId: account.id, page: roomsPage }),
     placeholderData: keepPreviousData,
   });
-  const facts = [
-    ["Email", account.email],
-    ["Joined", formatDate(account.joinedAt)],
-    ["Signs in with", formatSignInMethods(account.signInMethods)],
-  ];
   return (
     <>
-      <PageHeader title={account.name} purpose={account.email} />
-      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
-        <div className="grid gap-6">
-          <Panel title="Account">
-            <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2.5 text-sm">
-              {facts.map(([term, value]) => (
-                <div key={term} className="contents">
-                  <dt className="text-slate">{term}</dt>
-                  <dd className="min-w-0 break-words">{value}</dd>
-                </div>
-              ))}
-            </dl>
-          </Panel>
-          <Activity id={account.id} />
-        </div>
-        <div className="grid gap-6">
+      <PageHeader back={{ to: "/accounts", label: "Accounts" }} title={account.name} purpose={account.email} />
+      <div className="flex flex-wrap items-start gap-x-14 gap-y-12">
+        <div className="grid min-w-0 flex-[999_1_600px] gap-12">
           <PagedTable
             query={stays}
             caption="Bookings as a guest"
@@ -94,9 +78,31 @@ function AccountPage({ account }: Readonly<{ account: AdminAccount }>) {
             empty="No rooms as a host."
             onPage={setRoomsPage}
           />
+          <Activity id={account.id} />
         </div>
+        <About account={account} />
       </div>
     </>
+  );
+}
+
+// Who it is, beside the lists: their initials, email, when they joined and how they sign in.
+function About({ account }: Readonly<{ account: AdminAccount }>) {
+  return (
+    <Panel
+      title="Account"
+      tone="soft"
+      className="top-6 min-w-0 flex-[1_1_380px] [@media(min-height:880px)_and_(min-width:1000px)]:sticky"
+    >
+      <Avatar id={account.id} name={account.name} className="mt-4 mb-5 size-[72px] text-heading" />
+      <FactList
+        facts={[
+          ["Email", account.email],
+          ["Joined", formatDate(account.joinedAt)],
+          ["Signs in with", formatSignInMethods(account.signInMethods)],
+        ]}
+      />
+    </Panel>
   );
 }
 

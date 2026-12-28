@@ -1,6 +1,7 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { getRouteApi, Link } from "@tanstack/react-router";
 import { accountsQuery, type AdminAccount } from "../api/admin";
+import { Avatar } from "../components/Avatar";
 import { PageHeader } from "../components/PageHeader";
 import { PagedTable } from "../components/PagedTable";
 import { linkClass, type Column } from "../components/Table";
@@ -10,15 +11,22 @@ import { formatDate } from "../lib/format";
 const route = getRouteApi("/_console/accounts");
 
 const COLUMNS: readonly Column<AdminAccount>[] = [
+  // Who, by their initials, name and email: the row's header.
   {
     header: "Name",
+    rowHeader: true,
     cell: (account) => (
-      <Link to="/accounts/$id" params={{ id: account.id }} className={`font-medium ${linkClass}`}>
-        {account.name}
-      </Link>
+      <span className="flex items-center gap-3.5">
+        <Avatar id={account.id} name={account.name} />
+        <span className="min-w-0">
+          <Link to="/accounts/$id" params={{ id: account.id }} className={linkClass}>
+            {account.name}
+          </Link>
+          <span className="block text-small font-normal text-muted">{account.email}</span>
+        </span>
+      </span>
     ),
   },
-  { header: "Email", cell: (account) => account.email },
   { header: "Joined", cell: (account) => formatDate(account.joinedAt) },
   { header: "Signs in with", cell: (account) => formatSignInMethods(account.signInMethods) },
 ];

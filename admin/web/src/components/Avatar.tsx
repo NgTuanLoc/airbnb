@@ -9,8 +9,12 @@ function toneOf(id: string) {
   return TONES[hash % TONES.length];
 }
 
-// A person's initials in a pastel circle; decoration beside their name.
-export function Avatar({ id, name, className }: Readonly<{ id: string; name: string; className?: string }>) {
+// A person's initials in a pastel circle; decoration beside their name. Its class sets its size and type.
+export function Avatar({
+  id,
+  name,
+  className = "size-11 text-small",
+}: Readonly<{ id: string; name: string; className?: string }>) {
   const initials = name
     .split(/\s+/)
     .filter(Boolean)
@@ -21,10 +25,7 @@ export function Avatar({ id, name, className }: Readonly<{ id: string; name: str
     <span
       aria-hidden="true"
       style={{ backgroundColor: toneOf(id) }}
-      className={cx(
-        "grid size-11 shrink-0 place-items-center rounded-full text-small font-semibold text-ink",
-        className,
-      )}
+      className={cx("grid shrink-0 place-items-center rounded-full font-semibold text-ink", className)}
     >
       {initials || "?"}
     </span>

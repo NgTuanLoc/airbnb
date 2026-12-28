@@ -5,7 +5,7 @@ import { listAnswer } from "../test/lists";
 import { renderApp } from "../test/render";
 import { sessionRoute, stubApi } from "../test/stub-api";
 
-test("accounts search through the URL and show name, email, joined and sign-in methods", async () => {
+test("accounts search through the URL and show who with their initials, email, joined and sign-in methods", async () => {
   const api = stubApi({
     "/api/session": sessionRoute(204, true),
     "/api/services": [],
@@ -17,6 +17,8 @@ test("accounts search through the URL and show name, email, joined and sign-in m
   expect(tom).toHaveAttribute("href", "/accounts/usr_tom");
   const row = tom.closest("tr") as HTMLElement;
   for (const text of ["tom@example.com", "21 Dec 2026", "Password, GitHub"]) expect(row).toHaveTextContent(text);
+  expect(within(row).getByRole("rowheader")).toHaveTextContent("Tom Itotom@example.com");
+  expect(within(row).getByText("TI")).toHaveAttribute("aria-hidden", "true");
   expect(
     within(screen.getByRole("link", { name: "Maria Silva" }).closest("tr") as HTMLElement).getByText("Google"),
   ).toBeInTheDocument();

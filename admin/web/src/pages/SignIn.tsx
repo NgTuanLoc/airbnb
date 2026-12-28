@@ -3,9 +3,13 @@ import { getRouteApi, useRouter } from "@tanstack/react-router";
 import { CircleAlert } from "lucide-react";
 import { useActionState, useId } from "react";
 import { safeNext, sessionQuery, signIn } from "../api/session";
-import { BrandMark } from "../components/BrandMark";
+import { Brand } from "../components/BrandMark";
+import { Building, BUILDINGS, NIGHT_SKY, Sky } from "../components/Skyline";
 
 const route = getRouteApi("/sign-in");
+
+// How lit each building of the skyline behind the form is.
+const LIT = [0.6, 0.35, 0.8, 0.5, 0.7, 0.4, 0.55];
 
 const refusals = {
   wrong: "That password isn't right.",
@@ -32,12 +36,13 @@ export function SignIn() {
   }, undefined);
 
   return (
-    <main className="grid min-h-dvh place-items-center px-4 py-10">
-      <div className="w-full max-w-[380px] rounded-panel border border-rule bg-paper p-8">
-        <BrandMark className="size-10" />
-        <h1 className="mt-6 text-lg font-semibold tracking-tight">Sign in to Admin</h1>
-        <form action={submit} className="mt-6 grid gap-2">
-          <label htmlFor={passwordId} className="font-medium">
+    <main className="relative grid min-h-dvh place-items-center overflow-hidden px-4 py-10">
+      <Night />
+      <div className="relative w-full max-w-[420px] rounded-[32px] bg-paper px-8 pt-8 pb-9">
+        <Brand />
+        <h1 className="pt-7 text-display font-semibold">Sign in</h1>
+        <form action={submit} className="grid gap-2 pt-6">
+          <label htmlFor={passwordId} className="font-semibold">
             Password
           </label>
           <input
@@ -48,26 +53,41 @@ export function SignIn() {
             required
             aria-describedby={`${passwordId}-hint`}
             aria-invalid={error ? true : undefined}
-            className="rounded-md border border-rule bg-paper px-3 py-2 text-md outline-pulse focus-visible:outline-2 focus-visible:outline-offset-1"
+            className="h-[52px] rounded-full border border-line bg-paper px-5"
           />
-          <p id={`${passwordId}-hint`} className="text-sm text-slate">
+          <p id={`${passwordId}-hint`} className="px-1 text-small text-muted">
             The AppHost generates it: admin-password, among the parameters in the Aspire dashboard.
           </p>
           {error && (
-            <p role="alert" className="mt-1 flex items-start gap-2 text-sm">
-              <CircleAlert aria-hidden="true" className="mt-px size-4 shrink-0 text-critical" />
+            <p role="alert" className="flex items-start gap-2 px-1 pt-1 font-medium text-danger">
+              <CircleAlert aria-hidden="true" className="mt-0.5 size-5 shrink-0" />
               {error}
             </p>
           )}
           <button
             type="submit"
             disabled={pending}
-            className="mt-4 rounded-md bg-pulse px-4 py-2.5 font-medium text-on-pulse transition-opacity outline-pulse hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-60"
+            className="press mt-5 h-[54px] cursor-pointer rounded-full bg-brand px-8 font-semibold text-paper disabled:cursor-default disabled:opacity-60"
           >
             Sign in
           </button>
         </form>
       </div>
     </main>
+  );
+}
+
+// The Overview's night behind the form: its sky, and its buildings with their windows lighting up.
+function Night() {
+  return (
+    <div aria-hidden="true" className="absolute inset-0" style={{ background: NIGHT_SKY }}>
+      <Sky />
+      <div className="absolute inset-x-0 bottom-0 h-16 bg-ground" />
+      <div className="absolute inset-x-0 bottom-16 flex items-end justify-center gap-2.5">
+        {Array.from({ length: BUILDINGS }, (_, building) => building).map((building) => (
+          <Building key={building} index={building} share={LIT[building]} />
+        ))}
+      </div>
+    </div>
   );
 }

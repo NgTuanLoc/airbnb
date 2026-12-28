@@ -197,3 +197,40 @@ export function Building({ index, share }: Readonly<{ index: number; share: numb
     </span>
   );
 }
+
+// The night behind the skyline: the sky's gradient, warm where the city glows, and its hills and stars.
+export const NIGHT_SKY =
+  "radial-gradient(70% 46% at 62% 84%, rgb(255 178 84 / 0.34), rgb(255 178 84 / 0)), linear-gradient(180deg, var(--color-ink) 0%, var(--color-dusk) 60%, var(--color-glow) 100%)";
+
+export function Sky() {
+  const stars = [
+    [742, 150, 1.6],
+    [866, 128, 1.2],
+    [590, 164, 1.2],
+    [1012, 160, 1.8],
+    [428, 176, 1.5],
+    [252, 190, 1.2],
+    [1108, 118, 1.2],
+  ];
+  return (
+    <svg
+      aria-hidden="true"
+      width="100%"
+      height="100%"
+      viewBox="0 0 1344 500"
+      preserveAspectRatio="xMidYMax slice"
+      className="absolute inset-0"
+    >
+      <path
+        d="M0 330c90-56 190-70 300-24 90-70 210-92 330-30 110-64 250-70 350-6 120-60 250-54 364 10v220H0z"
+        opacity=".7"
+        className="fill-hill"
+      />
+      <g className="fill-star">
+        {stars.map(([x, y, r]) => (
+          <circle key={x} cx={x} cy={y} r={r} />
+        ))}
+      </g>
+    </svg>
+  );
+}
