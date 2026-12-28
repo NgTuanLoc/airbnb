@@ -1,10 +1,11 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { getRouteApi, Link } from "@tanstack/react-router";
 import { ExternalLink } from "lucide-react";
-import { useId, useState, type ReactNode } from "react";
+import { useId, useState } from "react";
 import { bookingsQuery, incomeQuery, listingsQuery, type Listing } from "../api/admin";
 import { entriesQuery } from "../api/audit";
 import { sessionQuery } from "../api/session";
+import { FactList, type Fact } from "../components/FactList";
 import { FeedContent } from "../components/Feed";
 import { Kpis } from "../components/Kpis";
 import { Loaded } from "../components/Loaded";
@@ -141,7 +142,7 @@ function About({ room }: Readonly<{ room: Listing }>) {
 
 // What an operator checks at a glance, beside the rest.
 function Facts({ room }: Readonly<{ room: Listing }>) {
-  const facts: [string, ReactNode][] = [
+  const facts: Fact[] = [
     ["Status", <StatusBadge key="status" status={room.status} />],
     ["Per night", `${formatMoney(room.pricePerNight)} a night`],
     ["Rating", `${room.rating.toFixed(1)} (${plural(room.reviewCount, "review")})`],
@@ -158,14 +159,7 @@ function Facts({ room }: Readonly<{ room: Listing }>) {
       tone="soft"
       className="top-6 min-w-0 flex-[1_1_380px] [@media(min-height:880px)_and_(min-width:1000px)]:sticky"
     >
-      <dl className="pt-2.5">
-        {facts.map(([term, value]) => (
-          <div key={term} className="flex items-center justify-between gap-4 border-t border-line py-3.5">
-            <dt className="text-muted">{term}</dt>
-            <dd className="text-right font-semibold">{value}</dd>
-          </div>
-        ))}
-      </dl>
+      <FactList facts={facts} />
     </Panel>
   );
 }

@@ -11,6 +11,7 @@ import {
   type Listing,
 } from "../api/admin";
 import { entriesQuery, LIVE_MS } from "../api/audit";
+import { GUEST } from "../components/BookingColumns";
 import { ChartPanel } from "../components/ChartPanel";
 import { ColumnChart } from "../components/ColumnChart";
 import { FeedContent, LiveLabel } from "../components/Feed";
@@ -156,20 +157,7 @@ function ArrivingToday({ rooms, today }: Readonly<{ rooms?: readonly Listing[]; 
   const arrivals = useQuery(bookingsQuery({ checkIn: today, status: "confirmed", limit: ARRIVALS }));
   const cityOf = new Map(rooms?.map((room) => [room.id, room.location.city]));
   const columns: readonly Column<AdminBooking>[] = [
-    {
-      header: "Guest",
-      rowHeader: true,
-      cell: (booking) => (
-        <>
-          <Link to="/bookings/$id" params={{ id: booking.id }} className={linkClass}>
-            {booking.guestName}
-          </Link>
-          <span className="block text-small font-normal text-muted">
-            {plural(booking.adults + booking.children, "guest")}, {plural(booking.nights, "night")}
-          </span>
-        </>
-      ),
-    },
+    GUEST,
     {
       header: "Room",
       cell: (booking) => (

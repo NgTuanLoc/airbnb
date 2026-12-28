@@ -1,17 +1,25 @@
 import { Link } from "@tanstack/react-router";
 import type { AdminBooking } from "../api/admin";
 import { formatDate, formatMoney, formatStay } from "../lib/format";
+import { plural } from "../lib/plural";
 import { StatusBadge } from "./StatusBadge";
 import { linkClass, type Column } from "./Table";
 
 // A list of bookings' columns; the guest's name opens the booking.
 
+// Who, with their party and nights beneath: the row's header.
 export const GUEST: Column<AdminBooking> = {
   header: "Guest",
+  rowHeader: true,
   cell: (booking) => (
-    <Link to="/bookings/$id" params={{ id: booking.id }} className={`font-medium ${linkClass}`}>
-      {booking.guestName}
-    </Link>
+    <>
+      <Link to="/bookings/$id" params={{ id: booking.id }} className={linkClass}>
+        {booking.guestName}
+      </Link>
+      <span className="block text-small font-normal text-muted">
+        {plural(booking.adults + booking.children, "guest")}, {plural(booking.nights, "night")}
+      </span>
+    </>
   ),
 };
 
@@ -27,12 +35,6 @@ export const ROOM: Column<AdminBooking> = {
 export const STAY: Column<AdminBooking> = {
   header: "Stay",
   cell: (booking) => formatStay(booking.checkIn, booking.checkOut),
-};
-
-export const GUESTS: Column<AdminBooking> = {
-  header: "Guests",
-  numeric: true,
-  cell: (booking) => booking.adults + booking.children,
 };
 
 export const TOTAL: Column<AdminBooking> = {

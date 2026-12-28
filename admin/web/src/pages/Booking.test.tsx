@@ -27,14 +27,34 @@ function stubBooking() {
   });
 }
 
-test("a booking shows its price, guest, room and a timeline with trace ids", async () => {
+const steps = () => within(screen.getByRole("list", { name: "Steps" })).getAllByRole("listitem");
+
+test("a booking shows where it stands, its price, guest, room and a timeline with trace ids", async () => {
   const api = stubBooking();
   renderApp("/bookings/bk_1");
 
   expect(await screen.findByRole("heading", { level: 1, name: "Maria Silva at Ocean View Loft" })).toBeInTheDocument();
 
+  expect(steps().map((step) => step.textContent)).toEqual([
+    "Booked 27 Dec 2026",
+    "Confirmed",
+    "Checks in 10 Jan 2027",
+    "Checks out 13 Jan 2027",
+  ]);
+  expect(steps()[1]).toHaveAttribute("aria-current", "step");
   const price = screen.getByRole("region", { name: "Price" });
-  for (const text of ["$240 × 3 nights", "$720.00", "Cleaning fee", "$40.00", "Service fee", "$52.00", "$812.00"]) {
+  for (const text of [
+    "$240 for 3 nights",
+    "$720.00",
+    "Cleaning fee",
+    "$40.00",
+    "Service fee",
+    "$52.00",
+    "Total",
+    "$812.00",
+    "Host receives",
+    "$760.00",
+  ]) {
     expect(price).toHaveTextContent(text);
   }
   const guest = screen.getByRole("region", { name: "Guest" });
@@ -50,6 +70,18 @@ test("a booking shows its price, guest, room and a timeline with trace ids", asy
   expect(within(timeline).getByText("4bf92f3577b34da6a3ce929d0e0e4736")).toBeInTheDocument();
   const call = api.calls.find((url) => url.pathname === "/api/audit/entries")?.searchParams;
   expect([call?.get("subjectType"), call?.get("subjectId")]).toEqual(["booking", "bk_1"]);
+});
+
+test("a cancelled booking ends at its cancellation and pays the host nothing", async () => {
+  stubBooking();
+  renderApp("/bookings/bk_2");
+
+  expect(
+    await screen.findByRole("heading", { level: 1, name: "Maria Silva at Cozy cabin in the pines" }),
+  ).toBeInTheDocument();
+  expect(steps().map((step) => step.textContent)).toEqual(["Booked 20 Dec 2026", "Cancelled 26 Dec 2026"]);
+  expect(steps()[1]).toHaveAttribute("aria-current", "step");
+  expect(screen.getByRole("region", { name: "Price" })).not.toHaveTextContent("Host receives");
 });
 
 test("a booking that doesn't exist says so", async () => {
