@@ -5,7 +5,6 @@ import { useRef, useState } from "react";
 import { signOut } from "../api/session";
 import { Brand } from "./BrandMark";
 import { ServiceLights } from "./ServiceLights";
-import { ThemeSwitch } from "./ThemeSwitch";
 
 const pages = [
   { to: "/", label: "Overview", icon: Gauge },
@@ -91,7 +90,6 @@ function Rail({ onNavigate }: Readonly<{ onNavigate?: () => void }>) {
       </nav>
       <ServiceLights />
       <div className="mt-auto grid gap-2 border-t border-rule pt-4">
-        <ThemeSwitch />
         <SignOutButton />
       </div>
     </div>

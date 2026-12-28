@@ -27,16 +27,6 @@ test("the rail lists the six pages and each service's light with a word", async 
   expect(payments).toHaveTextContent(/payments.*Down/);
 });
 
-test("the theme switch stores the choice and sets data-theme", async () => {
-  stubApi({ "/api/session": { siteUrl: "http://site.test" }, "/api/services": [] });
-  const { user } = renderApp("/");
-
-  await user.selectOptions(await screen.findByLabelText("Theme"), "Dark");
-
-  expect(localStorage.getItem("admin-theme")).toBe("dark");
-  expect(document.documentElement.dataset.theme).toBe("dark");
-});
-
 test("sign out ends the session and goes to sign in", async () => {
   const session = sessionRoute(204, true);
   const methods: string[] = [];
