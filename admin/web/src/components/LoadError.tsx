@@ -12,7 +12,7 @@ export function LoadError({
       <button
         type="button"
         onClick={onRetry}
-        className="press h-11 cursor-pointer rounded-full bg-mist px-5 font-semibold"
+        className="press h-11 cursor-pointer rounded-full bg-mist px-5 font-semibold text-ink"
       >
         Try again
       </button>

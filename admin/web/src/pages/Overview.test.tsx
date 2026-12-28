@@ -1,6 +1,6 @@
 import { screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import { accounts, bookings, daily, entries, income, listings, NOW } from "../test/fixtures";
+import { accounts, bookings, entries, income, listings, NOW, stays } from "../test/fixtures";
 import { renderApp } from "../test/render";
 import { sessionRoute, stubApi } from "../test/stub-api";
 
@@ -12,42 +12,92 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-// The last 30 days by default (UTC in tests) and the 30 before them.
-const THIRTY_DAYS_FROM = "2026-11-28T00:00:00.000Z";
+// Both rooms listed: Ocean View Loft in Lisbon, with a stay from the 26th to the 29th, and the cabin in Asheville.
+const LISTED = { ...listings, data: listings.data.map((room) => ({ ...room, status: "listed" })) };
+// Maria arrives at Ocean View Loft today, for 3 nights.
+const ARRIVING = {
+  ...bookings,
+  data: [{ ...bookings.data[0], checkIn: "2026-12-27", checkOut: "2026-12-30" }],
+  meta: { total: 1, page: 1, limit: 6 },
+};
+// The year by month: each month a thousand dollars and a booking more than the one before.
+const YEAR = {
+  ...income.current,
+  data: {
+    ...income.current.data,
+    series: Array.from({ length: 12 }, (_, i) => ({
+      start: `2026-${String(i + 1).padStart(2, "0")}-01`,
+      grossBookings: 1000 * (i + 1),
+      serviceFees: 120 * (i + 1),
+      confirmedBookings: i + 1,
+    })),
+  },
+};
 
-// The audit service's daily counts between the request's dates, as it answers them.
-function dailyBetween(url: URL) {
-  const from = url.searchParams.get("from")?.slice(0, 10) ?? "";
-  const to = url.searchParams.get("to")?.slice(0, 10) ?? "";
-  return daily.filter((row) => row.date >= from && row.date < to);
+// December so far (from the 1st, UTC in tests), the same days of November, and the year by month.
+function incomeFor(url: URL) {
+  const from = url.searchParams.get("from");
+  if (from === "2026-12-01T00:00:00.000Z") return income.current;
+  if (from === "2026-11-01T00:00:00.000Z") return income.previous;
+  return YEAR;
 }
 
 function stubOverview() {
   return stubApi({
     "/api/session": sessionRoute(204, true),
     "/api/services": [],
-    "/api/admin/income": (url: URL) =>
-      Response.json(url.searchParams.get("from") === THIRTY_DAYS_FROM ? income.current : income.previous),
-    "/api/audit/entries/daily": (url: URL) => Response.json(dailyBetween(url)),
+    "/api/admin/income": (url: URL) => Response.json(incomeFor(url)),
     "/api/audit/entries": (url: URL) => Response.json(entries.slice(0, Number(url.searchParams.get("limit")))),
     "/api/admin/accounts": accounts,
-    "/api/admin/listings": listings,
-    "/api/admin/bookings": bookings,
+    "/api/admin/listings": (url: URL) => Response.json(url.searchParams.get("status") === "listed" ? LISTED : listings),
+    "/api/admin/bookings": (url: URL) => Response.json(url.searchParams.has("checkIn") ? ARRIVING : bookings),
+    "/api/admin/stays": stays,
   });
 }
 
-const tile = (name: string) => screen.getByRole("figure", { name });
-const cellsOf = (row: Element | undefined) => [...(row?.children ?? [])].map((cell) => cell.textContent);
+const callsTo = (calls: URL[], path: string) => calls.filter((url) => url.pathname === path);
+// A section by its heading, looked up again each time: a loading panel stands in for it until its answer comes.
+const region = (name: string) => screen.getByRole("region", { name });
+const hero = () => screen.findByRole("region", { name: "Rooms booked, by city" });
 
-test("the overview's KPIs: gross, platform fees, confirmed, new accounts, each with its change", async () => {
+test("the night hero counts the rooms with a light on tonight, and a city's under the pointer", async () => {
+  stubOverview();
+  const { user } = renderApp("/");
+
+  const night = await hero();
+  expect(await within(night).findByRole("heading", { name: "1 room has a light on tonight" })).toBeInTheDocument();
+  expect(night).toHaveTextContent("That is 50% of 2 listed rooms.");
+  expect(within(night).getByRole("button", { name: "Asheville, 0% booked, 0 of 1 room" })).toBeInTheDocument();
+  await user.hover(within(night).getByRole("button", { name: "Lisbon, 100% booked, 1 of 1 room" }));
+
+  expect(night).toHaveTextContent("Lisbon: 1 of 1 room occupied, 0 free.");
+});
+
+test("seven nights count the nights booked in the week ahead", async () => {
+  const { calls } = stubOverview();
+  const { user } = renderApp("/");
+
+  const night = await hero();
+  await user.click(within(night).getByRole("button", { name: "7 nights" }));
+
+  expect(await within(night).findByRole("heading", { name: "2 nights are booked this week" })).toBeInTheDocument();
+  expect(night).toHaveTextContent("That is 14% of the 14 nights on offer up to 2 January.");
+  expect(within(night).getByRole("button", { name: "7 nights" })).toHaveAttribute("aria-pressed", "true");
+  const spans = callsTo(calls, "/api/admin/stays").map((url) => [
+    url.searchParams.get("from"),
+    url.searchParams.get("to"),
+  ]);
+  expect(spans).toContainEqual(["2026-12-27", "2027-01-03"]);
+});
+
+test("the month so far against the same days of the month before", async () => {
   stubOverview();
   renderApp("/");
 
-  await vi.waitFor(() => expect(tile("New accounts")).toHaveTextContent("112Down 8% vs prior 30 days"));
-  expect(tile("Gross bookings")).toHaveTextContent("$48.2KUp 20% vs prior 30 days");
-  expect(tile("Platform fees")).toHaveTextContent("$5,785Up 15%");
-  expect(tile("Confirmed bookings")).toHaveTextContent("37Up 23%");
-  expect(screen.queryByRole("figure", { name: "Host earnings" })).not.toBeInTheDocument();
+  const month = await screen.findByRole("region", { name: "December so far" });
+  const figure = (name: string) => within(month).getByRole("figure", { name });
+  await vi.waitFor(() => expect(figure("Booking value, 1–27 Dec")).toHaveTextContent("$48.2K20% more than 1–27 Nov"));
+  expect(figure("Cancelled bookings")).toHaveTextContent("7.5%Up from 3.2%");
 });
 
 test("happening now shows the 8 newest entries and links to all activity", async () => {
@@ -60,20 +110,39 @@ test("happening now shows the 8 newest entries and links to all activity", async
     "The booking for Ocean View Loft was confirmed",
   );
   expect(within(happening).getByRole("link", { name: "View all activity" })).toHaveAttribute("href", "/activity");
-  expect(calls.find((url) => url.pathname === "/api/audit/entries")?.searchParams.get("limit")).toBe("8");
+  expect(callsTo(calls, "/api/audit/entries")[0]?.searchParams.get("limit")).toBe("8");
 });
 
-test("the activity chart's table lists each day's bookings, accounts and rooms", async () => {
+test("booking value by month reads out this month so far", async () => {
+  const { calls } = stubOverview();
+  renderApp("/");
+
+  await vi.waitFor(() =>
+    expect(within(region("Booking value")).getByText("Dec 2026 so far: $12K from 12 bookings")).toBeInTheDocument(),
+  );
+  const year = callsTo(calls, "/api/admin/income").find(
+    (url) => url.searchParams.get("from") === "2026-01-01T00:00:00.000Z",
+  );
+  expect(year?.searchParams.get("interval")).toBe("month");
+});
+
+test("arriving today lists today's confirmed check-ins", async () => {
+  const { calls } = stubOverview();
+  renderApp("/");
+
+  const row = await vi.waitFor(() => within(region("Arriving today")).getByRole("row", { name: /Maria Silva/ }));
+  for (const text of ["2 guests, 3 nights", "Ocean View Loft", "Lisbon", "$812"]) expect(row).toHaveTextContent(text);
+  const asked = callsTo(calls, "/api/admin/bookings").find((url) => url.searchParams.has("checkIn"));
+  expect(asked?.searchParams.get("checkIn")).toBe("2026-12-27");
+  expect(asked?.searchParams.get("status")).toBe("confirmed");
+});
+
+test("the fullest rooms of the next 30 nights show their nights booked", async () => {
   stubOverview();
-  const { user } = renderApp("/");
+  renderApp("/");
 
-  // The panel stands in, titled, while the counts load; then the chart's panel takes its place.
-  const activityPanel = () => screen.getByRole("region", { name: "Activity per day" });
-  await user.click(await vi.waitFor(() => within(activityPanel()).getByRole("button", { name: "View as table" })));
-
-  const panel = activityPanel();
-  const rows = within(within(panel).getByRole("table", { name: "Activity per day" })).getAllByRole("row");
-  expect(rows).toHaveLength(31);
-  expect(cellsOf(rows[0])).toEqual(["Day", "Bookings", "Accounts", "Rooms"]);
-  expect(cellsOf(rows.at(-1))).toEqual(["27 Dec", "4", "19", "3"]);
+  const rooms = await vi.waitFor(() => within(region("Fullest next 30 nights")).getAllByRole("listitem"));
+  expect(rooms).toHaveLength(1);
+  expect(rooms[0]).toHaveTextContent("Lisbon, 2 of 30 nights booked");
+  expect(within(rooms[0]).getByRole("link", { name: "Ocean View Loft" })).toHaveAttribute("href", "/rooms/l1");
 });

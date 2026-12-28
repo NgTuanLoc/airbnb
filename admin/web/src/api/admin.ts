@@ -1,14 +1,17 @@
 import { queryOptions, type QueryClient } from "@tanstack/react-query";
 import type { z } from "zod";
 import type { Ids, Names } from "../lib/activity";
+import { addDays } from "../lib/dates";
 import { browserTimeZone, type Interval, type Span } from "../lib/ranges";
 import { getData, getPage, queryString } from "./client";
 import {
   ApiResponseOfIncomeReportDto,
   ApiResponseOfIReadOnlyListOfAdminAccountDto,
   ApiResponseOfIReadOnlyListOfAdminBookingDto,
+  ApiResponseOfIReadOnlyListOfAdminStayDto,
   ApiResponseOfIReadOnlyListOfListingDto,
   type AdminBookingDtoOutput,
+  type AdminStayDtoOutput,
 } from "./generated/api";
 
 // The API's admin endpoints, through the console's backend: rooms, bookings and accounts, read-only.
@@ -16,6 +19,7 @@ import {
 export type AdminBooking = AdminBookingDtoOutput;
 export type Listing = NonNullable<z.output<typeof ApiResponseOfIReadOnlyListOfListingDto>["data"]>[number];
 export type AdminAccount = NonNullable<z.output<typeof ApiResponseOfIReadOnlyListOfAdminAccountDto>["data"]>[number];
+export type Stay = AdminStayDtoOutput;
 
 // A list's filters, as the endpoints take them. `ids` looks up to 100 at once, on one page.
 export type ListParams = {
@@ -24,7 +28,10 @@ export type ListParams = {
   hostId?: string;
   listingId?: string;
   guestId?: string;
+  // A calendar date: the bookings that check in that day.
+  checkIn?: string;
   page?: number;
+  limit?: number;
   ids?: readonly string[];
 };
 
@@ -48,6 +55,41 @@ export const accountsQuery = (params: ListParams) =>
   queryOptions({
     queryKey: ["accounts", params],
     queryFn: () => getPage(`/api/admin/accounts${search(params)}`, ApiResponseOfIReadOnlyListOfAdminAccountDto),
+  });
+
+const LISTED_PAGE = 100;
+
+// Every listed room, in pages of 100.
+// ponytail: a request per 100 rooms; ask the API for counts per city if rooms run to the thousands.
+export const listedRoomsQuery = () =>
+  queryOptions({
+    queryKey: ["listings", "listed"],
+    queryFn: async () => {
+      const page = (number: number) =>
+        getPage(
+          `/api/admin/listings${queryString({ status: "listed", limit: LISTED_PAGE, page: number })}`,
+          ApiResponseOfIReadOnlyListOfListingDto,
+        );
+      const first = await page(1);
+      const more = Math.max(0, Math.ceil(first.total / LISTED_PAGE) - 1);
+      const rest = await Promise.all(Array.from({ length: more }, (_, i) => page(i + 2)));
+      return [first, ...rest].flatMap(({ items }) => items);
+    },
+  });
+
+// The confirmed stays with a night among the `nights` from `from` (a calendar date), and the span they were read for, so
+// figures still showing them while the next span loads count the right nights.
+export const staysQuery = (from: string, nights: number) =>
+  queryOptions({
+    queryKey: ["stays", from, nights],
+    queryFn: async () => ({
+      from,
+      nights,
+      stays: await getData(
+        `/api/admin/stays${queryString({ from, to: addDays(from, nights) })}`,
+        ApiResponseOfIReadOnlyListOfAdminStayDto,
+      ),
+    }),
   });
 
 // What confirmed bookings brought in over the span (one room's, given its id), bucketed by `interval` in the browser's

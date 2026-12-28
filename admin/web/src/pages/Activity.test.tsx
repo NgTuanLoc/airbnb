@@ -1,6 +1,6 @@
 import { act, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import { accounts, bookings, entries, listings, NOW } from "../test/fixtures";
+import { accounts, bookings, daily, entries, listings, NOW } from "../test/fixtures";
 import { renderApp } from "../test/render";
 import { sessionRoute, stubApi } from "../test/stub-api";
 
@@ -20,6 +20,7 @@ function stubConsole(answer: (url: URL) => readonly Entry[]) {
     "/api/session": sessionRoute(204, true),
     "/api/services": [],
     "/api/audit/entries": (url: URL) => Response.json(answer(url)),
+    "/api/audit/entries/daily": (url: URL) => Response.json(dailyBetween(url)),
     "/api/admin/accounts": accounts,
     "/api/admin/listings": listings,
     "/api/admin/bookings": bookings,
@@ -27,6 +28,14 @@ function stubConsole(answer: (url: URL) => readonly Entry[]) {
 }
 
 const entryCalls = (calls: URL[]) => calls.filter((url) => url.pathname === "/api/audit/entries");
+const cellsOf = (row: Element | undefined) => [...(row?.children ?? [])].map((cell) => cell.textContent);
+
+// The audit service's daily counts between the request's dates, as it answers them.
+function dailyBetween(url: URL) {
+  const from = url.searchParams.get("from")?.slice(0, 10) ?? "";
+  const to = url.searchParams.get("to")?.slice(0, 10) ?? "";
+  return daily.filter((row) => row.date >= from && row.date < to);
+}
 
 test("the feed shows sentences with links, grouped by day", async () => {
   stubConsole(() => entries);
@@ -90,4 +99,18 @@ test("an entry new since the last poll is marked new", async () => {
 
   await vi.waitFor(() => expect(document.querySelectorAll("[data-new]")).toHaveLength(1));
   expect(document.querySelector("[data-new]")).toHaveTextContent("The booking for Ocean View Loft was confirmed");
+});
+
+test("the activity chart's table lists each of the last 30 days' bookings, accounts and rooms", async () => {
+  stubConsole(() => entries);
+  const { user } = renderApp("/activity");
+
+  // A loading panel stands in for the chart's until the counts come.
+  const panel = () => screen.getByRole("region", { name: "Activity per day" });
+  await user.click(await vi.waitFor(() => within(panel()).getByRole("button", { name: "View as table" })));
+
+  const rows = within(within(panel()).getByRole("table", { name: "Activity per day" })).getAllByRole("row");
+  expect(rows).toHaveLength(31);
+  expect(cellsOf(rows[0])).toEqual(["Day", "Bookings", "Accounts", "Rooms"]);
+  expect(cellsOf(rows.at(-1))).toEqual(["27 Dec", "4", "19", "3"]);
 });

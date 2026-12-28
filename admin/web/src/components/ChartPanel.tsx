@@ -7,15 +7,22 @@ export type ChartTable = Readonly<{
   rows: readonly Readonly<{ key: string; cells: readonly string[] }>[];
 }>;
 
-type ChartPanelProps = Readonly<{ title: string; table: ChartTable; refreshing?: boolean; children: ReactNode }>;
+type ChartPanelProps = Readonly<{
+  title: string;
+  table: ChartTable;
+  refreshing?: boolean;
+  className?: string;
+  children: ReactNode;
+}>;
 
 // A chart under its heading, with a way to read the same numbers as a table instead.
-export function ChartPanel({ title, table, refreshing, children }: ChartPanelProps) {
+export function ChartPanel({ title, table, refreshing, className, children }: ChartPanelProps) {
   const [showsTable, setShowsTable] = useState(false);
   return (
     <Panel
       title={title}
       refreshing={refreshing}
+      className={className}
       actions={
         <button
           type="button"

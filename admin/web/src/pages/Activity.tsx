@@ -1,10 +1,14 @@
-import { keepPreviousData, useInfiniteQuery, useQueryClient, type InfiniteData } from "@tanstack/react-query";
+import { keepPreviousData, useInfiniteQuery, useQuery, useQueryClient, type InfiniteData } from "@tanstack/react-query";
 import { getRouteApi, Link } from "@tanstack/react-router";
-import { getNamedEntries, LIVE_MS, type NamedEntries } from "../api/audit";
+import { useState } from "react";
+import { dailyQuery, getNamedEntries, LIVE_MS, type NamedEntries } from "../api/audit";
+import { ActivityPerDay } from "../components/ActivityPerDay";
 import { FeedContent, LiveLabel } from "../components/Feed";
+import { Loaded } from "../components/Loaded";
 import { PageHeader } from "../components/PageHeader";
 import { Panel } from "../components/Panel";
 import { subjectTypeOf, type Category, type Names } from "../lib/activity";
+import { rangeOf } from "../lib/ranges";
 
 const route = getRouteApi("/_console/activity");
 
@@ -16,6 +20,17 @@ const tabs: readonly { label: string; category?: Category }[] = [
   { label: "Rooms", category: "rooms" },
   { label: "Bookings", category: "bookings" },
 ];
+
+// The last 30 days' activity per day, ending on the day the page opened.
+function LastThirtyDays() {
+  const [now] = useState(() => new Date());
+  const daily = useQuery(dailyQuery(rangeOf("30d", now)));
+  return (
+    <Loaded query={daily} what="the activity per day" title="Activity per day">
+      {(days) => <ActivityPerDay days={days} refreshing={false} />}
+    </Loaded>
+  );
+}
 
 // The audit trail, live: the newest 50 entries every 5 seconds. Older pages page back from the oldest entry shown, and
 // polling pauses while they're open (the list would shift under the operator).
@@ -51,6 +66,9 @@ export function Activity() {
         purpose="What people and the services do on the site, as it happens"
         filters={<CategoryTabs />}
       />
+      <div className="mb-12">
+        <LastThirtyDays />
+      </div>
       <Panel
         actions={<LiveStatus live={live} onBackToNewest={backToNewest} />}
         pending={feed.isPending}

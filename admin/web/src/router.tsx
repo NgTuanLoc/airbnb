@@ -59,8 +59,6 @@ const consoleRoute = createRoute({
 const overviewRoute = createRoute({
   getParentRoute: () => consoleRoute,
   path: "/",
-  validateSearch: z.object({ range: range(["7d", "30d", "90d"], "30d") }),
-  search: { middlewares: [stripSearchParams({ range: "30d" })] },
   component: Overview,
 });
 

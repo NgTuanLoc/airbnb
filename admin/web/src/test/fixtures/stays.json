@@ -1,0 +1,8 @@
+{
+  "success": true,
+  "data": [{ "listingId": "l1", "checkIn": "2026-12-26", "checkOut": "2026-12-29" }],
+  "error": null,
+  "meta": null,
+  "code": null,
+  "traceId": null
+}
