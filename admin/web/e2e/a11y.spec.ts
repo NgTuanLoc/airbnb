@@ -2,8 +2,8 @@ import { AxeBuilder } from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { signIn } from "./sign-in.ts";
 
-// Every page, signed out and in, in both themes: axe (WCAG 2 A and AA) finds nothing serious or critical. Each page's
-// screenshot lands in test-results/screens/ to look at.
+// Every page, signed out and in (the console has one theme, light): axe (WCAG 2 A and AA) finds nothing serious or
+// critical. Each page's screenshot lands in test-results/screens/ to look at.
 const PAGES = [
   ["overview", "/", "Overview"],
   ["activity", "/activity", "Activity"],
@@ -16,31 +16,25 @@ const PAGES = [
   ["account", "/accounts/usr_tom", "Tom Ito"],
 ] as const;
 
-async function check(page: Page, name: string, project: string, scheme: string) {
+async function check(page: Page, name: string, project: string) {
   // Charts and live feeds settle before the scan.
   await page.waitForLoadState("networkidle");
-  await page.screenshot({ path: `test-results/screens/${project}-${scheme}-${name}.png`, fullPage: true });
+  await page.screenshot({ path: `test-results/screens/${project}-${name}.png`, fullPage: true });
   const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();
   const serious = violations.filter((v) => v.impact === "serious" || v.impact === "critical");
   expect(serious.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`)).toEqual([]);
 }
 
-for (const scheme of ["light", "dark"] as const) {
-  test.describe(`${scheme} theme`, () => {
-    test.use({ colorScheme: scheme });
+test("signing in", async ({ page }, info) => {
+  await page.goto("/sign-in");
+  await check(page, "sign-in", info.project.name);
+});
 
-    test("signing in", async ({ page }, info) => {
-      await page.goto("/sign-in");
-      await check(page, "sign-in", info.project.name, scheme);
-    });
-
-    test("every page", async ({ page }, info) => {
-      await signIn(page);
-      for (const [name, path, heading] of PAGES) {
-        await page.goto(path);
-        await expect(page.getByRole("heading", { level: 1, name: heading })).toBeVisible();
-        await check(page, name, info.project.name, scheme);
-      }
-    });
-  });
-}
+test("every page", async ({ page }, info) => {
+  await signIn(page);
+  for (const [name, path, heading] of PAGES) {
+    await page.goto(path);
+    await expect(page.getByRole("heading", { level: 1, name: heading })).toBeVisible();
+    await check(page, name, info.project.name);
+  }
+});
