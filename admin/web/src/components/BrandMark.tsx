@@ -13,7 +13,7 @@ export function BrandMark({ className }: Readonly<{ className?: string }>) {
 
 export function Brand() {
   return (
-    <span className="flex items-center gap-2.5 text-brand font-bold">
+    <span className="flex items-center gap-2.5 text-wordmark font-bold">
       <BrandMark className="size-[30px]" />
       Admin
     </span>

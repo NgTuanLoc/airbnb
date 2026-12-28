@@ -1,11 +1,9 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { getRouteApi } from "@tanstack/react-router";
-import { useCallback } from "react";
 import { listingsQuery } from "../api/admin";
 import { PageHeader } from "../components/PageHeader";
 import { PagedTable } from "../components/PagedTable";
 import { ROOM_COLUMNS } from "../components/RoomColumns";
-import { SearchBox } from "../components/SearchBox";
 import { Select } from "../components/Select";
 
 const route = getRouteApi("/_console/rooms");
@@ -16,7 +14,6 @@ const STATUSES = [
   { value: "unlisted", label: "Unlisted" },
 ] as const;
 
-
 // Every room on the site, listed or not, 50 a page; a new search or status starts at the first page.
 export function Rooms() {
   const { search, status, page } = route.useSearch();
@@ -25,13 +22,6 @@ export function Rooms() {
     ...listingsQuery({ search, status, page }),
     placeholderData: keepPreviousData,
   });
-  const onSearch = useCallback(
-    (value: string | undefined) =>
-      void navigate({
-        search: (prev) => ({ ...prev, search: value, page: 1 }),
-      }),
-    [navigate],
-  );
 
   return (
     <>
@@ -40,7 +30,6 @@ export function Rooms() {
         purpose="Every room on the site, listed or not"
         filters={
           <>
-            <SearchBox label="Search rooms" value={search} onSearch={onSearch} />
             <Select
               label="Status"
               value={status ?? ""}

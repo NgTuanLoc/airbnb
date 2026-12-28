@@ -1,10 +1,8 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { getRouteApi, Link } from "@tanstack/react-router";
-import { useCallback } from "react";
 import { accountsQuery, type AdminAccount } from "../api/admin";
 import { PageHeader } from "../components/PageHeader";
 import { PagedTable } from "../components/PagedTable";
-import { SearchBox } from "../components/SearchBox";
 import { linkClass, type Column } from "../components/Table";
 import { formatSignInMethods } from "../lib/accounts";
 import { formatDate } from "../lib/format";
@@ -30,18 +28,10 @@ export function Accounts() {
   const { search, page } = route.useSearch();
   const navigate = route.useNavigate();
   const accounts = useQuery({ ...accountsQuery({ search, page }), placeholderData: keepPreviousData });
-  const onSearch = useCallback(
-    (value: string | undefined) => void navigate({ search: (prev) => ({ ...prev, search: value, page: 1 }) }),
-    [navigate],
-  );
 
   return (
     <>
-      <PageHeader
-        title="Accounts"
-        purpose="Everyone with an account, guests and hosts alike"
-        filters={<SearchBox label="Search accounts" value={search} onSearch={onSearch} />}
-      />
+      <PageHeader title="Accounts" purpose="Everyone with an account, guests and hosts alike" />
       <PagedTable
         query={accounts}
         caption="Accounts"

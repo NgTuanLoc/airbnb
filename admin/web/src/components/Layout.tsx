@@ -1,119 +1,86 @@
-import { useQueryClient } from "@tanstack/react-query";
-import { Link, Outlet, useNavigate } from "@tanstack/react-router";
-import { Activity, BedDouble, CalendarCheck, Gauge, LogOut, Menu, Users, Wallet, X } from "lucide-react";
-import { useRef, useState } from "react";
-import { signOut } from "../api/session";
+import { Link, Outlet, useLocation } from "@tanstack/react-router";
+import { useEffect, useRef } from "react";
 import { Brand } from "./BrandMark";
-import { ServiceLights } from "./ServiceLights";
+import { HeaderSearch } from "./HeaderSearch";
+import { SessionMenu } from "./SessionMenu";
 
-const pages = [
-  { to: "/", label: "Overview", icon: Gauge },
-  { to: "/activity", label: "Activity", icon: Activity },
-  { to: "/rooms", label: "Rooms", icon: BedDouble },
-  { to: "/bookings", label: "Bookings", icon: CalendarCheck },
-  { to: "/income", label: "Income", icon: Wallet },
-  { to: "/accounts", label: "Accounts", icon: Users },
+const PAGES = [
+  { to: "/", label: "Overview" },
+  { to: "/activity", label: "Activity" },
+  { to: "/rooms", label: "Rooms" },
+  { to: "/bookings", label: "Bookings" },
+  { to: "/income", label: "Income" },
+  { to: "/accounts", label: "Accounts" },
 ] as const;
 
-// Every signed-in page: the rail on the left (in a menu below 1024 px) and the page beside it.
+// Every signed-in page: the header (the brand, the pages, the search and the round menu) over the page, 1344 px wide
+// at most. Below 900 px the pages take a row of their own, the search the next.
 export function Layout() {
-  const menu = useRef<HTMLDialogElement>(null);
-  const [menuOpen, setMenuOpen] = useState(false);
-
-  function openMenu() {
-    setMenuOpen(true);
-    menu.current?.showModal();
-  }
-
   return (
-    <div className="min-h-dvh lg:grid lg:grid-cols-[232px_minmax(0,1fr)]">
-      <aside className="sticky top-0 hidden h-dvh border-r border-rule bg-paper lg:block">
-        <Rail />
-      </aside>
-      <header className="sticky top-0 z-10 flex items-center justify-between border-b border-rule bg-paper px-4 py-3 lg:hidden">
-        <Brand />
-        <button type="button" onClick={openMenu} aria-label="Open the menu" className="rounded-md p-2 hover:bg-canvas">
-          <Menu aria-hidden="true" className="size-5" />
-        </button>
-      </header>
-      <dialog
-        ref={menu}
-        onClose={() => setMenuOpen(false)}
-        aria-label="Menu"
-        className="m-0 h-dvh max-h-none w-[260px] max-w-[85vw] border-r border-rule bg-paper p-0 text-ink backdrop:bg-[#12161d]/60"
-      >
-        {menuOpen && (
-          <div className="relative h-full">
-            <button
-              type="button"
-              onClick={() => menu.current?.close()}
-              aria-label="Close the menu"
-              className="absolute top-5 right-3 rounded-md p-1.5 hover:bg-canvas"
-            >
-              <X aria-hidden="true" className="size-4" />
-            </button>
-            <Rail onNavigate={() => menu.current?.close()} />
+    <div className="min-h-dvh px-[clamp(16px,3.4vw,48px)] pb-18">
+      <div className="mx-auto max-w-[1344px]">
+        <header className="flex flex-wrap items-center gap-x-6 gap-y-3 py-5">
+          <div className="flex flex-[1_1_140px]">
+            <Link to="/" className="flex min-h-11 items-center text-ink no-underline">
+              <Brand />
+            </Link>
           </div>
-        )}
-      </dialog>
-      <main className="min-w-0 px-4 py-6 sm:px-8 lg:py-10">
-        <div className="mx-auto max-w-[1200px]">
+          <PageLinks />
+          <div className="contents wide:flex wide:flex-[1_1_140px] wide:items-center wide:justify-end wide:gap-2">
+            <HeaderSearch className="order-4 w-full wide:order-none wide:w-[210px]" />
+            <SessionMenu />
+          </div>
+        </header>
+        <main>
           <Outlet />
-        </div>
-      </main>
-    </div>
-  );
-}
-
-function Rail({ onNavigate }: Readonly<{ onNavigate?: () => void }>) {
-  return (
-    <div className="flex h-full flex-col gap-8 overflow-y-auto px-3 py-6">
-      <Brand />
-      <nav aria-label="Pages">
-        <ul className="grid gap-0.5">
-          {pages.map(({ to, label, icon: Icon }) => (
-            <li key={to}>
-              <Link
-                to={to}
-                onClick={onNavigate}
-                activeOptions={{ exact: to === "/", includeSearch: false }}
-                className="flex items-center gap-3 rounded-md px-2 py-2 transition-colors"
-                activeProps={{ className: "bg-canvas font-medium text-ink" }}
-                inactiveProps={{ className: "text-slate hover:bg-canvas hover:text-ink" }}
-              >
-                <Icon aria-hidden="true" className="size-4" />
-                {label}
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </nav>
-      <ServiceLights />
-      <div className="mt-auto grid gap-2 border-t border-rule pt-4">
-        <SignOutButton />
+        </main>
       </div>
     </div>
   );
 }
 
-function SignOutButton() {
-  const queryClient = useQueryClient();
-  const navigate = useNavigate();
-
-  async function leave() {
-    await signOut();
-    await navigate({ to: "/sign-in" });
-    queryClient.clear();
-  }
+// The six pages as pills, the open one marked. On a phone they scroll sideways, so the open one is brought to the
+// middle, again once the fonts are in (they widen the pills).
+function PageLinks() {
+  const pathname = useLocation({ select: (location) => location.pathname });
+  const nav = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const centre = () => {
+      const current = nav.current?.querySelector<HTMLElement>("[aria-current='page']");
+      if (!nav.current || !current) return;
+      const offset = current.offsetLeft - nav.current.offsetLeft;
+      nav.current.scrollLeft = offset - (nav.current.clientWidth - current.offsetWidth) / 2;
+    };
+    centre();
+    void document.fonts?.ready.then(centre);
+  }, [pathname]);
 
   return (
-    <button
-      type="button"
-      onClick={() => void leave()}
-      className="flex items-center gap-3 rounded-md px-2 py-2 text-slate transition-colors hover:bg-canvas hover:text-ink"
+    <nav
+      ref={nav}
+      aria-label="Pages"
+      className="no-scrollbar order-3 w-full overflow-x-auto wide:order-none wide:w-auto"
     >
-      <LogOut aria-hidden="true" className="size-4" />
-      Sign out
-    </button>
+      <ul className="flex gap-0.5">
+        {PAGES.map(({ to, label }) => (
+          <li key={to}>
+            <Link
+              to={to}
+              activeOptions={{ exact: to === "/", includeSearch: false }}
+              className="flex h-11 items-center gap-2 rounded-full px-4 whitespace-nowrap no-underline"
+              activeProps={{ className: "bg-soft font-semibold text-ink" }}
+              inactiveProps={{ className: "font-medium text-muted hover:text-ink" }}
+            >
+              {({ isActive }) => (
+                <>
+                  {isActive && <span aria-hidden="true" className="h-[11px] w-2 rounded-[2px] bg-amber" />}
+                  {label}
+                </>
+              )}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </nav>
   );
 }
