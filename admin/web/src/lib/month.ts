@@ -1,6 +1,6 @@
 import type { Kpi } from "../components/Kpis";
 import { change, changeNote, formatCount, formatFigure, formatMoney } from "./format";
-import type { Totals } from "./income";
+import { toneOf, type Totals } from "./income";
 import type { Span } from "./ranges";
 
 // The Overview's month so far: its figures against the same days of the month before.
@@ -62,8 +62,7 @@ function bookingValue(now: Totals, before: Totals | undefined, days: string, pre
   const kpi = { label: `Booking value, ${days}`, value: formatFigure(now.grossBookings, "money") };
   if (!before) return kpi;
   const moved = change(now.grossBookings, before.grossBookings, "money");
-  const tone = { up: "better", down: "worse", flat: undefined } as const;
-  return { ...kpi, note: changeNote(moved, previousDays), tone: tone[moved.direction] };
+  return { ...kpi, note: changeNote(moved, previousDays), tone: toneOf(moved) };
 }
 
 function nightsBooked(now: Totals, before: Totals | undefined, previousDays: string): Kpi {

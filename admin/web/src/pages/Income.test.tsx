@@ -1,6 +1,7 @@
 import { screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import { income, NOW } from "../test/fixtures";
+import { income, listings, NOW } from "../test/fixtures";
+import { listAnswer } from "../test/lists";
 import { renderApp } from "../test/render";
 import { sessionRoute, stubApi } from "../test/stub-api";
 
@@ -20,24 +21,33 @@ function stubIncome(answer: (url: URL) => unknown) {
     "/api/session": sessionRoute(204, true),
     "/api/services": [],
     "/api/admin/income": (url: URL) => Response.json(answer(url)),
+    "/api/admin/listings": listAnswer(listings),
   });
 }
 
 const byRange = (url: URL) => (url.searchParams.get("from") === THIRTY_DAYS_FROM ? income.current : income.previous);
 const incomeCalls = (calls: URL[]) => calls.filter((url) => url.pathname === "/api/admin/income");
 const tile = (name: string) => screen.getByRole("figure", { name });
+const summary = (range = "last 30 days") => screen.getByRole("region", { name: `Gross bookings, ${range}` });
+// The split bar's parts, as wide as their amounts.
+const bar = () =>
+  [...summary().querySelectorAll<HTMLElement>("[style*='flex-grow']")].map((part) => part.style.flexGrow);
+const parts = () =>
+  within(summary())
+    .getAllByRole("listitem")
+    .map((part) => part.textContent);
 
-test("income shows the KPIs with changes against the previous range", async () => {
+test("the summary card shows the gross, split into host earnings and platform fees, with their changes", async () => {
   const { calls } = stubIncome(byRange);
   renderApp("/income");
 
-  await vi.waitFor(() => expect(tile("Average booking")).toHaveTextContent("Down 3% vs prior 30 days"));
-  expect(tile("Gross bookings")).toHaveTextContent("$48.2KUp 20% vs prior 30 days");
-  expect(tile("Platform fees")).toHaveTextContent("$5,785Up 15% vs prior 30 days");
-  expect(tile("Host earnings")).toHaveTextContent("$42.4KUp 21% vs prior 30 days");
-  expect(tile("Confirmed bookings")).toHaveTextContent("37Up 23% vs prior 30 days");
-  expect(tile("Nights")).toHaveTextContent("141Down 6% vs prior 30 days");
-  expect(tile("Average booking")).toHaveTextContent("$1,303Down 3%");
+  await vi.waitFor(() => expect(summary()).toHaveTextContent("20% more than the 30 days before"));
+  expect(summary()).toHaveTextContent("$48,210");
+  expect(bar()).toEqual(["42424.8", "5785.2"]);
+  expect(parts()).toEqual([
+    "Host earnings, $42,42521% more than the 30 days before",
+    "Platform fees, $5,78515% more than the 30 days before",
+  ]);
   const first = incomeCalls(calls)[0];
   expect(Object.fromEntries(first?.searchParams ?? [])).toEqual({
     from: THIRTY_DAYS_FROM,
@@ -45,9 +55,30 @@ test("income shows the KPIs with changes against the previous range", async () =
     timeZone: "UTC",
     interval: "day",
   });
-  const top = screen.getByRole("region", { name: "Top rooms by gross" });
-  expect(within(top).getByRole("link", { name: "Ocean View Loft" })).toHaveAttribute("href", "/rooms/l1");
-  expect(top).toHaveTextContent("$12.2K");
+});
+
+test("the figures beneath compare bookings, nights and the average booking with the range before", async () => {
+  stubIncome(byRange);
+  renderApp("/income");
+
+  await vi.waitFor(() => expect(tile("Average booking")).toHaveTextContent("3% less than the 30 days before"));
+  expect(tile("Confirmed bookings")).toHaveTextContent("3723% more than the 30 days before");
+  expect(tile("Nights")).toHaveTextContent("1416% less than the 30 days before");
+  expect(tile("Average booking")).toHaveTextContent("$1,303");
+});
+
+test("top rooms show their photos and open their rooms", async () => {
+  const { calls } = stubIncome(byRange);
+  renderApp("/income");
+
+  const top = await screen.findByRole("region", { name: "Top rooms by gross" });
+  const loft = within(top).getAllByRole("listitem")[0] as HTMLElement;
+  expect(within(loft).getByRole("link", { name: "Ocean View Loft" })).toHaveAttribute("href", "/rooms/l1");
+  expect(loft).toHaveTextContent("8 bookings, 29 nights");
+  expect(loft).toHaveTextContent("$12.2K");
+  await vi.waitFor(() => expect(loft.querySelector("img")).toHaveAttribute("src", "https://images.example/l1-1.jpg"));
+  const photos = calls.find((url) => url.pathname === "/api/admin/listings");
+  expect(photos?.searchParams.get("ids")).toBe("l1,l7,l2,l4,l9");
 });
 
 test("an empty range shows zeros and no NaN", async () => {
@@ -67,8 +98,13 @@ test("an empty range shows zeros and no NaN", async () => {
   stubIncome(() => empty);
   renderApp("/income");
 
-  await vi.waitFor(() => expect(tile("Gross bookings")).toHaveTextContent("$00% vs prior 30 days"));
-  expect(tile("Confirmed bookings")).toHaveTextContent("00%");
+  await vi.waitFor(() => expect(summary()).toHaveTextContent("$0The same as the 30 days before"));
+  expect(bar()).toEqual([]);
+  expect(parts()).toEqual([
+    "Host earnings, $0The same as the 30 days before",
+    "Platform fees, $0The same as the 30 days before",
+  ]);
+  expect(tile("Confirmed bookings")).toHaveTextContent("0The same as the 30 days before");
   expect(tile("Average booking")).toHaveTextContent("—");
   expect(screen.getByRole("region", { name: "Top rooms by gross" })).toHaveTextContent(
     "No confirmed bookings in this range",
@@ -114,15 +150,19 @@ test("the table view shows the chart's numbers", async () => {
   ]);
 });
 
-test("choosing 90 days asks for weekly buckets", async () => {
+test("the range pills choose the range, and 90 days asks for weekly buckets", async () => {
   const { calls } = stubIncome(byRange);
   const { router, user } = renderApp("/income");
-  await screen.findByRole("figure", { name: "Gross bookings" });
+  const ranges = await screen.findByRole("navigation", { name: "Range" });
+  await screen.findByRole("figure", { name: "Nights" });
+  expect(within(ranges).getByRole("link", { name: "Last 30 days" })).toHaveAttribute("aria-current", "page");
 
-  await user.selectOptions(screen.getByRole("combobox", { name: "Range" }), "Last 90 days");
+  await user.click(within(ranges).getByRole("link", { name: "Last 90 days" }));
 
   await vi.waitFor(() => expect(router.state.location.search).toEqual({ range: "90d" }));
+  expect(within(ranges).getByRole("link", { name: "Last 90 days" })).toHaveAttribute("aria-current", "page");
   const ninetyDays = incomeCalls(calls).filter((url) => url.searchParams.get("from") === "2026-09-29T00:00:00.000Z");
   expect(ninetyDays.map((url) => url.searchParams.get("interval"))).toEqual(["week"]);
   expect(await screen.findByRole("region", { name: "Gross bookings per week" })).toBeInTheDocument();
+  expect(summary("last 90 days")).toBeInTheDocument();
 });
