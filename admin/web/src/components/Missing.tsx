@@ -8,7 +8,10 @@ export function Missing({ what, to }: MissingProps) {
   return (
     <>
       <PageHeader title={`This ${what} doesn't exist`} purpose="It may have been deleted, or the link has a typo." />
-      <Link to={to} className="font-medium underline underline-offset-[3px]">
+      <Link
+        to={to}
+        className="press inline-flex h-11 items-center rounded-full bg-ink px-5 font-semibold text-paper no-underline hover:text-paper"
+      >
         Back to {what}s
       </Link>
     </>

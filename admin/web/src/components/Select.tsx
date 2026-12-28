@@ -1,23 +1,25 @@
+import { ChevronDown } from "lucide-react";
+
 type SelectProps<K extends string> = Readonly<{
-  // For screen readers: "Range", "Status".
+  // Shown in the pill before the choice: "Range", "Status".
   label: string;
   value: K;
   options: readonly Readonly<{ value: K; label: string }>[];
   onChange: (value: K) => void;
 }>;
 
-// A filter: the browser's own select.
+// A filter as a pill: its name, then the browser's own select.
 export function Select<K extends string>({ label, value, options, onChange }: SelectProps<K>) {
   return (
-    <label>
-      <span className="sr-only">{label}</span>
+    <label className="relative flex h-11 items-center gap-2 rounded-full border border-line pr-10 pl-4 focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-teal">
+      <span className="text-muted">{label}</span>
       <select
         value={value}
         onChange={(event) => {
           const chosen = options.find((option) => option.value === event.target.value);
           if (chosen) onChange(chosen.value);
         }}
-        className="rounded-lg border border-rule bg-paper py-1.5 pr-8 pl-3 text-sm font-medium"
+        className="cursor-pointer appearance-none bg-transparent font-semibold outline-none focus-visible:outline-none"
       >
         {options.map((option) => (
           <option key={option.value} value={option.value}>
@@ -25,6 +27,7 @@ export function Select<K extends string>({ label, value, options, onChange }: Se
           </option>
         ))}
       </select>
+      <ChevronDown aria-hidden="true" className="pointer-events-none absolute right-4 size-4" />
     </label>
   );
 }

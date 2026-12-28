@@ -3,7 +3,11 @@ import type { Interval } from "./ranges";
 // Figures and times as the console shows them, in the operator's own time zone. Money is in US dollars, as the site
 // charges: whole amounts without cents.
 const wholeDollars = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
-const dollarsAndCents = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", minimumFractionDigits: 2 });
+const dollarsAndCents = new Intl.NumberFormat("en-US", {
+  style: "currency",
+  currency: "USD",
+  minimumFractionDigits: 2,
+});
 const compactDollars = new Intl.NumberFormat("en-US", {
   style: "currency",
   currency: "USD",
@@ -56,6 +60,12 @@ export function change(current: number, previous: number, kind: FigureKind): Cha
   return { text, direction: ratio > 0 ? "up" : "down" };
 }
 
+// A change in words, against what it compares with: "20% more than the 30 days before", "The same as November".
+export function changeNote({ text, direction }: Change, versus: string) {
+  if (direction === "flat") return `The same as ${versus}`;
+  return `${text} ${direction === "up" ? "more" : "less"} than ${versus}`;
+}
+
 const clock = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit" });
 const weekday = new Intl.DateTimeFormat("en-GB", { weekday: "long" });
 const dayAndMonth = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long" });
@@ -90,7 +100,12 @@ export function formatBucket(start: string, interval: Interval) {
 }
 
 // A stay from check-in to check-out, calendar dates: "10–13 Jan 2027".
-const stayDates = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+const stayDates = new Intl.DateTimeFormat("en-GB", {
+  day: "numeric",
+  month: "short",
+  year: "numeric",
+  timeZone: "UTC",
+});
 
 export function formatStay(checkIn: string, checkOut: string) {
   return stayDates.formatRange(new Date(checkIn), new Date(checkOut));

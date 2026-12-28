@@ -4,8 +4,10 @@ import { cx } from "../lib/cx";
 export type Column<T> = Readonly<{
   header: string;
   cell: (row: T) => ReactNode;
-  // Right-aligned, with tabular figures.
+  // Figures: right-aligned, tabular.
   numeric?: boolean;
+  // The row's name, read out with each of its cells.
+  rowHeader?: boolean;
 }>;
 
 type TableProps<T> = Readonly<{
@@ -17,21 +19,22 @@ type TableProps<T> = Readonly<{
   empty: string;
 }>;
 
-// A list as a table that scrolls sideways inside its panel when the screen is narrower than it.
+// A list as a table between hairlines, the row under the pointer tinted to just past the text (the table sits 12 px
+// out on each side); it scrolls sideways inside its section when the screen is narrower than it.
 export function Table<T>({ caption, columns, rows, rowKey, empty }: TableProps<T>) {
-  if (rows.length === 0) return <p className="text-slate">{empty}</p>;
+  if (rows.length === 0) return <p className="py-3 text-muted">{empty}</p>;
   return (
-    <div className="-mx-5 overflow-x-auto px-5">
-      <table className="w-full text-sm">
+    <div className="-mx-3 overflow-x-auto">
+      <table className="w-full border-separate border-spacing-0">
         <caption className="sr-only">{caption}</caption>
         <thead>
-          <tr className="border-b border-rule">
+          <tr>
             {columns.map((column) => (
               <th
                 key={column.header}
                 scope="col"
                 className={cx(
-                  "pb-2 pl-6 font-medium whitespace-nowrap text-slate first:pl-0",
+                  "border-b border-hairline px-3 py-2.5 text-small font-medium whitespace-nowrap text-muted",
                   column.numeric ? "text-right" : "text-left",
                 )}
               >
@@ -40,20 +43,25 @@ export function Table<T>({ caption, columns, rows, rowKey, empty }: TableProps<T
             ))}
           </tr>
         </thead>
-        <tbody className="divide-y divide-rule">
+        <tbody>
           {rows.map((row) => (
-            <tr key={rowKey(row)} className="hover:bg-canvas/60">
-              {columns.map((column) => (
-                <td
-                  key={column.header}
-                  className={cx(
-                    "py-2.5 pl-6 align-middle whitespace-nowrap first:pl-0",
-                    column.numeric && "text-right tabular-nums",
-                  )}
-                >
-                  {column.cell(row)}
-                </td>
-              ))}
+            <tr key={rowKey(row)} className="group">
+              {columns.map((column) => {
+                const Cell = column.rowHeader ? "th" : "td";
+                return (
+                  <Cell
+                    key={column.header}
+                    scope={column.rowHeader ? "row" : undefined}
+                    className={cx(
+                      "border-b border-hairline px-3 py-3.5 align-middle whitespace-nowrap group-last:border-b-0 group-hover:bg-wash first:rounded-l-xl last:rounded-r-xl",
+                      column.rowHeader ? "text-left font-semibold" : "font-normal",
+                      column.numeric && "text-right font-figures text-title tabular-nums",
+                    )}
+                  >
+                    {column.cell(row)}
+                  </Cell>
+                );
+              })}
             </tr>
           ))}
         </tbody>
@@ -62,5 +70,5 @@ export function Table<T>({ caption, columns, rows, rowKey, empty }: TableProps<T
   );
 }
 
-// A link in a table cell or a fact: underlined on hover.
-export const linkClass = "underline decoration-transparent underline-offset-[3px] hover:decoration-ink";
+// A link in a table cell or a fact: ink, red under the pointer.
+export const linkClass = "no-underline hover:underline hover:underline-offset-[3px]";

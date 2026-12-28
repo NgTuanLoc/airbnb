@@ -8,7 +8,7 @@ type PagerProps = Readonly<{
 }>;
 
 const button =
-  "inline-flex items-center gap-1 rounded-md border border-rule px-2.5 py-1 text-sm hover:bg-canvas disabled:text-slate disabled:hover:bg-transparent";
+  "press inline-flex h-11 cursor-pointer items-center gap-1.5 rounded-full border border-line px-5 font-semibold disabled:cursor-default disabled:text-faint disabled:hover:filter-none";
 
 // Where this page is in the list ("51–100 of 120"), and the pages either side when there are more. Nothing for an empty
 // list.
@@ -17,12 +17,12 @@ export function Pager({ page, limit, total, onPage }: PagerProps) {
   const first = (page - 1) * limit + 1;
   const last = Math.min(page * limit, total);
   return (
-    <nav aria-label="Pagination" className="mt-4 flex items-center justify-between gap-4 text-sm text-slate">
-      <p className="tabular-nums">
+    <nav aria-label="Pagination" className="mt-5 flex flex-wrap items-center justify-between gap-4">
+      <p className="text-muted">
         {first}–{last} of {total}
       </p>
       {total > limit && (
-        <div className="flex gap-2 text-ink">
+        <div className="flex gap-2">
           <button type="button" disabled={page <= 1} onClick={() => onPage(page - 1)} className={button}>
             <ChevronLeft aria-hidden="true" className="size-4" />
             Previous

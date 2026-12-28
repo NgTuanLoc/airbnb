@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { change, formatBucket, formatCount, formatMoney } from "./format";
+import { change, changeNote, formatBucket, formatCount, formatMoney } from "./format";
 
 test("changes are percentages, or the difference against zero", () => {
   expect(change(110, 100, "count")).toEqual({ text: "10%", direction: "up" });
@@ -24,4 +24,10 @@ test("money is compact past 10,000", () => {
 test("a bucket reads as its calendar date, whatever the zone", () => {
   expect(formatBucket("2026-12-21", "day")).toBe("21 Dec");
   expect(formatBucket("2026-12-01", "month")).toBe("Dec 2026");
+});
+
+test("a change reads as more, less or the same as what it is compared with", () => {
+  expect(changeNote({ text: "20%", direction: "up" }, "the 30 days before")).toBe("20% more than the 30 days before");
+  expect(changeNote({ text: "$812", direction: "down" }, "November")).toBe("$812 less than November");
+  expect(changeNote({ text: "0%", direction: "flat" }, "November")).toBe("The same as November");
 });
