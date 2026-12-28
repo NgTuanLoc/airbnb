@@ -8,6 +8,7 @@ import { Loaded } from "../components/Loaded";
 import { PageHeader } from "../components/PageHeader";
 import { Panel } from "../components/Panel";
 import { subjectTypeOf, type Category, type Names } from "../lib/activity";
+import { pillClass } from "../lib/pill";
 import { rangeOf } from "../lib/ranges";
 
 const route = getRouteApi("/_console/activity");
@@ -88,7 +89,7 @@ export function Activity() {
             type="button"
             onClick={() => void feed.fetchNextPage()}
             disabled={feed.isFetchingNextPage}
-            className="mt-4 w-full rounded-lg border border-rule px-4 py-2 text-sm font-medium hover:bg-canvas disabled:text-slate"
+            className="press mx-auto mt-6 flex h-11 cursor-pointer items-center rounded-full bg-mist px-6 font-semibold text-ink disabled:cursor-default disabled:text-muted"
           >
             {feed.isFetchingNextPage ? "Loading older…" : "Load older"}
           </button>
@@ -100,16 +101,15 @@ export function Activity() {
 
 function CategoryTabs() {
   return (
-    <nav aria-label="Categories" className="flex rounded-lg border border-rule bg-paper p-0.5">
+    <nav aria-label="Categories" className="flex flex-wrap gap-2.5">
       {tabs.map(({ label, category }) => (
         <Link
           key={label}
           to="/activity"
           search={category ? { category } : {}}
           activeOptions={{ exact: true }}
-          className="rounded-md px-3 py-1 text-sm"
-          activeProps={{ className: "bg-canvas font-medium text-ink" }}
-          inactiveProps={{ className: "text-slate hover:text-ink" }}
+          activeProps={{ className: pillClass(true) }}
+          inactiveProps={{ className: pillClass(false) }}
         >
           {label}
         </Link>
@@ -121,9 +121,13 @@ function CategoryTabs() {
 function LiveStatus({ live, onBackToNewest }: Readonly<{ live: boolean; onBackToNewest: () => void }>) {
   if (live) return <LiveLabel>Live, every 5 seconds</LiveLabel>;
   return (
-    <p className="flex flex-wrap items-center gap-x-3 text-sm text-slate">
+    <p className="flex flex-wrap items-center gap-x-3 text-small text-muted">
       Paused while older entries are open{" "}
-      <button type="button" onClick={onBackToNewest} className="font-medium text-ink underline underline-offset-[3px]">
+      <button
+        type="button"
+        onClick={onBackToNewest}
+        className="min-h-11 cursor-pointer font-semibold text-ink underline underline-offset-[3px]"
+      >
         Back to the newest
       </button>
     </p>

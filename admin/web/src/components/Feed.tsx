@@ -30,16 +30,16 @@ type FeedContentProps = Readonly<{
 export function FeedContent({ feed, asOf, live, showsTraces, error, onRetry }: FeedContentProps) {
   if (!feed?.entries.length) {
     if (error) return <LoadError what="the activity" error={error} onRetry={onRetry} />;
-    return <p className="text-slate">Nothing yet. What happens on the site shows up here.</p>;
+    return <p className="text-muted">Nothing yet. What happens on the site shows up here.</p>;
   }
   return <Feed entries={feed.entries} names={feed.names} asOf={asOf} live={live} showsTraces={showsTraces} />;
 }
 
-// The live mark: a pulsing pink dot (still under reduced motion) and what it means.
+// The live mark: a pulsing red dot (still under reduced motion) and what it means.
 export function LiveLabel({ children }: Readonly<{ children: ReactNode }>) {
   return (
-    <p className="flex items-center gap-2 text-sm text-slate">
-      <span aria-hidden="true" className="size-2 rounded-full bg-pulse motion-safe:animate-pulse" />
+    <p className="flex items-center gap-2 text-small font-medium text-muted">
+      <span aria-hidden="true" className="size-2 rounded-full bg-brand motion-safe:animate-pulse" />
       {children}
     </p>
   );
@@ -71,10 +71,10 @@ function Day({ label, children }: Readonly<{ label: string; children: ReactNode 
   const headingId = useId();
   return (
     <section aria-labelledby={headingId}>
-      <h3 id={headingId} className="mb-1 text-sm font-medium text-slate">
+      <h3 id={headingId} className="pb-2 text-small font-semibold text-muted">
         {label}
       </h3>
-      <ol className="divide-y divide-rule">{children}</ol>
+      <ol>{children}</ol>
     </section>
   );
 }
@@ -85,9 +85,12 @@ function Entry({ entry, names, isNew, showsTrace }: EntryProps) {
   return (
     <li
       data-new={isNew || undefined}
-      className={cx("grid grid-cols-[3.25rem_1fr] gap-3 py-2.5", isNew && "motion-safe:animate-enter")}
+      className={cx(
+        "grid grid-cols-[3.5rem_1fr] gap-3 border-t border-hairline py-3.5",
+        isNew && "motion-safe:animate-enter",
+      )}
     >
-      <time dateTime={entry.occurredAt} className="pt-px text-sm text-slate">
+      <time dateTime={entry.occurredAt} className="text-muted">
         {formatTime(entry.occurredAt)}
       </time>
       <div className="min-w-0">
@@ -96,7 +99,7 @@ function Entry({ entry, names, isNew, showsTrace }: EntryProps) {
             <>
               <span
                 aria-hidden="true"
-                className="mr-2 inline-block size-2 rounded-full bg-pulse motion-safe:animate-fade"
+                className="mr-2 inline-block size-2 rounded-full bg-brand motion-safe:animate-fade"
               />
               <span className="sr-only">New: </span>
             </>
@@ -104,7 +107,7 @@ function Entry({ entry, names, isNew, showsTrace }: EntryProps) {
           <Sentence parts={describe(entry, names)} />
         </p>
         {showsTrace && entry.traceId && (
-          <p className="mt-0.5 text-xs text-slate">
+          <p className="mt-0.5 text-caption text-muted">
             Trace <code className="font-mono break-all select-all">{entry.traceId}</code>
           </p>
         )}
@@ -124,7 +127,7 @@ function Sentence({ parts }: Readonly<{ parts: Part[] }>) {
         key={`${part.kind}:${part.id}`}
         to={routes[part.kind]}
         params={{ id: part.id }}
-        className="font-medium underline decoration-rule underline-offset-[3px] hover:decoration-ink"
+        className="font-semibold underline decoration-axis underline-offset-[3px] hover:decoration-ink"
       >
         {part.text}
       </Link>
