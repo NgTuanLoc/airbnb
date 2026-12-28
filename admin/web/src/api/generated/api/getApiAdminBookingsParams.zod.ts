@@ -30,6 +30,7 @@ export const GetApiAdminBookingsParams = zod.object({
   "GuestId": zod.string().min(getApiAdminBookingsParamsGuestIdMin).max(getApiAdminBookingsParamsGuestIdMax).optional(),
   "Ids": zod.string().optional(),
   "Search": zod.string().min(getApiAdminBookingsParamsSearchMin).max(getApiAdminBookingsParamsSearchMax).optional(),
+  "CheckIn": zod.iso.date().optional(),
   "Page": zod.int().min(getApiAdminBookingsParamsPageMin).max(getApiAdminBookingsParamsPageMax).default(getApiAdminBookingsParamsPageDefault),
   "Limit": zod.int().min(getApiAdminBookingsParamsLimitMin).max(getApiAdminBookingsParamsLimitMax).default(getApiAdminBookingsParamsLimitDefault)
 })

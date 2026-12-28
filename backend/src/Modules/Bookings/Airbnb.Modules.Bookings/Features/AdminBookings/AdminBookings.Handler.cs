@@ -31,6 +31,11 @@ internal static partial class AdminBookings
             bookings = bookings.Where(b => b.GuestId == query.GuestId);
         }
 
+        if (query.CheckIn is { } checkIn)
+        {
+            bookings = bookings.Where(b => b.CheckIn == checkIn);
+        }
+
         var ids = IdListAttribute.Parse(query.Ids);
         if (ids.Length > 0)
         {

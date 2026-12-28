@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
@@ -87,6 +88,25 @@ public sealed class AdminBookingsTests(InfrastructureFixture infrastructure)
         Assert.Equal([second, first], byGuest.Ids());
         Assert.Empty(pending.EnumerateArray());
         Assert.Equal([first], byIds.Ids());
+    }
+
+    [Fact]
+    public async Task Filters_by_check_in_day()
+    {
+        await using var factory = Factory();
+        using var client = factory.CreateClient();
+        var stay = await StayAsync(client);
+        var checkIn = BookingRequests.RandomMonth();
+        using (var response = await BookingRequests.BookAsync(client, stay.GuestToken, BookingRequests.Stay(stay.ListingId, checkIn, 2)))
+        {
+            Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        }
+
+        var (arriving, _) = await AdminRequests.PageAsync(client, $"/api/admin/bookings?listingId={stay.ListingId}&checkIn={checkIn.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)}");
+        var (dayAfter, _) = await AdminRequests.PageAsync(client, $"/api/admin/bookings?listingId={stay.ListingId}&checkIn={checkIn.AddDays(1).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)}");
+
+        Assert.Single(arriving.EnumerateArray());
+        Assert.Empty(dayAfter.EnumerateArray());
     }
 
     [Fact]

@@ -7,8 +7,10 @@
 
 export * from './adminAccountDto.zod';
 export * from './adminBookingDto.zod';
+export * from './adminStayDto.zod';
 export * from './apiResponseOfIReadOnlyListOfAdminAccountDto.zod';
 export * from './apiResponseOfIReadOnlyListOfAdminBookingDto.zod';
+export * from './apiResponseOfIReadOnlyListOfAdminStayDto.zod';
 export * from './apiResponseOfIReadOnlyListOfListingDto.zod';
 export * from './apiResponseOfIncomeReportDto.zod';
 export * from './apiResponseOfObject.zod';
@@ -16,6 +18,7 @@ export * from './getApiAdminAccountsParams.zod';
 export * from './getApiAdminBookingsParams.zod';
 export * from './getApiAdminIncomeParams.zod';
 export * from './getApiAdminListingsParams.zod';
+export * from './getApiAdminStaysParams.zod';
 export * from './incomeBucketDto.zod';
 export * from './incomeReportDto.zod';
 export * from './incomeTotalsDto.zod';

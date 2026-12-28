@@ -64,6 +64,7 @@ public static class BookingsModule
     public static IEndpointRouteBuilder MapBookingsAdminEndpoints(this IEndpointRouteBuilder admin)
     {
         AdminBookings.Map(admin);
+        AdminStays.Map(admin);
         IncomeReport.Map(admin);
         return admin;
     }

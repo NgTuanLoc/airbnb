@@ -12,6 +12,7 @@ internal static partial class AdminBookings
         [property: StringLength(64)] string? GuestId,
         [property: IdList] string? Ids,
         [property: StringLength(100)] string? Search,
+        DateOnly? CheckIn,
         [property: Range(1, Paging.MaxPage)] int Page = Paging.DefaultPage,
         [property: Range(1, Paging.MaxLimit)] int Limit = Paging.DefaultLimit);
 }
