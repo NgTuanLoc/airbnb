@@ -34,7 +34,8 @@ export function monthToDate(now: Date): MonthToDate {
 // engines space formatRange's dash differently.
 function daysOf(from: Date, to: Date) {
   const last = new Date(to.getFullYear(), to.getMonth(), to.getDate() - 1).getDate();
-  return `${last === 1 ? 1 : `1–${last}`} ${shortMonth.format(from)}`;
+  const days = last === 1 ? "1" : `1–${last}`;
+  return `${days} ${shortMonth.format(from)}`;
 }
 
 type Days = Readonly<{ days: string; previousDays: string }>;

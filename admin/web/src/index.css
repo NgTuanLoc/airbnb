@@ -142,24 +142,20 @@
   }
 }
 
-/* A button or a link drawn as one darkens under the pointer. */
-@utility press {
-  transition: filter 0.15s;
+/* A button or a link drawn as one darkens under the pointer; a component, so a utility (filter-none) can undo it. */
+@layer components {
+  .press {
+    transition: filter 0.15s;
+  }
 
-  &:hover {
+  .press:hover {
     filter: brightness(0.93);
   }
 
   @media (prefers-reduced-motion: reduce) {
-    transition: none;
-  }
-}
-
-/* A side panel stays in view while the page scrolls, on screens tall and wide enough for it. */
-@utility stick {
-  @media (min-height: 880px) and (min-width: 1000px) {
-    position: sticky;
-    top: 24px;
+    .press {
+      transition: none;
+    }
   }
 }
 

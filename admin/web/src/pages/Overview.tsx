@@ -152,23 +152,27 @@ function BookingValueChart({ report }: Readonly<{ report: IncomeReport }>) {
   );
 }
 
+// The room an arrival is for, and its city beneath.
+function roomIn(cityOf: ReadonlyMap<string, string>): Column<AdminBooking> {
+  return {
+    header: "Room",
+    cell: (booking) => (
+      <>
+        <Link to="/rooms/$id" params={{ id: booking.listingId }} className={linkClass}>
+          {booking.listingTitle}
+        </Link>
+        <span className="block text-small text-muted">{cityOf.get(booking.listingId)}</span>
+      </>
+    ),
+  };
+}
+
 // Today's confirmed check-ins: who, where, for how long and for how much.
 function ArrivingToday({ rooms, today }: Readonly<{ rooms?: readonly Listing[]; today: string }>) {
   const arrivals = useQuery(bookingsQuery({ checkIn: today, status: "confirmed", limit: ARRIVALS }));
-  const cityOf = new Map(rooms?.map((room) => [room.id, room.location.city]));
   const columns: readonly Column<AdminBooking>[] = [
     GUEST,
-    {
-      header: "Room",
-      cell: (booking) => (
-        <>
-          <Link to="/rooms/$id" params={{ id: booking.listingId }} className={linkClass}>
-            {booking.listingTitle}
-          </Link>
-          <span className="block text-small text-muted">{cityOf.get(booking.listingId)}</span>
-        </>
-      ),
-    },
+    roomIn(new Map(rooms?.map((room) => [room.id, room.location.city]))),
     { header: "Stay", cell: (booking) => formatStay(booking.checkIn, booking.checkOut) },
     { header: "Total", numeric: true, cell: (booking) => formatMoney(booking.total) },
   ];

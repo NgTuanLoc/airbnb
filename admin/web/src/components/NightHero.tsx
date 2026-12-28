@@ -186,11 +186,11 @@ function Legend({ unit }: Readonly<{ unit: string }>) {
     >
       <span className="flex items-center gap-2">
         <span aria-hidden="true" className={cx(swatch, "bg-lamp")} />
-        Booked
+        <span>Booked</span>
       </span>
       <span className="flex items-center gap-2">
         <span aria-hidden="true" className={cx(swatch, "bg-window")} />
-        Free
+        <span>Free</span>
       </span>
       <span>The busiest cities. Each window stands for 5% of a city's {unit}s.</span>
     </div>

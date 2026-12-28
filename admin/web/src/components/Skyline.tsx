@@ -150,7 +150,7 @@ const WINDOWS = 20;
 function lightingOrder(building: number) {
   const scatter = (pane: number) => ((pane * 7 + building * 5 + 3) * 13) % 41;
   const order = Array.from({ length: WINDOWS }, (_, pane) => pane).toSorted((a, b) => scatter(a) - scatter(b));
-  return order.reduce<number[]>((rank, pane, place) => rank.with(pane, place), Array<number>(WINDOWS).fill(0));
+  return order.reduce<number[]>((rank, pane, place) => rank.with(pane, place), new Array<number>(WINDOWS).fill(0));
 }
 
 // Building `index`, its windows lit for `share` of its rooms; each window takes its turn to light (in order along the
