@@ -40,15 +40,21 @@ test("a room shows its facts, income for 90 days, bookings, history and its page
   expect(screen.getByRole("link", { name: "Open on the site" })).toHaveAttribute("href", "http://site.test/rooms/l1");
   expect(callsTo(api.calls, "/api/admin/listings")[0].searchParams.get("ids")).toBe("l1");
 
+  expect(screen.getByRole("heading", { level: 1, name: "Ocean View Loft" }).nextElementSibling).toHaveTextContent(
+    "Lisbon, Portugal",
+  );
   const facts = screen.getByRole("region", { name: "Facts" });
-  for (const text of ["Listed", "Lisbon, Portugal", "$240", "4.9 (128 reviews)", "4 guests", "Loft"]) {
-    expect(facts).toHaveTextContent(text);
-  }
+  for (const text of ["Listed", "$240 a night", "4.9 (128 reviews)"]) expect(facts).toHaveTextContent(text);
+  expect(within(facts).getByRole("link", { name: "The host's account" })).toHaveAttribute("href", "/accounts/usr_tom");
+  const about = screen.getByRole("region", { name: "What guests read" });
+  const fact = (term: string) => within(about).getByText(term).nextElementSibling;
+  expect(fact("Guests")).toHaveTextContent("4");
+  expect(fact("Type")).toHaveTextContent("Loft");
 
   const room = await screen.findByRole("region", {
     name: "Income, last 90 days",
   });
-  expect(await within(room).findByRole("figure", { name: "Gross bookings" })).toHaveTextContent("$48.2K");
+  expect(await within(room).findByRole("figure", { name: "Booking value" })).toHaveTextContent("$48.2K");
   const incomeCall = callsTo(api.calls, "/api/admin/income")[0].searchParams;
   expect(incomeCall.get("listingId")).toBe("l1");
   expect(incomeCall.get("interval")).toBe("week");
@@ -67,6 +73,27 @@ test("a room shows its facts, income for 90 days, bookings, history and its page
   expect(await within(history).findByText(/edited/)).toBeInTheDocument();
   const historyCall = callsTo(api.calls, "/api/audit/entries")[0].searchParams;
   expect([historyCall.get("subjectType"), historyCall.get("subjectId")]).toEqual(["listing", "l1"]);
+});
+
+test("a room's thumbnails switch the photo", async () => {
+  stubRoom();
+  const { user } = renderApp("/rooms/l1");
+
+  const pictures = await screen.findByRole("region", { name: "Pictures" });
+  expect(within(pictures).getByRole("img", { name: "Ocean View Loft, photo 1 of 2" })).toHaveAttribute(
+    "src",
+    "https://images.example/l1-1.jpg",
+  );
+  expect(within(pictures).getByRole("button", { name: "Photo 1 of 2" })).toHaveAttribute("aria-pressed", "true");
+
+  await user.click(within(pictures).getByRole("button", { name: "Photo 2 of 2" }));
+
+  expect(within(pictures).getByRole("img", { name: "Ocean View Loft, photo 2 of 2" })).toHaveAttribute(
+    "src",
+    "https://images.example/l1-2.jpg",
+  );
+  expect(within(pictures).getByRole("button", { name: "Photo 2 of 2" })).toHaveAttribute("aria-pressed", "true");
+  expect(within(pictures).getByRole("button", { name: "Photo 1 of 2" })).toHaveAttribute("aria-pressed", "false");
 });
 
 test("a room that doesn't exist says so", async () => {

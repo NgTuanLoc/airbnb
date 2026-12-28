@@ -6,7 +6,7 @@ import { bookingsQuery, incomeQuery, listingsQuery, type Listing } from "../api/
 import { entriesQuery } from "../api/audit";
 import { sessionQuery } from "../api/session";
 import { FeedContent } from "../components/Feed";
-import { KpiStrip } from "../components/KpiStrip";
+import { Kpis } from "../components/Kpis";
 import { Loaded } from "../components/Loaded";
 import { Missing } from "../components/Missing";
 import { PageHeader } from "../components/PageHeader";
@@ -15,10 +15,9 @@ import { GUEST, STATUS, STAY, TOTAL } from "../components/BookingColumns";
 import { PagedTable } from "../components/PagedTable";
 import { Panel } from "../components/Panel";
 import { StatusBadge } from "../components/StatusBadge";
-import { linkClass } from "../components/Table";
-import { formatMoney } from "../lib/format";
+import { cx } from "../lib/cx";
+import { formatCount, formatFigure, formatMoney } from "../lib/format";
 import { plural } from "../lib/plural";
-import { CONFIRMED, GROSS, kpi, NIGHTS } from "../lib/income";
 import { rangeOf } from "../lib/ranges";
 
 const route = getRouteApi("/_console/rooms/$id");
@@ -44,6 +43,7 @@ function RoomPage({ room }: Readonly<{ room: Listing }>) {
   return (
     <>
       <PageHeader
+        back={{ to: "/rooms", label: "Rooms" }}
         title={room.title}
         purpose={`${room.location.city}, ${room.location.country}`}
         filters={
@@ -52,7 +52,7 @@ function RoomPage({ room }: Readonly<{ room: Listing }>) {
               href={`${session.data.siteUrl}/rooms/${room.id}`}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-rule bg-paper px-3 py-1.5 text-sm font-medium hover:bg-canvas"
+              className="press inline-flex h-11 items-center gap-2 rounded-full bg-mist px-5 font-semibold text-ink no-underline"
             >
               Open on the site
               <ExternalLink aria-hidden="true" className="size-4" />
@@ -60,83 +60,134 @@ function RoomPage({ room }: Readonly<{ room: Listing }>) {
           )
         }
       />
-      <div className="grid gap-6">
-        <Photos room={room} />
-        <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
-          <div className="grid gap-6">
-            <Facts room={room} />
-            <History id={room.id} />
-          </div>
-          <div className="grid gap-6">
-            <RoomIncome id={room.id} />
-            <RoomBookings id={room.id} />
-          </div>
+      <div className="flex flex-wrap items-start gap-x-14 gap-y-12">
+        <div className="grid min-w-0 flex-[999_1_600px] gap-12">
+          <Pictures room={room} />
+          <About room={room} />
+          <RoomIncome id={room.id} />
+          <RoomBookings id={room.id} />
+          <History id={room.id} />
         </div>
+        <Facts room={room} />
       </div>
     </>
   );
 }
 
-const PHOTOS = 4;
-
-function Photos({ room }: Readonly<{ room: Listing }>) {
-  if (room.photos.length === 0) return null;
+// The photo large, and the photos small beneath: each shows itself above.
+function Pictures({ room }: Readonly<{ room: Listing }>) {
+  const [shown, setShown] = useState(0);
+  const count = room.photos.length;
+  if (count === 0) return null;
   return (
-    <ul className="grid grid-cols-2 gap-2 md:grid-cols-4">
-      {room.photos.slice(0, PHOTOS).map((photo, i) => (
-        <li key={photo}>
-          <Photo src={photo} alt={`${room.title}, ${i + 1} of ${room.photos.length}`} className="aspect-[4/3] w-full rounded-panel" />
-        </li>
-      ))}
-    </ul>
+    <section aria-label="Pictures">
+      {/* Keyed, so a photo that failed doesn't blank the next. */}
+      <Photo
+        key={room.photos[shown]}
+        src={room.photos[shown]}
+        alt={`${room.title}, photo ${shown + 1} of ${count}`}
+        className="aspect-[1360/936] w-full rounded-panel"
+      />
+      {count > 1 && (
+        <div className="grid grid-cols-5 gap-3 pt-3">
+          {room.photos.map((photo, i) => (
+            <button
+              key={photo}
+              type="button"
+              aria-label={`Photo ${i + 1} of ${count}`}
+              aria-pressed={i === shown}
+              onClick={() => setShown(i)}
+              className={cx(
+                "cursor-pointer overflow-hidden rounded-2xl",
+                i === shown && "ring-3 ring-ink ring-offset-2 ring-offset-paper",
+              )}
+            >
+              <Photo src={photo} alt="" className="aspect-[1360/936] w-full" />
+            </button>
+          ))}
+        </div>
+      )}
+    </section>
   );
 }
 
+// What the room's page tells guests: its words and its sizes.
+function About({ room }: Readonly<{ room: Listing }>) {
+  const titleId = useId();
+  const sizes: [string, string][] = [
+    ["Guests", formatCount(room.maxGuests)],
+    ["Bedrooms", formatCount(room.bedrooms)],
+    ["Beds", formatCount(room.beds)],
+    ["Bathrooms", formatCount(room.baths)],
+    ["Type", room.propertyType],
+  ];
+  return (
+    <section aria-labelledby={titleId}>
+      <h2 id={titleId} className="pb-2.5 text-heading font-semibold">
+        What guests read
+      </h2>
+      {room.description && <p className="max-w-[66ch] text-lead leading-[1.65] text-pretty">{room.description}</p>}
+      <dl className="flex flex-wrap gap-x-11 gap-y-5 pt-7">
+        {sizes.map(([term, value]) => (
+          <div key={term}>
+            <dt className="text-muted">{term}</dt>
+            <dd className="text-[20px] font-semibold">{value}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  );
+}
+
+// What an operator checks at a glance, beside the rest.
 function Facts({ room }: Readonly<{ room: Listing }>) {
   const facts: [string, ReactNode][] = [
     ["Status", <StatusBadge key="status" status={room.status} />],
-    ["Where", `${room.location.city}, ${room.location.country}`],
-    ["Per night", formatMoney(room.pricePerNight)],
+    ["Per night", `${formatMoney(room.pricePerNight)} a night`],
     ["Rating", `${room.rating.toFixed(1)} (${plural(room.reviewCount, "review")})`],
-    ["Sleeps", plural(room.maxGuests, "guest")],
-    ["Space", `${plural(room.bedrooms, "bedroom")}, ${plural(room.beds, "bed")}, ${plural(room.baths, "bath")}`],
-    ["Type", room.propertyType],
     [
       "Host",
-      <Link key="host" to="/accounts/$id" params={{ id: room.hostId }} className={linkClass}>
+      <Link key="host" to="/accounts/$id" params={{ id: room.hostId }} className="font-semibold">
         The host's account
       </Link>,
     ],
   ];
   return (
-    <Panel title="Facts">
-      <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2.5 text-sm">
+    <Panel
+      title="Facts"
+      tone="soft"
+      className="top-6 min-w-0 flex-[1_1_380px] [@media(min-height:880px)_and_(min-width:1000px)]:sticky"
+    >
+      <dl className="pt-2.5">
         {facts.map(([term, value]) => (
-          <div key={term} className="contents">
-            <dt className="text-slate">{term}</dt>
-            <dd>{value}</dd>
+          <div key={term} className="flex items-center justify-between gap-4 border-t border-line py-3.5">
+            <dt className="text-muted">{term}</dt>
+            <dd className="text-right font-semibold">{value}</dd>
           </div>
         ))}
       </dl>
-      {room.description && <p className="mt-4 border-t border-rule pt-4 text-sm text-slate">{room.description}</p>}
     </Panel>
   );
 }
 
+// Booking value, bookings and nights over the 90 days to the day the page opened.
 function RoomIncome({ id }: Readonly<{ id: string }>) {
-  const titleId = useId();
-  // The 90 days end on the day the page opened.
   const [span] = useState(() => rangeOf("90d", new Date()));
   const income = useQuery(incomeQuery(span, span.interval, id));
   return (
-    <section aria-labelledby={titleId} className="grid gap-3">
-      <h2 id={titleId} className="text-md font-semibold tracking-tight">
-        Income, last 90 days
-      </h2>
-      <Loaded query={income} what="the room's income">
-        {(report) => <KpiStrip items={[GROSS, CONFIRMED, NIGHTS].map((m) => kpi(m, report, undefined))} versus="" />}
-      </Loaded>
-    </section>
+    <Loaded query={income} what="the room's income" title="Income, last 90 days">
+      {({ totals }) => (
+        <Panel title="Income, last 90 days">
+          <Kpis
+            items={[
+              { label: "Booking value", value: formatFigure(totals.grossBookings, "money") },
+              { label: "Bookings", value: formatFigure(totals.confirmedBookings, "count") },
+              { label: "Nights booked", value: formatFigure(totals.nights, "count") },
+            ]}
+          />
+        </Panel>
+      )}
+    </Loaded>
   );
 }
 

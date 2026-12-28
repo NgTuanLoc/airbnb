@@ -11,7 +11,7 @@ export const ROOM_COLUMNS: readonly Column<Listing>[] = [
     header: "Room",
     cell: (room) => (
       <div className="flex items-center gap-3">
-        <Photo src={room.photos[0]} alt="" className="h-9 w-12 shrink-0 rounded-md" />
+        <Photo src={room.photos[0]} alt="" className="h-10 w-[54px] shrink-0 rounded-[10px]" />
         <Link to="/rooms/$id" params={{ id: room.id }} className={`font-medium ${linkClass}`}>
           {room.title}
         </Link>
@@ -32,7 +32,7 @@ export const ROOM_COLUMNS: readonly Column<Listing>[] = [
     numeric: true,
     cell: (room) => (
       <>
-        {room.rating.toFixed(1)} <span className="text-slate">({room.reviewCount})</span>
+        {room.rating.toFixed(1)} <span className="text-muted">({room.reviewCount})</span>
       </>
     ),
   },

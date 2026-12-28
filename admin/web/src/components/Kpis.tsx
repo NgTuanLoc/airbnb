@@ -12,14 +12,16 @@ export type Kpi = Readonly<{
 const TONES = { better: "text-positive", worse: "text-danger" } as const;
 
 // A period's figures in a row, without cards: each a figure named by its label, its value large, and how it compares
-// beneath, teal when that's better and red when worse (the words say which).
+// beneath, teal when that's better and red when worse (the words say which). Without a label, the section around it
+// names it.
 export function Kpis({
   label,
   items,
   refreshing,
-}: Readonly<{ label: string; items: readonly Kpi[]; refreshing?: boolean }>) {
+}: Readonly<{ label?: string; items: readonly Kpi[]; refreshing?: boolean }>) {
+  const Tag = label ? "section" : "div";
   return (
-    <section
+    <Tag
       aria-label={label}
       aria-busy={refreshing}
       className={cx(
@@ -30,7 +32,7 @@ export function Kpis({
       {items.map((item) => (
         <KpiFigure key={item.label} item={item} />
       ))}
-    </section>
+    </Tag>
   );
 }
 

@@ -72,7 +72,13 @@ const activityRoute = createRoute({
 const roomsRoute = createRoute({
   getParentRoute: () => consoleRoute,
   path: "rooms",
-  validateSearch: z.object({ search: text, status: z.enum(["listed", "unlisted"]).optional().catch(undefined), page }),
+  validateSearch: z.object({
+    search: text,
+    status: z.enum(["listed", "unlisted"]).optional().catch(undefined),
+    page,
+    // Pictures, unless the table.
+    view: z.enum(["table"]).optional().catch(undefined),
+  }),
   search: { middlewares: [stripSearchParams({ page: 1 })] },
   component: Rooms,
 });
