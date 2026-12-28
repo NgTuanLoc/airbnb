@@ -13,3 +13,14 @@ import stays from "./fixtures/stays.json";
 export const NOW = new Date("2026-12-27T12:00:00Z");
 
 export { accounts, bookings, daily, entries, income, listings, stays };
+
+// A room just listed: no photos, reviews or description yet.
+export const freshRoom = {
+  ...listings.data[0],
+  id: "l3",
+  title: "Garden studio",
+  photos: [],
+  reviewCount: 0,
+  rating: 0,
+  description: "",
+};

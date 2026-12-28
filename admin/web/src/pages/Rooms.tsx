@@ -13,7 +13,7 @@ import { ROOM_COLUMNS } from "../components/RoomColumns";
 import { StatusBadge } from "../components/StatusBadge";
 import { cx } from "../lib/cx";
 import { calendarDate } from "../lib/dates";
-import { formatMoney } from "../lib/format";
+import { formatMoney, formatRating } from "../lib/format";
 import { nightsBooked, staysByRoom } from "../lib/occupancy";
 import { pillClass } from "../lib/pill";
 
@@ -166,14 +166,8 @@ function RoomCard({ room, nights }: Readonly<{ room: Listing; nights?: readonly 
         </h2>
         <span className="flex flex-none items-center gap-1 font-medium">
           <Star aria-hidden="true" className="size-3.5 fill-current" />
-          {room.reviewCount > 0 ? (
-            <>
-              <span className="sr-only">Rated </span>
-              {room.rating.toFixed(1)}
-            </>
-          ) : (
-            "New"
-          )}
+          {room.reviewCount > 0 && <span className="sr-only">Rated </span>}
+          {formatRating(room)}
         </span>
       </div>
       <p className="text-small text-muted">

@@ -102,6 +102,10 @@ export function formatBucket(start: string, interval: Interval, { short = false 
   return (short ? bucketMonthAlone : bucketMonth).format(new Date(start));
 }
 
+// A room's rating to one decimal ("4.9"), or "New" before its first review.
+export const formatRating = (room: Readonly<{ rating: number; reviewCount: number }>) =>
+  room.reviewCount > 0 ? room.rating.toFixed(1) : "New";
+
 // A stay from check-in to check-out, calendar dates: "10–13 Jan 2027".
 const stayDates = new Intl.DateTimeFormat("en-GB", {
   day: "numeric",

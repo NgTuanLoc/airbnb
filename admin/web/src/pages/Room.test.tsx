@@ -1,6 +1,6 @@
 import { screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import { bookings, entries, income, listings, NOW } from "../test/fixtures";
+import { bookings, entries, freshRoom, income, listings, NOW } from "../test/fixtures";
 import { listAnswer } from "../test/lists";
 import { renderApp } from "../test/render";
 import { sessionRoute, stubApi } from "../test/stub-api";
@@ -13,11 +13,11 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-function stubRoom() {
+function stubRoom(rooms = listings) {
   return stubApi({
     "/api/session": sessionRoute(204, true),
     "/api/services": [],
-    "/api/admin/listings": listAnswer(listings),
+    "/api/admin/listings": listAnswer(rooms),
     "/api/admin/bookings": listAnswer(bookings),
     "/api/admin/accounts": {
       success: true,
@@ -94,6 +94,18 @@ test("a room's thumbnails switch the photo", async () => {
   );
   expect(within(pictures).getByRole("button", { name: "Photo 2 of 2" })).toHaveAttribute("aria-pressed", "true");
   expect(within(pictures).getByRole("button", { name: "Photo 1 of 2" })).toHaveAttribute("aria-pressed", "false");
+});
+
+test("a room without photos, reviews or a description reads as new and shows no empty pictures", async () => {
+  stubRoom({ ...listings, data: [freshRoom] });
+  renderApp("/rooms/l3");
+
+  expect(await screen.findByRole("heading", { level: 1, name: "Garden studio" })).toBeInTheDocument();
+  expect(screen.queryByRole("region", { name: "Pictures" })).toBeNull();
+  expect(screen.getByRole("heading", { name: "What guests read" })).toBeInTheDocument();
+  const facts = screen.getByRole("region", { name: "Facts" });
+  expect(within(facts).getByText("Rating").nextElementSibling).toHaveTextContent(/^New$/);
+  expect(document.body).not.toHaveTextContent("NaN");
 });
 
 test("a room that doesn't exist says so", async () => {

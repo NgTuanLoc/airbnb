@@ -42,7 +42,7 @@ function incomeFor(url: URL) {
   return YEAR;
 }
 
-function stubOverview() {
+function stubOverview(answers: Record<string, unknown> = {}) {
   return stubApi({
     "/api/session": sessionRoute(204, true),
     "/api/services": [],
@@ -52,6 +52,7 @@ function stubOverview() {
     "/api/admin/listings": (url: URL) => Response.json(url.searchParams.get("status") === "listed" ? LISTED : listings),
     "/api/admin/bookings": (url: URL) => Response.json(url.searchParams.has("checkIn") ? ARRIVING : bookings),
     "/api/admin/stays": stays,
+    ...answers,
   });
 }
 
@@ -145,4 +146,40 @@ test("the fullest rooms of the next 30 nights show their nights booked", async (
   expect(rooms).toHaveLength(1);
   expect(rooms[0]).toHaveTextContent("Lisbon, 2 of 30 nights booked");
   expect(within(rooms[0]).getByRole("link", { name: "Ocean View Loft" })).toHaveAttribute("href", "/rooms/l1");
+});
+
+// Nothing yet: no rooms listed, no stays, nobody arriving and no income, this month or before.
+const nothing = <T extends { data: object }>(envelope: T, data: unknown) => ({ ...envelope, data });
+const NO_INCOME = nothing(income.current, {
+  ...income.current.data,
+  totals: Object.fromEntries(Object.keys(income.current.data.totals).map((key) => [key, 0])),
+  series: income.current.data.series.map((bucket) => ({
+    ...bucket,
+    grossBookings: 0,
+    serviceFees: 0,
+    confirmedBookings: 0,
+  })),
+  topListings: [],
+});
+
+test("with no rooms, stays, arrivals or income, each section says so", async () => {
+  stubOverview({
+    "/api/admin/listings": { ...nothing(listings, []), meta: { total: 0, page: 1, limit: 100 } },
+    "/api/admin/stays": nothing(stays, []),
+    "/api/admin/bookings": { ...nothing(bookings, []), meta: { total: 0, page: 1, limit: 6 } },
+    "/api/admin/income": NO_INCOME,
+  });
+  renderApp("/");
+
+  const lights = await hero();
+  expect(await within(lights).findByRole("heading", { name: "No rooms are listed yet" })).toBeInTheDocument();
+  await vi.waitFor(() => expect(region("Arriving today")).toHaveTextContent("Nobody arrives today."));
+  await vi.waitFor(() =>
+    expect(region("Fullest next 30 nights")).toHaveTextContent("No nights are booked in the next 30 days."),
+  );
+  const month = await screen.findByRole("region", { name: "December so far" });
+  for (const figure of ["Average night", "Cancelled bookings"]) {
+    expect(within(month).getByRole("figure", { name: figure })).toHaveTextContent("—");
+  }
+  expect(document.body).not.toHaveTextContent("NaN");
 });

@@ -1,6 +1,6 @@
 import { screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import { listings, NOW, stays } from "../test/fixtures";
+import { freshRoom, listings, NOW, stays } from "../test/fixtures";
 import { listAnswer } from "../test/lists";
 import { renderApp } from "../test/render";
 import { sessionRoute, stubApi } from "../test/stub-api";
@@ -13,11 +13,11 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-function stubRooms(total?: number) {
+function stubRooms(total?: number, rooms = listings) {
   return stubApi({
     "/api/session": sessionRoute(204, true),
     "/api/services": [],
-    "/api/admin/listings": listAnswer(listings, { total }),
+    "/api/admin/listings": listAnswer(rooms, { total }),
     "/api/admin/stays": stays,
   });
 }
@@ -41,6 +41,21 @@ test("room cards show the photo, title, city, price, rating and next 30 nights, 
 
   const span = callsTo(api.calls, "/api/admin/stays")[0].searchParams;
   expect([span.get("from"), span.get("to")]).toEqual(["2026-12-27", "2027-01-26"]);
+});
+
+test("a room without photos or reviews reads as new on its card and in the table", async () => {
+  stubRooms(undefined, { ...listings, data: [freshRoom] });
+  const { user } = renderApp("/rooms");
+
+  const card = await screen.findByRole("article", { name: "Garden studio" });
+  expect(card).toHaveTextContent("New");
+  expect(card.querySelector("img")).toBeNull();
+
+  await user.click(screen.getByRole("button", { name: "Table" }));
+  const table = await screen.findByRole("table", { name: "Rooms" });
+  const row = within(table).getByRole("row", { name: /Garden studio/ });
+  expect(row).toHaveTextContent("New");
+  expect(row).not.toHaveTextContent("0.0");
 });
 
 test("rooms search and filter by status through the URL", async () => {

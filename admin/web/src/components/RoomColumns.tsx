@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import type { Listing } from "../api/admin";
-import { formatMoney } from "../lib/format";
+import { formatMoney, formatRating } from "../lib/format";
 import { Photo } from "./Photo";
 import { StatusBadge } from "./StatusBadge";
 import { linkClass, type Column } from "./Table";
@@ -32,7 +32,8 @@ export const ROOM_COLUMNS: readonly Column<Listing>[] = [
     numeric: true,
     cell: (room) => (
       <>
-        {room.rating.toFixed(1)} <span className="text-muted">({room.reviewCount})</span>
+        {formatRating(room)}
+        {room.reviewCount > 0 && <span className="text-muted"> ({room.reviewCount})</span>}
       </>
     ),
   },

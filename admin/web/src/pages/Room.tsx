@@ -17,7 +17,7 @@ import { PagedTable } from "../components/PagedTable";
 import { Panel } from "../components/Panel";
 import { StatusBadge } from "../components/StatusBadge";
 import { cx } from "../lib/cx";
-import { formatCount, formatFigure, formatMoney } from "../lib/format";
+import { formatCount, formatFigure, formatMoney, formatRating } from "../lib/format";
 import { plural } from "../lib/plural";
 import { rangeOf } from "../lib/ranges";
 
@@ -142,10 +142,11 @@ function About({ room }: Readonly<{ room: Listing }>) {
 
 // What an operator checks at a glance, beside the rest.
 function Facts({ room }: Readonly<{ room: Listing }>) {
+  const reviews = room.reviewCount > 0 ? ` (${plural(room.reviewCount, "review")})` : "";
   const facts: Fact[] = [
     ["Status", <StatusBadge key="status" status={room.status} />],
     ["Per night", `${formatMoney(room.pricePerNight)} a night`],
-    ["Rating", `${room.rating.toFixed(1)} (${plural(room.reviewCount, "review")})`],
+    ["Rating", formatRating(room) + reviews],
     [
       "Host",
       <Link key="host" to="/accounts/$id" params={{ id: room.hostId }} className="font-semibold">
