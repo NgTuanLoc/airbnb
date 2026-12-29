@@ -219,12 +219,13 @@ var api = builder.AddDotnetProject("api", "../Airbnb.Api", o => o.LaunchProfileN
         IconName = "ArrowSync",
     });
 
-// k6's traffic comes from one container IP and the smoke test's from loopback, so `aspire run` raises the per-IP limits.
+// k6's traffic comes from one container IP and the smoke test's from loopback, so `aspire run` lifts the per-IP limits
+// out of reach: the stress and breakpoint tests look for the API's limit, not the limiter's.
 if (builder.ExecutionContext.IsRunMode)
 {
-    api.WithEnvironment("RateLimiting__ReadsPerMinute", "100000")
-        .WithEnvironment("RateLimiting__WritesPerMinute", "100000")
-        .WithEnvironment("RateLimiting__ViewsPerMinute", "100000");
+    api.WithEnvironment("RateLimiting__ReadsPerMinute", "1000000")
+        .WithEnvironment("RateLimiting__WritesPerMinute", "1000000")
+        .WithEnvironment("RateLimiting__ViewsPerMinute", "1000000");
 }
 
 // Real Google and GitHub sign-in, once both credentials are in this project's user secrets (README). Only then: an unset
@@ -449,10 +450,11 @@ if (builder.ExecutionContext.IsRunMode)
         frontend.WithEnvironment("UMAMI_WEBSITE_ID", websiteId);
     }
 
-    // k6 (perf/k6/load.js), started from the dashboard's Start button (or `aspire resource k6 start`). The password is
-    // kept in user secrets: the k6 user registered once must log in again. Each run writes perf/k6/reports
-    // (gitignored): index.html (load.js's summary) and dashboard.html (k6's charts); k6 runs as non-root, hence the
-    // open mode off Windows. No vus/duration here: they'd replace the script's scenarios.
+    // k6 (perf/k6): the load test as `k6`, the other tests (perf/k6/<test>.js) as its children `k6-<test>`, each
+    // started from the dashboard's Start button (or `aspire resource k6-smoke start`). The password is kept in user
+    // secrets: the k6 users registered once must log in again. Each run writes perf/k6/reports (gitignored):
+    // <test>.html (its summary, copied to index.html, the last run's) and <test>-dashboard.html (k6's charts); k6 runs
+    // as non-root, hence the open mode off Windows. No vus/duration here: they'd replace the scripts' scenarios.
     var k6Password = builder.AddResource(
         ParameterResourceBuilderExtensions.CreateDefaultPasswordParameter(builder, "k6-user-password", special: false));
     var reports = Directory.CreateDirectory(Path.Combine(builder.AppHostDirectory, "../../perf/k6/reports")).FullName;
@@ -460,24 +462,38 @@ if (builder.ExecutionContext.IsRunMode)
     {
         File.SetUnixFileMode(reports, (UnixFileMode)0b111_111_111);
     }
-    var k6 = builder.AddK6("k6")
+    var k6Report = builder.AddContainer("k6-report", "nginx", "1.29-alpine")
+        .WithBindMount(reports, "/usr/share/nginx/html", isReadOnly: true)
+        .WithHttpEndpoint(targetPort: 80)
+        .WithUrlForEndpoint("http", url => url.DisplayText = "Last run's report");
+    IResourceBuilder<K6Resource> AddK6Test(string name, string test) => builder.AddK6(name)
         .WithBindMount("../../perf/k6", "/scripts", isReadOnly: true)
         .WithBindMount(reports, "/reports")
-        .WithScript("/scripts/load.js")
+        .WithScript($"/scripts/{test}.js")
         .WithEnvironment("API_URL", api.GetEndpoint("http"))
         .WithEnvironment("K6_USER_PASSWORD", k6Password)
         .WithEnvironment("K6_WEB_DASHBOARD", "true")
         .WithEnvironment("K6_WEB_DASHBOARD_HOST", "0.0.0.0")
-        .WithEnvironment("K6_WEB_DASHBOARD_EXPORT", "/reports/dashboard.html")
+        .WithEnvironment("K6_WEB_DASHBOARD_EXPORT", $"/reports/{test}-dashboard.html")
         .WithHttpEndpoint(targetPort: 5665, name: "dashboard")
         .WithUrlForEndpoint("dashboard", url => url.DisplayText = "Live dashboard (while running)")
+        .WithUrl($"{k6Report.GetEndpoint("http")}/{test}.html", "Last report")
         .WaitFor(api)
         .WithExplicitStart();
-    builder.AddContainer("k6-report", "nginx", "1.29-alpine")
-        .WithBindMount(reports, "/usr/share/nginx/html", isReadOnly: true)
-        .WithHttpEndpoint(targetPort: 80)
-        .WithUrlForEndpoint("http", url => url.DisplayText = "Last run's report")
-        .WithParentRelationship(k6);
+    var k6 = AddK6Test("k6", "load");
+    k6Report.WithParentRelationship(k6);
+    foreach (var test in new[] { "smoke", "stress", "spike", "soak", "breakpoint", "bookings" })
+    {
+        AddK6Test($"k6-{test}", test).WithParentRelationship(k6);
+    }
+    // The chat test reaches the hub through the gateway, as a browser does, and starts conversations as the Next
+    // server does: straight to chat, with the service key.
+    AddK6Test("k6-chat", "chat").WithParentRelationship(k6)
+        .WithEnvironment("GATEWAY_URL", gateway.GetEndpoint("http"))
+        .WithEnvironment("CHAT_URL", chat.GetEndpoint("http"))
+        .WithEnvironment("CHAT_SERVICE_KEY", chatServiceKey)
+        .WaitFor(gateway)
+        .WaitFor(chat);
 }
 
 builder.UsePersistentVolumes(cluster);

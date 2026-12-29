@@ -24,6 +24,14 @@ public sealed class ExplicitStartTests
     [InlineData("dab")]
     [InlineData("keycloak")]
     [InlineData("umami")]
+    [InlineData("k6")]
+    [InlineData("k6-smoke")]
+    [InlineData("k6-stress")]
+    [InlineData("k6-spike")]
+    [InlineData("k6-soak")]
+    [InlineData("k6-breakpoint")]
+    [InlineData("k6-bookings")]
+    [InlineData("k6-chat")]
     public async Task A_side_tool_waits_for_its_start_button(string name)
     {
         Assert.Contains((await ResourceAsync(name)).Annotations, a => a is ExplicitStartupAnnotation);
