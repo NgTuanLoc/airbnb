@@ -49,7 +49,11 @@ const card = (number) => ({ number, expMonth: 12, expYear: new Date().getFullYea
 
 function pickCard() {
   let roll = Math.random() * 100; // NOSONAR: picks a test card, not a secret
-  return CARDS.find(({ weight }) => (roll -= weight) < 0) ?? CARDS[0];
+  for (const card of CARDS) {
+    roll -= card.weight;
+    if (roll < 0) return card;
+  }
+  return CARDS[0];
 }
 
 function request(listing) {
