@@ -1,6 +1,7 @@
 using System.Net;
 using System.Text;
 using System.Text.Json;
+using Microsoft.AspNetCore.Http.Features;
 using Microsoft.Extensions.AI;
 using static Airbnb.Assistant.Tests.Asking;
 using static Airbnb.Assistant.Tests.ScriptedChatClient;
@@ -254,6 +255,41 @@ public sealed class AskTests
         Assert.Equal([HttpStatusCode.OK, HttpStatusCode.OK, HttpStatusCode.TooManyRequests], statuses);
     }
 
+    // The Next server forwards each guest's IP. From a trusted network (Assistant:TrustedProxyNetworks, as in the
+    // cluster) each guest gets their own limit; from any other address the header is ignored and the caller is limited.
+    [Theory]
+    [InlineData("10.1.0.7", HttpStatusCode.OK)]
+    [InlineData("192.168.1.5", HttpStatusCode.TooManyRequests)]
+    public async Task Each_guest_behind_a_trusted_proxy_has_their_own_limit(string proxy, HttpStatusCode secondGuest)
+    {
+        await using var factory = new AssistantFactory(
+            new ScriptedChatClient(new Says("One."), new Says("Two.")), questionsPerMinute: 1, trustedProxyNetworks: "10.0.0.0/8");
+
+        var first = await AskFromAsync(factory, proxy, "203.0.113.1");
+        var second = await AskFromAsync(factory, proxy, "203.0.113.2");
+
+        Assert.Equal(HttpStatusCode.OK, first);
+        Assert.Equal(secondGuest, second);
+    }
+
+    private static async Task<HttpStatusCode> AskFromAsync(AssistantFactory factory, string proxy, string guest)
+    {
+        var body = JsonSerializer.SerializeToUtf8Bytes(Question("Hello?"));
+        var context = await factory.Server.SendAsync(http =>
+        {
+            http.Connection.RemoteIpAddress = IPAddress.Parse(proxy);
+            http.Request.Method = "POST";
+            http.Request.Path = "/ask";
+            http.Request.Headers["X-Forwarded-For"] = guest;
+            http.Request.ContentType = "application/json";
+            http.Request.ContentLength = body.Length;
+            http.Request.Body = new MemoryStream(body);
+            // HttpClient requests get this from TestServer; a raw context doesn't, and without it the endpoint reads no body.
+            http.Features.Set<IHttpRequestBodyDetectionFeature>(new HasBody());
+        }, Ct);
+        return (HttpStatusCode)context.Response.StatusCode;
+    }
+
     [Fact]
     public async Task A_model_failure_ends_with_an_error_event()
     {
@@ -300,5 +336,10 @@ public sealed class AskTests
         Assert.Contains("never guess an id", system.Text);
         Assert.Equal([ChatRole.User, ChatRole.Assistant, ChatRole.User], sent.Skip(1).Select(m => m.Role));
         Assert.Equal("Does it have wifi?", sent[^1].Text);
+    }
+
+    private sealed class HasBody : IHttpRequestBodyDetectionFeature
+    {
+        public bool CanHaveBody => true;
     }
 }

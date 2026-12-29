@@ -326,6 +326,13 @@ else
             .WithEnvironment("Aspire__OllamaSharp__SelectedModel", modelName);
     }
 }
+// Assistant:TrustedProxyNetworks (comma-separated CIDRs, e.g. your cluster's pod CIDR) lets the assistant trust
+// X-Forwarded-For from the Next server when it isn't on loopback, as in the cluster, so each guest keeps their own rate
+// limit. Unset, only loopback is trusted: right for `aspire run`; in the cluster every guest then shares one limit.
+if (builder.Configuration["Assistant:TrustedProxyNetworks"] is { Length: > 0 } trustedProxyNetworks)
+{
+    assistant.WithEnvironment("Assistant__TrustedProxyNetworks", trustedProxyNetworks);
+}
 
 // ---- Notifications (services/notifications) ----
 
