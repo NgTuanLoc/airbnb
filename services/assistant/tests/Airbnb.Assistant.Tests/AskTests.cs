@@ -1,6 +1,7 @@
 using System.Net;
 using System.Text;
 using System.Text.Json;
+using Microsoft.AspNetCore.Http.Features;
 using Microsoft.Extensions.AI;
 using static Airbnb.Assistant.Tests.Asking;
 using static Airbnb.Assistant.Tests.ScriptedChatClient;
@@ -281,7 +282,10 @@ public sealed class AskTests
             http.Request.Path = "/ask";
             http.Request.Headers["X-Forwarded-For"] = guest;
             http.Request.ContentType = "application/json";
+            http.Request.ContentLength = body.Length;
             http.Request.Body = new MemoryStream(body);
+            // HttpClient requests get this from TestServer; a raw context doesn't, and without it the endpoint reads no body.
+            http.Features.Set<IHttpRequestBodyDetectionFeature>(new HasBody());
         }, Ct);
         return (HttpStatusCode)context.Response.StatusCode;
     }
@@ -332,5 +336,10 @@ public sealed class AskTests
         Assert.Contains("never guess an id", system.Text);
         Assert.Equal([ChatRole.User, ChatRole.Assistant, ChatRole.User], sent.Skip(1).Select(m => m.Role));
         Assert.Equal("Does it have wifi?", sent[^1].Text);
+    }
+
+    private sealed class HasBody : IHttpRequestBodyDetectionFeature
+    {
+        public bool CanHaveBody => true;
     }
 }
