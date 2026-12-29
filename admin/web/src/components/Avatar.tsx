@@ -25,7 +25,7 @@ export function Avatar({
     <span
       aria-hidden="true"
       style={{ backgroundColor: toneOf(id) }}
-      className={cx("grid shrink-0 place-items-center rounded-full font-semibold text-ink", className)}
+      className={cx("grid shrink-0 place-items-center rounded-full font-semibold text-deep", className)}
     >
       {initials || "?"}
     </span>

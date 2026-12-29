@@ -47,7 +47,16 @@ test("an operator signs in, looks around and signs out", async ({ page }) => {
   await chart.getByRole("group", { name: "Gross bookings per month" }).getByRole("button").first().hover();
   await expect(chart.getByText(/^[A-Z][a-z]{2} \d{4}: \$[\d,.]+[KM]? from \d+ bookings?$/)).toBeVisible();
 
-  await page.getByRole("button", { name: /^Services and sign out/ }).click();
+  // The console is dark; light, once picked, holds after a reload.
+  const html = page.locator("html");
+  await expect(html).not.toHaveAttribute("data-theme", "light");
+  const menu = page.getByRole("button", { name: /^Services, theme and sign out/ });
+  await menu.click();
+  await page.getByRole("group", { name: "Theme" }).getByRole("button", { name: "Light" }).click();
+  await page.reload();
+  await expect(html).toHaveAttribute("data-theme", "light");
+
+  await menu.click();
   await page.getByRole("button", { name: "Sign out", exact: true }).click();
   await expect(page).toHaveURL(/\/sign-in/);
 });

@@ -13,8 +13,8 @@ export type StatusKind = "ok" | "wait" | "warn" | "bad" | "lit" | "gone" | "off"
 const KINDS: Record<StatusKind, { shape: string; shapeClass: string; mark: string; markClass: string }> = {
   ok: { shape: RING, shapeClass: "fill-teal stroke-teal", mark: "m5.8 9.2 2.2 2.2 4.3-4.6", markClass: "stroke-paper" },
   wait: { shape: RING, shapeClass: "fill-none stroke-teal", mark: "M9 5.3V9l2.4 1.7", markClass: "stroke-teal" },
-  warn: { shape: TRIANGLE, shapeClass: "fill-amber stroke-amber", mark: ALERT, markClass: "stroke-ink" },
-  bad: { shape: TRIANGLE, shapeClass: "fill-brand stroke-brand", mark: ALERT, markClass: "stroke-paper" },
+  warn: { shape: TRIANGLE, shapeClass: "fill-amber stroke-amber", mark: ALERT, markClass: "stroke-deep" },
+  bad: { shape: TRIANGLE, shapeClass: "fill-brand stroke-brand", mark: ALERT, markClass: "stroke-snow" },
   lit: { shape: WINDOW, shapeClass: "fill-lamp stroke-amber", mark: "M9 2v14M3.5 9h11", markClass: "stroke-amber" },
   gone: {
     shape: RING,

@@ -200,7 +200,7 @@ export function Building({ index, share }: Readonly<{ index: number; share: numb
 
 // The night behind the skyline: the sky's gradient, warm where the city glows, and its hills and stars.
 export const NIGHT_SKY =
-  "radial-gradient(70% 46% at 62% 84%, rgb(255 178 84 / 0.34), rgb(255 178 84 / 0)), linear-gradient(180deg, var(--color-ink) 0%, var(--color-dusk) 60%, var(--color-glow) 100%)";
+  "radial-gradient(70% 46% at 62% 84%, rgb(255 178 84 / 0.34), rgb(255 178 84 / 0)), linear-gradient(180deg, var(--color-night) 0%, var(--color-dusk) 60%, var(--color-glow) 100%)";
 
 export function Sky() {
   const stars = [

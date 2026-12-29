@@ -6,11 +6,12 @@ import { servicesQuery, signOut } from "../api/session";
 import { cx } from "../lib/cx";
 import { summarize } from "../lib/services";
 import { ServiceLights } from "./ServiceLights";
+import { ThemeToggle } from "./ThemeToggle";
 
 const DOTS = { warn: "bg-amber", bad: "bg-brand" } as const;
 
-// The round button at the header's end: the services' lights and Sign out. A dot on it shows the worst service, and
-// its name says how they are; Escape or a click outside closes it.
+// The round button at the header's end: the services' lights, the theme and Sign out. A dot on it shows the worst
+// service, and its name says how they are; Escape or a click outside closes it.
 export function SessionMenu() {
   const id = useId();
   const [open, setOpen] = useState(false);
@@ -43,7 +44,7 @@ export function SessionMenu() {
         type="button"
         aria-expanded={open}
         aria-controls={open ? id : undefined}
-        aria-label={`Services and sign out: ${text}`}
+        aria-label={`Services, theme and sign out: ${text}`}
         onClick={() => setOpen(!open)}
         className="press relative grid size-11 cursor-pointer place-items-center rounded-full bg-ink text-paper"
       >
@@ -61,6 +62,7 @@ export function SessionMenu() {
           className="absolute top-full right-0 z-20 mt-2 w-72 max-w-[calc(100vw-32px)] rounded-card bg-paper p-5 shadow-[0_18px_48px_rgb(14_42_48/0.18)] ring-1 ring-hairline"
         >
           <ServiceLights />
+          <ThemeToggle />
           <SignOutButton />
         </div>
       )}

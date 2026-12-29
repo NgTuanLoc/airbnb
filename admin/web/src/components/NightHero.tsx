@@ -59,7 +59,7 @@ export function NightHero({ rooms, today }: NightHeroProps) {
     <section
       aria-label="Rooms booked, by city"
       aria-busy={!span || stays.isPlaceholderData}
-      className="night relative overflow-hidden rounded-[32px] text-paper"
+      className="night relative overflow-hidden rounded-[32px] text-snow"
       style={{ background: NIGHT_SKY }}
     >
       <Sky />
@@ -120,7 +120,7 @@ function SpanToggle({ nights, onPick }: Readonly<{ nights: Nights; onPick: (nigh
           onClick={() => onPick(span.nights)}
           className={cx(
             "h-11 cursor-pointer rounded-full px-[18px] text-small font-semibold whitespace-nowrap",
-            span.nights === nights ? "bg-lamp text-ink" : "text-paper",
+            span.nights === nights ? "bg-lamp text-deep" : "text-snow",
           )}
         >
           {span.name}

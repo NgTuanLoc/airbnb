@@ -38,7 +38,7 @@ export function SignIn() {
   return (
     <main className="relative grid min-h-dvh place-items-center overflow-hidden px-4 py-10">
       <Night />
-      <div className="relative w-full max-w-[420px] rounded-[32px] bg-paper px-8 pt-8 pb-9">
+      <div className="relative w-full max-w-[420px] rounded-[32px] bg-paper px-8 ring-1 ring-line pt-8 pb-9">
         <Brand />
         <h1 className="pt-7 text-display font-semibold">Sign in</h1>
         <form action={submit} className="grid gap-2 pt-6">
@@ -67,7 +67,7 @@ export function SignIn() {
           <button
             type="submit"
             disabled={pending}
-            className="press mt-5 h-[54px] cursor-pointer rounded-full bg-brand px-8 font-semibold text-paper disabled:cursor-default disabled:opacity-60"
+            className="press mt-5 h-[54px] cursor-pointer rounded-full bg-brand px-8 font-semibold text-snow disabled:cursor-default disabled:opacity-60"
           >
             Sign in
           </button>

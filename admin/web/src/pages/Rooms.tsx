@@ -74,7 +74,7 @@ function ViewToggle() {
           onClick={() => void navigate({ search: (prev) => ({ ...prev, view: value }) })}
           className={cx(
             "flex h-11 cursor-pointer items-center gap-2 rounded-full px-[18px] font-semibold",
-            view === value && "bg-paper",
+            view === value && "bg-raised",
           )}
         >
           <Icon aria-hidden="true" className="size-4" />

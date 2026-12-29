@@ -19,7 +19,7 @@ behaviour stay; its look, layout and the Overview's story change to the design's
 
 - The design's write actions (approve, refund, cancel, message) and its Calendar, Inbox and Payouts screens: the
   console only reads, and the site has no cases or payout runs.
-- A dark theme: the design has one light theme, so the console's dark mode goes.
+- A dark theme: the design has one light theme, so the console's dark mode goes. (Superseded 2026-12-29: see Dark theme below.)
 
 ## Mapping
 
@@ -48,8 +48,18 @@ The console reads all listed rooms for the hero's cities (pages of 100).
 
 ## Rulings
 
-- No dark mode (the design has none).
+- No dark mode (the design has none). (Superseded 2026-12-29: see Dark theme below.)
 - Charts are the design's HTML bars; Recharts goes.
 - The hero compares nothing ("Last Sunday it was 74%"): the rooms listed a week ago aren't known.
 - "Average night" is gross over nights; "Cancelled bookings" is cancelled over confirmed and cancelled, both in the
   period.
+
+## Dark theme (2026-12-29)
+
+The operator asked for a dark mode, and for it to be the default.
+
+- Dark unless light was picked: two choices, Dark and Light, in the round menu (no System: following the OS would show light-OS users light by default, against the ask). The choice lives in localStorage (`admin-theme`); `index.html` applies it before the first paint.
+- Each token is a `light-dark()` pair; `color-scheme` on `<html>` picks the side (dark, or light under `data-theme="light"`). The dark side is drawn from the night over the cities: teal-black surfaces that grow lighter as they rise, star-white ink, fog for muted text, lighter teals and reds for text and focus.
+- The night scene (sky, hills, ground, windows, lamp light) is the same in both themes, as are the site's red and the text on it (`snow`), the avatars' pastels and the dark text on them and on lamp light (`deep`).
+- New tokens: `raised` (the chosen side of a two-way toggle), `snow`, `haze` (the count on an ink pill), `night` (the top of the sky).
+- Every text pair passes AA in dark (checked by ratio, then by axe on every page in both themes); the red reaches 3:1 on panels.

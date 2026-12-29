@@ -1,36 +1,44 @@
 @import "tailwindcss";
 
-/* The console's tokens, after the Lamplit design: one light theme, ink on white, the site's red, and lamp light for
-   nights booked. Only these colours exist: Tailwind's palette is off. */
+/* The console's tokens, after the Lamplit design: ink on white, the site's red, and lamp light for nights booked. Each
+   is a light-dark() pair: dark unless <html data-theme="light">, its dark side drawn from the night over the cities. Only
+   these colours exist: Tailwind's palette is off. */
 @theme {
   --color-*: initial;
-  --color-ink: #0e2a30;
-  --color-muted: #46606a;
-  --color-faint: #5b737b;
-  --color-paper: #ffffff;
+  --color-ink: light-dark(#0e2a30, #e3eeed);
+  --color-muted: light-dark(#46606a, #a5bfc0);
+  --color-faint: light-dark(#5b737b, #8aa7aa);
+  --color-paper: light-dark(#ffffff, #0b2227);
   /* A row under the pointer, side panels, the current page's pill and quiet buttons, buttons on a panel. */
-  --color-wash: #f5f8f7;
-  --color-panel: #f3f7f6;
-  --color-soft: #edf2f1;
-  --color-mist: #e3ebea;
+  --color-wash: light-dark(#f5f8f7, #0f2a30);
+  --color-panel: light-dark(#f3f7f6, #102b32);
+  --color-soft: light-dark(#edf2f1, #16363e);
+  --color-mist: light-dark(#e3ebea, #1c414a);
+  /* The chosen side of a two-way toggle. */
+  --color-raised: light-dark(#ffffff, #24505a);
   /* Rules between rows, control borders, a chart's baseline. */
-  --color-hairline: #e1e9e8;
-  --color-line: #d3dedd;
-  --color-axis: #a9bcbc;
+  --color-hairline: light-dark(#e1e9e8, #183a42);
+  --color-line: light-dark(#d3dedd, #254c55);
+  --color-axis: light-dark(#a9bcbc, #4d7378);
   --color-brand: #d4352a;
-  --color-brand-deep: #c22e22;
-  --color-danger: #a3261c;
+  /* Text on the red, on the night, and the count on an ink pill. */
+  --color-snow: #ffffff;
+  --color-haze: light-dark(#c6dad9, #46606a);
+  --color-brand-deep: light-dark(#c22e22, #ff8b7f);
+  --color-danger: light-dark(#a3261c, #ff8f84);
   /* Focus, done and better; a chart's bars; a listed room's chip. */
-  --color-teal: #1f7a7a;
-  --color-positive: #1b6b6b;
-  --color-bar: #5fa09d;
-  --color-bar-deep: #145c5e;
-  --color-tint: #ddefee;
+  --color-teal: light-dark(#1f7a7a, #4fbdb4);
+  --color-positive: light-dark(#1b6b6b, #6fd2c8);
+  --color-bar: light-dark(#5fa09d, #4f9d98);
+  --color-bar-deep: light-dark(#145c5e, #9be0d8);
+  --color-tint: light-dark(#ddefee, #133f43);
   /* A lit window, a booked night (and the current page's mark), a free night. */
   --color-lamp: #ffc45e;
   --color-amber: #f0a02f;
-  --color-free: #dde5e4;
-  /* The night over the cities: sky, hills, stars, ground, dark windows, and the text on it. */
+  --color-free: light-dark(#dde5e4, #27474f);
+  /* The night over the cities, the same in both themes: the top of its sky, sky, hills, stars, ground, dark windows, and
+     the text on it. */
+  --color-night: #0e2a30;
   --color-dusk: #154650;
   --color-glow: #2f686a;
   --color-hill: #1d555c;
@@ -117,6 +125,10 @@
 
 @layer base {
   :root {
+    color-scheme: dark;
+  }
+
+  :root[data-theme="light"] {
     color-scheme: light;
   }
 
