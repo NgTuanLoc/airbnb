@@ -24,6 +24,7 @@ public static class StaysModule
         builder.Services.AddScoped<GetListing.Handler>();
         builder.Services.AddScoped<GetCities.Handler>();
         builder.Services.AddScoped<HostListings.Handler>();
+        builder.Services.AddScoped<AdminListings.Handler>();
         builder.Services.AddScoped<IListingLookup, ListingLookup>();
         builder.Services.AddScoped<IListingReviewStats, ListingReviewStats>();
         return builder;
@@ -43,5 +44,12 @@ public static class StaysModule
         GetCities.Map(api);
         HostListings.Map(api);
         return api;
+    }
+
+    // The operator console's reads; Program.cs maps them under /api/admin, behind the admin key.
+    public static IEndpointRouteBuilder MapStaysAdminEndpoints(this IEndpointRouteBuilder admin)
+    {
+        AdminListings.Map(admin);
+        return admin;
     }
 }

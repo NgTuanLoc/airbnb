@@ -10,6 +10,7 @@ Monorepo: a Next.js frontend, an ASP.NET Core modular monolith, and four microse
 | `services/payments/` | Card payments, and the fake payment provider they go through | .NET 11, Airbnb.Messaging (RabbitMQ client), PostgreSQL, signed webhooks |
 | `services/chat/` | Guest–host messages | .NET 11, SignalR, MongoDB, Redis, YARP |
 | `services/assistant/` | The smart chat box | .NET 11, Microsoft.Extensions.AI, Ollama |
+| `admin/` | The operator console: activity, income, rooms, bookings, accounts, service health (read-only) | .NET 11, React 19, Vite, TanStack Router and Query, Tailwind v4, Recharts |
 | `docs/` | Specs, plans and the architecture diagrams (`docs/architecture/`) | Markdown, HTML |
 | `ci/` | Local CI: what GitHub Actions runs, also as a pre-push hook | sh |
 | `tools/sonar/` | Local SonarQube scan | PowerShell, Docker |
@@ -46,7 +47,7 @@ Run from PowerShell; Docker must be running. On a Mac older than macOS 15 (Aspir
 
 ```powershell
 cd backend
-aspire run    # dashboard + postgres, redis, messaging (LavinMQ), kafka, mailpit, mongo, ollama, migrations, api, notifications, payments, payment-provider, chat (×2), gateway, assistant, frontend (http://localhost:3000, on the API)
+aspire run    # dashboard + postgres, redis, messaging (LavinMQ), kafka, mailpit, mongo, ollama, migrations, api, notifications, payments, payment-provider, chat (×2), gateway, assistant, frontend (http://localhost:3000, on the API), admin + admin-web (the console, http://localhost:3001)
 dotnet test --solution ../Airbnb.slnx   # every .NET test project, backend and services: unit, architecture, integration, AppHost smoke (Docker; the smoke test needs port 3000 free and runs the browser suite, so `npx playwright install chromium` in frontend/ once)
 ```
 

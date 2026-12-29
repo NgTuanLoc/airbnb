@@ -14,6 +14,8 @@ using Airbnb.Modules.Reviews.Contracts;
 using Airbnb.Modules.Services;
 using Airbnb.Modules.Stays;
 using Airbnb.Modules.Wishlists;
+using Airbnb.SharedKernel;
+using Microsoft.AspNetCore.OpenApi;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.Extensions.Caching.Hybrid;
 using Npgsql;
@@ -44,7 +46,17 @@ builder.Services.AddApiRateLimiting(builder.Configuration);
 // what goes over the wire: numbers are only numbers (the web default also reads them from strings, which the document
 // then allows), and a property left out when null isn't required.
 builder.Services.ConfigureHttpJsonOptions(options => options.SerializerOptions.NumberHandling = JsonNumberHandling.Strict);
-builder.Services.AddOpenApi(options => options.AddSchemaTransformer((schema, context, _) =>
+// Two documents: v1, the site's (frontend/lib/api-client/openapi.json), and admin, the operator console's reads
+// (admin/web/src/api/api.openapi.json). The default ShouldInclude also takes endpoints without a group name.
+const string AdminDocument = "admin";
+builder.Services.AddOpenApi("v1", ConfigureOpenApi);
+builder.Services.AddOpenApi(AdminDocument, options =>
+{
+    ConfigureOpenApi(options);
+    options.ShouldInclude = description => description.GroupName == AdminDocument;
+});
+
+static void ConfigureOpenApi(OpenApiOptions options) => options.AddSchemaTransformer((schema, context, _) =>
 {
     var omittedWhenNull = context.JsonTypeInfo.Properties.Where(property =>
         property.AttributeProvider?.GetCustomAttributes(typeof(JsonIgnoreAttribute), inherit: false)
@@ -54,7 +66,7 @@ builder.Services.AddOpenApi(options => options.AddSchemaTransformer((schema, con
         schema.Required?.Remove(property.Name);
     }
     return Task.CompletedTask;
-}));
+});
 
 builder.AddStaysModule();
 builder.AddHostsModule();
@@ -120,5 +132,11 @@ api.MapBookingsEndpoints();
 api.MapMediaEndpoints();
 api.MapInsightsEndpoints();
 api.MapWishlistsEndpoints();
+
+// The operator console's reads (admin/): GETs behind X-Admin-Key, in the admin document only.
+var admin = api.MapGroup("/admin").WithGroupName(AdminDocument).RequireAdminKey();
+admin.MapStaysAdminEndpoints();
+admin.MapBookingsAdminEndpoints();
+admin.MapIdentityAdminEndpoints();
 
 await app.RunAsync();

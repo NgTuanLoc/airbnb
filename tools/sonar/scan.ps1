@@ -1,7 +1,8 @@
 #Requires -Version 7.2
 <#
 .SYNOPSIS
-    Scans the repo with a local SonarQube: the root .NET solution (backend and services) and the frontend.
+    Scans the repo with a local SonarQube: the root .NET solution (backend, services and the admin console's backend),
+    the frontend and the admin console's SPA.
 
 .DESCRIPTION
     Runs SonarQube Community Build in Docker, runs the tests for coverage, scans, waits for the server to process each
@@ -10,7 +11,7 @@
 
 .EXAMPLE
     ./tools/sonar/scan.ps1                  # scan both projects, with the tests' coverage
-    ./tools/sonar/scan.ps1 -Only frontend   # or dotnet
+    ./tools/sonar/scan.ps1 -Only frontend   # or dotnet, or admin
     ./tools/sonar/scan.ps1 -SkipTests       # faster: reuse the coverage of the last run that ran the tests
     ./tools/sonar/scan.ps1 -Rules core      # a smaller rule set (default: comprehensive)
     ./tools/sonar/scan.ps1 -IssuesOnly      # print and export the issues of the last scans again
@@ -18,7 +19,7 @@
 #>
 [CmdletBinding()]
 param(
-    [ValidateSet('all', 'dotnet', 'frontend')] [string] $Only = 'all',
+    [ValidateSet('all', 'dotnet', 'frontend', 'admin')] [string] $Only = 'all',
     # The built-in "Sonar way" tiers. Comprehensive replaces the former "Sonar way"; the server's own default is core.
     [ValidateSet('core', 'extended', 'comprehensive')] [string] $Rules = 'comprehensive',
     # Coverage is part of the quality gate, so the tests run by default; this reuses the last run's reports instead.
@@ -42,10 +43,26 @@ $local = Join-Path $PSScriptRoot '.local'
 $hostUrl = "http://localhost:$Port"
 $container = 'airbnb-sonarqube'
 $volumes = 'airbnb-sonarqube-data', 'airbnb-sonarqube-extensions', 'airbnb-sonarqube-logs'
-$projects = [ordered]@{ dotnet = 'airbnb-dotnet'; frontend = 'airbnb-frontend' }
+$projects = [ordered]@{ dotnet = 'airbnb-dotnet'; frontend = 'airbnb-frontend'; admin = 'airbnb-admin-web' }
 $reportTasks = @{
     dotnet   = Join-Path $local 'dotnet/.sonarqube/out/.sonar/report-task.txt'
     frontend = Join-Path $local 'frontend/report-task.txt'
+    admin    = Join-Path $local 'admin/report-task.txt'
+}
+# The TypeScript projects, each scanned from its folder: test files aren't sources, generated code isn't scanned.
+$webProjects = @{
+    frontend = @{
+        Dir = 'frontend'; Name = 'Airbnb frontend'
+        Tests = '**/*.test.ts,**/*.test.tsx,**/test-*.ts,**/test-*.tsx,lib/test/**,vitest.setup.ts,e2e/**'
+        # Generated from the API's OpenAPI document (npm run api:generate).
+        Generated = 'lib/api-client/generated/**'
+    }
+    admin    = @{
+        Dir = 'admin/web'; Name = 'Airbnb admin console'
+        Tests = '**/*.test.ts,**/*.test.tsx,src/test/**,e2e/**,playwright.config.ts'
+        # Generated from the three contracts (npm run api:generate).
+        Generated = 'src/api/generated/**'
+    }
 }
 $passwordFile = Join-Path $local 'admin-password'
 $tokenFile = Join-Path $local 'token'
@@ -170,16 +187,17 @@ function Invoke-DotnetScan([string] $Token) {
     # The root solution holds every .NET project, the backend's and the services'.
     $solutions = @(Get-Item (Join-Path $root 'Airbnb.slnx'))
     # Unit and integration tests. The architecture tests run no product code; the AppHost smoke test needs the whole stack.
-    $testProjects = Get-ChildItem (Join-Path $root 'backend/tests/*/*.csproj'), (Join-Path $root 'services/*/tests/*/*.csproj') |
+    $testProjects = Get-ChildItem (Join-Path $root 'backend/tests/*/*.csproj'), (Join-Path $root 'services/*/tests/*/*.csproj'), (Join-Path $root 'admin/tests/*/*.csproj') |
         Where-Object BaseName -NotMatch 'ArchitectureTests|AppHost\.Tests'
 
     $begin = @(
         'begin', "/k:$($projects.dotnet)", '/n:Airbnb .NET (backend and services)',
         "/d:sonar.host.url=$hostUrl", "/d:sonar.token=$Token",
         # From the repo root, so the scan also covers its other files (Docker, YAML, scripts, secrets in config),
-        # except the frontend, which is its own project (its test files too: exclusions only apply to sources), and the
+        # except the frontend and the admin console's SPA, which are their own projects (their test files too: exclusions
+        # only apply to sources), and the
         # architecture diagrams, which archify generates (bundled script and styles, regenerated from docs/architecture/source).
-        "/d:sonar.projectBaseDir=$root", '/d:sonar.exclusions=frontend/**,**/Migrations/**,docs/architecture/*.html', '/d:sonar.test.exclusions=frontend/**',
+        "/d:sonar.projectBaseDir=$root", '/d:sonar.exclusions=frontend/**,admin/web/**,**/Migrations/**,docs/architecture/*.html', '/d:sonar.test.exclusions=frontend/**,admin/web/**',
         # The AppHost is only composition, run by the smoke test, which the scan leaves out.
         '/d:sonar.coverage.exclusions=backend/src/Airbnb.AppHost/**'
     )
@@ -227,32 +245,32 @@ function Invoke-DotnetScan([string] $Token) {
     }
 }
 
-function Invoke-FrontendScan([string] $Token) {
+function Invoke-WebScan([string] $Token, [string] $Target) {
+    $web = $webProjects[$Target]
     $properties = @(
         "-Dsonar.host.url=$hostUrl", "-Dsonar.token=$Token",
-        "-Dsonar.projectKey=$($projects.frontend)", '-Dsonar.projectName=Airbnb frontend',
+        "-Dsonar.projectKey=$($projects[$Target])", "-Dsonar.projectName=$($web.Name)",
         # Gitignored files (node_modules, .next, coverage, ...) are skipped, and test files aren't sources.
         '-Dsonar.sources=.', '-Dsonar.tests=.',
-        '-Dsonar.test.inclusions=**/*.test.ts,**/*.test.tsx,**/test-*.ts,**/test-*.tsx,lib/test/**,vitest.setup.ts,e2e/**',
-        # Generated from the API's OpenAPI document (npm run api:generate).
-        '-Dsonar.exclusions=lib/api-client/generated/**',
-        "-Dsonar.working.directory=$(Split-Path $reportTasks.frontend)"
+        "-Dsonar.test.inclusions=$($web.Tests)",
+        "-Dsonar.exclusions=$($web.Generated)",
+        "-Dsonar.working.directory=$(Split-Path $reportTasks[$Target])"
     )
 
-    Push-Location (Join-Path $root 'frontend')
+    Push-Location (Join-Path $root $web.Dir)
     try {
         if (-not $SkipTests) {
             # Vitest clears coverage/ first, so a report left over from an earlier run never stands in for this one. Its
             # workers are capped like the build's nodes.
             npx vitest run --coverage --coverage.reporter=lcovonly --maxWorkers=8
-            if ($LASTEXITCODE) { Write-Warning "Frontend tests failed (exit code $LASTEXITCODE)" }
+            if ($LASTEXITCODE) { Write-Warning "$($web.Name): tests failed (exit code $LASTEXITCODE)" }
         }
         # The npm scanner picks up coverage/lcov.info by itself; named here so both projects read the same way.
         $lcov = @(Get-Item 'coverage/lcov.info' -ErrorAction SilentlyContinue)
-        $coverageNotes.frontend = Get-CoverageNote $lcov
+        $coverageNotes[$Target] = Get-CoverageNote $lcov
         if ($lcov) { $properties += '-Dsonar.javascript.lcov.reportPaths=coverage/lcov.info' }
         npx --yes "@sonar/scan@$NpmScannerVersion" @properties
-        Assert-ExitCode 'Scanning the frontend'
+        Assert-ExitCode "Scanning $($web.Name)"
     } finally {
         Pop-Location
     }
@@ -328,7 +346,7 @@ $targets = if ($Only -eq 'all') { $projects.Keys } else { $Only }
 if (-not $IssuesOnly) { Set-RuleTier "Bearer $token" }
 foreach ($target in $targets) {
     if (-not $IssuesOnly) {
-        if ($target -eq 'dotnet') { Invoke-DotnetScan $token } else { Invoke-FrontendScan $token }
+        if ($target -eq 'dotnet') { Invoke-DotnetScan $token } else { Invoke-WebScan $token $target }
         Wait-Processing $reportTasks[$target] "Bearer $token"
     }
     Write-Report $projects[$target] "Bearer $token" $coverageNotes[$target]

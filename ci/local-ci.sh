@@ -2,8 +2,9 @@
 # Runs on this machine what .github/workflows/ci.yml runs on GitHub, so pull requests need no cloud CI
 # (https://milanjovanovic.tech/blog/i-turned-off-ci-for-pull-requests). The pre-push hook (.githooks/pre-push) runs it.
 #
-#   sh ci/local-ci.sh             frontend, backend and every service (Docker must be running: Testcontainers)
-#   sh ci/local-ci.sh --apphost   also the Aspire smoke test and the browser suite (the whole stack: stop `aspire run` first, port 3000 must be free)
+#   sh ci/local-ci.sh             frontend, admin console, backend and every service (Docker must be running: Testcontainers)
+#   sh ci/local-ci.sh --apphost   also the Aspire smoke test and both browser suites (stop `aspire run` first: ports 3000,
+#                                 3101, 5301 and 5399 must be free, and Vite allows one dev server per app)
 #   sh ci/local-ci.sh --signoff   then post the `signoff` commit status with gh-signoff (after pushing; see ci/README.md)
 #   sh ci/local-ci.sh --force     run even if this commit already passed
 set -eu
@@ -38,6 +39,13 @@ else
     && cp -r lib/api-client/generated "$schemas/" && npm run api:generate && diff --strip-trailing-cr -r "$schemas/generated" lib/api-client/generated \
     && npm test && npm run build)
 
+  step "admin console: lint, types, contract schemas, tests, build"
+  admin_schemas=$(mktemp -d)
+  (cd admin/web && npm run lint && npm run typecheck \
+    && cp -r src/api/generated "$admin_schemas/" && npm run api:generate && diff --strip-trailing-cr -r "$admin_schemas/generated" src/api/generated \
+    && npm test && npm run build)
+  (cd admin && dotnet test --project tests/Airbnb.Admin.Tests --artifacts-path "$artifacts/admin")
+
   step "backend: unit, architecture and integration tests"
   for project in Airbnb.UnitTests Airbnb.ArchitectureTests Airbnb.Api.Tests; do
     (cd backend && dotnet test --project "tests/$project" --artifacts-path "$artifacts/backend")
@@ -55,6 +63,8 @@ else
     step "Aspire smoke test and the browser suite"
     (cd frontend && npx playwright install chromium)
     (cd backend && dotnet test --project tests/Airbnb.AppHost.Tests --artifacts-path "$artifacts/backend")
+    step "admin console: the browser suite against a fake API and audit service"
+    (cd admin/web && npm run e2e)
   fi
 
   # Only a clean tree's commit is vouched for: uncommitted changes weren't what got pushed.

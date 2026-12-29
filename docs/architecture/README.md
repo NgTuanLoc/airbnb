@@ -3,7 +3,7 @@
 Standalone HTML pages: open one in a browser, no server needed. Start at [overview.html](overview.html) and click a
 component to open the diagrams behind it. Every diagram links its claims to source lines on GitHub at the commit
 in its source's `meta.repository.revision`: `2869d45` for most, `df9318b` for the assistant (refreshed for its
-server-sent events, the dummy model and the tools reading the API).
+server-sent events, the dummy model and the tools reading the API), `c9c39a0` for the admin console.
 
 | Diagram | Type | Shows |
 | --- | --- | --- |
@@ -18,6 +18,7 @@ server-sent events, the dummy model and the tools reading the API).
 | [notifications](notifications.html) | dataflow | booking emails, review reminders, announcements |
 | [chat](chat.html) | sequence | messaging a host |
 | [assistant](assistant.html) | sequence | one question to the smart chat box |
+| [admin](admin.html) | sequence | the operator console: signing in, its reads, the live feed and service lights |
 | [photo-uploads](photo-uploads.html) | sequence | host photo uploads and processing |
 | [listing-views](listing-views.html) | dataflow | listing view counts over Kafka |
 | [deployment](deployment.html) | architecture | the whole app on Docker Desktop's Kubernetes |

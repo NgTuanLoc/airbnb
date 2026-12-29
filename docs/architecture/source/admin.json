@@ -1,0 +1,115 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "Admin console: signing in and reading the site",
+    "output": "docs/architecture/admin.html",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "feedback_links": false,
+    "parentHref": "overview.html",
+    "repository": {
+      "url": "https://github.com/NgTuanLoc/airbnb.git",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "c9c39a000271b6e69eba5e3f7653ff2f8b90b4b5"
+    }
+  },
+  "participants": [
+    {
+      "id": "browser", "type": "external", "label": "Operator's browser", "sublabel": "React SPA, TanStack Query",
+      "explanation": "The SPA holds no key and no token: only the console's session cookie. A 401 on any read after signing in means the session ran out, and the router sends the operator back to sign in, returning to the same page afterwards.",
+      "sources": [
+        { "path": "admin/web/src/api/client.ts", "line": 37, "end_line": 46, "label": "GET, checked against the contract" },
+        { "path": "admin/web/src/router.tsx", "line": 150, "end_line": 157, "label": "a later 401: sign in again" }
+      ]
+    },
+    {
+      "id": "vite", "type": "frontend", "label": "admin-web (Vite)", "sublabel": "port 3001, /api proxy",
+      "sources": [
+        { "path": "admin/web/vite.config.ts", "line": 8, "end_line": 14, "label": "/api to the backend, xfwd" },
+        { "path": "backend/src/Airbnb.AppHost/AppHost.cs", "line": 385, "end_line": 390, "label": "admin-web on 3001" }
+      ]
+    },
+    {
+      "id": "admin", "type": "security", "label": "Console backend", "sublabel": "cookie, keys, forwarding",
+      "explanation": "Signs the operator in with the one password the AppHost generates (admin-password) and keeps both upstream keys. It forwards GETs only, and turns an upstream that refuses its key or doesn't answer into a 502, so the SPA never reads an upstream's 401 as being signed out.",
+      "sources": [
+        { "path": "admin/src/Airbnb.Admin/Session.cs", "line": 66, "end_line": 80, "label": "POST /api/session, fixed-time" },
+        { "path": "admin/src/Airbnb.Admin/Forwarding.cs", "line": 20, "end_line": 31, "label": "the reads it passes on" },
+        { "path": "admin/src/Airbnb.Admin/ServiceHealth.cs", "line": 19, "end_line": 28, "label": "GET /api/services" }
+      ]
+    },
+    {
+      "id": "api", "type": "backend", "label": "API", "sublabel": "/api/admin, read-only",
+      "sources": [
+        { "path": "backend/src/Airbnb.Api/Program.cs", "line": 137, "end_line": 137, "label": "the admin group" },
+        { "path": "backend/src/Airbnb.SharedKernel/AdminKey.cs", "line": 13, "end_line": 31, "label": "X-Admin-Key" },
+        { "path": "backend/src/Modules/Bookings/Airbnb.Modules.Bookings/BookingsModule.cs", "line": 63, "end_line": 68, "label": "bookings and income" }
+      ]
+    },
+    {
+      "id": "audit", "type": "backend", "label": "Audit service", "sublabel": "the trail, counts per day",
+      "sources": [
+        { "path": "services/audit/src/Airbnb.Audit/EntriesEndpoint.cs", "line": 27, "end_line": 40, "label": "GET /entries" },
+        { "path": "services/audit/src/Airbnb.Audit/DailyCountsEndpoint.cs", "line": 16, "end_line": 30, "label": "GET /entries/daily" }
+      ]
+    },
+    {
+      "id": "services", "type": "cloud", "label": "Every service", "sublabel": "/health",
+      "sources": [{ "path": "backend/src/Airbnb.AppHost/AppHost.cs", "line": 378, "end_line": 383, "label": "the services it watches" }]
+    }
+  ],
+  "segments": [
+    { "from": 150, "to": 308, "label": "Sign in" },
+    { "from": 318, "to": 697, "label": "Read" },
+    { "from": 707, "to": 960, "label": "Live" }
+  ],
+  "messages": [
+    { "id": "signIn", "from": "browser", "to": "vite", "y": 160, "label": "POST /api/session", "variant": "emphasis" },
+    { "id": "proxy", "from": "vite", "to": "admin", "y": 188, "label": "same request", "note": "X-Forwarded-For keys the rate limit" },
+    { "id": "cookie", "from": "admin", "to": "browser", "y": 243, "label": "204 + session cookie", "variant": "return", "note": "password checked; 10 tries a minute" },
+
+    { "id": "askIncome", "from": "browser", "to": "admin", "y": 328, "label": "GET /api/admin/income", "variant": "emphasis", "note": "through Vite, with the cookie" },
+    { "id": "income", "from": "admin", "to": "api", "y": 383, "label": "GET /api/admin/income", "variant": "security", "note": "X-Admin-Key" },
+    { "id": "report", "from": "api", "to": "admin", "y": 438, "label": "income report", "variant": "return" },
+    { "id": "passOn", "from": "admin", "to": "browser", "y": 466, "label": "same body, or 502", "variant": "return", "note": "an upstream 401 never reaches the SPA" },
+    { "id": "askDaily", "from": "browser", "to": "admin", "y": 521, "label": "GET /api/audit/entries/daily" },
+    { "id": "daily", "from": "admin", "to": "audit", "y": 549, "label": "GET /entries/daily", "variant": "security", "note": "X-Service-Key" },
+    { "id": "counts", "from": "audit", "to": "admin", "y": 604, "label": "counts per day, action", "variant": "return" },
+    { "id": "toChart", "from": "admin", "to": "browser", "y": 632, "label": "counts", "variant": "return", "note": "grouped by category in the browser" },
+
+    { "id": "askFeed", "from": "browser", "to": "admin", "y": 717, "label": "GET /api/audit/entries", "note": "the newest 8, every 5 seconds" },
+    { "id": "feed", "from": "admin", "to": "audit", "y": 772, "label": "GET /entries", "variant": "security" },
+    { "id": "askLights", "from": "browser", "to": "admin", "y": 830, "label": "GET /api/services", "note": "every 15 seconds" },
+    { "id": "health", "from": "admin", "to": "services", "y": 885, "label": "GET /health, each", "note": "2 s each: healthy, unhealthy, down" },
+    { "id": "lights", "from": "admin", "to": "browser", "y": 940, "label": "service lights", "variant": "return" }
+  ],
+  "cards": [
+    {
+      "dot": "rose",
+      "title": "The browser holds no key",
+      "items": [
+        "One password, generated by the AppHost (admin-password), checked in fixed time, 10 tries a minute per address",
+        "The backend keeps the API's admin key and the audit service's key, and adds them to each forwarded GET",
+        "Paths that step out of /api/admin (\".\" or \"..\" however spelled) are refused"
+      ]
+    },
+    {
+      "dot": "cyan",
+      "title": "Names in sentences",
+      "items": [
+        "The feed asks the API for the names of the accounts, rooms and bookings a page of entries mentions, at most 100 of each",
+        "A name that can't be found reads \"Someone\" or \"a room\"; the sentence still reads"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "aspire run only",
+      "items": [
+        "The console and its SPA run beside the site under aspire run, not in the local cluster",
+        "Each service's light is its own /health, so the console references them all and waits for none"
+      ]
+    }
+  ]
+}

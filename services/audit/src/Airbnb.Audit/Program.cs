@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using Airbnb.Audit;
 using Airbnb.Audit.Data;
 using Airbnb.Messaging;
@@ -10,6 +11,9 @@ using Scalar.AspNetCore;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.AddServiceDefaults();
+// The OpenAPI document is the operator console's contract (admin/web), so it says what goes over the wire: numbers are
+// only numbers (the web default also reads them from strings, which the document then allows).
+builder.Services.ConfigureHttpJsonOptions(options => options.SerializerOptions.NumberHandling = JsonNumberHandling.Strict);
 builder.Services.AddOpenApi();
 
 // Its own database. No retrying execution strategy: a failed insert is retried by the bus.
@@ -38,5 +42,6 @@ if (app.Environment.IsDevelopment())
 }
 
 app.MapEntries();
+app.MapDailyCounts();
 
 await app.RunAsync();
