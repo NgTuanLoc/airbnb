@@ -48,6 +48,55 @@ public sealed class HostListingsTests(InfrastructureFixture infrastructure)
     }
 
     [Fact]
+    public async Task A_listing_says_how_the_stay_works_and_only_its_host_sees_where_it_is()
+    {
+        await using var factory = new ApiFactory(infrastructure);
+        using var client = factory.CreateClient();
+        var host = await AuthHelpers.RegisterAsync(client);
+        var stranger = await AuthHelpers.RegisterAsync(client);
+        var input = Input();
+        input["checkInFrom"] = 16;
+        input["checkInUntil"] = 22;
+        input["checkOutBy"] = 10;
+        input["smokingAllowed"] = true;
+        input["quietHoursFrom"] = 22;
+        input["quietHoursUntil"] = 7;
+        input["minNights"] = 2;
+        input["weeklyDiscount"] = 10;
+        input["monthlyDiscount"] = 25;
+        input["address"] = "  Rua das Flores 12, Lisbon  ";
+        input["checkInInstructions"] = " The lockbox code is 4821. ";
+
+        var created = await CreateAsync(client, host.Token, input);
+        var id = created.GetProperty("id").GetString()!;
+        var listing = await GetListingAsync(client, id);
+        using var search = await SendAsync(client, HttpMethod.Get, "/api/listings?location=lisbon", token: null);
+        var found = (await DataAsync(search)).EnumerateArray().Single(l => l.GetProperty("id").GetString() == id);
+        using var own = await SendAsync(client, HttpMethod.Get, $"/api/host/listings/{id}", host.Token);
+        using var theirs = await SendAsync(client, HttpMethod.Get, $"/api/host/listings/{id}", stranger.Token);
+
+        Assert.Equal(
+            (16, 22, 10, true, false, 22, 7, 2, 10, 25),
+            (listing.GetProperty("checkInFrom").GetInt32(), listing.GetProperty("checkInUntil").GetInt32(), listing.GetProperty("checkOutBy").GetInt32(),
+                listing.GetProperty("smokingAllowed").GetBoolean(), listing.GetProperty("eventsAllowed").GetBoolean(),
+                listing.GetProperty("quietHoursFrom").GetInt32(), listing.GetProperty("quietHoursUntil").GetInt32(),
+                listing.GetProperty("minNights").GetInt32(), listing.GetProperty("weeklyDiscount").GetInt32(), listing.GetProperty("monthlyDiscount").GetInt32()));
+        Assert.Equal("Chiado: cafés, bookshops and the tram up the hill.", listing.GetProperty("neighborhood").GetString());
+        foreach (var guestsView in new[] { listing, found })
+        {
+            Assert.False(guestsView.TryGetProperty("address", out _));
+            Assert.False(guestsView.TryGetProperty("checkInInstructions", out _));
+        }
+        Assert.Equal("Rua das Flores 12, Lisbon", created.GetProperty("address").GetString());
+        Assert.Equal(HttpStatusCode.OK, own.StatusCode);
+        var mine = await DataAsync(own);
+        Assert.Equal("Rua das Flores 12, Lisbon", mine.GetProperty("address").GetString());
+        Assert.Equal("The lockbox code is 4821.", mine.GetProperty("checkInInstructions").GetString());
+        Assert.Equal(HttpStatusCode.NotFound, theirs.StatusCode);
+        Assert.Equal("Listing not found", await ErrorAsync(theirs));
+    }
+
+    [Fact]
     public async Task An_unlisted_listing_leaves_the_search_but_keeps_its_page()
     {
         await using var factory = new ApiFactory(infrastructure);
@@ -158,6 +207,15 @@ public sealed class HostListingsTests(InfrastructureFixture infrastructure)
     [InlineData("amenities", "[null]", "Unknown amenity")]
     [InlineData("title", "\"   Hi      \"", "Titles need 5–80 characters")]
     [InlineData("description", "\"Far too short\"", "Descriptions need 20–1000 characters")]
+    [InlineData("address", "\"Nope\"", "Addresses need 5–200 characters")]
+    [InlineData("address", "null", null)]
+    [InlineData("quietHoursFrom", "22", "Quiet hours need a start and an end")]
+    [InlineData("checkInFrom", "24", null)]
+    [InlineData("checkInUntil", "-1", null)]
+    [InlineData("minNights", "0", null)]
+    [InlineData("minNights", "31", null)]
+    [InlineData("weeklyDiscount", "51", null)]
+    [InlineData("monthlyDiscount", "-1", null)]
     [InlineData("pricePerNight", "5", null)]
     [InlineData("maxGuests", "17", null)]
     [InlineData("beds", "0", null)]
@@ -178,6 +236,24 @@ public sealed class HostListingsTests(InfrastructureFixture infrastructure)
         }
     }
 
+    [Theory]
+    [InlineData("address", 201, "Addresses need 5–200 characters")]
+    [InlineData("neighborhood", 501, "Neighborhood descriptions need at most 500 characters")]
+    [InlineData("checkInInstructions", 1001, "Check-in instructions need at most 1000 characters")]
+    public async Task Text_over_its_limit_is_a_400(string field, int length, string error)
+    {
+        await using var factory = new ApiFactory(infrastructure);
+        using var client = factory.CreateClient();
+        var host = await AuthHelpers.RegisterAsync(client);
+        var input = Input();
+        input[field] = new string('a', length);
+
+        using var response = await SendAsync(client, HttpMethod.Post, "/api/host/listings", host.Token, input);
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal(error, await ErrorAsync(response));
+    }
+
     [Fact]
     public async Task Uploaded_photos_and_gallery_photos_both_count()
     {
@@ -194,6 +270,7 @@ public sealed class HostListingsTests(InfrastructureFixture infrastructure)
 
     [Theory]
     [InlineData("GET", "/api/host/listings")]
+    [InlineData("GET", "/api/host/listings/hl-x")]
     [InlineData("POST", "/api/host/listings")]
     [InlineData("PUT", "/api/host/listings/hl-x")]
     [InlineData("PATCH", "/api/host/listings/hl-x/status")]

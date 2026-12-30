@@ -68,7 +68,8 @@ internal static partial class CreateBooking
             {
                 return TypedResults.NotFound(ApiResponse.Fail(BookingRefusal.NotFound(command.ListingId!)));
             }
-            if (BookingRefusal.For(info, command.Adults + command.Children) is { } refusal)
+            var nights = stay.CheckOut.DayNumber - stay.CheckIn.DayNumber;
+            if (BookingRefusal.For(info, command.Adults + command.Children, nights) is { } refusal)
             {
                 return TypedResults.BadRequest(ApiResponse.Fail(refusal));
             }
@@ -82,8 +83,7 @@ internal static partial class CreateBooking
                 return TypedResults.BadRequest(ApiResponse.Fail(InvalidCard, "invalid_card"));
             }
 
-            var nights = stay.CheckOut.DayNumber - stay.CheckIn.DayNumber;
-            var price = BookingPricing.Calculate(info.PricePerNight, nights);
+            var price = BookingPricing.Calculate(info.PricePerNight, nights, BookingPricing.DiscountPercent(info, nights));
             var booking = new Booking
             {
                 Id = "bk_" + Guid.CreateVersion7().ToString("N"),
@@ -99,6 +99,7 @@ internal static partial class CreateBooking
                 Children = command.Children,
                 NightlyPrice = info.PricePerNight,
                 Nights = nights,
+                Discount = price.Discount,
                 CleaningFee = price.CleaningFee,
                 ServiceFee = price.ServiceFee,
                 Total = price.Total,

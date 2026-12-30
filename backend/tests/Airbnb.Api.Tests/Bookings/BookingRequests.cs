@@ -48,11 +48,22 @@ internal static class BookingRequests
         return await client.SendAsync(request, Ct);
     }
 
-    // A fresh listing of the host's (Lisbon, 100 a night, at most 4 guests by default), which no other test books.
+    // A fresh listing of the host's (Lisbon, 100 a night, at most 4 guests, no minimum or discounts by default), which no
+    // other test books.
     internal static async Task<string> HostListingAsync(
-        HttpClient client, string hostToken, int pricePerNight = 100, int maxGuests = 4, string title = "Sunny loft by the river") =>
-        (await HostListingRequests.CreateAsync(client, hostToken, HostListingRequests.Input(title, pricePerNight, maxGuests)))
-            .GetProperty("id").GetString()!;
+        HttpClient client, string hostToken, int pricePerNight = 100, int maxGuests = 4, string title = "Sunny loft by the river",
+        int minNights = 1, int weeklyDiscount = 0, int monthlyDiscount = 0)
+    {
+        var input = HostListingRequests.Input(title, pricePerNight, maxGuests);
+        input["minNights"] = minNights;
+        input["weeklyDiscount"] = weeklyDiscount;
+        input["monthlyDiscount"] = monthlyDiscount;
+        return (await HostListingRequests.CreateAsync(client, hostToken, input)).GetProperty("id").GetString()!;
+    }
+
+    internal static IEnumerable<(string?, decimal)> LineItems(JsonElement priceBreakdown) =>
+        priceBreakdown.GetProperty("lineItems").EnumerateArray()
+            .Select(item => (item.GetProperty("label").GetString(), item.GetProperty("amount").GetDecimal()));
 
     internal static object Stay(string listingId, DateOnly checkIn, int nights, int adults = 2, string card = FakePaymentService.Good) => new
     {

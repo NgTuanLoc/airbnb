@@ -69,6 +69,34 @@ public sealed class BookingAccessTests(InfrastructureFixture infrastructure)
     }
 
     [Fact]
+    public async Task A_confirmed_booking_tells_its_guest_and_host_where_to_go()
+    {
+        await using var factory = Factory();
+        using var client = factory.CreateClient();
+        var host = await AuthHelpers.RegisterAsync(client);
+        var guest = await AuthHelpers.RegisterAsync(client);
+        var input = HostListingRequests.Input();
+        input["checkInInstructions"] = "The lockbox code is 4821.";
+        var listingId = (await HostListingRequests.CreateAsync(client, host.Token, input)).GetProperty("id").GetString()!;
+        var month = RandomMonth();
+        var confirmed = await BookHostListingAsync(client, guest.Token, host.Token, month, listingId);
+        var cancelled = await BookHostListingAsync(client, guest.Token, host.Token, month.AddDays(5), listingId);
+        (await SendAsync(client, HttpMethod.Post, $"/api/bookings/{cancelled}/cancel", guest.Token)).Dispose();
+
+        using var asGuest = await SendAsync(client, HttpMethod.Get, $"/api/bookings/{confirmed}", guest.Token);
+        using var asHost = await SendAsync(client, HttpMethod.Get, $"/api/bookings/{confirmed}", host.Token);
+        using var whenCancelled = await SendAsync(client, HttpMethod.Get, $"/api/bookings/{cancelled}", guest.Token);
+        using var trips = await SendAsync(client, HttpMethod.Get, "/api/bookings/mine", guest.Token);
+
+        var arrival = (await DataAsync(asGuest)).GetProperty("arrival");
+        Assert.Equal("Rua das Flores 12, Lisbon", arrival.GetProperty("address").GetString());
+        Assert.Equal("The lockbox code is 4821.", arrival.GetProperty("checkInInstructions").GetString());
+        Assert.Equal(arrival.ToString(), (await DataAsync(asHost)).GetProperty("arrival").ToString());
+        Assert.False((await DataAsync(whenCancelled)).TryGetProperty("arrival", out _));
+        Assert.All((await DataAsync(trips)).EnumerateArray(), trip => Assert.False(trip.TryGetProperty("arrival", out _)));
+    }
+
+    [Fact]
     public async Task A_guest_can_cancel_before_check_in_and_the_nights_free_up()
     {
         await using var factory = Factory();

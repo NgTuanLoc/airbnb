@@ -21,6 +21,30 @@ export const putApiHostListingsIdBodyBathsMax = 20;
 export const putApiHostListingsIdBodyPricePerNightMin = 10;
 export const putApiHostListingsIdBodyPricePerNightMax = 10000;
 
+export const putApiHostListingsIdBodyCheckInFromMin = 0;
+export const putApiHostListingsIdBodyCheckInFromMax = 23;
+
+export const putApiHostListingsIdBodyCheckInUntilMin = 0;
+export const putApiHostListingsIdBodyCheckInUntilMax = 23;
+
+export const putApiHostListingsIdBodyCheckOutByMin = 0;
+export const putApiHostListingsIdBodyCheckOutByMax = 23;
+
+export const putApiHostListingsIdBodyQuietHoursFromMin = 0;
+export const putApiHostListingsIdBodyQuietHoursFromMax = 23;
+
+export const putApiHostListingsIdBodyQuietHoursUntilMin = 0;
+export const putApiHostListingsIdBodyQuietHoursUntilMax = 23;
+
+export const putApiHostListingsIdBodyMinNightsMin = 1;
+export const putApiHostListingsIdBodyMinNightsMax = 30;
+
+export const putApiHostListingsIdBodyWeeklyDiscountMin = 0;
+export const putApiHostListingsIdBodyWeeklyDiscountMax = 50;
+
+export const putApiHostListingsIdBodyMonthlyDiscountMin = 0;
+export const putApiHostListingsIdBodyMonthlyDiscountMax = 50;
+
 
 export const PutApiHostListingsIdBody = zod.object({
   "title": zod.string().nullable(),
@@ -34,7 +58,20 @@ export const PutApiHostListingsIdBody = zod.object({
   "baths": zod.number().min(putApiHostListingsIdBodyBathsMin).max(putApiHostListingsIdBodyBathsMax),
   "amenities": zod.array(zod.string()).nullable(),
   "photos": zod.array(zod.string()).nullable(),
-  "pricePerNight": zod.int().min(putApiHostListingsIdBodyPricePerNightMin).max(putApiHostListingsIdBodyPricePerNightMax)
+  "pricePerNight": zod.int().min(putApiHostListingsIdBodyPricePerNightMin).max(putApiHostListingsIdBodyPricePerNightMax),
+  "address": zod.string().nullable(),
+  "neighborhood": zod.string().nullable(),
+  "checkInFrom": zod.int().min(putApiHostListingsIdBodyCheckInFromMin).max(putApiHostListingsIdBodyCheckInFromMax),
+  "checkInUntil": zod.int().min(putApiHostListingsIdBodyCheckInUntilMin).max(putApiHostListingsIdBodyCheckInUntilMax).nullable(),
+  "checkOutBy": zod.int().min(putApiHostListingsIdBodyCheckOutByMin).max(putApiHostListingsIdBodyCheckOutByMax),
+  "smokingAllowed": zod.boolean(),
+  "eventsAllowed": zod.boolean(),
+  "quietHoursFrom": zod.int().min(putApiHostListingsIdBodyQuietHoursFromMin).max(putApiHostListingsIdBodyQuietHoursFromMax).nullable(),
+  "quietHoursUntil": zod.int().min(putApiHostListingsIdBodyQuietHoursUntilMin).max(putApiHostListingsIdBodyQuietHoursUntilMax).nullable(),
+  "checkInInstructions": zod.string().nullable(),
+  "minNights": zod.int().min(putApiHostListingsIdBodyMinNightsMin).max(putApiHostListingsIdBodyMinNightsMax),
+  "weeklyDiscount": zod.int().min(putApiHostListingsIdBodyWeeklyDiscountMin).max(putApiHostListingsIdBodyWeeklyDiscountMax),
+  "monthlyDiscount": zod.int().min(putApiHostListingsIdBodyMonthlyDiscountMin).max(putApiHostListingsIdBodyMonthlyDiscountMax)
 })
 
 export type PutApiHostListingsIdBody = zod.input<typeof PutApiHostListingsIdBody>;

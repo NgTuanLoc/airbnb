@@ -7,4 +7,7 @@ public interface IListingLookup
 
     // Null when the listing does not exist.
     Task<ListingBookingInfo?> FindForBookingAsync(string listingId, CancellationToken cancellationToken);
+
+    // Where the listing is and how to get in: only for its host and a confirmed guest. Null when it does not exist.
+    Task<ListingArrival?> FindArrivalAsync(string listingId, CancellationToken cancellationToken);
 }

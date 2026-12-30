@@ -44,6 +44,37 @@ internal sealed class Listing
 
     // Host listings only: the city the host picked (HostListingOptions.Cities).
     public string? CityId { get; set; }
+
+    // How the stay works, as the host says. Hours are whole hours of the day (0–23); an end before its start is the next
+    // day. No check-in end means no limit. Pets and self check-in are amenities ("Pets allowed", "Self check-in").
+    public int CheckInFrom { get; set; } = 15;
+
+    public int? CheckInUntil { get; set; }
+
+    public int CheckOutBy { get; set; } = 11;
+
+    public bool SmokingAllowed { get; set; }
+
+    public bool EventsAllowed { get; set; }
+
+    // Both or neither.
+    public int? QuietHoursFrom { get; set; }
+
+    public int? QuietHoursUntil { get; set; }
+
+    public int MinNights { get; set; } = 1;
+
+    // Percents off the nights: weekly for 7 to 27 nights, monthly for 28 or more (BookingPricing).
+    public int WeeklyDiscount { get; set; }
+
+    public int MonthlyDiscount { get; set; }
+
+    public string Neighborhood { get; set; } = "";
+
+    // Private: the host's, and a confirmed booking's guest's (IListingLookup.FindArrivalAsync). Never on the public endpoints.
+    public string Address { get; set; } = "";
+
+    public string CheckInInstructions { get; set; } = "";
 }
 
 internal sealed class Location

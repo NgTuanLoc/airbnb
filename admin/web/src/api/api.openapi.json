@@ -898,6 +898,17 @@
           "beds",
           "baths",
           "amenities",
+          "checkInFrom",
+          "checkInUntil",
+          "checkOutBy",
+          "smokingAllowed",
+          "eventsAllowed",
+          "quietHoursFrom",
+          "quietHoursUntil",
+          "minNights",
+          "weeklyDiscount",
+          "monthlyDiscount",
+          "neighborhood",
           "status"
         ],
         "type": "object",
@@ -966,10 +977,72 @@
               "type": "string"
             }
           },
+          "checkInFrom": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "checkInUntil": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "checkOutBy": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "smokingAllowed": {
+            "type": "boolean"
+          },
+          "eventsAllowed": {
+            "type": "boolean"
+          },
+          "quietHoursFrom": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "quietHoursUntil": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "minNights": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "weeklyDiscount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "monthlyDiscount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "neighborhood": {
+            "type": "string"
+          },
           "status": {
             "type": "string"
           },
           "cityId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "address": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "checkInInstructions": {
             "type": [
               "null",
               "string"

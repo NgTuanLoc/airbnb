@@ -30,7 +30,11 @@ export const ApiResponseOfBookingDto = zod.object({
 }),
   "status": zod.string(),
   "createdAt": zod.iso.datetime({"offset":true}),
-  "cancelledAt": zod.iso.datetime({"offset":true}).nullish()
+  "cancelledAt": zod.iso.datetime({"offset":true}).nullish(),
+  "arrival": zod.union([zod.null(),zod.object({
+  "address": zod.string(),
+  "checkInInstructions": zod.string()
+})]).optional()
 })]).optional(),
   "error": zod.string().nullish(),
   "meta": zod.union([zod.null(),zod.object({

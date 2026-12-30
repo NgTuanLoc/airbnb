@@ -31,6 +31,9 @@ internal sealed class StaysDbContext(DbContextOptions<StaysDbContext> options) :
             listing.Property(l => l.Rating).HasRatingPrecision();
             listing.Property(l => l.Baths).HasPrecision(4, 1);
             listing.Property(l => l.CityId).HasMaxLength(50);
+            listing.Property(l => l.Neighborhood).HasMaxLength(HostListings.MaxNeighborhood);
+            listing.Property(l => l.Address).HasMaxLength(HostListings.MaxAddress);
+            listing.Property(l => l.CheckInInstructions).HasMaxLength(HostListings.MaxCheckInInstructions);
             listing.HasIndex(l => l.HostId);
         });
 

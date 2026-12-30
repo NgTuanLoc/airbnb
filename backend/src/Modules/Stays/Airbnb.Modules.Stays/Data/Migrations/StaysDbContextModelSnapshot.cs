@@ -17,7 +17,7 @@ partial class StaysDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261225051339_Outbox";
+    public override string LastMigrationId => "20261230024539_ListingDetails";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -97,6 +97,11 @@ partial class StaysDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(50)
                     .HasColumnType("character varying(50)");
 
+                b.Property<string>("Address")
+                    .IsRequired()
+                    .HasMaxLength(200)
+                    .HasColumnType("character varying(200)");
+
                 b.PrimitiveCollection<List<string>>("Amenities")
                     .IsRequired()
                     .HasColumnType("text[]");
@@ -115,6 +120,20 @@ partial class StaysDbContextModelSnapshot : ModelSnapshot
                     .IsRequired()
                     .HasColumnType("text");
 
+                b.Property<int>("CheckInFrom")
+                    .HasColumnType("integer");
+
+                b.Property<string>("CheckInInstructions")
+                    .IsRequired()
+                    .HasMaxLength(1000)
+                    .HasColumnType("character varying(1000)");
+
+                b.Property<int?>("CheckInUntil")
+                    .HasColumnType("integer");
+
+                b.Property<int>("CheckOutBy")
+                    .HasColumnType("integer");
+
                 b.Property<string>("CityId")
                     .HasMaxLength(50)
                     .HasColumnType("character varying(50)");
@@ -122,6 +141,9 @@ partial class StaysDbContextModelSnapshot : ModelSnapshot
                 b.Property<string>("Description")
                     .IsRequired()
                     .HasColumnType("text");
+
+                b.Property<bool>("EventsAllowed")
+                    .HasColumnType("boolean");
 
                 b.Property<string>("HostId")
                     .IsRequired()
@@ -136,6 +158,17 @@ partial class StaysDbContextModelSnapshot : ModelSnapshot
                 b.Property<int>("MaxGuests")
                     .HasColumnType("integer");
 
+                b.Property<int>("MinNights")
+                    .HasColumnType("integer");
+
+                b.Property<int>("MonthlyDiscount")
+                    .HasColumnType("integer");
+
+                b.Property<string>("Neighborhood")
+                    .IsRequired()
+                    .HasMaxLength(500)
+                    .HasColumnType("character varying(500)");
+
                 b.PrimitiveCollection<List<string>>("Photos")
                     .IsRequired()
                     .HasColumnType("text[]");
@@ -148,6 +181,12 @@ partial class StaysDbContextModelSnapshot : ModelSnapshot
                     .IsRequired()
                     .HasColumnType("text");
 
+                b.Property<int?>("QuietHoursFrom")
+                    .HasColumnType("integer");
+
+                b.Property<int?>("QuietHoursUntil")
+                    .HasColumnType("integer");
+
                 b.Property<decimal>("Rating")
                     .HasPrecision(18, 16)
                     .HasColumnType("numeric(18,16)");
@@ -155,12 +194,18 @@ partial class StaysDbContextModelSnapshot : ModelSnapshot
                 b.Property<int>("ReviewCount")
                     .HasColumnType("integer");
 
+                b.Property<bool>("SmokingAllowed")
+                    .HasColumnType("boolean");
+
                 b.Property<int>("SortOrder")
                     .HasColumnType("integer");
 
                 b.Property<string>("Title")
                     .IsRequired()
                     .HasColumnType("text");
+
+                b.Property<int>("WeeklyDiscount")
+                    .HasColumnType("integer");
 
                 b.ComplexProperty(typeof(Dictionary<string, object>), "Location", "Airbnb.Modules.Stays.Listings.Listing.Location#Location", b1 =>
                     {

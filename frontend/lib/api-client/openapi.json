@@ -1322,6 +1322,43 @@
       }
     },
     "/api/host/listings/{id}": {
+      "get": {
+        "tags": [
+          "Airbnb.Api"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfListingDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseOfObject"
+                }
+              }
+            }
+          }
+        }
+      },
       "put": {
         "tags": [
           "Airbnb.Api"
@@ -3005,6 +3042,16 @@
               "string"
             ],
             "format": "date-time"
+          },
+          "arrival": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ListingArrival"
+              }
+            ]
           }
         }
       },
@@ -3397,7 +3444,20 @@
           "baths",
           "amenities",
           "photos",
-          "pricePerNight"
+          "pricePerNight",
+          "address",
+          "neighborhood",
+          "checkInFrom",
+          "checkInUntil",
+          "checkOutBy",
+          "smokingAllowed",
+          "eventsAllowed",
+          "quietHoursFrom",
+          "quietHoursUntil",
+          "checkInInstructions",
+          "minNights",
+          "weeklyDiscount",
+          "monthlyDiscount"
         ],
         "type": "object",
         "properties": {
@@ -3478,6 +3538,87 @@
             "minimum": 10,
             "type": "integer",
             "format": "int32"
+          },
+          "address": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "neighborhood": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "checkInFrom": {
+            "maximum": 23,
+            "minimum": 0,
+            "type": "integer",
+            "format": "int32"
+          },
+          "checkInUntil": {
+            "maximum": 23,
+            "minimum": 0,
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "checkOutBy": {
+            "maximum": 23,
+            "minimum": 0,
+            "type": "integer",
+            "format": "int32"
+          },
+          "smokingAllowed": {
+            "type": "boolean"
+          },
+          "eventsAllowed": {
+            "type": "boolean"
+          },
+          "quietHoursFrom": {
+            "maximum": 23,
+            "minimum": 0,
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "quietHoursUntil": {
+            "maximum": 23,
+            "minimum": 0,
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "checkInInstructions": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "minNights": {
+            "maximum": 30,
+            "minimum": 1,
+            "type": "integer",
+            "format": "int32"
+          },
+          "weeklyDiscount": {
+            "maximum": 50,
+            "minimum": 0,
+            "type": "integer",
+            "format": "int32"
+          },
+          "monthlyDiscount": {
+            "maximum": 50,
+            "minimum": 0,
+            "type": "integer",
+            "format": "int32"
           }
         }
       },
@@ -3492,6 +3633,21 @@
             "type": "string"
           },
           "email": {
+            "type": "string"
+          }
+        }
+      },
+      "ListingArrival": {
+        "required": [
+          "address",
+          "checkInInstructions"
+        ],
+        "type": "object",
+        "properties": {
+          "address": {
+            "type": "string"
+          },
+          "checkInInstructions": {
             "type": "string"
           }
         }
@@ -3515,6 +3671,17 @@
           "beds",
           "baths",
           "amenities",
+          "checkInFrom",
+          "checkInUntil",
+          "checkOutBy",
+          "smokingAllowed",
+          "eventsAllowed",
+          "quietHoursFrom",
+          "quietHoursUntil",
+          "minNights",
+          "weeklyDiscount",
+          "monthlyDiscount",
+          "neighborhood",
           "status"
         ],
         "type": "object",
@@ -3583,10 +3750,72 @@
               "type": "string"
             }
           },
+          "checkInFrom": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "checkInUntil": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "checkOutBy": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "smokingAllowed": {
+            "type": "boolean"
+          },
+          "eventsAllowed": {
+            "type": "boolean"
+          },
+          "quietHoursFrom": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "quietHoursUntil": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "minNights": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "weeklyDiscount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "monthlyDiscount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "neighborhood": {
+            "type": "string"
+          },
           "status": {
             "type": "string"
           },
           "cityId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "address": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "checkInInstructions": {
             "type": [
               "null",
               "string"

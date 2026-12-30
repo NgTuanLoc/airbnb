@@ -35,6 +35,7 @@ internal static partial class HostListingOptions
         "Wifi", "Kitchen", "Free parking", "Self check-in", "Air conditioning", "Heating", "Washer", "Dryer", "TV", "Workspace",
         "Pool", "Hot tub", "Sauna", "Indoor fireplace", "Fire pit", "Patio or balcony", "BBQ grill", "Outdoor shower",
         "Beach access", "Lake access", "Breakfast", "EV charger", "Pets allowed",
+        "Smoke alarm", "Carbon monoxide alarm", "Fire extinguisher", "First aid kit",
     ];
 
     internal const int MaxPhotos = 5;

@@ -29,8 +29,21 @@ export const ListingDto = zod.object({
   "beds": zod.int(),
   "baths": zod.number(),
   "amenities": zod.array(zod.string()),
+  "checkInFrom": zod.int(),
+  "checkInUntil": zod.int().nullable(),
+  "checkOutBy": zod.int(),
+  "smokingAllowed": zod.boolean(),
+  "eventsAllowed": zod.boolean(),
+  "quietHoursFrom": zod.int().nullable(),
+  "quietHoursUntil": zod.int().nullable(),
+  "minNights": zod.int(),
+  "weeklyDiscount": zod.int(),
+  "monthlyDiscount": zod.int(),
+  "neighborhood": zod.string(),
   "status": zod.string(),
-  "cityId": zod.string().nullish()
+  "cityId": zod.string().nullish(),
+  "address": zod.string().nullish(),
+  "checkInInstructions": zod.string().nullish()
 })
 
 export type ListingDto = zod.input<typeof ListingDto>;

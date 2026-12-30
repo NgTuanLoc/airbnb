@@ -54,6 +54,7 @@ export * from './hostDto.zod.ts';
 export * from './iFormFile.zod.ts';
 export * from './input.zod.ts';
 export * from './linkedDto.zod.ts';
+export * from './listingArrival.zod.ts';
 export * from './listingDto.zod.ts';
 export * from './locationDto.zod.ts';
 export * from './loginCommand.zod.ts';

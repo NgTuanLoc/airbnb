@@ -57,6 +57,32 @@ public sealed class CreateBookingTests(InfrastructureFixture infrastructure)
     }
 
     [Fact]
+    public async Task A_booking_keeps_the_discount_it_was_made_with_and_honours_the_minimum()
+    {
+        await using var factory = Factory();
+        using var client = factory.CreateClient();
+        var host = await AuthHelpers.RegisterAsync(client);
+        var (token, _, _) = await AuthHelpers.RegisterAsync(client);
+        var listingId = await HostListingAsync(client, host.Token, pricePerNight: 100, minNights: 2, weeklyDiscount: 10);
+        var month = RandomMonth();
+
+        using var tooShort = await BookAsync(client, token, Stay(listingId, month, 1));
+        using var week = await BookAsync(client, token, Stay(listingId, month, 7));
+        Assert.Equal((HttpStatusCode.BadRequest, "This place has a 2-night minimum"), (tooShort.StatusCode, await ErrorAsync(tooShort)));
+        Assert.Equal(HttpStatusCode.Created, week.StatusCode);
+        var id = (await week.Content.ReadFromJsonAsync<JsonElement>(Ct)).GetProperty("data").GetProperty("id").GetString();
+        // The host drops the discount afterwards.
+        using var update = await HostListingRequests.SendAsync(client, HttpMethod.Put, $"/api/host/listings/{listingId}", host.Token, HostListingRequests.Input(pricePerNight: 100));
+        Assert.Equal(HttpStatusCode.OK, update.StatusCode);
+
+        using var trip = await HostListingRequests.SendAsync(client, HttpMethod.Get, $"/api/bookings/{id}", token);
+
+        var breakdown = (await trip.Content.ReadFromJsonAsync<JsonElement>(Ct)).GetProperty("data").GetProperty("priceBreakdown");
+        Assert.Equal(("Weekly stay discount", -70m), LineItems(breakdown).ElementAt(1));
+        Assert.Equal(793m, breakdown.GetProperty("total").GetDecimal());
+    }
+
+    [Fact]
     public async Task An_unlisted_listing_takes_no_bookings()
     {
         await using var factory = Factory();

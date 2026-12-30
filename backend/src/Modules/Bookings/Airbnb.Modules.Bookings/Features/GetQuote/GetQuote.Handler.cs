@@ -28,7 +28,8 @@ internal static partial class GetQuote
             {
                 return TypedResults.NotFound(ApiResponse.Fail(BookingRefusal.NotFound(listingId)));
             }
-            if (BookingRefusal.For(info, guests) is { } refusal)
+            var nights = stay.CheckOut.DayNumber - stay.CheckIn.DayNumber;
+            if (BookingRefusal.For(info, guests, nights) is { } refusal)
             {
                 return TypedResults.BadRequest(ApiResponse.Fail(refusal));
             }
@@ -38,9 +39,8 @@ internal static partial class GetQuote
             var taken = await db.Bookings.AnyAsync(b => b.ListingId == listingId
                 && (b.Status == BookingStatus.Pending || b.Status == BookingStatus.Confirmed)
                 && b.CheckIn < stay.CheckOut && stay.CheckIn < b.CheckOut, cancellationToken);
-            var nights = stay.CheckOut.DayNumber - stay.CheckIn.DayNumber;
             return TypedResults.Ok(ApiResponse.Ok(new QuoteDto(
-                listingId, info.Title, stay.CheckIn, stay.CheckOut, nights, !taken, PriceBreakdownDto.Quote(info.PricePerNight, nights))));
+                listingId, info.Title, stay.CheckIn, stay.CheckOut, nights, !taken, PriceBreakdownDto.Quote(info, nights))));
         }
     }
 }

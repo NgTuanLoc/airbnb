@@ -19,8 +19,12 @@ internal static partial class HostListings
     // After the seed listings in the search, oldest first: the ids are version-7 GUIDs, which sort by creation.
     private const int HostListingSortOrder = int.MaxValue;
     private const int MaxOffsetSteps = 2000; // ±0.02° in 0.00001° steps
+    internal const int MaxAddress = 200;
+    internal const int MaxNeighborhood = 500;
+    internal const int MaxCheckInInstructions = 1000;
 
-    private static readonly Func<Listing, ListingDto> ToDto = ListingDto.Projection.Compile();
+    // The host's own view: their listing with its address and check-in instructions.
+    private static readonly Func<Listing, ListingDto> ToDto = ListingDto.HostProjection.Compile();
 
     private static readonly (Func<Input, bool> IsMet, string Error)[] Rules =
     [
@@ -34,7 +38,14 @@ internal static partial class HostListings
         (input => input.Amenities!.Distinct().Count() == input.Amenities!.Count, "Amenities must be unique"),
         (input => input.Photos!.Count is >= 1 and <= HostListingOptions.MaxPhotos
             && input.Photos.All(HostListingOptions.IsPhoto) && input.Photos.Distinct().Count() == input.Photos.Count, "Pick 1 to 5 photos"),
+        (input => input.Address!.Trim().Length is >= 5 and <= MaxAddress, "Addresses need 5–200 characters"),
+        (input => Text(input.Neighborhood).Length <= MaxNeighborhood, "Neighborhood descriptions need at most 500 characters"),
+        (input => Text(input.CheckInInstructions).Length <= MaxCheckInInstructions, "Check-in instructions need at most 1000 characters"),
+        (input => input.QuietHoursFrom.HasValue == input.QuietHoursUntil.HasValue, "Quiet hours need a start and an end"),
     ];
+
+    // An optional text: missing reads as empty.
+    private static string Text(string? value) => value?.Trim() ?? "";
 
     internal static string? Problem(Input input) => Array.Find(Rules, rule => !rule.IsMet(input)).Error;
 
@@ -69,6 +80,19 @@ internal static partial class HostListings
         listing.Amenities = [.. input.Amenities!];
         listing.Photos = [.. input.Photos!];
         listing.PricePerNight = input.PricePerNight;
+        listing.Address = input.Address!.Trim();
+        listing.Neighborhood = Text(input.Neighborhood);
+        listing.CheckInFrom = input.CheckInFrom;
+        listing.CheckInUntil = input.CheckInUntil;
+        listing.CheckOutBy = input.CheckOutBy;
+        listing.SmokingAllowed = input.SmokingAllowed;
+        listing.EventsAllowed = input.EventsAllowed;
+        listing.QuietHoursFrom = input.QuietHoursFrom;
+        listing.QuietHoursUntil = input.QuietHoursUntil;
+        listing.CheckInInstructions = Text(input.CheckInInstructions);
+        listing.MinNights = input.MinNights;
+        listing.WeeklyDiscount = input.WeeklyDiscount;
+        listing.MonthlyDiscount = input.MonthlyDiscount;
     }
 
     internal sealed class Handler(StaysDbContext db, HybridCache cache, IHostProfiles hostProfiles)
@@ -79,9 +103,23 @@ internal static partial class HostListings
             IReadOnlyList<ListingDto> listings = await db.Listings.AsNoTracking()
                 .Where(l => l.HostId == hostId)
                 .OrderByDescending(l => l.Id)
-                .Select(ListingDto.Projection)
+                .Select(ListingDto.HostProjection)
                 .ToListAsync(cancellationToken);
             return TypedResults.Ok(ApiResponse.Ok(listings));
+        }
+
+        // The edit form's: with the address and the instructions the public listing leaves out.
+        public async Task<Results<Ok<ApiResponse<ListingDto>>, NotFound<ApiResponse<object>>>> GetMineAsync(
+            string id, ClaimsPrincipal user, CancellationToken cancellationToken)
+        {
+            var hostId = HostId(user);
+            var listing = await db.Listings.AsNoTracking()
+                .Where(l => l.Id == id && l.HostId == hostId)
+                .Select(ListingDto.HostProjection)
+                .SingleOrDefaultAsync(cancellationToken);
+            return listing is null
+                ? TypedResults.NotFound(ApiResponse.Fail(NotFoundError))
+                : TypedResults.Ok(ApiResponse.Ok(listing));
         }
 
         public async Task<Results<Created<ApiResponse<ListingDto>>, BadRequest<ApiResponse<object>>>> CreateAsync(

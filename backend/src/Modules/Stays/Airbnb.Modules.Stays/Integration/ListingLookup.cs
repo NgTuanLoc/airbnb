@@ -12,6 +12,13 @@ internal sealed class ListingLookup(StaysDbContext db) : IListingLookup
     public Task<ListingBookingInfo?> FindForBookingAsync(string listingId, CancellationToken cancellationToken) =>
         db.Listings
             .Where(l => l.Id == listingId)
-            .Select(l => new ListingBookingInfo(l.HostId, l.PricePerNight, l.MaxGuests, l.Title, l.IsListed))
+            .Select(l => new ListingBookingInfo(
+                l.HostId, l.PricePerNight, l.MaxGuests, l.Title, l.IsListed, l.MinNights, l.WeeklyDiscount, l.MonthlyDiscount))
+            .SingleOrDefaultAsync(cancellationToken);
+
+    public Task<ListingArrival?> FindArrivalAsync(string listingId, CancellationToken cancellationToken) =>
+        db.Listings
+            .Where(l => l.Id == listingId)
+            .Select(l => new ListingArrival(l.Address, l.CheckInInstructions))
             .SingleOrDefaultAsync(cancellationToken);
 }

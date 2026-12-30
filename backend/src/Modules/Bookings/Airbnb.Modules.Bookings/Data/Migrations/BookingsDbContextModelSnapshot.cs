@@ -16,7 +16,7 @@ partial class BookingsDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261213060023_Outbox";
+    public override string LastMigrationId => "20261230024542_BookingDiscount";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -88,6 +88,10 @@ partial class BookingsDbContextModelSnapshot : ModelSnapshot
 
                 b.Property<DateTimeOffset>("CreatedAt")
                     .HasColumnType("timestamp with time zone");
+
+                b.Property<decimal>("Discount")
+                    .HasPrecision(10, 2)
+                    .HasColumnType("numeric(10,2)");
 
                 b.Property<string>("GuestEmail")
                     .IsRequired()

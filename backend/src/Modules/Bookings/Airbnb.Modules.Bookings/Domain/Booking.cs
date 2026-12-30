@@ -17,6 +17,8 @@ internal sealed class Booking
     public required int Children { get; init; }
     public required decimal NightlyPrice { get; init; }
     public required int Nights { get; init; }
+    // The listing's weekly or monthly discount, off the nights (0 when none).
+    public decimal Discount { get; init; }
     public required decimal CleaningFee { get; init; }
     public required decimal ServiceFee { get; init; }
     public required decimal Total { get; init; }

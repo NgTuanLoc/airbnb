@@ -21,6 +21,30 @@ export const inputBathsMax = 20;
 export const inputPricePerNightMin = 10;
 export const inputPricePerNightMax = 10000;
 
+export const inputCheckInFromMin = 0;
+export const inputCheckInFromMax = 23;
+
+export const inputCheckInUntilMin = 0;
+export const inputCheckInUntilMax = 23;
+
+export const inputCheckOutByMin = 0;
+export const inputCheckOutByMax = 23;
+
+export const inputQuietHoursFromMin = 0;
+export const inputQuietHoursFromMax = 23;
+
+export const inputQuietHoursUntilMin = 0;
+export const inputQuietHoursUntilMax = 23;
+
+export const inputMinNightsMin = 1;
+export const inputMinNightsMax = 30;
+
+export const inputWeeklyDiscountMin = 0;
+export const inputWeeklyDiscountMax = 50;
+
+export const inputMonthlyDiscountMin = 0;
+export const inputMonthlyDiscountMax = 50;
+
 
 export const Input = zod.object({
   "title": zod.string().nullable(),
@@ -34,7 +58,20 @@ export const Input = zod.object({
   "baths": zod.number().min(inputBathsMin).max(inputBathsMax),
   "amenities": zod.array(zod.string()).nullable(),
   "photos": zod.array(zod.string()).nullable(),
-  "pricePerNight": zod.int().min(inputPricePerNightMin).max(inputPricePerNightMax)
+  "pricePerNight": zod.int().min(inputPricePerNightMin).max(inputPricePerNightMax),
+  "address": zod.string().nullable(),
+  "neighborhood": zod.string().nullable(),
+  "checkInFrom": zod.int().min(inputCheckInFromMin).max(inputCheckInFromMax),
+  "checkInUntil": zod.int().min(inputCheckInUntilMin).max(inputCheckInUntilMax).nullable(),
+  "checkOutBy": zod.int().min(inputCheckOutByMin).max(inputCheckOutByMax),
+  "smokingAllowed": zod.boolean(),
+  "eventsAllowed": zod.boolean(),
+  "quietHoursFrom": zod.int().min(inputQuietHoursFromMin).max(inputQuietHoursFromMax).nullable(),
+  "quietHoursUntil": zod.int().min(inputQuietHoursUntilMin).max(inputQuietHoursUntilMax).nullable(),
+  "checkInInstructions": zod.string().nullable(),
+  "minNights": zod.int().min(inputMinNightsMin).max(inputMinNightsMax),
+  "weeklyDiscount": zod.int().min(inputWeeklyDiscountMin).max(inputWeeklyDiscountMax),
+  "monthlyDiscount": zod.int().min(inputMonthlyDiscountMin).max(inputMonthlyDiscountMax)
 })
 
 export type Input = zod.input<typeof Input>;

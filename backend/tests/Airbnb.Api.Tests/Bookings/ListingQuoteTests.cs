@@ -62,7 +62,7 @@ public sealed class ListingQuoteTests(InfrastructureFixture infrastructure)
         await using var factory = Factory(infrastructure);
         using var client = factory.CreateClient();
         var host = await AuthHelpers.RegisterAsync(client);
-        var small = await HostListingAsync(client, host.Token, maxGuests: 2);
+        var small = await HostListingAsync(client, host.Token, maxGuests: 2, minNights: 2);
         var unlisted = await HostListingAsync(client, host.Token);
         using var unlist = await HostListingRequests.SendAsync(client, HttpMethod.Patch, $"/api/host/listings/{unlisted}/status", host.Token, new { status = "unlisted" });
         Assert.Equal(HttpStatusCode.OK, unlist.StatusCode);
@@ -74,6 +74,7 @@ public sealed class ListingQuoteTests(InfrastructureFixture infrastructure)
         using var unknown = await QuoteAsync(client, "l999", month, 2);
         using var past = await client.GetAsync($"/api/listings/{small}/quote?checkIn=2000-01-01&checkOut=2000-01-03&guests=2", Ct);
         using var tooLong = await QuoteAsync(client, small, month, 31);
+        using var tooShort = await QuoteAsync(client, small, month, 1);
 
         Assert.Equal((HttpStatusCode.BadRequest, "This place allows at most 2 guests"), (tooMany.StatusCode, await ErrorAsync(tooMany)));
         Assert.Equal((HttpStatusCode.BadRequest, "At least 1 guest is required"), (noGuests.StatusCode, await ErrorAsync(noGuests)));
@@ -81,5 +82,28 @@ public sealed class ListingQuoteTests(InfrastructureFixture infrastructure)
         Assert.Equal((HttpStatusCode.NotFound, "Listing 'l999' was not found"), (unknown.StatusCode, await ErrorAsync(unknown)));
         Assert.Equal((HttpStatusCode.BadRequest, "Check-in can't be in the past"), (past.StatusCode, await ErrorAsync(past)));
         Assert.Equal((HttpStatusCode.BadRequest, "Stays can be at most 30 nights"), (tooLong.StatusCode, await ErrorAsync(tooLong)));
+        Assert.Equal((HttpStatusCode.BadRequest, "This place has a 2-night minimum"), (tooShort.StatusCode, await ErrorAsync(tooShort)));
+    }
+
+    [Fact]
+    public async Task A_week_or_a_month_gets_the_listings_discount()
+    {
+        await using var factory = Factory(infrastructure);
+        using var client = factory.CreateClient();
+        var host = await AuthHelpers.RegisterAsync(client);
+        var listingId = await HostListingAsync(client, host.Token, pricePerNight: 100, weeklyDiscount: 10, monthlyDiscount: 20);
+        var month = RandomMonth();
+
+        using var week = await QuoteAsync(client, listingId, month, 7);
+        using var monthLong = await QuoteAsync(client, listingId, month, 28);
+
+        var weekly = (await DataAsync(week)).GetProperty("priceBreakdown");
+        Assert.Equal(
+            [("$100 x 7 nights", 700m), ("Weekly stay discount", -70m), ("Cleaning fee", 75m), ("Airbnb service fee", 88m)],
+            LineItems(weekly));
+        Assert.Equal(793m, weekly.GetProperty("total").GetDecimal());
+        var monthly = (await DataAsync(monthLong)).GetProperty("priceBreakdown");
+        Assert.Equal(("Monthly stay discount", -560m), LineItems(monthly).ElementAt(1));
+        Assert.Equal(2629m, monthly.GetProperty("total").GetDecimal());
     }
 }

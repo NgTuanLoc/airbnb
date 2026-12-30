@@ -1,4 +1,5 @@
 using System.Net;
+using System.Text.Json;
 using Airbnb.Api.Tests.Infrastructure;
 
 namespace Airbnb.Api.Tests.Stays;
@@ -49,8 +50,25 @@ public sealed class StaysEndpointTests(InfrastructureFixture infrastructure)
         Assert.Equal(39.1583, listing.GetProperty("location").GetProperty("lat").GetDouble());
         Assert.Equal(220m, listing.GetProperty("pricePerNight").GetDecimal());
         Assert.Equal(5, listing.GetProperty("photos").GetArrayLength());
-        Assert.Equal(8, listing.GetProperty("amenities").GetArrayLength());
+        Assert.Equal(12, listing.GetProperty("amenities").GetArrayLength());
         Assert.False(listing.TryGetProperty("sortOrder", out _));
+    }
+
+    [Fact]
+    public async Task Seeded_listings_say_how_their_stays_work_but_not_where_they_are()
+    {
+        // l2 is a villa guests check into themselves; at l3 (a cottage) the host lets them in.
+        var villa = (await infrastructure.GetJsonAsync("/api/listings/l2")).Body.GetProperty("data");
+        var cottage = (await infrastructure.GetJsonAsync("/api/listings/l3")).Body.GetProperty("data");
+
+        Assert.Equal(3, villa.GetProperty("minNights").GetInt32());
+        Assert.True(villa.GetProperty("eventsAllowed").GetBoolean());
+        Assert.Equal(JsonValueKind.Null, villa.GetProperty("checkInUntil").ValueKind);
+        Assert.Equal(1, cottage.GetProperty("minNights").GetInt32());
+        Assert.False(cottage.GetProperty("eventsAllowed").GetBoolean());
+        Assert.InRange(cottage.GetProperty("checkInUntil").GetInt32(), 20, 22);
+        Assert.NotEmpty(cottage.GetProperty("neighborhood").GetString()!);
+        Assert.All([villa, cottage], listing => Assert.False(listing.TryGetProperty("address", out _)));
     }
 
     [Theory]

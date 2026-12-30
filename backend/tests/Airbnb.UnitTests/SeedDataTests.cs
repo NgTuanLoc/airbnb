@@ -83,7 +83,10 @@ public sealed class SeedDataTests
             var city = Assert.Single(HostListingOptions.Cities, city => city.Name == listing.Location.City);
             var input = new HostListings.Input(
                 listing.Title, listing.Description, listing.PropertyType, listing.Category, city.Id, listing.MaxGuests,
-                listing.Bedrooms, listing.Beds, listing.Baths, listing.Amenities, listing.Photos, (int)listing.PricePerNight);
+                listing.Bedrooms, listing.Beds, listing.Baths, listing.Amenities, listing.Photos, (int)listing.PricePerNight,
+                listing.Address, listing.Neighborhood, listing.CheckInFrom, listing.CheckInUntil, listing.CheckOutBy, listing.SmokingAllowed,
+                listing.EventsAllowed, listing.QuietHoursFrom, listing.QuietHoursUntil, listing.CheckInInstructions, listing.MinNights,
+                listing.WeeklyDiscount, listing.MonthlyDiscount);
 
             Validator.ValidateObject(input, new ValidationContext(input), validateAllProperties: true);
             Assert.Null(HostListings.Problem(input));
@@ -91,6 +94,19 @@ public sealed class SeedDataTests
             Assert.Equal(city.Lat, listing.Location.Lat, MaxDegreesFromCity);
             Assert.Equal(city.Lng, listing.Location.Lng, MaxDegreesFromCity);
         });
+    }
+
+    // Every place says where it is and how to get in, and the API tests book l13–l16 for a night.
+    [Fact]
+    public void Listings_say_where_they_are_and_the_booking_tests_listings_take_one_night()
+    {
+        Assert.All(Listings, listing =>
+        {
+            Assert.EndsWith(listing.Location.City, listing.Address, StringComparison.Ordinal);
+            Assert.NotEmpty(listing.CheckInInstructions);
+            Assert.NotEmpty(listing.Neighborhood);
+        });
+        Assert.All(Listings.Where(listing => listing.Id is "l13" or "l14" or "l15" or "l16"), listing => Assert.Equal(1, listing.MinNights));
     }
 
     [Fact]

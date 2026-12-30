@@ -15,7 +15,7 @@ Hotels, gift cards, referrals and credits, language and currency switching, trav
 Each phase is its own branch, built test first and fast-forwarded into local main (nothing is pushed). Each needs a restart of `aspire run` to run (new migrations, new API).
 
 1. **Reviews from real stays** (below).
-2. **Listing details**: what the host says about the stay: check-in window and checkout time, self check-in method, house rules (pets, smoking, events, quiet hours), safety devices, cancellation policy, Instant Book, minimum nights, weekly and monthly discounts, the neighbourhood, the address and check-in instructions (private until booked); room labels on photos (up to 20) and a photo tour; the two-month calendar on the listing page.
+2. **Listing details**: what the host says about the stay: check-in window and checkout time, house rules (smoking, events, quiet hours), safety devices, minimum nights, weekly and monthly discounts, the neighborhood, the address and check-in instructions (private until booked); room labels on photos (up to 20) and a photo tour; the two-month calendar on the listing page.
 3. **Cancellation policies**: Flexible, Moderate and Strict, refunds by the policy and the date (partial refunds through the payment service).
 4. **Search by dates**: availability from Bookings, the trip total on every card ("Prices include all fees", discounts struck through), more filters (amenities, property type, Instant Book, self check-in, free cancellation, pets, Guest favorite), quick filters and a live count.
 5. **Request to book and the host's calendar**: listings without Instant Book take requests the host accepts or declines within 24 hours; hosts block nights.
@@ -35,3 +35,34 @@ Today `POST /api/reviews` takes any author name and rating from anyone, and the 
 - **Mine:** `GET /api/reviews/mine` (session) → the caller's reviews with their booking ids, so the trips pages know what's reviewed.
 - **The trip page** shows "How was your stay?" (overall stars, six categories, text) from checkout until 14 days after, then the review; the trips list marks a past stay to review. The reminder email links to the trip.
 - **The listing page** shows the summary: the stars bar chart, the six categories and the mentions, above the review cards.
+
+## Phase 2: listing details
+
+Two branches: 2a, the stay's rules and arrival (below), and 2b, photos by room (up to 20), the photo tour (`/rooms/[id]/photos`) and a two-month calendar band in step with the reservation card.
+
+Moved out, ruled: the cancellation policy goes to phase 3 and Instant Book to phase 5, the phases that change what they do. Showing a policy or a "request" badge before the app acts on it would promise what it doesn't do.
+
+### 2a: the stay's rules and arrival
+
+What the host says, on the Stays `Listing` (a migration: defaults for host listings, the seed listings' values from `listings.json`, as in phase 1):
+- **Check-in and checkout**: check-in from an hour (default 15:00) until an hour or no limit ("Check-in after 3:00 PM"), checkout by an hour (default 11:00). Whole hours, 0–23; an end before the start is the next day.
+- **House rules**: smoking and events, each allowed or not (default not), and quiet hours (from and until, both or neither). Pets and self check-in are amenities already ("Pets allowed", "Self check-in", in the data and the host form): the house rules read them rather than a second copy.
+- **Safety**: four new amenities, as on Airbnb: Smoke alarm, Carbon monoxide alarm, Fire extinguisher, First aid kit. "Safety & property" lists those present and says "Smoke alarm not reported" or "Carbon monoxide alarm not reported" for a missing one.
+- **Minimum stay**: 1 to 30 nights (stays are at most 30), default 1.
+- **Discounts**: weekly for stays of 7 to 27 nights, monthly for 28 nights or more; whole percents, 0 to 50, default 0. The host form says which stays each covers. Ruled: a monthly stay gets only the monthly discount, so its line can be named from the nights alone.
+- **The neighborhood**: up to 500 characters, under the map.
+- **The address** (required, 5–200 characters) **and check-in instructions** (up to 1000): private. The public listing endpoints never include them; the host's own do (`/api/host/listings`, and a new `GET /api/host/listings/{id}` the edit form reads). `GET /api/bookings/{id}` adds `arrival` (the address and the instructions) for a confirmed booking, to its guest and its host, through `IListingLookup.FindArrivalAsync`.
+
+Bookings:
+- **Minimum stay**: `BookingRefusal` refuses a shorter stay, quote and booking alike: "This place has a 3-night minimum".
+- **Discounts**: the discount is the percent of the nights' subtotal, rounded to whole dollars; the service fee (14%) is on the discounted nights; the total is the nights less the discount, plus cleaning and service. The booking keeps its discount, and its breakdown shows "Weekly stay discount" or "Monthly stay discount" as a negative line after the nights. `ListingBookingInfo` gains the minimum and the two discounts.
+
+Seeds, by rules written once into `listings.json`: a villa has a 3-night minimum, another place from $400 a night 2, the rest 1 (the API tests book l13–l16 for a night); check-in from 14:00 to 16:00, until 20:00–22:00 where the host lets guests in and no limit with self check-in; checkout 10:00 to 12:00; quiet hours at about half; events at the large villas; safety devices at most places (some without a smoke or carbon monoxide alarm); weekly discounts of 0–15% at most places, monthly ones 10 points more; a neighborhood text per city; the address a real street in the listing's area, without a house number; instructions by how guests get in.
+
+Frontend:
+- **Things to know**: House rules (check-in, checkout, guests, self check-in, pets, smoking, events, quiet hours), Safety & property, and the cancellation text as today.
+- **The reservation card** says "Minimum stay: N nights"; its calendar greys out check-out days inside the minimum, and a shorter stay from the URL keeps only its check-in, as booked nights do. The discount line comes with the quote; a negative amount reads "-$66". The card shows its breakdown with the booking page's component.
+- **Where you'll be**: the neighborhood text under the map.
+- **The host form**: a fifth step, "House rules & arrival" (check-in, checkout, smoking, events, quiet hours, check-in instructions); the address and the neighborhood on "Location & size"; the minimum stay and the discounts on "Price & review"; the safety amenities with the others.
+- **The trip page**, once the booking is confirmed: "Getting there", with the address, the check-in and checkout times and the instructions.
+- k6's booking scenarios pick stays the listing's minimum allows.

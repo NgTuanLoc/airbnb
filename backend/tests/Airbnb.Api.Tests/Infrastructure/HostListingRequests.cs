@@ -27,6 +27,19 @@ internal static class HostListingRequests
         ["amenities"] = new[] { "Wifi", "Kitchen" },
         ["photos"] = new[] { GalleryPhoto },
         ["pricePerNight"] = pricePerNight,
+        ["address"] = "Rua das Flores 12, Lisbon",
+        ["neighborhood"] = "Chiado: cafés, bookshops and the tram up the hill.",
+        ["checkInFrom"] = 15,
+        ["checkInUntil"] = null,
+        ["checkOutBy"] = 11,
+        ["smokingAllowed"] = false,
+        ["eventsAllowed"] = false,
+        ["quietHoursFrom"] = null,
+        ["quietHoursUntil"] = null,
+        ["checkInInstructions"] = "",
+        ["minNights"] = 1,
+        ["weeklyDiscount"] = 0,
+        ["monthlyDiscount"] = 0,
     };
 
     internal static async Task<HttpResponseMessage> SendAsync(HttpClient client, HttpMethod method, string path, string? token, object? body = null)
