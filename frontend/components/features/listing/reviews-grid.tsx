@@ -66,8 +66,8 @@ export interface ReviewsSectionProps {
   reviewCount: number;
   isGuestFavorite?: boolean;
   reviews: Review[];
-  /** The reviews added up, shown above them (the listing page has it). */
-  summary?: ReviewSummary;
+  /** The reviews added up, shown above them (the listing page has it, unless it couldn't be read). */
+  summary?: ReviewSummary | null;
 }
 
 /** The reviews of a place, an experience or a service: the rating, how many there are, and what they say. */

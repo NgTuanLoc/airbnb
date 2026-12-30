@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { myReviewSchema, reviewDtoSchema, reviewSummarySchema, type ReviewDto } from "@/lib/api-client/schemas";
+import { logError } from "@/lib/observability/log";
 import type { Review } from "@/lib/types";
 import type { ReviewRepository } from "../review-repository";
 import { apiCall, expectData } from "./api-call";
@@ -34,8 +35,17 @@ export function createHttpReviewRepository(baseUrl: string): ReviewRepository {
         toReview,
       );
     },
-    summaryFor(subjectId) {
-      return get(`/api/reviews/summary?subjectId=${encodeURIComponent(subjectId)}`, reviewSummarySchema);
+    async summaryFor(subjectId) {
+      try {
+        return await apiFetch(
+          baseUrl,
+          `/api/reviews/summary?subjectId=${encodeURIComponent(subjectId)}`,
+          reviewSummarySchema,
+        );
+      } catch (error) {
+        logError(`Reading the review summary of ${subjectId} failed`, error);
+        return null;
+      }
     },
     async listMine() {
       return expectData(

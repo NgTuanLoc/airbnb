@@ -90,6 +90,17 @@ describe("createHttpReviewRepository", () => {
     expect(lastCall().init.headers).not.toHaveProperty("authorization");
   });
 
+  test("summaryFor reads as no summary when the API can't answer: it decorates the reviews, never breaks the page", async () => {
+    fetchSpy
+      .mockResolvedValueOnce(reply(404, { success: false, error: "Not found" }))
+      .mockResolvedValueOnce(reply(500, { success: false, error: "boom" }))
+      .mockRejectedValueOnce(new TypeError("fetch failed"));
+
+    expect(await repo.summaryFor("l1")).toBeNull();
+    expect(await repo.summaryFor("l1")).toBeNull();
+    expect(await repo.summaryFor("l1")).toBeNull();
+  });
+
   test("listMine reads the guest's reviews with the bearer", async () => {
     fetchSpy.mockResolvedValueOnce(reply(200, { success: true, data: [mine] }));
 

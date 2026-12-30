@@ -42,9 +42,9 @@ describe("mockReviewRepository", () => {
   test("summaryFor adds up the fixtures' reviews of a subject, stars 5 down to 1", async () => {
     const reviews = await mockReviewRepository.findByListingId("l1");
     const summary = await mockReviewRepository.summaryFor("l1");
-    expect(summary.count).toBe(reviews.length);
-    expect(summary.distribution.map((star) => star.stars)).toEqual([5, 4, 3, 2, 1]);
-    expect(summary.distribution.reduce((sum, star) => sum + star.count, 0)).toBe(reviews.length);
+    expect(summary?.count).toBe(reviews.length);
+    expect(summary?.distribution.map((star) => star.stars)).toEqual([5, 4, 3, 2, 1]);
+    expect(summary?.distribution.reduce((sum, star) => sum + star.count, 0)).toBe(reviews.length);
   });
 
   test("a guest reviews a stay that ended once, and lists it as theirs", async () => {

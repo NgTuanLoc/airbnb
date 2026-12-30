@@ -130,6 +130,15 @@ describe("RoomPage", () => {
     expect(screen.getByRole("list", { name: "Overall rating" })).toBeInTheDocument();
   });
 
+  test("without the summary (an outage) the reviews still show", async () => {
+    vi.spyOn(getRepositories().reviews, "summaryFor").mockResolvedValueOnce(null);
+
+    render(await RoomPage({ params: Promise.resolve({ id: "l3" }), searchParams: Promise.resolve({}) }));
+
+    expect(screen.queryByRole("list", { name: "Overall rating" })).not.toBeInTheDocument();
+    expect(screen.getByText(/^\d+ reviews$/)).toBeInTheDocument();
+  });
+
   test("guests get the mobile reservation bar and bottom padding for it", async () => {
     session.getSession.mockResolvedValue(null);
     const { container } = render(await RoomPage({ params: Promise.resolve({ id: "l1" }), searchParams: Promise.resolve({}) }));
