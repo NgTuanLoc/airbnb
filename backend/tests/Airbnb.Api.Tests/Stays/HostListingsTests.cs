@@ -210,10 +210,15 @@ public sealed class HostListingsTests(InfrastructureFixture infrastructure)
     [InlineData("baths", "1.25", "Baths go in steps of 0.5")]
     [InlineData("amenities", "[\"Helipad\"]", "Unknown amenity")]
     [InlineData("amenities", "[\"Wifi\",\"Wifi\"]", "Amenities must be unique")]
-    [InlineData("photos", "[\"https://evil.example/x.jpg\"]", "Pick 1 to 5 photos")]
-    [InlineData("photos", "[\"/api/photos/0123456789abcdef0123456789abcdef\",\"/api/photos/0123456789abcdef0123456789abcdef\"]", "Pick 1 to 5 photos")]
-    [InlineData("photos", "[]", "Pick 1 to 5 photos")]
-    [InlineData("photos", "[null]", "Pick 1 to 5 photos")]
+    [InlineData("photos", "[\"https://evil.example/x.jpg\"]", "Pick 1 to 20 photos")]
+    [InlineData("photos", "[\"/api/photos/0123456789abcdef0123456789abcdef\",\"/api/photos/0123456789abcdef0123456789abcdef\"]", "Pick 1 to 20 photos")]
+    [InlineData("photos", "[]", "Pick 1 to 20 photos")]
+    [InlineData("photos", "[null]", "Pick 1 to 20 photos")]
+    [InlineData("photoRooms", "[\"Attic\"]", "Pick a listed room for each photo")]
+    [InlineData("photoRooms", "[\"Kitchen\",\"\"]", "Pick a listed room for each photo")]
+    [InlineData("photoRooms", "[]", "Pick a listed room for each photo")]
+    [InlineData("photoRooms", "[null]", "Pick a listed room for each photo")]
+    [InlineData("photoRooms", "null", null)]
     [InlineData("amenities", "[null]", "Unknown amenity")]
     [InlineData("title", "\"   Hi      \"", "Titles need 5–80 characters")]
     [InlineData("description", "\"Far too short\"", "Descriptions need 20–1000 characters")]
@@ -272,10 +277,33 @@ public sealed class HostListingsTests(InfrastructureFixture infrastructure)
         var host = await AuthHelpers.RegisterAsync(client);
         var input = Input();
         input["photos"] = new[] { "/api/photos/0123456789abcdef0123456789abcdef", GalleryPhoto };
+        input["photoRooms"] = new[] { "", "" };
 
         var created = await CreateAsync(client, host.Token, input);
 
         Assert.Equal(2, created.GetProperty("photos").GetArrayLength());
+    }
+
+    [Fact]
+    public async Task A_listing_takes_up_to_20_photos_each_in_a_room_or_none()
+    {
+        await using var factory = new ApiFactory(infrastructure);
+        using var client = factory.CreateClient();
+        var host = await AuthHelpers.RegisterAsync(client);
+        string[] photos = [.. Enumerable.Range(1, 20).Select(i => $"https://images.unsplash.com/photo-{i}?w=1200&q=80")];
+        string[] rooms = [.. Enumerable.Range(1, 20).Select(i => i % 2 == 0 ? "Kitchen" : "")];
+        var input = Input();
+        input["photos"] = photos;
+        input["photoRooms"] = rooms;
+
+        var id = (await CreateAsync(client, host.Token, input)).GetProperty("id").GetString()!;
+        input["photos"] = photos.Append(GalleryPhoto).ToArray();
+        input["photoRooms"] = rooms.Append("").ToArray();
+        using var tooMany = await SendAsync(client, HttpMethod.Put, $"/api/host/listings/{id}", host.Token, input);
+
+        Assert.Equal(rooms, (await GetListingAsync(client, id)).GetProperty("photoRooms").EnumerateArray().Select(room => room.GetString()));
+        Assert.Equal(HttpStatusCode.BadRequest, tooMany.StatusCode);
+        Assert.Equal("Pick 1 to 20 photos", await ErrorAsync(tooMany));
     }
 
     [Theory]

@@ -17,7 +17,7 @@ partial class StaysDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261230024539_ListingDetails";
+    public override string LastMigrationId => "20261230032615_PhotoRooms";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -168,6 +168,10 @@ partial class StaysDbContextModelSnapshot : ModelSnapshot
                     .IsRequired()
                     .HasMaxLength(500)
                     .HasColumnType("character varying(500)");
+
+                b.PrimitiveCollection<List<string>>("PhotoRooms")
+                    .IsRequired()
+                    .HasColumnType("text[]");
 
                 b.PrimitiveCollection<List<string>>("Photos")
                     .IsRequired()

@@ -37,7 +37,9 @@ internal static partial class HostListings
         (input => input.Amenities!.All(HostListingOptions.Amenities.Contains), "Unknown amenity"),
         (input => input.Amenities!.Distinct().Count() == input.Amenities!.Count, "Amenities must be unique"),
         (input => input.Photos!.Count is >= 1 and <= HostListingOptions.MaxPhotos
-            && input.Photos.All(HostListingOptions.IsPhoto) && input.Photos.Distinct().Count() == input.Photos.Count, "Pick 1 to 5 photos"),
+            && input.Photos.All(HostListingOptions.IsPhoto) && input.Photos.Distinct().Count() == input.Photos.Count, $"Pick 1 to {HostListingOptions.MaxPhotos} photos"),
+        (input => input.PhotoRooms!.Count == input.Photos!.Count
+            && input.PhotoRooms.All(room => room == "" || HostListingOptions.Rooms.Contains(room)), "Pick a listed room for each photo"),
         (input => input.Address!.Trim().Length is >= 5 and <= MaxAddress, "Addresses need 5–200 characters"),
         (input => Text(input.Neighborhood).Length <= MaxNeighborhood, "Neighborhood descriptions need at most 500 characters"),
         (input => Text(input.CheckInInstructions).Length <= MaxCheckInInstructions, "Check-in instructions need at most 1000 characters"),
@@ -79,6 +81,7 @@ internal static partial class HostListings
         listing.Baths = input.Baths;
         listing.Amenities = [.. input.Amenities!];
         listing.Photos = [.. input.Photos!];
+        listing.PhotoRooms = [.. input.PhotoRooms!];
         listing.PricePerNight = input.PricePerNight;
         listing.Address = input.Address!.Trim();
         listing.Neighborhood = Text(input.Neighborhood);

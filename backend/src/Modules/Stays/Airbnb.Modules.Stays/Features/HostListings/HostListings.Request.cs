@@ -18,6 +18,7 @@ internal static partial class HostListings
         [property: Range(typeof(decimal), "0.5", "20")] decimal Baths,
         [property: Required] IReadOnlyList<string>? Amenities,
         [property: Required] IReadOnlyList<string>? Photos,
+        [property: Required] IReadOnlyList<string>? PhotoRooms,
         [property: Range(10, 10_000)] int PricePerNight,
         [property: Required] string? Address,
         string? Neighborhood,

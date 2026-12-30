@@ -58,6 +58,7 @@ export const Input = zod.object({
   "baths": zod.number().min(inputBathsMin).max(inputBathsMax),
   "amenities": zod.array(zod.string()).nullable(),
   "photos": zod.array(zod.string()).nullable(),
+  "photoRooms": zod.array(zod.string()).nullable(),
   "pricePerNight": zod.int().min(inputPricePerNightMin).max(inputPricePerNightMax),
   "address": zod.string().nullable(),
   "neighborhood": zod.string().nullable(),

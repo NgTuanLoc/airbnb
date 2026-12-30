@@ -58,6 +58,7 @@ export const PostApiHostListingsBody = zod.object({
   "baths": zod.number().min(postApiHostListingsBodyBathsMin).max(postApiHostListingsBodyBathsMax),
   "amenities": zod.array(zod.string()).nullable(),
   "photos": zod.array(zod.string()).nullable(),
+  "photoRooms": zod.array(zod.string()).nullable(),
   "pricePerNight": zod.int().min(postApiHostListingsBodyPricePerNightMin).max(postApiHostListingsBodyPricePerNightMax),
   "address": zod.string().nullable(),
   "neighborhood": zod.string().nullable(),

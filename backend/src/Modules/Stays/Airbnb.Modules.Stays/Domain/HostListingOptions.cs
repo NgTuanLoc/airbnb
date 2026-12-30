@@ -38,7 +38,11 @@ internal static partial class HostListingOptions
         "Smoke alarm", "Carbon monoxide alarm", "Fire extinguisher", "First aid kit",
     ];
 
-    internal const int MaxPhotos = 5;
+    internal const int MaxPhotos = 20;
+
+    // The rooms a photo can show, in the order the photo tour shows them.
+    internal static readonly string[] Rooms =
+        ["Living room", "Kitchen", "Dining area", "Bedroom", "Bathroom", "Workspace", "Exterior", "Patio", "Pool", "Garden", "View"];
 
     internal static HostCity? City(string id) => Array.Find(Cities, city => city.Id == id);
 

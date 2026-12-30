@@ -26,6 +26,7 @@ internal static class HostListingRequests
         ["baths"] = 1.5m,
         ["amenities"] = new[] { "Wifi", "Kitchen" },
         ["photos"] = new[] { GalleryPhoto },
+        ["photoRooms"] = new[] { "" },
         ["pricePerNight"] = pricePerNight,
         ["address"] = "Rua das Flores 12, Lisbon",
         ["neighborhood"] = "Chiado: cafés, bookshops and the tram up the hill.",

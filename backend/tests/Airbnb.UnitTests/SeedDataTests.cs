@@ -83,7 +83,7 @@ public sealed class SeedDataTests
             var city = Assert.Single(HostListingOptions.Cities, city => city.Name == listing.Location.City);
             var input = new HostListings.Input(
                 listing.Title, listing.Description, listing.PropertyType, listing.Category, city.Id, listing.MaxGuests,
-                listing.Bedrooms, listing.Beds, listing.Baths, listing.Amenities, listing.Photos, (int)listing.PricePerNight,
+                listing.Bedrooms, listing.Beds, listing.Baths, listing.Amenities, listing.Photos, listing.PhotoRooms, (int)listing.PricePerNight,
                 listing.Address, listing.Neighborhood, listing.CheckInFrom, listing.CheckInUntil, listing.CheckOutBy, listing.SmokingAllowed,
                 listing.EventsAllowed, listing.QuietHoursFrom, listing.QuietHoursUntil, listing.CheckInInstructions, listing.MinNights,
                 listing.WeeklyDiscount, listing.MonthlyDiscount);

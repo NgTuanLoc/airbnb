@@ -50,6 +50,7 @@ public sealed class StaysEndpointTests(InfrastructureFixture infrastructure)
         Assert.Equal(39.1583, listing.GetProperty("location").GetProperty("lat").GetDouble());
         Assert.Equal(220m, listing.GetProperty("pricePerNight").GetDecimal());
         Assert.Equal(5, listing.GetProperty("photos").GetArrayLength());
+        Assert.Equal(["Exterior", "Living room", "Kitchen", "Bedroom", "Living room"], listing.GetProperty("photoRooms").EnumerateArray().Select(room => room.GetString()));
         Assert.Equal(12, listing.GetProperty("amenities").GetArrayLength());
         Assert.False(listing.TryGetProperty("sortOrder", out _));
     }

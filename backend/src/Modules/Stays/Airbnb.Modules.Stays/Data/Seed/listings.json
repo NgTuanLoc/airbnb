@@ -15,6 +15,13 @@
       "https://images.unsplash.com/photo-1631940182015-6604116ead7d?w=1200&q=80",
       "https://images.unsplash.com/photo-1631756964162-25c8c07579b5?w=1200&q=80"
     ],
+    "photoRooms": [
+      "Exterior",
+      "Living room",
+      "Kitchen",
+      "Bedroom",
+      "Living room"
+    ],
     "pricePerNight": 220,
     "rating": 4.91,
     "reviewCount": 11,
@@ -71,6 +78,13 @@
       "https://images.unsplash.com/photo-1779903726439-5c27e3996c8a?w=1200&q=80",
       "https://images.unsplash.com/photo-1779903726446-6f796d533d47?w=1200&q=80",
       "https://images.unsplash.com/photo-1779903726542-28a3b9358259?w=1200&q=80"
+    ],
+    "photoRooms": [
+      "Exterior",
+      "Living room",
+      "View",
+      "Bedroom",
+      "Kitchen"
     ],
     "pricePerNight": 540,
     "rating": 4.9,
@@ -133,6 +147,13 @@
       "https://images.unsplash.com/photo-1596909690256-1072fc25b3c0?w=1200&q=80",
       "https://images.unsplash.com/photo-1596420230938-dea01ea4aa76?w=1200&q=80"
     ],
+    "photoRooms": [
+      "Exterior",
+      "Living room",
+      "Kitchen",
+      "Bedroom",
+      "Bathroom"
+    ],
     "pricePerNight": 180,
     "rating": 4.5,
     "reviewCount": 8,
@@ -189,6 +210,13 @@
       "https://images.unsplash.com/photo-1617326021886-53d6be1d7154?w=1200&q=80",
       "https://images.unsplash.com/photo-1617325247661-675ab4b64ae2?w=1200&q=80",
       "https://images.unsplash.com/photo-1617325697689-196257ac1829?w=1200&q=80"
+    ],
+    "photoRooms": [
+      "Exterior",
+      "Patio",
+      "Living room",
+      "Bedroom",
+      "Bathroom"
     ],
     "pricePerNight": 310,
     "rating": 4.89,
@@ -248,6 +276,13 @@
       "https://images.unsplash.com/photo-1568317163583-f82a43b649fc?w=1200&q=80",
       "https://images.unsplash.com/photo-1426020744253-568cd6345e93?w=1200&q=80"
     ],
+    "photoRooms": [
+      "Exterior",
+      "Bedroom",
+      "Living room",
+      "Kitchen",
+      "Garden"
+    ],
     "pricePerNight": 95,
     "rating": 4.86,
     "reviewCount": 7,
@@ -303,6 +338,13 @@
       "https://images.unsplash.com/photo-1439066615861-d1af74d74000?w=1200&q=80",
       "https://images.unsplash.com/photo-1575422097060-235342882edc?w=1200&q=80",
       "https://images.unsplash.com/photo-1791493192335-c31b06c7e54d?w=1200&q=80"
+    ],
+    "photoRooms": [
+      "Exterior",
+      "Living room",
+      "View",
+      "Bedroom",
+      "Kitchen"
     ],
     "pricePerNight": 260,
     "rating": 4.78,
@@ -361,6 +403,13 @@
       "https://images.unsplash.com/photo-1553882233-a45c5c9b5af8?w=1200&q=80",
       "https://images.unsplash.com/photo-1536663815808-535e2280d2c2?w=1200&q=80"
     ],
+    "photoRooms": [
+      "Dining area",
+      "Living room",
+      "Kitchen",
+      "Living room",
+      "View"
+    ],
     "pricePerNight": 145,
     "rating": 4.57,
     "reviewCount": 7,
@@ -416,6 +465,13 @@
       "https://images.unsplash.com/photo-1491136989822-4adfd9c9136d?w=1200&q=80",
       "https://images.unsplash.com/photo-1578800730797-17ddb9d77394?w=1200&q=80"
     ],
+    "photoRooms": [
+      "Exterior",
+      "Living room",
+      "Kitchen",
+      "Bedroom",
+      "Patio"
+    ],
     "pricePerNight": 175,
     "rating": 4.86,
     "reviewCount": 7,
@@ -470,6 +526,13 @@
       "https://images.unsplash.com/photo-1634830996534-989755ecf678?w=1200&q=80",
       "https://images.unsplash.com/photo-1589154587853-da70e391f38a?w=1200&q=80",
       "https://images.unsplash.com/photo-1632829882891-5047ccc421bc?w=1200&q=80"
+    ],
+    "photoRooms": [
+      "Exterior",
+      "Living room",
+      "Kitchen",
+      "Bedroom",
+      "Living room"
     ],
     "pricePerNight": 420,
     "rating": 4.75,
@@ -530,6 +593,13 @@
       "https://images.unsplash.com/photo-1660324391295-ab5df4558c70?w=1200&q=80",
       "https://images.unsplash.com/photo-1722260612891-81562573cc82?w=1200&q=80"
     ],
+    "photoRooms": [
+      "Patio",
+      "Dining area",
+      "",
+      "Bedroom",
+      "Living room"
+    ],
     "pricePerNight": 160,
     "rating": 4.78,
     "reviewCount": 9,
@@ -588,6 +658,13 @@
       "https://images.unsplash.com/photo-1754152728702-3aff14b2d83e?w=1200&q=80",
       "https://images.unsplash.com/photo-1554671557-0def73b2e67e?w=1200&q=80"
     ],
+    "photoRooms": [
+      "Living room",
+      "View",
+      "Exterior",
+      "Bedroom",
+      "Kitchen"
+    ],
     "pricePerNight": 285,
     "rating": 4.89,
     "reviewCount": 9,
@@ -643,6 +720,13 @@
       "https://images.unsplash.com/photo-1623111771732-6eadcf47b60b?w=1200&q=80",
       "https://images.unsplash.com/photo-1523103271472-bb1b4dbd386a?w=1200&q=80"
     ],
+    "photoRooms": [
+      "Exterior",
+      "Bedroom",
+      "Living room",
+      "Bathroom",
+      "Patio"
+    ],
     "pricePerNight": 88,
     "rating": 4.5,
     "reviewCount": 6,
@@ -697,6 +781,13 @@
       "https://images.unsplash.com/photo-1578683010236-d716f9a3f461?w=1200&q=80",
       "https://images.unsplash.com/photo-1758565811430-3423f31396f9?w=1200&q=80",
       "https://images.unsplash.com/photo-1429736852349-4e2d01b7e360?w=1200&q=80"
+    ],
+    "photoRooms": [
+      "Exterior",
+      "Dining area",
+      "Bedroom",
+      "Kitchen",
+      "View"
     ],
     "pricePerNight": 330,
     "rating": 4.88,
@@ -757,6 +848,13 @@
       "https://images.unsplash.com/photo-1531835551805-16d864c8d311?w=1200&q=80",
       "https://images.unsplash.com/photo-1650639958274-e7f73c733521?w=1200&q=80"
     ],
+    "photoRooms": [
+      "Living room",
+      "Exterior",
+      "Kitchen",
+      "Bedroom",
+      "Bathroom"
+    ],
     "pricePerNight": 199,
     "rating": 5,
     "reviewCount": 7,
@@ -814,6 +912,13 @@
       "https://images.unsplash.com/photo-1585107328161-760c9df3b636?w=1200&q=80",
       "https://images.unsplash.com/photo-1554246248-8e077b50f22e?w=1200&q=80"
     ],
+    "photoRooms": [
+      "Exterior",
+      "Patio",
+      "Living room",
+      "Bedroom",
+      "Living room"
+    ],
     "pricePerNight": 240,
     "rating": 4.89,
     "reviewCount": 9,
@@ -869,6 +974,13 @@
       "https://images.unsplash.com/photo-1617228065596-389e80530ad5?w=1200&q=80",
       "https://images.unsplash.com/photo-1617228069096-4638a7ffc906?w=1200&q=80",
       "https://images.unsplash.com/photo-1617228154841-0b8a2eb64c03?w=1200&q=80"
+    ],
+    "photoRooms": [
+      "Exterior",
+      "View",
+      "Bedroom",
+      "Kitchen",
+      "Living room"
     ],
     "pricePerNight": 365,
     "rating": 5,
@@ -929,6 +1041,13 @@
       "https://images.unsplash.com/photo-1617198998846-56e8a4c6e7b7?w=1200&q=80",
       "https://images.unsplash.com/photo-1594873672629-61079318a5fd?w=1200&q=80"
     ],
+    "photoRooms": [
+      "Exterior",
+      "Living room",
+      "Kitchen",
+      "Bedroom",
+      "Bathroom"
+    ],
     "pricePerNight": 165,
     "rating": 4.75,
     "reviewCount": 8,
@@ -982,6 +1101,13 @@
       "https://images.unsplash.com/photo-1600122174861-1a0ceeea24c2?w=1200&q=80",
       "https://images.unsplash.com/photo-1595268396332-9af381e5935e?w=1200&q=80",
       "https://images.unsplash.com/photo-1600122199524-7730c5568280?w=1200&q=80"
+    ],
+    "photoRooms": [
+      "Living room",
+      "Exterior",
+      "Living room",
+      "Bedroom",
+      "Kitchen"
     ],
     "pricePerNight": 210,
     "rating": 4.89,
@@ -1041,6 +1167,13 @@
       "https://images.unsplash.com/photo-1797570458733-a0fc942ac6ef?w=1200&q=80",
       "https://images.unsplash.com/photo-1555400038-63f5ba517a47?w=1200&q=80"
     ],
+    "photoRooms": [
+      "Exterior",
+      "Bedroom",
+      "Bedroom",
+      "Dining area",
+      "View"
+    ],
     "pricePerNight": 280,
     "rating": 4.88,
     "reviewCount": 8,
@@ -1096,6 +1229,13 @@
       "https://images.unsplash.com/photo-1591797762236-77dd6dcaa956?w=1200&q=80",
       "https://images.unsplash.com/photo-1558647253-37ebf24e0b79?w=1200&q=80"
     ],
+    "photoRooms": [
+      "Exterior",
+      "Patio",
+      "Bedroom",
+      "View",
+      "View"
+    ],
     "pricePerNight": 340,
     "rating": 4.86,
     "reviewCount": 7,
@@ -1149,6 +1289,13 @@
       "https://images.unsplash.com/photo-1564605808007-8741d24a6a9c?w=1200&q=80",
       "https://images.unsplash.com/photo-1666934209851-aeecb19afb4a?w=1200&q=80",
       "https://images.unsplash.com/photo-1569409611258-a386734494fd?w=1200&q=80"
+    ],
+    "photoRooms": [
+      "Exterior",
+      "Bedroom",
+      "Patio",
+      "Exterior",
+      "Dining area"
     ],
     "pricePerNight": 265,
     "rating": 4.75,
@@ -1207,6 +1354,13 @@
       "https://images.unsplash.com/photo-1631049307264-da0ec9d70304?w=1200&q=80",
       "https://images.unsplash.com/photo-1591924450983-b8f7587ea332?w=1200&q=80"
     ],
+    "photoRooms": [
+      "View",
+      "View",
+      "Living room",
+      "Bedroom",
+      "Kitchen"
+    ],
     "pricePerNight": 310,
     "rating": 4.86,
     "reviewCount": 7,
@@ -1263,6 +1417,13 @@
       "https://images.unsplash.com/photo-1649083048269-8bfb755e7b87?w=1200&q=80",
       "https://images.unsplash.com/photo-1649083048428-3d8ed23a3ce0?w=1200&q=80",
       "https://images.unsplash.com/photo-1649083048149-919643cf6dd9?w=1200&q=80"
+    ],
+    "photoRooms": [
+      "Exterior",
+      "Patio",
+      "Living room",
+      "Kitchen",
+      "Bedroom"
     ],
     "pricePerNight": 235,
     "rating": 4.75,
@@ -1325,6 +1486,13 @@
       "https://images.unsplash.com/photo-1586105251261-72a756497a11?w=1200&q=80",
       "https://images.unsplash.com/photo-1600684388091-627109f3cd60?w=1200&q=80"
     ],
+    "photoRooms": [
+      "Patio",
+      "View",
+      "Living room",
+      "Bedroom",
+      "Kitchen"
+    ],
     "pricePerNight": 190,
     "rating": 4.71,
     "reviewCount": 7,
@@ -1378,6 +1546,13 @@
       "https://images.unsplash.com/photo-1792412776544-96ce20a071b6?w=1200&q=80",
       "https://images.unsplash.com/photo-1718046254692-543196d7cba6?w=1200&q=80",
       "https://images.unsplash.com/photo-1641870538280-1dd6690d419b?w=1200&q=80"
+    ],
+    "photoRooms": [
+      "Exterior",
+      "Living room",
+      "Living room",
+      "Garden",
+      "Bathroom"
     ],
     "pricePerNight": 260,
     "rating": 4.86,
@@ -1434,6 +1609,13 @@
       "https://images.unsplash.com/photo-1600494448655-ae58f58bb945?w=1200&q=80",
       "https://images.unsplash.com/photo-1580323956656-26bbb1206e34?w=1200&q=80"
     ],
+    "photoRooms": [
+      "Living room",
+      "Dining area",
+      "Kitchen",
+      "Bedroom",
+      "View"
+    ],
     "pricePerNight": 175,
     "rating": 4.86,
     "reviewCount": 7,
@@ -1488,6 +1670,13 @@
       "https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?w=1200&q=80",
       "https://images.unsplash.com/photo-1617104678098-de229db51175?w=1200&q=80",
       "https://images.unsplash.com/photo-1600566752355-35792bedcfea?w=1200&q=80"
+    ],
+    "photoRooms": [
+      "Pool",
+      "Living room",
+      "Dining area",
+      "Bedroom",
+      "Bathroom"
     ],
     "pricePerNight": 680,
     "rating": 4.83,
@@ -1552,6 +1741,13 @@
       "https://images.unsplash.com/photo-1517912158475-fb0ab8c8eed1?w=1200&q=80",
       "https://images.unsplash.com/photo-1549417229-5cb3c23e7223?w=1200&q=80"
     ],
+    "photoRooms": [
+      "Exterior",
+      "Living room",
+      "Kitchen",
+      "Bedroom",
+      "View"
+    ],
     "pricePerNight": 620,
     "rating": 4.86,
     "reviewCount": 7,
@@ -1611,6 +1807,13 @@
       "https://images.unsplash.com/photo-1651065211159-355ed3d11a67?w=1200&q=80",
       "https://images.unsplash.com/photo-1529260830199-42c24126f198?w=1200&q=80"
     ],
+    "photoRooms": [
+      "Bedroom",
+      "",
+      "Living room",
+      "Bathroom",
+      "View"
+    ],
     "pricePerNight": 230,
     "rating": 4.86,
     "reviewCount": 7,
@@ -1666,6 +1869,13 @@
       "https://images.unsplash.com/photo-1730407787420-a23fcbc7dbe4?w=1200&q=80",
       "https://images.unsplash.com/photo-1721742736264-b39b85aeb6bc?w=1200&q=80"
     ],
+    "photoRooms": [
+      "Living room",
+      "Kitchen",
+      "View",
+      "Bedroom",
+      "Bathroom"
+    ],
     "pricePerNight": 185,
     "rating": 4.83,
     "reviewCount": 6,
@@ -1719,6 +1929,13 @@
       "https://images.unsplash.com/photo-1581299894303-5a293523369b?w=1200&q=80",
       "https://images.unsplash.com/photo-1796152480199-6adba76c3765?w=1200&q=80",
       "https://images.unsplash.com/photo-1796152480748-19750fd081bf?w=1200&q=80"
+    ],
+    "photoRooms": [
+      "Pool",
+      "Living room",
+      "Bedroom",
+      "Kitchen",
+      "Exterior"
     ],
     "pricePerNight": 360,
     "rating": 4.83,
@@ -1777,6 +1994,13 @@
       "https://images.unsplash.com/photo-1571508601891-ca5e7a713859?w=1200&q=80",
       "https://images.unsplash.com/photo-1507652313519-d4e9174996dd?w=1200&q=80",
       "https://images.unsplash.com/photo-1615529182904-14819c35db37?w=1200&q=80"
+    ],
+    "photoRooms": [
+      "Living room",
+      "Pool",
+      "Bedroom",
+      "Bathroom",
+      "Living room"
     ],
     "pricePerNight": 170,
     "rating": 4.67,
@@ -1837,6 +2061,13 @@
       "https://images.unsplash.com/photo-1569358848951-caba0a7a8b52?w=1200&q=80",
       "https://images.unsplash.com/photo-1560448205-4d9b3e6bb6db?w=1200&q=80"
     ],
+    "photoRooms": [
+      "Exterior",
+      "Living room",
+      "Kitchen",
+      "View",
+      "Bedroom"
+    ],
     "pricePerNight": 390,
     "rating": 4.83,
     "reviewCount": 6,
@@ -1896,6 +2127,13 @@
       "https://images.unsplash.com/photo-1623114112824-11c74f2b58dc?w=1200&q=80",
       "https://images.unsplash.com/photo-1676807882764-039ef475fba4?w=1200&q=80"
     ],
+    "photoRooms": [
+      "Exterior",
+      "Living room",
+      "Living room",
+      "Kitchen",
+      "Bedroom"
+    ],
     "pricePerNight": 125,
     "rating": 4.83,
     "reviewCount": 6,
@@ -1952,6 +2190,13 @@
       "https://images.unsplash.com/photo-1530334565651-210b286480b7?w=1200&q=80",
       "https://images.unsplash.com/photo-1566827130010-05083a40e3a7?w=1200&q=80"
     ],
+    "photoRooms": [
+      "Exterior",
+      "Living room",
+      "Kitchen",
+      "Bedroom",
+      "View"
+    ],
     "pricePerNight": 175,
     "rating": 4.83,
     "reviewCount": 6,
@@ -2005,6 +2250,13 @@
       "https://images.unsplash.com/photo-1651407825566-c68c66de2cfd?w=1200&q=80",
       "https://images.unsplash.com/photo-1585145868143-c282f6f79eb4?w=1200&q=80",
       "https://images.unsplash.com/photo-1615224572974-ed13e9ab0312?w=1200&q=80"
+    ],
+    "photoRooms": [
+      "Living room",
+      "Exterior",
+      "Workspace",
+      "Bedroom",
+      "Bathroom"
     ],
     "pricePerNight": 155,
     "rating": 4.83,
@@ -2062,6 +2314,13 @@
       "https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?w=1200&q=80",
       "https://images.unsplash.com/photo-1444910069701-01b71164c92d?w=1200&q=80"
     ],
+    "photoRooms": [
+      "Exterior",
+      "Bedroom",
+      "Patio",
+      "Bedroom",
+      "View"
+    ],
     "pricePerNight": 85,
     "rating": 4.83,
     "reviewCount": 6,
@@ -2113,6 +2372,13 @@
       "https://images.unsplash.com/photo-1671663603695-9b51119105c8?w=1200&q=80",
       "https://images.unsplash.com/photo-1616627561839-074385245ff6?w=1200&q=80",
       "https://images.unsplash.com/photo-1535230387253-9cd5be991a86?w=1200&q=80"
+    ],
+    "photoRooms": [
+      "Exterior",
+      "Living room",
+      "",
+      "Bedroom",
+      "Kitchen"
     ],
     "pricePerNight": 190,
     "rating": 4.8,
@@ -2172,6 +2438,13 @@
       "https://images.unsplash.com/photo-1595526114035-0d45ed16cfbf?w=1200&q=80",
       "https://images.unsplash.com/photo-1554019896-fbbce526a6ab?w=1200&q=80"
     ],
+    "photoRooms": [
+      "Exterior",
+      "Living room",
+      "Kitchen",
+      "Bedroom",
+      "View"
+    ],
     "pricePerNight": 330,
     "rating": 4.83,
     "reviewCount": 6,
@@ -2230,6 +2503,13 @@
       "https://images.unsplash.com/photo-1596142332133-327e2a0ff006?w=1200&q=80",
       "https://images.unsplash.com/photo-1505692952047-1a78307da8f2?w=1200&q=80"
     ],
+    "photoRooms": [
+      "Exterior",
+      "Living room",
+      "Kitchen",
+      "View",
+      "Bedroom"
+    ],
     "pricePerNight": 160,
     "rating": 4.8,
     "reviewCount": 5,
@@ -2286,6 +2566,13 @@
       "https://images.unsplash.com/photo-1609347744403-2306e8a9ae27?w=1200&q=80",
       "https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?w=1200&q=80",
       "https://images.unsplash.com/photo-1671650910566-32e2bd7e5db8?w=1200&q=80"
+    ],
+    "photoRooms": [
+      "Exterior",
+      "Living room",
+      "Kitchen",
+      "Bedroom",
+      "View"
     ],
     "pricePerNight": 345,
     "rating": 4.86,
@@ -2349,6 +2636,13 @@
       "https://images.unsplash.com/photo-1679939153964-2b9bd027f6e3?w=1200&q=80",
       "https://images.unsplash.com/photo-1644068298141-6333cb147520?w=1200&q=80"
     ],
+    "photoRooms": [
+      "Exterior",
+      "Dining area",
+      "Living room",
+      "Bedroom",
+      "Bathroom"
+    ],
     "pricePerNight": 140,
     "rating": 4.83,
     "reviewCount": 6,
@@ -2403,6 +2697,13 @@
       "https://images.unsplash.com/photo-1621963195287-b49c72376f31?w=1200&q=80",
       "https://images.unsplash.com/photo-1565107252362-85ac461c3117?w=1200&q=80"
     ],
+    "photoRooms": [
+      "Garden",
+      "Living room",
+      "Bedroom",
+      "Bathroom",
+      "View"
+    ],
     "pricePerNight": 240,
     "rating": 4.83,
     "reviewCount": 6,
@@ -2456,6 +2757,13 @@
       "https://images.unsplash.com/photo-1645111091305-6064ebfc03e2?w=1200&q=80",
       "https://images.unsplash.com/photo-1592159714772-b44f85216622?w=1200&q=80",
       "https://images.unsplash.com/photo-1715254934165-15112c612e76?w=1200&q=80"
+    ],
+    "photoRooms": [
+      "Exterior",
+      "Kitchen",
+      "Living room",
+      "Bedroom",
+      "View"
     ],
     "pricePerNight": 135,
     "rating": 4.8,
@@ -2512,6 +2820,13 @@
       "https://images.unsplash.com/photo-1592178036777-6cb668714b72?w=1200&q=80",
       "https://images.unsplash.com/photo-1615874959474-d609969a20ed?w=1200&q=80",
       "https://images.unsplash.com/photo-1592178036063-ccc176fc4c46?w=1200&q=80"
+    ],
+    "photoRooms": [
+      "Exterior",
+      "Living room",
+      "Kitchen",
+      "Bedroom",
+      "Living room"
     ],
     "pricePerNight": 155,
     "rating": 4.83,
@@ -2571,6 +2886,13 @@
       "https://images.unsplash.com/photo-1595526051245-4506e0005bd0?w=1200&q=80",
       "https://images.unsplash.com/photo-1639990189358-3a16d54623b8?w=1200&q=80"
     ],
+    "photoRooms": [
+      "Living room",
+      "View",
+      "Kitchen",
+      "Bedroom",
+      "Bathroom"
+    ],
     "pricePerNight": 215,
     "rating": 4.67,
     "reviewCount": 6,
@@ -2626,6 +2948,13 @@
       "https://images.unsplash.com/photo-1721614460144-e2686cf98737?w=1200&q=80",
       "https://images.unsplash.com/photo-1721614462689-9f61b9349541?w=1200&q=80",
       "https://images.unsplash.com/photo-1722152254540-691e14b6ee3a?w=1200&q=80"
+    ],
+    "photoRooms": [
+      "Living room",
+      "Bedroom",
+      "Kitchen",
+      "Dining area",
+      "Dining area"
     ],
     "pricePerNight": 195,
     "rating": 4.67,
@@ -2683,6 +3012,13 @@
       "https://images.unsplash.com/photo-1796152478438-fa06465757e6?w=1200&q=80",
       "https://images.unsplash.com/photo-1796152511460-f56026e0c463?w=1200&q=80"
     ],
+    "photoRooms": [
+      "Exterior",
+      "Living room",
+      "Kitchen",
+      "Living room",
+      "Living room"
+    ],
     "pricePerNight": 210,
     "rating": 4.8,
     "reviewCount": 5,
@@ -2736,6 +3072,13 @@
       "https://images.unsplash.com/photo-1542132231-1e3c2fc7fe24?w=1200&q=80",
       "https://images.unsplash.com/photo-1512918728675-ed5a9ecdebfd?w=1200&q=80",
       "https://images.unsplash.com/photo-1446944987594-eb9bb99c6e22?w=1200&q=80"
+    ],
+    "photoRooms": [
+      "Exterior",
+      "Living room",
+      "View",
+      "Bedroom",
+      "View"
     ],
     "pricePerNight": 295,
     "rating": 4.8,
@@ -2792,6 +3135,13 @@
       "https://images.unsplash.com/photo-1773098587128-6b3f56533245?w=1200&q=80",
       "https://images.unsplash.com/photo-1773098587137-1a62971cfedb?w=1200&q=80",
       "https://images.unsplash.com/photo-1649771444788-bdaa73c53c26?w=1200&q=80"
+    ],
+    "photoRooms": [
+      "Exterior",
+      "Living room",
+      "Dining area",
+      "Kitchen",
+      "View"
     ],
     "pricePerNight": 185,
     "rating": 4.8,
@@ -2850,6 +3200,13 @@
       "https://images.unsplash.com/photo-1600585152220-90363fe7e115?w=1200&q=80",
       "https://images.unsplash.com/photo-1598928636135-d146006ff4be?w=1200&q=80",
       "https://images.unsplash.com/photo-1571896349842-33c89424de2d?w=1200&q=80"
+    ],
+    "photoRooms": [
+      "Exterior",
+      "Living room",
+      "Kitchen",
+      "Bedroom",
+      "Pool"
     ],
     "pricePerNight": 480,
     "rating": 4.83,
@@ -2911,6 +3268,13 @@
       "https://images.unsplash.com/photo-1635286756403-9d401732a2e0?w=1200&q=80",
       "https://images.unsplash.com/photo-1513735377487-a2f16b343977?w=1200&q=80"
     ],
+    "photoRooms": [
+      "Exterior",
+      "Living room",
+      "Bedroom",
+      "Living room",
+      "Patio"
+    ],
     "pricePerNight": 150,
     "rating": 4.67,
     "reviewCount": 6,
@@ -2968,6 +3332,13 @@
       "https://images.unsplash.com/photo-1638886043487-72d203fa66b6?w=1200&q=80",
       "https://images.unsplash.com/photo-1562438668-bcf0ca6578f0?w=1200&q=80",
       "https://images.unsplash.com/photo-1777052854737-7893f50de539?w=1200&q=80"
+    ],
+    "photoRooms": [
+      "Exterior",
+      "Living room",
+      "Kitchen",
+      "Bedroom",
+      "Patio"
     ],
     "pricePerNight": 430,
     "rating": 4.8,
@@ -3031,6 +3402,13 @@
       "https://images.unsplash.com/photo-1628602813485-4e8b09442e98?w=1200&q=80",
       "https://images.unsplash.com/photo-1564844479-57d9e7358ffd?w=1200&q=80"
     ],
+    "photoRooms": [
+      "Living room",
+      "Kitchen",
+      "Bedroom",
+      "Bathroom",
+      "View"
+    ],
     "pricePerNight": 120,
     "rating": 4.83,
     "reviewCount": 6,
@@ -3088,6 +3466,13 @@
       "https://images.unsplash.com/photo-1660324472966-64a5875d4126?w=1200&q=80",
       "https://images.unsplash.com/photo-1635286771551-9d7241ce7811?w=1200&q=80"
     ],
+    "photoRooms": [
+      "Patio",
+      "Bedroom",
+      "Kitchen",
+      "Patio",
+      "Bathroom"
+    ],
     "pricePerNight": 90,
     "rating": 0,
     "reviewCount": 0,
@@ -3141,6 +3526,13 @@
       "https://images.unsplash.com/photo-1633109611134-c41b5c0bbc1a?w=1200&q=80",
       "https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?w=1200&q=80",
       "https://images.unsplash.com/photo-1495709162665-628e115576f6?w=1200&q=80"
+    ],
+    "photoRooms": [
+      "Exterior",
+      "Living room",
+      "Kitchen",
+      "Bedroom",
+      "Patio"
     ],
     "pricePerNight": 225,
     "rating": 4.8,
@@ -3202,6 +3594,13 @@
       "https://images.unsplash.com/photo-1466443679475-4c93a5aa58ed?w=1200&q=80",
       "https://images.unsplash.com/photo-1475332956403-efc195a97cce?w=1200&q=80"
     ],
+    "photoRooms": [
+      "Exterior",
+      "Bedroom",
+      "Bathroom",
+      "View",
+      "Garden"
+    ],
     "pricePerNight": 65,
     "rating": 4.8,
     "reviewCount": 5,
@@ -3251,6 +3650,13 @@
       "https://images.unsplash.com/photo-1602872030219-ad2b9a54315c?w=1200&q=80",
       "https://images.unsplash.com/photo-1609766857041-ed402ea8069a?w=1200&q=80",
       "https://images.unsplash.com/photo-1584143987552-0ab1f595af6f?w=1200&q=80"
+    ],
+    "photoRooms": [
+      "Pool",
+      "Living room",
+      "Dining area",
+      "Bedroom",
+      "Kitchen"
     ],
     "pricePerNight": 255,
     "rating": 4.8,
@@ -3312,6 +3718,13 @@
       "https://images.unsplash.com/photo-1643327225550-d6b4f44d6d67?w=1200&q=80",
       "https://images.unsplash.com/photo-1540808450974-f61b32d7db7d?w=1200&q=80"
     ],
+    "photoRooms": [
+      "Exterior",
+      "Bedroom",
+      "Living room",
+      "Exterior",
+      "View"
+    ],
     "pricePerNight": 145,
     "rating": 4.75,
     "reviewCount": 4,
@@ -3365,6 +3778,13 @@
       "https://images.unsplash.com/photo-1570737209810-87a8e7245f88?w=1200&q=80",
       "https://images.unsplash.com/photo-1623189616571-7c8a39f98eff?w=1200&q=80",
       "https://images.unsplash.com/photo-1579967723783-bf14bd2c3df9?w=1200&q=80"
+    ],
+    "photoRooms": [
+      "Exterior",
+      "Living room",
+      "Bedroom",
+      "Exterior",
+      "Kitchen"
     ],
     "pricePerNight": 230,
     "rating": 5,

@@ -10,6 +10,9 @@ internal sealed class Listing
 
     public required List<string> Photos { get; set; }
 
+    // Beside Photos: the room each one shows (HostListingOptions.Rooms), "" for none.
+    public List<string> PhotoRooms { get; set; } = [];
+
     public decimal PricePerNight { get; set; }
 
     public decimal Rating { get; init; }

@@ -66,3 +66,11 @@ Frontend:
 - **The host form**: a fifth step, "House rules & arrival" (check-in, checkout, smoking, events, quiet hours, check-in instructions); the address and the neighborhood on "Location & size"; the minimum stay and the discounts on "Price & review"; the safety amenities with the others.
 - **The trip page**, once the booking is confirmed: "Getting there", with the address, the check-in and checkout times and the instructions.
 - k6's booking scenarios pick stays the listing's minimum allows.
+
+### 2b: photos by room, the photo tour and the calendar band
+
+- **Rooms:** a photo may name its room, from a fixed list in tour order: Living room, Kitchen, Dining area, Bedroom, Bathroom, Workspace, Exterior, Patio, Pool, Garden, View. `photoRooms` runs beside `photos` (same length, "" for none). The API checks it ("Pick a listed room for each photo") and serves it on every listing; a host listing saved before it gets "" for each photo. The seeds' 300 photos were labeled by looking at them (2026-12-30), in `listings.json` and, for databases seeded before, by the migration from the same file.
+- **Up to 20 photos** a listing (was 5). The listing page's mosaic still shows the first five.
+- **Host form:** under the photo picker, each picked photo in order with its room ("No room" first) and the cover marked.
+- **The photo tour** (`/rooms/[id]/photos`, linked from "Show all photos"): a row of room tiles (the room's first photo and its name, linking to its section), then a section per room in tour order, photos without a room last under "Additional photos" (alone, it is just "Photos"). A photo opens the full-screen viewer at that photo; Back returns to the listing.
+- **The calendar band:** after the amenities, "N nights in City" with the dates, or "Select check-in date" / "Select checkout date" with the minimum stay, two months side by side, and "Clear dates". It shares the reservation card's state (a provider around the page's two columns), so dates picked in either show in both. From md up only: on phones the card is in the page already.

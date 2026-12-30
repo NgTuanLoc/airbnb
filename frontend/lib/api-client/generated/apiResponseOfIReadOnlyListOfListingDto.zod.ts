@@ -18,6 +18,7 @@ export const ApiResponseOfIReadOnlyListOfListingDto = zod.object({
   "lng": zod.number()
 }),
   "photos": zod.array(zod.string()),
+  "photoRooms": zod.array(zod.string()),
   "pricePerNight": zod.number(),
   "rating": zod.number(),
   "reviewCount": zod.int(),

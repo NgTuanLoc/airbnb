@@ -3444,6 +3444,7 @@
           "baths",
           "amenities",
           "photos",
+          "photoRooms",
           "pricePerNight",
           "address",
           "neighborhood",
@@ -3525,6 +3526,15 @@
             }
           },
           "photos": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            }
+          },
+          "photoRooms": {
             "type": [
               "null",
               "array"
@@ -3658,6 +3668,7 @@
           "title",
           "location",
           "photos",
+          "photoRooms",
           "pricePerNight",
           "rating",
           "reviewCount",
@@ -3696,6 +3707,12 @@
             "$ref": "#/components/schemas/LocationDto"
           },
           "photos": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "photoRooms": {
             "type": "array",
             "items": {
               "type": "string"
