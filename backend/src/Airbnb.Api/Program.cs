@@ -56,17 +56,25 @@ builder.Services.AddOpenApi(AdminDocument, options =>
     options.ShouldInclude = description => description.GroupName == AdminDocument;
 });
 
-static void ConfigureOpenApi(OpenApiOptions options) => options.AddSchemaTransformer((schema, context, _) =>
+static void ConfigureOpenApi(OpenApiOptions options)
 {
-    var omittedWhenNull = context.JsonTypeInfo.Properties.Where(property =>
-        property.AttributeProvider?.GetCustomAttributes(typeof(JsonIgnoreAttribute), inherit: false)
-            is [JsonIgnoreAttribute { Condition: JsonIgnoreCondition.WhenWritingNull }]);
-    foreach (var property in omittedWhenNull)
+    // Every slice calls its request body Command, so each schema takes its slice's name (SubmitReviewCommand); under one
+    // shared "Command" schema, one body described them all.
+    options.CreateSchemaReferenceId = type => type.Type is { IsNested: true, Name: "Command" }
+        ? type.Type.DeclaringType!.Name + type.Type.Name
+        : OpenApiOptions.CreateDefaultSchemaReferenceId(type);
+    options.AddSchemaTransformer((schema, context, _) =>
     {
-        schema.Required?.Remove(property.Name);
-    }
-    return Task.CompletedTask;
-});
+        var omittedWhenNull = context.JsonTypeInfo.Properties.Where(property =>
+            property.AttributeProvider?.GetCustomAttributes(typeof(JsonIgnoreAttribute), inherit: false)
+                is [JsonIgnoreAttribute { Condition: JsonIgnoreCondition.WhenWritingNull }]);
+        foreach (var property in omittedWhenNull)
+        {
+            schema.Required?.Remove(property.Name);
+        }
+        return Task.CompletedTask;
+    });
+}
 
 builder.AddStaysModule();
 builder.AddHostsModule();

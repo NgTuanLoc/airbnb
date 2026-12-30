@@ -56,7 +56,7 @@ public static class EmailComposer
             [
                 "We hope you had a great time. A short review helps the host and the next guests.",
             ],
-            ("Leave a review", Link(frontend, $"rooms/{reminder.ListingId}")));
+            ("Leave a review", Link(frontend, $"trips/{reminder.BookingId}")));
     }
 
     private static string? Stay(string title) => string.IsNullOrWhiteSpace(title) ? null : title.Trim();

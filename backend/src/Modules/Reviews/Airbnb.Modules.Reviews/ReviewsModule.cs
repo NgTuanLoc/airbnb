@@ -20,6 +20,7 @@ public static class ReviewsModule
         builder.Services.AddValidation();
         builder.Services.AddScoped<ListReviews.Handler>();
         builder.Services.AddScoped<SubmitReview.Handler>();
+        builder.Services.AddScoped<GetReviewSummary.Handler>();
         return builder;
     }
 
@@ -36,6 +37,8 @@ public static class ReviewsModule
     {
         ListReviews.Map(api);
         SubmitReview.Map(api);
+        GetReviewSummary.Map(api);
+        ListMyReviews.Map(api);
         return api;
     }
 }

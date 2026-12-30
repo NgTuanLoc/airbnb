@@ -6,25 +6,16 @@
  */
 import * as zod from 'zod';
 
-export const postApiAuthLoginBodySubjectIdMin = 1;
-export const postApiAuthLoginBodySubjectIdMax = 50;
+export const postApiAuthLoginBodyEmailMin = 0;
+export const postApiAuthLoginBodyEmailMax = 254;
 
-export const postApiAuthLoginBodyAuthorNameMin = 1;
-export const postApiAuthLoginBodyAuthorNameMax = 60;
-
-export const postApiAuthLoginBodyRatingMin = 1;
-export const postApiAuthLoginBodyRatingMax = 5;
-
-export const postApiAuthLoginBodyBodyMin = 1;
-export const postApiAuthLoginBodyBodyMax = 1000;
+export const postApiAuthLoginBodyPasswordMin = 0;
+export const postApiAuthLoginBodyPasswordMax = 128;
 
 
 export const PostApiAuthLoginBody = zod.object({
-  "subjectType": zod.string().nullable(),
-  "subjectId": zod.string().min(postApiAuthLoginBodySubjectIdMin).max(postApiAuthLoginBodySubjectIdMax).nullable(),
-  "authorName": zod.string().min(postApiAuthLoginBodyAuthorNameMin).max(postApiAuthLoginBodyAuthorNameMax).nullable(),
-  "rating": zod.int().min(postApiAuthLoginBodyRatingMin).max(postApiAuthLoginBodyRatingMax),
-  "body": zod.string().min(postApiAuthLoginBodyBodyMin).max(postApiAuthLoginBodyBodyMax).nullable()
+  "email": zod.string().min(postApiAuthLoginBodyEmailMin).max(postApiAuthLoginBodyEmailMax).nullable(),
+  "password": zod.string().min(postApiAuthLoginBodyPasswordMin).max(postApiAuthLoginBodyPasswordMax).nullable()
 })
 
 export type PostApiAuthLoginBody = zod.input<typeof PostApiAuthLoginBody>;

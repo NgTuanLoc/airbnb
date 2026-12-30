@@ -18,6 +18,15 @@ public static class AuthHelpers
         return (data.GetProperty("token").GetString()!, data.GetProperty("user").GetProperty("id").GetString()!, email);
     }
 
+    // Signs an account RegisterAsync made in again and returns the new bearer token.
+    public static async Task<string> LoginAsync(HttpClient client, string email)
+    {
+        var body = JsonSerializer.Serialize(new { email, password = "correct-horse" });
+        using var response = await client.PostAsync("/api/auth/login", new StringContent(body, Encoding.UTF8, "application/json"), TestContext.Current.CancellationToken);
+        response.EnsureSuccessStatusCode();
+        return (await response.Content.ReadFromJsonAsync<JsonElement>(TestContext.Current.CancellationToken)).GetProperty("data").GetProperty("token").GetString()!;
+    }
+
     public static HttpRequestMessage Authorized(this HttpRequestMessage request, string token)
     {
         request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);

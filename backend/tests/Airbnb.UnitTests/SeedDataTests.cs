@@ -46,6 +46,28 @@ public sealed class SeedDataTests
         Assert.Empty(ratings.Select(group => group.Key).Except(subjects.Select(subject => (subject.Type, subject.Seed.Id))));
     }
 
+    // A stay's reviews rate six categories too (Airbnb's: cleanliness, accuracy, check-in, communication, location,
+    // value), each within a star of the review's own; experiences and services have none.
+    [Fact]
+    public void Stay_reviews_rate_six_categories_near_their_stars()
+    {
+        Assert.All(Reviews, review =>
+        {
+            int?[] categories = [review.Cleanliness, review.Accuracy, review.CheckIn, review.Communication, review.Location, review.Value];
+            if (review.SubjectType != "stay")
+            {
+                Assert.All(categories, category => Assert.Null(category));
+                return;
+            }
+
+            Assert.All(categories, category =>
+            {
+                Assert.NotNull(category);
+                Assert.InRange(category.Value, Math.Max(1, review.Rating - 1), Math.Min(5, review.Rating + 1));
+            });
+        });
+    }
+
     [Fact]
     public void Reviews_are_all_different_and_so_are_their_ids()
     {
@@ -113,5 +135,7 @@ public sealed class SeedDataTests
 
     private sealed record HostSeed(string Id, string Avatar);
 
-    private sealed record ReviewSeed(string Id, string SubjectType, string SubjectId, string AuthorName, string AuthorAvatar, int Rating, string Body);
+    private sealed record ReviewSeed(
+        string Id, string SubjectType, string SubjectId, string AuthorName, string AuthorAvatar, int Rating, string Body,
+        int? Cleanliness, int? Accuracy, int? CheckIn, int? Communication, int? Location, int? Value);
 }

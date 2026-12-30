@@ -1,14 +1,14 @@
 using System.Diagnostics;
 using System.Net;
 using System.Net.Http.Json;
-using System.Text;
 using System.Text.Json;
 using Airbnb.Api.Tests.Infrastructure;
+using RabbitMQ.Client;
 
 namespace Airbnb.Api.Tests.Reviews;
 
-// The whole write flow: POST → outbox → RabbitMQ → module handler → rating update (spec §3).
-// Uses l10, l11 and e10, which no read test asserts on.
+// The whole write flow: POST → outbox → RabbitMQ → module handler → rating update (spec §3). Stays are reviewed after a
+// real booking of a fresh host listing; experiences can't be booked yet, so their test publishes the event itself.
 [Collection(nameof(ReviewFlowTests))]
 public sealed class ReviewFlowTests(InfrastructureFixture infrastructure)
 {
@@ -19,16 +19,18 @@ public sealed class ReviewFlowTests(InfrastructureFixture infrastructure)
     [Fact]
     public async Task A_stay_review_updates_the_listing_rating_and_count()
     {
-        await using var factory = new ApiFactory(infrastructure);
-        using var client = factory.CreateClient();
-        var before = await GetStatsAsync(client, "/api/listings/l10");
+        await using var testbed = new ReviewTestbed(infrastructure);
+        var (stay, token) = await testbed.FinishedStayAsync();
+        var path = $"/api/listings/{stay.ListingId}";
+        var before = await GetStatsAsync(testbed.Client, path);
 
-        await PostReviewAsync(client, "stay", "l10", rating: 1);
+        await PostReviewAsync(testbed, token, stay.BookingId, rating: 1);
 
-        var after = await WaitForStatsAsync(client, "/api/listings/l10", stats => stats.ReviewCount == before.ReviewCount + 1);
+        var after = await WaitForStatsAsync(testbed.Client, path, stats => stats.ReviewCount == before.ReviewCount + 1);
         Assert.Equal(ExpectedRating(before, 1), after.Rating);
     }
 
+    // Uses e10, which no read test asserts on.
     [Fact]
     public async Task An_experience_review_updates_the_experience_rating_and_count()
     {
@@ -36,7 +38,7 @@ public sealed class ReviewFlowTests(InfrastructureFixture infrastructure)
         using var client = factory.CreateClient();
         var before = await GetStatsAsync(client, "/api/experiences/e10");
 
-        await PostReviewAsync(client, "experience", "e10", rating: 2);
+        await PublishReviewSubmittedAsync(subjectType: 1, "e10", rating: 2);
 
         var after = await WaitForStatsAsync(client, "/api/experiences/e10", stats => stats.ReviewCount == before.ReviewCount + 1);
         Assert.Equal(ExpectedRating(before, 2), after.Rating);
@@ -45,21 +47,36 @@ public sealed class ReviewFlowTests(InfrastructureFixture infrastructure)
     [Fact]
     public async Task Concurrent_reviews_of_one_listing_are_all_counted()
     {
-        await using var factory = new ApiFactory(infrastructure);
-        using var client = factory.CreateClient();
-        var before = await GetStatsAsync(client, "/api/listings/l11");
+        await using var testbed = new ReviewTestbed(infrastructure);
+        var first = await testbed.BookAsync();
+        var second = await testbed.BookAgainAsync(first, first.CheckOut);
+        var third = await testbed.BookAgainAsync(first, second.CheckOut);
+        var token = await testbed.MoveToAsync(first, third.CheckOut.AddDays(1));
+        var path = $"/api/listings/{first.ListingId}";
+        var before = await GetStatsAsync(testbed.Client, path);
 
-        // Three writes stay under the 10-per-minute write limit of one API instance.
-        await Task.WhenAll(Enumerable.Range(0, 3).Select(_ => PostReviewAsync(client, "stay", "l11", rating: 5)));
+        await Task.WhenAll(new[] { first, second, third }.Select(stay => PostReviewAsync(testbed, token, stay.BookingId, rating: 5)));
 
-        await WaitForStatsAsync(client, "/api/listings/l11", stats => stats.ReviewCount == before.ReviewCount + 3);
+        await WaitForStatsAsync(testbed.Client, path, stats => stats.ReviewCount == before.ReviewCount + 3);
     }
 
-    private static async Task PostReviewAsync(HttpClient client, string subjectType, string subjectId, int rating)
+    private static async Task PostReviewAsync(ReviewTestbed testbed, string token, string bookingId, int rating)
     {
-        var json = JsonSerializer.Serialize(new { subjectType, subjectId, authorName = "Flow test", rating, body = "End to end." });
-        using var response = await client.PostAsync("/api/reviews", new StringContent(json, Encoding.UTF8, "application/json"), Ct);
+        using var response = await testbed.ReviewAsync(token, ReviewTestbed.Review(bookingId, rating, body: "End to end."));
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+    }
+
+    // Publishes the way the Reviews outbox does: to the review-events exchange, the message name as the AMQP type and the
+    // routing key, camelCase JSON (the subject type as its number), persistent.
+    private async Task PublishReviewSubmittedAsync(int subjectType, string subjectId, int rating)
+    {
+        await using var connection = await new ConnectionFactory { Uri = new Uri(infrastructure.MessagingConnectionString) }.CreateConnectionAsync(Ct);
+        await using var channel = await connection.CreateChannelAsync(cancellationToken: Ct);
+        await channel.ExchangeDeclareAsync("review-events", ExchangeType.Topic, durable: true, cancellationToken: Ct);
+        var message = new { reviewId = Guid.CreateVersion7(), subjectType, subjectId, rating, occurredAt = DateTimeOffset.UtcNow };
+        var body = JsonSerializer.SerializeToUtf8Bytes(message, JsonSerializerOptions.Web);
+        var properties = new BasicProperties { Type = "review-submitted", MessageId = Guid.NewGuid().ToString(), ContentType = "application/json", Persistent = true };
+        await channel.BasicPublishAsync("review-events", routingKey: "review-submitted", mandatory: false, properties, body, Ct);
     }
 
     private static async Task<(int ReviewCount, decimal Rating)> GetStatsAsync(HttpClient client, string path)

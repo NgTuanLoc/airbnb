@@ -8,4 +8,8 @@ internal static class Envelope
 
     public static string Error(HttpResponseMessage response, string error) =>
         $$"""{"success":false,"error":"{{error}}","traceId":"{{Assert.Single(response.Headers.GetValues(TraceIdHeader))}}"}""";
+
+    // A failure the frontend tells apart by its code (ApiResponse.Fail(error, code)).
+    public static string Error(HttpResponseMessage response, string error, string code) =>
+        $$"""{"success":false,"error":"{{error}}","code":"{{code}}","traceId":"{{Assert.Single(response.Headers.GetValues(TraceIdHeader))}}"}""";
 }

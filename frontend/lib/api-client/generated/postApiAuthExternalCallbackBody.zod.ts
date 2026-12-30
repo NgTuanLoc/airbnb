@@ -6,25 +6,28 @@
  */
 import * as zod from 'zod';
 
-export const postApiAuthExternalCallbackBodySubjectIdMin = 1;
-export const postApiAuthExternalCallbackBodySubjectIdMax = 50;
+export const postApiAuthExternalCallbackBodyProviderMin = 1;
+export const postApiAuthExternalCallbackBodyProviderMax = 64;
 
-export const postApiAuthExternalCallbackBodyAuthorNameMin = 1;
-export const postApiAuthExternalCallbackBodyAuthorNameMax = 60;
+export const postApiAuthExternalCallbackBodyFlowIdMin = 1;
+export const postApiAuthExternalCallbackBodyFlowIdMax = 64;
 
-export const postApiAuthExternalCallbackBodyRatingMin = 1;
-export const postApiAuthExternalCallbackBodyRatingMax = 5;
+export const postApiAuthExternalCallbackBodyStateMin = 1;
+export const postApiAuthExternalCallbackBodyStateMax = 512;
 
-export const postApiAuthExternalCallbackBodyBodyMin = 1;
-export const postApiAuthExternalCallbackBodyBodyMax = 1000;
+export const postApiAuthExternalCallbackBodyCodeMin = 1;
+export const postApiAuthExternalCallbackBodyCodeMax = 4096;
+
+export const postApiAuthExternalCallbackBodyIssMin = 0;
+export const postApiAuthExternalCallbackBodyIssMax = 2048;
 
 
 export const PostApiAuthExternalCallbackBody = zod.object({
-  "subjectType": zod.string().nullable(),
-  "subjectId": zod.string().min(postApiAuthExternalCallbackBodySubjectIdMin).max(postApiAuthExternalCallbackBodySubjectIdMax).nullable(),
-  "authorName": zod.string().min(postApiAuthExternalCallbackBodyAuthorNameMin).max(postApiAuthExternalCallbackBodyAuthorNameMax).nullable(),
-  "rating": zod.int().min(postApiAuthExternalCallbackBodyRatingMin).max(postApiAuthExternalCallbackBodyRatingMax),
-  "body": zod.string().min(postApiAuthExternalCallbackBodyBodyMin).max(postApiAuthExternalCallbackBodyBodyMax).nullable()
+  "provider": zod.string().min(postApiAuthExternalCallbackBodyProviderMin).max(postApiAuthExternalCallbackBodyProviderMax).nullable(),
+  "flowId": zod.string().min(postApiAuthExternalCallbackBodyFlowIdMin).max(postApiAuthExternalCallbackBodyFlowIdMax).nullable(),
+  "state": zod.string().min(postApiAuthExternalCallbackBodyStateMin).max(postApiAuthExternalCallbackBodyStateMax).nullable(),
+  "code": zod.string().min(postApiAuthExternalCallbackBodyCodeMin).max(postApiAuthExternalCallbackBodyCodeMax).nullable(),
+  "iss": zod.string().min(postApiAuthExternalCallbackBodyIssMin).max(postApiAuthExternalCallbackBodyIssMax).nullable()
 })
 
 export type PostApiAuthExternalCallbackBody = zod.input<typeof PostApiAuthExternalCallbackBody>;

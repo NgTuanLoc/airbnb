@@ -35,6 +35,8 @@ public static class BookingsModule
         // The payment service's events settle bookings; the reconciler is the backup for ones that never arrive.
         builder.Services.AddScoped<IBookingPayments, BookingPayments>();
         builder.Services.AddHostedService<PaymentReconciler>();
+        // Reviews asks it who stayed where.
+        builder.Services.AddScoped<IStayHistory, StayHistory>();
         return builder;
     }
 

@@ -16,7 +16,7 @@ partial class ReviewsDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261213060021_Outbox";
+    public override string LastMigrationId => "20261230014443_ReviewsFromStays";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -67,9 +67,16 @@ partial class ReviewsDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(50)
                     .HasColumnType("character varying(50)");
 
+                b.Property<int?>("Accuracy")
+                    .HasColumnType("integer");
+
                 b.Property<string>("AuthorAvatar")
                     .IsRequired()
                     .HasColumnType("text");
+
+                b.Property<string>("AuthorId")
+                    .HasMaxLength(40)
+                    .HasColumnType("character varying(40)");
 
                 b.Property<string>("AuthorName")
                     .IsRequired()
@@ -79,8 +86,24 @@ partial class ReviewsDbContextModelSnapshot : ModelSnapshot
                     .IsRequired()
                     .HasColumnType("text");
 
+                b.Property<string>("BookingId")
+                    .HasMaxLength(40)
+                    .HasColumnType("character varying(40)");
+
+                b.Property<int?>("CheckIn")
+                    .HasColumnType("integer");
+
+                b.Property<int?>("Cleanliness")
+                    .HasColumnType("integer");
+
+                b.Property<int?>("Communication")
+                    .HasColumnType("integer");
+
                 b.Property<DateTimeOffset>("CreatedAt")
                     .HasColumnType("timestamp with time zone");
+
+                b.Property<int?>("Location")
+                    .HasColumnType("integer");
 
                 b.Property<int>("Rating")
                     .HasColumnType("integer");
@@ -95,7 +118,15 @@ partial class ReviewsDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(20)
                     .HasColumnType("character varying(20)");
 
+                b.Property<int?>("Value")
+                    .HasColumnType("integer");
+
                 b.HasKey("Id");
+
+                b.HasIndex("AuthorId");
+
+                b.HasIndex("BookingId")
+                    .IsUnique();
 
                 b.HasIndex("SubjectId", "CreatedAt")
                     .IsDescending(false, true);

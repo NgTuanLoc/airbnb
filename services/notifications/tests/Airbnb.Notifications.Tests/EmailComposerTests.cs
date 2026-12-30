@@ -47,13 +47,14 @@ public sealed class EmailComposerTests
     }
 
     [Fact]
-    public void Reminder_links_to_the_listing_for_a_review()
+    // The trip page is where its guest writes the review.
+    public void Reminder_links_to_the_trip_for_a_review()
     {
         var email = EmailComposer.ReviewReminder(Reminder(), Frontend);
 
         Assert.Equal("How was your stay at Cozy cabin in the pines?", email.Subject);
-        Assert.Contains("http://localhost:3000/rooms/l1", email.TextBody);
-        Assert.Contains("http://localhost:3000/rooms/l1", email.HtmlBody);
+        Assert.Contains("http://localhost:3000/trips/bk_1", email.TextBody);
+        Assert.Contains("http://localhost:3000/trips/bk_1", email.HtmlBody);
     }
 
     [Fact]

@@ -6,25 +6,40 @@
  */
 import * as zod from 'zod';
 
-export const postApiBookingsBodySubjectIdMin = 1;
-export const postApiBookingsBodySubjectIdMax = 50;
+export const postApiBookingsBodyListingIdMin = 1;
+export const postApiBookingsBodyListingIdMax = 50;
 
-export const postApiBookingsBodyAuthorNameMin = 1;
-export const postApiBookingsBodyAuthorNameMax = 60;
+export const postApiBookingsBodyCheckInMin = 0;
+export const postApiBookingsBodyCheckInMax = 10;
 
-export const postApiBookingsBodyRatingMin = 1;
-export const postApiBookingsBodyRatingMax = 5;
+export const postApiBookingsBodyCheckOutMin = 0;
+export const postApiBookingsBodyCheckOutMax = 10;
 
-export const postApiBookingsBodyBodyMin = 1;
-export const postApiBookingsBodyBodyMax = 1000;
+export const postApiBookingsBodyAdultsMin = 1;
+export const postApiBookingsBodyAdultsMax = 16;
+
+export const postApiBookingsBodyChildrenMin = 0;
+export const postApiBookingsBodyChildrenMax = 15;
+
+export const postApiBookingsBodyCardTwoNumberMin = 0;
+export const postApiBookingsBodyCardTwoNumberMax = 30;
+
+export const postApiBookingsBodyCardTwoCvcMin = 0;
+export const postApiBookingsBodyCardTwoCvcMax = 4;
 
 
 export const PostApiBookingsBody = zod.object({
-  "subjectType": zod.string().nullable(),
-  "subjectId": zod.string().min(postApiBookingsBodySubjectIdMin).max(postApiBookingsBodySubjectIdMax).nullable(),
-  "authorName": zod.string().min(postApiBookingsBodyAuthorNameMin).max(postApiBookingsBodyAuthorNameMax).nullable(),
-  "rating": zod.int().min(postApiBookingsBodyRatingMin).max(postApiBookingsBodyRatingMax),
-  "body": zod.string().min(postApiBookingsBodyBodyMin).max(postApiBookingsBodyBodyMax).nullable()
+  "listingId": zod.string().min(postApiBookingsBodyListingIdMin).max(postApiBookingsBodyListingIdMax).nullable(),
+  "checkIn": zod.string().min(postApiBookingsBodyCheckInMin).max(postApiBookingsBodyCheckInMax).nullable(),
+  "checkOut": zod.string().min(postApiBookingsBodyCheckOutMin).max(postApiBookingsBodyCheckOutMax).nullable(),
+  "adults": zod.int().min(postApiBookingsBodyAdultsMin).max(postApiBookingsBodyAdultsMax),
+  "children": zod.int().min(postApiBookingsBodyChildrenMin).max(postApiBookingsBodyChildrenMax),
+  "card": zod.union([zod.null(),zod.object({
+  "number": zod.string().min(postApiBookingsBodyCardTwoNumberMin).max(postApiBookingsBodyCardTwoNumberMax).nullable(),
+  "expMonth": zod.int(),
+  "expYear": zod.int(),
+  "cvc": zod.string().min(postApiBookingsBodyCardTwoCvcMin).max(postApiBookingsBodyCardTwoCvcMax).nullable()
+})]).optional()
 })
 
 export type PostApiBookingsBody = zod.input<typeof PostApiBookingsBody>;

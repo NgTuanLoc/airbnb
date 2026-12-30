@@ -6,24 +6,43 @@
  */
 import * as zod from 'zod';
 
-export const postApiReviewsBodySubjectIdMin = 1;
-export const postApiReviewsBodySubjectIdMax = 50;
-
-export const postApiReviewsBodyAuthorNameMin = 1;
-export const postApiReviewsBodyAuthorNameMax = 60;
+export const postApiReviewsBodyBookingIdMin = 1;
+export const postApiReviewsBodyBookingIdMax = 50;
 
 export const postApiReviewsBodyRatingMin = 1;
 export const postApiReviewsBodyRatingMax = 5;
+
+export const postApiReviewsBodyCleanlinessMin = 1;
+export const postApiReviewsBodyCleanlinessMax = 5;
+
+export const postApiReviewsBodyAccuracyMin = 1;
+export const postApiReviewsBodyAccuracyMax = 5;
+
+export const postApiReviewsBodyCheckInMin = 1;
+export const postApiReviewsBodyCheckInMax = 5;
+
+export const postApiReviewsBodyCommunicationMin = 1;
+export const postApiReviewsBodyCommunicationMax = 5;
+
+export const postApiReviewsBodyLocationMin = 1;
+export const postApiReviewsBodyLocationMax = 5;
+
+export const postApiReviewsBodyValueMin = 1;
+export const postApiReviewsBodyValueMax = 5;
 
 export const postApiReviewsBodyBodyMin = 1;
 export const postApiReviewsBodyBodyMax = 1000;
 
 
 export const PostApiReviewsBody = zod.object({
-  "subjectType": zod.string().nullable(),
-  "subjectId": zod.string().min(postApiReviewsBodySubjectIdMin).max(postApiReviewsBodySubjectIdMax).nullable(),
-  "authorName": zod.string().min(postApiReviewsBodyAuthorNameMin).max(postApiReviewsBodyAuthorNameMax).nullable(),
+  "bookingId": zod.string().min(postApiReviewsBodyBookingIdMin).max(postApiReviewsBodyBookingIdMax).nullable(),
   "rating": zod.int().min(postApiReviewsBodyRatingMin).max(postApiReviewsBodyRatingMax),
+  "cleanliness": zod.int().min(postApiReviewsBodyCleanlinessMin).max(postApiReviewsBodyCleanlinessMax),
+  "accuracy": zod.int().min(postApiReviewsBodyAccuracyMin).max(postApiReviewsBodyAccuracyMax),
+  "checkIn": zod.int().min(postApiReviewsBodyCheckInMin).max(postApiReviewsBodyCheckInMax),
+  "communication": zod.int().min(postApiReviewsBodyCommunicationMin).max(postApiReviewsBodyCommunicationMax),
+  "location": zod.int().min(postApiReviewsBodyLocationMin).max(postApiReviewsBodyLocationMax),
+  "value": zod.int().min(postApiReviewsBodyValueMin).max(postApiReviewsBodyValueMax),
   "body": zod.string().min(postApiReviewsBodyBodyMin).max(postApiReviewsBodyBodyMax).nullable()
 })
 

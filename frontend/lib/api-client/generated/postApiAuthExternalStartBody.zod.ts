@@ -6,25 +6,17 @@
  */
 import * as zod from 'zod';
 
-export const postApiAuthExternalStartBodySubjectIdMin = 1;
-export const postApiAuthExternalStartBodySubjectIdMax = 50;
+export const postApiAuthExternalStartBodyProviderMin = 1;
+export const postApiAuthExternalStartBodyProviderMax = 64;
 
-export const postApiAuthExternalStartBodyAuthorNameMin = 1;
-export const postApiAuthExternalStartBodyAuthorNameMax = 60;
-
-export const postApiAuthExternalStartBodyRatingMin = 1;
-export const postApiAuthExternalStartBodyRatingMax = 5;
-
-export const postApiAuthExternalStartBodyBodyMin = 1;
-export const postApiAuthExternalStartBodyBodyMax = 1000;
+export const postApiAuthExternalStartBodyEmailMin = 0;
+export const postApiAuthExternalStartBodyEmailMax = 254;
 
 
 export const PostApiAuthExternalStartBody = zod.object({
-  "subjectType": zod.string().nullable(),
-  "subjectId": zod.string().min(postApiAuthExternalStartBodySubjectIdMin).max(postApiAuthExternalStartBodySubjectIdMax).nullable(),
-  "authorName": zod.string().min(postApiAuthExternalStartBodyAuthorNameMin).max(postApiAuthExternalStartBodyAuthorNameMax).nullable(),
-  "rating": zod.int().min(postApiAuthExternalStartBodyRatingMin).max(postApiAuthExternalStartBodyRatingMax),
-  "body": zod.string().min(postApiAuthExternalStartBodyBodyMin).max(postApiAuthExternalStartBodyBodyMax).nullable()
+  "provider": zod.string().min(postApiAuthExternalStartBodyProviderMin).max(postApiAuthExternalStartBodyProviderMax).nullable(),
+  "email": zod.string().min(postApiAuthExternalStartBodyEmailMin).max(postApiAuthExternalStartBodyEmailMax).nullable(),
+  "link": zod.boolean()
 })
 
 export type PostApiAuthExternalStartBody = zod.input<typeof PostApiAuthExternalStartBody>;

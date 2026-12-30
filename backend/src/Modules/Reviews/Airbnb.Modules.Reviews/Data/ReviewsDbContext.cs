@@ -20,6 +20,12 @@ internal sealed class ReviewsDbContext(DbContextOptions<ReviewsDbContext> option
             review.Property(r => r.Id).HasMaxLength(50);
             review.Property(r => r.SubjectType).HasMaxLength(20);
             review.Property(r => r.SubjectId).HasMaxLength(50);
+            review.Property(r => r.BookingId).HasMaxLength(40);
+            review.Property(r => r.AuthorId).HasMaxLength(40);
+            // One review per stay, also when two arrive at once; Postgres lets the seeds' nulls repeat.
+            review.HasIndex(r => r.BookingId).IsUnique();
+            // Serves a guest's own reviews.
+            review.HasIndex(r => r.AuthorId);
             // Serves "reviews of one subject, newest first".
             review.HasIndex(r => new { r.SubjectId, r.CreatedAt }).IsDescending(false, true);
         });
