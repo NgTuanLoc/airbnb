@@ -4,8 +4,10 @@ import { HomeListings } from "./home-listings";
 import * as api from "@/lib/api-client/listings";
 import type { ListingPage } from "@/lib/repositories/listing-repository";
 import type { Listing } from "@/lib/types";
+import { STAY_DEFAULTS } from "@/lib/test/fixtures/listings";
 
 const make = (id: string, category: string, title: string): Listing => ({
+  ...STAY_DEFAULTS,
   id, title, location: { city: "Aspen", country: "USA", lat: 39, lng: -106 },
   photos: ["https://example.com/p.jpg"], pricePerNight: 200, rating: 4.9, reviewCount: 10,
   isGuestFavorite: false, hostId: "h1", category,

@@ -51,7 +51,7 @@ npm run api:generate   # regenerate lib/api-client/generated from lib/api-client
 - `search-bar/`: `HomeSearchBar`, `StickyHomeSearch`, `MobileSearch` and the destination, date and guest panels; each starts from an optional `initial` search (`SearchValues`, empty on the homepage), and the pills word it with `searchSummary`
 - `search-results/`: `ResultsSearchBar` (the search band, started from the address with `searchValuesFrom`; a new address starts it afresh), `SearchResults`, `SearchResultsList` (each place links with the search's dates and guests: `stayQueryFrom`, `roomPath`), `FilterBar`, `FilterPanel`, `ListingMap` (frames every result), `PriceMarker`
 - `auth/`: `AccountMenu`, `AccountLinks`, `LoginForm`, `RegisterForm`, `SocialButtons` (the "or" divider plus Continue with Google/GitHub/SSO), `SsoForm`, `ConnectedAccounts`, `AuthNotice`/`AuthSwitch`, `ProviderIcon`, `SessionProvider`
-- `host/`: `HostListingForm` (with `PhotoUploader`; four steps under a step bar: creating goes step by step and reaches back only to steps passed, editing reaches every step and saves from any of them, a mistake elsewhere opening its step; a live preview card beside it from `lg`), `EarningsEstimate`, `HostNav`, `ListingStatusButton`
+- `host/`: `HostListingForm` (with `PhotoUploader`; five steps under a step bar, the house rules one in `listing-form-fields.tsx`: creating goes step by step and reaches back only to steps passed, editing reaches every step and saves from any of them, a mistake elsewhere opening its step; a live preview card beside it from `lg`), `EarningsEstimate`, `HostNav`, `ListingStatusButton`
 - `wishlists/`: `SaveToWishlistDialog`, `WishlistHeartsProvider`
 - `nav/`: `MobileNav`
 - `chat/`: `MessageHostButton`, `InboxList`, `ConversationThread`, `useChatConnection`
@@ -162,10 +162,10 @@ Cache Components (`cacheComponents`, `partialPrefetching` in `next.config.ts`; `
 
 - `/`: homepage: `TopNav` + `StickyHomeSearch` + `HomeListings` + `CityLinkGrid` + `Footer`
 - `/s/[location]`: search results (the search band, list, filters, map); like the homepage it fetches the cities Where suggests
-- `/rooms/[id]`: listing detail. A server component: fetches listing/host/reviews from repositories, then full-width bands: the map, things to know, up to four experiences and four other stays in the same city (hidden when there are none)
+- `/rooms/[id]`: listing detail. A server component: fetches listing/host/reviews from repositories, then full-width bands: the map with the host's neighborhood text, things to know (house rules and safety from `lib/listing/stay-rules.ts`, the cancellation policy), up to four experiences and four other stays in the same city (hidden when there are none)
 - `/experiences`, `/experiences/[id]`, `/services`, `/services/[id]`: the experience and service catalogs
 - `/design-system`: component gallery (development reference)
-- `/wishlists`, `/wishlists/[id]`, `/trips`, `/trips/[id]`, `/book/[listingId]`, `/inbox`, `/inbox/[id]`: gated server pages (`requireSession` redirects to `/login?next=…`). A stay waiting for its review says "Write a review" on `/trips`, and its page asks "How was your stay?" (or shows the guest's review); the review emails link there.
+- `/wishlists`, `/wishlists/[id]`, `/trips`, `/trips/[id]`, `/book/[listingId]`, `/inbox`, `/inbox/[id]`: gated server pages (`requireSession` redirects to `/login?next=…`). A stay waiting for its review says "Write a review" on `/trips`, and its page asks "How was your stay?" (or shows the guest's review); the review emails link there. A confirmed trip's page says how to get there: the API's `arrival` (address, check-in instructions) and the listing's hours.
 - `/host`: "Become a host" landing (public); `/host/listings`, `/host/listings/new`, `/host/listings/[id]/edit`, `/host/reservations`: the gated host dashboard
 - `/login`, `/register`: the form, then "or" and the provider buttons; `/login/sso`: work email for enterprise SSO; `/account/security`: gated "Login & security" (email, password, connected accounts, and recent activity from the audit trail: streamed under its own `Suspense`, times in UTC, "isn't available right now" when it can't be read)
 

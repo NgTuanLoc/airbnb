@@ -11,7 +11,22 @@ const INTERIOR_PHOTOS = [
 
 const AMENITIES = ["Wifi", "Kitchen", "Free parking", "Self check-in", "Air conditioning", "Washer"];
 
-export const listings: Listing[] = [
+/** How a stay works when the host says nothing more: the API's defaults. */
+export const STAY_DEFAULTS = {
+  checkInFrom: 15,
+  checkInUntil: null,
+  checkOutBy: 11,
+  smokingAllowed: false,
+  eventsAllowed: false,
+  quietHoursFrom: null,
+  quietHoursUntil: null,
+  minNights: 1,
+  weeklyDiscount: 0,
+  monthlyDiscount: 0,
+  neighborhood: "",
+} satisfies Partial<Listing>;
+
+const catalog: Omit<Listing, keyof typeof STAY_DEFAULTS>[] = [
   { id: "l1", title: "Cozy cabin in the pines", location: { city: "Aspen", country: "USA", lat: 39.19, lng: -106.82 }, photos: [photo("photo-1449158743715-0a90ebb6d2d8"), ...INTERIOR_PHOTOS], pricePerNight: 220, rating: 4.92, reviewCount: 88, isGuestFavorite: true, hostId: "h1", category: "Cabins",
     description: "A warm timber cabin tucked among tall pines, with a wood-burning stove, reading nook, and a deck overlooking the valley. Minutes from the trailhead.",
     propertyType: "Entire cabin", maxGuests: 4, bedrooms: 2, beds: 3, baths: 1, amenities: AMENITIES },
@@ -61,3 +76,5 @@ export const listings: Listing[] = [
     description: "A charming beach cottage steps from the sand, with a west-facing deck perfectly positioned to catch golden-hour sunsets over the Pacific every evening.",
     propertyType: "Entire cottage", maxGuests: 6, bedrooms: 2, beds: 3, baths: 2, amenities: AMENITIES },
 ];
+
+export const listings: Listing[] = catalog.map((listing) => ({ ...STAY_DEFAULTS, ...listing }));

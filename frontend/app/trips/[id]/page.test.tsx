@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
-import { render, screen } from "@/lib/test-utils";
+import { render, screen, within } from "@/lib/test-utils";
 import { getRepositories } from "@/lib/repositories";
 import type { CardInput } from "@/lib/bookings/payment";
 import { hostListingInputSchema } from "@/lib/host/schemas";
@@ -87,6 +87,23 @@ describe("TripPage", () => {
 
     expect(screen.getByText(`Booking ${booking.id.slice(-8)} · Cancelled`)).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Cancel trip" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: "Getting there" })).not.toBeInTheDocument();
+  });
+
+  test("a confirmed trip says where to go, when, and how to get in", async () => {
+    const guest = user();
+    session.requireSession.mockResolvedValue(guest);
+    const booking = await bookFor(guest.id, daysFromToday(50), daysFromToday(52));
+    const arrival = { address: "Castle Creek Road, Aspen", checkInInstructions: "The lockbox is by the door." };
+    vi.spyOn(getRepositories().bookings, "findById").mockResolvedValueOnce({ ...booking, arrival });
+
+    render(await TripPage(props(booking.id)));
+
+    const there = within(screen.getByRole("region", { name: "Getting there" }));
+    expect(there.getByText("Castle Creek Road, Aspen")).toBeInTheDocument();
+    expect(there.getByText("Check-in after 3:00 PM")).toBeInTheDocument();
+    expect(there.getByText("Checkout before 11:00 AM")).toBeInTheDocument();
+    expect(there.getByText("The lockbox is by the door.")).toBeInTheDocument();
   });
 
   test("a trip whose check-in has come has no cancel button", async () => {

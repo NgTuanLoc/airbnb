@@ -7,7 +7,7 @@
 import http from "k6/http";
 import { check, sleep } from "k6";
 import { Counter } from "k6/metrics";
-import { API, between, call, catalog, params, perTag, pick, requireEnv, signIn, stay } from "./lib/api.js";
+import { API, between, call, catalog, nightsFor, params, perTag, pick, requireEnv, signIn, stay } from "./lib/api.js";
 import { summary, TREND_STATS } from "./report.js";
 
 // The payment provider's test cards (Airbnb.PaymentProvider/Charges.cs), how often bookers use each and its answer.
@@ -59,7 +59,7 @@ function pickCard() {
 function request(listing) {
   return {
     listingId: listing.id,
-    ...stay(3650, 7300, between(1, 7)),
+    ...stay(3650, 7300, nightsFor(listing, 7)),
     adults: between(1, Math.min(listing.maxGuests, 4)),
     children: 0,
   };

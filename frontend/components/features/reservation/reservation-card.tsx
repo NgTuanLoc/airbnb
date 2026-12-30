@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Button, buttonClassName } from "@/components/design-system";
 import { BookingCalendar } from "./booking-calendar";
 import { GuestStepper } from "./guest-stepper";
+import { PriceBreakdownList } from "./price-breakdown-list";
 import { MAX_NIGHTS_MESSAGE } from "@/lib/bookings/schemas";
 import { useReservationState, type ReservationState } from "@/lib/hooks/use-reservation-state";
 
@@ -11,24 +12,28 @@ export interface ReservationCardProps {
   pricePerNight: number;
   maxGuests: number;
   listingId: string;
+  /** The shortest stay the listing takes, in nights. */
+  minNights?: number;
   state?: ReservationState;
 }
 
-export function ReservationCard({ pricePerNight, maxGuests, listingId, state }: Readonly<ReservationCardProps>) {
-  const own = useReservationState(listingId, maxGuests);
+export function ReservationCard({ pricePerNight, maxGuests, listingId, minNights = 1, state }: Readonly<ReservationCardProps>) {
+  const own = useReservationState({ id: listingId, maxGuests, minNights });
   const s = state ?? own;
 
   return (
     <aside className="rounded-md border border-hairline bg-canvas p-6 shadow-airbnb">
-      <p className="mb-4 text-display-md text-ink">
+      <p className={`${minNights > 1 ? "mb-1" : "mb-4"} text-display-md text-ink`}>
         ${pricePerNight} <span className="text-body-md text-muted">night</span>
       </p>
+      {minNights > 1 && <p className="mb-4 text-body-sm text-muted">Minimum stay: {minNights} nights</p>}
 
       <BookingCalendar
         month={s.month}
         checkIn={s.checkIn}
         checkOut={s.checkOut}
         blockedRanges={s.blockedRanges}
+        minNights={minNights}
         onSelect={s.select}
         onMonthChange={s.setMonth}
       />
@@ -53,18 +58,9 @@ export function ReservationCard({ pricePerNight, maxGuests, listingId, state }: 
       <p className="mt-2 text-center text-body-sm text-muted">You won&apos;t be charged yet</p>
 
       {s.breakdown && (
-        <dl className="mt-4 flex flex-col gap-2">
-          {s.breakdown.lineItems.map((item) => (
-            <div key={item.label} className="flex items-center justify-between text-body-sm text-body">
-              <dt>{item.label}</dt>
-              <dd>${item.amount}</dd>
-            </div>
-          ))}
-          <div className="mt-2 flex items-center justify-between border-t border-hairline pt-2 text-title-sm text-ink">
-            <dt>Total</dt>
-            <dd>${s.breakdown.total}</dd>
-          </div>
-        </dl>
+        <div className="mt-4">
+          <PriceBreakdownList breakdown={s.breakdown} />
+        </div>
       )}
     </aside>
   );

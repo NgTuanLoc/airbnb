@@ -2,9 +2,11 @@ import { describe, expect, test } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { SearchResultsList } from "./search-results-list";
 import type { Listing } from "@/lib/types";
+import { STAY_DEFAULTS } from "@/lib/test/fixtures/listings";
 
 function make(id: string): Listing {
   return {
+    ...STAY_DEFAULTS,
     id,
     title: `Listing ${id}`,
     location: { city: "Aspen", country: "USA", lat: 39.1, lng: -106.8 },

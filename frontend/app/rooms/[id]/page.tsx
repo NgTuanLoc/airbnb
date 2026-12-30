@@ -71,7 +71,10 @@ export default async function RoomPage({
       </aside>
     );
   } else {
-    sidePanel = <ReservationPanel listingId={listing.id} pricePerNight={listing.pricePerNight} maxGuests={listing.maxGuests} initial={initial} />;
+    sidePanel = (
+      <ReservationPanel listingId={listing.id} pricePerNight={listing.pricePerNight} maxGuests={listing.maxGuests}
+        minNights={listing.minNights} initial={initial} />
+    );
   }
 
   return (

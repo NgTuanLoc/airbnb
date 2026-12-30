@@ -4,6 +4,7 @@ import { getRepositories } from "@/lib/repositories";
 import { hostListingInputSchema } from "@/lib/host/schemas";
 import { validInput } from "@/lib/host/test-fixtures";
 import { mockHostProfileRepository } from "@/lib/test/fakes/mock-host-profile-repository";
+import type { Listing } from "@/lib/types";
 
 const session = vi.hoisted(() => ({ getSession: vi.fn() }));
 vi.mock("@/lib/auth/get-session", () => session);
@@ -220,17 +221,45 @@ describe("RoomPage, around the place", () => {
     render(await RoomPage({ params: Promise.resolve({ id }), searchParams: Promise.resolve({}) }));
   const section = (name: string) => screen.getByRole("region", { name });
 
-  test("shows where the place is", async () => {
+  // l1 as the API would serve it with the given details.
+  async function serveL1(details: Partial<Listing>) {
+    const l1 = await getRepositories().listings.findById("l1");
+    vi.spyOn(getRepositories().listings, "findById").mockResolvedValue({ ...l1!, ...details });
+  }
+  const items = (container: HTMLElement, list: string) =>
+    within(within(container).getByRole("list", { name: list })).getAllByRole("listitem").map((item) => item.textContent);
+
+  test("the reservation card says the listing's minimum stay", async () => {
+    await serveL1({ minNights: 3 });
     await renderRoom("l1");
 
-    expect(within(section("Where you’ll be")).getByText("Aspen, USA")).toBeInTheDocument();
+    expect(screen.getByText("Minimum stay: 3 nights")).toBeInTheDocument();
   });
 
-  test("lists the house rules and the cancellation policy the app keeps", async () => {
+  test("shows where the place is, and what the host says about the neighborhood", async () => {
+    await serveL1({ neighborhood: "Ten minutes from downtown Aspen, with trailheads up the road." });
+    await renderRoom("l1");
+
+    const where = section("Where you’ll be");
+    expect(within(where).getByText("Aspen, USA")).toBeInTheDocument();
+    expect(within(where).getByText("Ten minutes from downtown Aspen, with trailheads up the road.")).toBeInTheDocument();
+  });
+
+  test("lists the house rules, the safety devices and the cancellation policy", async () => {
+    await serveL1({ checkInUntil: 20, quietHoursFrom: 22, quietHoursUntil: 7, amenities: ["Wifi", "First aid kit", "Smoke alarm"] });
     await renderRoom("l1");
 
     const things = section("Things to know");
-    expect(within(things).getByText("4 guests maximum")).toBeInTheDocument();
+    expect(items(things, "House rules")).toEqual([
+      "Check-in: 3:00 PM – 8:00 PM",
+      "Checkout before 11:00 AM",
+      "4 guests maximum",
+      "No pets",
+      "Quiet hours: 10:00 PM – 7:00 AM",
+      "No parties or events",
+      "No smoking",
+    ]);
+    expect(items(things, "Safety & property")).toEqual(["Smoke alarm", "Carbon monoxide alarm not reported", "First aid kit"]);
     expect(within(things).getByText("Cancel before your trip starts and you won’t be charged.")).toBeInTheDocument();
   });
 

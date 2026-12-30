@@ -35,6 +35,20 @@ describe("BookingCalendar", () => {
   });
 });
 
+describe("BookingCalendar with a minimum stay", () => {
+  test("while choosing a check-out, the days inside the minimum are disabled", () => {
+    render(
+      <BookingCalendar month={new Date(2031, 1, 1)} checkIn={new Date(2031, 1, 7)} checkOut={null} minDate={new Date(2031, 0, 1)}
+        minNights={3} onSelect={vi.fn()} onMonthChange={vi.fn()} />,
+    );
+
+    for (const day of ["8", "9"]) expect(screen.getByRole("button", { name: day })).toBeDisabled();
+    // Three nights out is fine, and an earlier day starts over.
+    expect(screen.getByRole("button", { name: "10" })).toBeEnabled();
+    expect(screen.getByRole("button", { name: "6" })).toBeEnabled();
+  });
+});
+
 describe("BookingCalendar with booked nights", () => {
   const feb = new Date(2031, 1, 1);
   const early = new Date(2031, 0, 1);

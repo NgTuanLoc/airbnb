@@ -10,17 +10,19 @@ export interface ReservationPanelProps {
   listingId: string;
   pricePerNight: number;
   maxGuests: number;
+  /** The shortest stay the listing takes, in nights. */
+  minNights?: number;
   initial: ReservationInitDto;
 }
 
 /** The reservation card (rail from md up, in flow on mobile) plus the mobile sticky bar, over one shared state. */
-export function ReservationPanel({ listingId, pricePerNight, maxGuests, initial }: Readonly<ReservationPanelProps>) {
+export function ReservationPanel({ listingId, pricePerNight, maxGuests, minNights = 1, initial }: Readonly<ReservationPanelProps>) {
   const [init] = useState(() => fromReservationInitDto(initial));
-  const state = useReservationState(listingId, maxGuests, init);
+  const state = useReservationState({ id: listingId, maxGuests, minNights }, init);
   return (
     <>
       <div id="reserve" className="scroll-mt-24">
-        <ReservationCard listingId={listingId} pricePerNight={pricePerNight} maxGuests={maxGuests} state={state} />
+        <ReservationCard listingId={listingId} pricePerNight={pricePerNight} maxGuests={maxGuests} minNights={minNights} state={state} />
       </div>
       <ReservationBar pricePerNight={pricePerNight} state={state} />
     </>

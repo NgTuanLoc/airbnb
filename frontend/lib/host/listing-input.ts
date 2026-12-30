@@ -17,5 +17,19 @@ export function toHostListingInput(listing: Listing): HostListingInput {
     amenities: [...listing.amenities],
     photos: [...listing.photos],
     pricePerNight: listing.pricePerNight,
+    checkInFrom: listing.checkInFrom,
+    checkInUntil: listing.checkInUntil,
+    checkOutBy: listing.checkOutBy,
+    smokingAllowed: listing.smokingAllowed,
+    eventsAllowed: listing.eventsAllowed,
+    quietHoursFrom: listing.quietHoursFrom,
+    quietHoursUntil: listing.quietHoursUntil,
+    minNights: listing.minNights,
+    weeklyDiscount: listing.weeklyDiscount,
+    monthlyDiscount: listing.monthlyDiscount,
+    neighborhood: listing.neighborhood,
+    // The host's own endpoint includes them; the public listing leaves them out.
+    address: listing.address ?? "",
+    checkInInstructions: listing.checkInInstructions ?? "",
   };
 }

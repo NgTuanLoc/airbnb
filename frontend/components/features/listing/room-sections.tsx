@@ -1,7 +1,8 @@
 import Link from "next/link";
-import { CalendarX2, Users } from "lucide-react";
+import { CalendarX2, KeyRound, ShieldCheck, type LucideIcon } from "lucide-react";
 import { ExperienceGrid } from "@/components/features/catalog/experience-grid";
 import { PropertyGrid } from "@/components/features/catalog/property-grid";
+import { houseRules, safetyNotes } from "@/lib/listing/stay-rules";
 import type { Experience, Listing } from "@/lib/types";
 import { RoomMap } from "./room-map";
 
@@ -27,29 +28,45 @@ export function WhereYoullBe({ listing }: Readonly<{ listing: Listing }>) {
       <div className="h-80 overflow-hidden rounded-md md:h-120">
         <RoomMap latitude={listing.location.lat} longitude={listing.location.lng} label={`${listing.title}, in ${place}`} />
       </div>
+      {listing.neighborhood && <p className="mt-6 max-w-2xl text-body-md text-body">{listing.neighborhood}</p>}
     </Band>
   );
 }
 
-/** Only what the app enforces: the guest cap, and free cancellation until the trip starts. */
+function Topic({ id, icon: Icon, title, children }: Readonly<{ id: string; icon: LucideIcon; title: string; children: React.ReactNode }>) {
+  return (
+    <div className="flex gap-4">
+      <Icon aria-hidden className="mt-0.5 size-6 shrink-0 text-ink" />
+      <div>
+        <h3 id={id} className="mb-2 text-title-md text-ink">{title}</h3>
+        {children}
+      </div>
+    </div>
+  );
+}
+
+function Lines({ labelledBy, lines }: Readonly<{ labelledBy: string; lines: string[] }>) {
+  return (
+    <ul aria-labelledby={labelledBy} className="flex flex-col gap-1 text-body-md text-body">
+      {lines.map((line) => <li key={line}>{line}</li>)}
+    </ul>
+  );
+}
+
+/** The house rules and safety devices the host gives, and free cancellation until the trip starts. */
 export function ThingsToKnow({ listing }: Readonly<{ listing: Listing }>) {
   return (
     <Band id="things-to-know" title="Things to know">
-      <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
-        <div className="flex gap-4">
-          <Users aria-hidden className="mt-0.5 size-6 shrink-0 text-ink" />
-          <div>
-            <h3 className="mb-1 text-title-md text-ink">House rules</h3>
-            <p className="text-body-md text-body">{listing.maxGuests} guests maximum</p>
-          </div>
-        </div>
-        <div className="flex gap-4">
-          <CalendarX2 aria-hidden className="mt-0.5 size-6 shrink-0 text-ink" />
-          <div>
-            <h3 className="mb-1 text-title-md text-ink">Cancellation policy</h3>
-            <p className="text-body-md text-body">Cancel before your trip starts and you won’t be charged.</p>
-          </div>
-        </div>
+      <div className="grid grid-cols-1 gap-8 md:grid-cols-3">
+        <Topic id="house-rules" icon={KeyRound} title="House rules">
+          <Lines labelledBy="house-rules" lines={houseRules(listing)} />
+        </Topic>
+        <Topic id="safety" icon={ShieldCheck} title="Safety & property">
+          <Lines labelledBy="safety" lines={safetyNotes(listing.amenities)} />
+        </Topic>
+        <Topic id="cancellation" icon={CalendarX2} title="Cancellation policy">
+          <p className="text-body-md text-body">Cancel before your trip starts and you won’t be charged.</p>
+        </Topic>
       </div>
     </Band>
   );

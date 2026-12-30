@@ -51,6 +51,15 @@ describe("ReservationPanel", () => {
     );
   });
 
+  test("initial dates shorter than the listing's minimum keep only the check-in", () => {
+    render(
+      <ReservationPanel listingId="l1" pricePerNight={200} maxGuests={4} minNights={3}
+        initial={{ checkIn: "2031-02-01", checkOut: "2031-02-03", adults: 1, children: 0 }} />,
+    );
+    expect(within(bar()).queryByRole("link", { name: "Reserve" })).not.toBeInTheDocument();
+    expect(within(bar()).getByRole("button", { name: "Check availability" })).toBeInTheDocument();
+  });
+
   test("ignores initial guests above the listing's maximum", () => {
     render(
       <ReservationPanel listingId="l1" pricePerNight={200} maxGuests={2}

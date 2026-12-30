@@ -39,12 +39,12 @@ describe("createHttpHostListingRepository", () => {
     expect(call()).toMatchObject({ url: `${BASE}/api/host/listings`, method: "GET", headers: { authorization: "Bearer tok_abc" } });
   });
 
-  test("findById reads any listing's public page and maps 404 to null", async () => {
-    fetchSpy.mockResolvedValueOnce(okReply(listing)).mockResolvedValueOnce(notFound());
+  test("findById reads the host's own listing, with its address and instructions, and someone else's is null", async () => {
+    const own = { ...listing, address: "Castle Creek Road, Aspen", checkInInstructions: "The lockbox is by the door." };
+    fetchSpy.mockResolvedValueOnce(okReply(own)).mockResolvedValueOnce(notFound());
 
-    expect(await repo.findById("hl-1")).toEqual(listing);
-    expect(call().url).toBe(`${BASE}/api/listings/hl-1`);
-    expect(call().headers).not.toHaveProperty("authorization");
+    expect(await repo.findById("hl-1")).toEqual(own);
+    expect(call()).toMatchObject({ url: `${BASE}/api/host/listings/hl-1`, method: "GET", headers: { authorization: "Bearer tok_abc" } });
     expect(await repo.findById("hl-2")).toBeNull();
   });
 

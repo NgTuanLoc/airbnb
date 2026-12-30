@@ -11,6 +11,7 @@ import { createHostListing, updateHostListing } from "@/lib/host/actions";
 import { hostListingInputSchema, type HostListingInput } from "@/lib/host/schemas";
 import { PHOTOS_PROCESSING } from "@/lib/host/uploaded-photos";
 import { cn } from "@/lib/utils";
+import { fieldClass, HouseRulesStep, TextAreaField } from "./listing-form-fields";
 import { PhotoUploader } from "./photo-uploader";
 
 type Field = keyof HostListingInput;
@@ -18,17 +19,22 @@ type Errors = Partial<Record<Field, string>>;
 
 const STEPS: { label: string; title: string; fields: Field[] }[] = [
   { label: "Basics", title: "Tell us about your place", fields: ["title", "propertyType", "category", "description"] },
-  { label: "Location & size", title: "Where is it, and how big?", fields: ["cityId", "maxGuests", "bedrooms", "beds", "baths"] },
+  { label: "Location & size", title: "Where is it, and how big?", fields: ["cityId", "address", "neighborhood", "maxGuests", "bedrooms", "beds", "baths"] },
   { label: "Amenities & photos", title: "Amenities and photos", fields: ["amenities", "photos"] },
-  { label: "Price & review", title: "Set your price and review", fields: ["pricePerNight"] },
+  {
+    label: "House rules & arrival",
+    title: "House rules and arrival",
+    fields: ["checkInFrom", "checkInUntil", "checkOutBy", "smokingAllowed", "eventsAllowed", "quietHoursFrom", "quietHoursUntil", "checkInInstructions"],
+  },
+  { label: "Price & review", title: "Set your price and review", fields: ["pricePerNight", "minNights", "weeklyDiscount", "monthlyDiscount"] },
 ];
 
 const EMPTY: HostListingInput = {
   title: "", description: "", propertyType: "", category: "", cityId: "",
   maxGuests: 2, bedrooms: 1, beds: 1, baths: 1, amenities: [], photos: [], pricePerNight: 100,
+  address: "", neighborhood: "", checkInFrom: 15, checkInUntil: null, checkOutBy: 11, smokingAllowed: false, eventsAllowed: false,
+  quietHoursFrom: null, quietHoursUntil: null, checkInInstructions: "", minNights: 1, weeklyDiscount: 0, monthlyDiscount: 0,
 };
-
-const fieldClass = "h-14 rounded-sm border border-hairline bg-canvas px-3 text-body-md text-ink focus:border-2 focus:border-ink focus:outline-none";
 
 export type HostListingFormProps = { mode: "create" } | { mode: "edit"; listingId: string; initial: HostListingInput };
 
@@ -110,17 +116,22 @@ export function HostListingForm(props: HostListingFormProps) {
     set("amenities", values.amenities.includes(amenity) ? values.amenities.filter((a) => a !== amenity) : [...values.amenities, amenity]);
   }
 
-  const numberField = (field: "maxGuests" | "bedrooms" | "beds" | "baths", label: string, min: number, max: number, stepBy = 1) => (
-    <TextInput
-      label={label}
-      type="number"
-      min={min}
-      max={max}
-      step={stepBy}
-      value={String(values[field])}
-      onChange={(e) => set(field, Number(e.target.value))}
-      error={errors[field]}
-    />
+  type NumberField = "maxGuests" | "bedrooms" | "beds" | "baths" | "minNights" | "weeklyDiscount" | "monthlyDiscount";
+  const numberField = (field: NumberField, label: string, min: number, max: number, stepBy = 1, hint?: string) => (
+    <div className="flex flex-col gap-1">
+      <TextInput
+        label={label}
+        type="number"
+        min={min}
+        max={max}
+        step={stepBy}
+        value={String(values[field])}
+        onChange={(e) => set(field, Number(e.target.value))}
+        error={errors[field]}
+        aria-describedby={hint ? `${field}-hint` : undefined}
+      />
+      {hint && <span id={`${field}-hint`} className="text-body-sm text-muted">{hint}</span>}
+    </div>
   );
 
   const select = (field: "propertyType" | "category" | "cityId", label: string, options: { value: string; label: string }[]) => (
@@ -138,7 +149,7 @@ export function HostListingForm(props: HostListingFormProps) {
     <div className="mx-auto grid w-full max-w-[1120px] grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_320px]">
     <div className="flex min-w-0 flex-col gap-6">
       <nav aria-label="Listing steps">
-        <ol className="grid grid-cols-4 gap-2">
+        <ol className="grid grid-cols-5 gap-2">
           {STEPS.map((s, index) => {
             const current = index === step;
             const done = index <= furthest && !current;
@@ -184,19 +195,23 @@ export function HostListingForm(props: HostListingFormProps) {
           <TextInput label="Title" value={values.title} onChange={(e) => set("title", e.target.value)} error={errors.title} />
           {select("propertyType", "Property type", PROPERTY_TYPES.map((t) => ({ value: t, label: t })))}
           {select("category", "Category", HOST_CATEGORIES.map((c) => ({ value: c, label: c })))}
-          <div className="flex flex-col gap-1">
-            <label htmlFor="description" className="text-caption text-muted">Description</label>
-            <textarea id="description" rows={5} value={values.description} onChange={(e) => set("description", e.target.value)}
-              className="rounded-sm border border-hairline bg-canvas p-3 text-body-md text-ink focus:border-2 focus:border-ink focus:outline-none"
-              aria-invalid={errors.description ? true : undefined} />
-            {errors.description && <span className="text-body-sm text-error">{errors.description}</span>}
-          </div>
+          <TextAreaField id="description" label="Description" rows={5} value={values.description}
+            onChange={(v) => set("description", v)} error={errors.description} />
         </div>
       )}
 
       {step === 1 && (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div className="sm:col-span-2">{select("cityId", "City", HOST_CITIES.map((c) => ({ value: c.id, label: `${c.name}, ${c.country}` })))}</div>
+          <div className="flex flex-col gap-1 sm:col-span-2">
+            <TextInput label="Address" value={values.address} onChange={(e) => set("address", e.target.value)} error={errors.address}
+              aria-describedby="address-hint" />
+            <span id="address-hint" className="text-body-sm text-muted">Only guests with a confirmed booking see it.</span>
+          </div>
+          <div className="sm:col-span-2">
+            <TextAreaField id="neighborhood" label="The neighborhood (optional)" value={values.neighborhood}
+              onChange={(v) => set("neighborhood", v)} error={errors.neighborhood} hint="What's nearby. Guests read it under the map." />
+          </div>
           {numberField("maxGuests", "Guests", 1, 16)}
           {numberField("bedrooms", "Bedrooms", 0, 20)}
           {numberField("beds", "Beds", 1, 30)}
@@ -246,10 +261,17 @@ export function HostListingForm(props: HostListingFormProps) {
         </div>
       )}
 
+      {step === 3 && <HouseRulesStep values={values} set={set} errors={errors} />}
+
       {isLast && (
         <div className="flex flex-col gap-6">
           <TextInput label="Price per night" type="number" min={10} max={10000} value={String(values.pricePerNight)}
             onChange={(e) => set("pricePerNight", Number(e.target.value))} error={errors.pricePerNight} />
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+            {numberField("minNights", "Minimum stay (nights)", 1, 30)}
+            {numberField("weeklyDiscount", "Weekly discount (%)", 0, 50, 1, "For stays of 7 to 27 nights")}
+            {numberField("monthlyDiscount", "Monthly discount (%)", 0, 50, 1, "For stays of 28 nights or more")}
+          </div>
           <dl className="flex flex-col gap-2 rounded-md border border-hairline p-4 text-body-sm text-body">
             <div className="flex justify-between"><dt>Title</dt><dd>{values.title}</dd></div>
             <div className="flex justify-between"><dt>Type</dt><dd>{values.propertyType} · {values.category}</dd></div>

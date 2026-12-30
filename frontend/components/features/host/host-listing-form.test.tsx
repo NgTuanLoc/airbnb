@@ -35,6 +35,11 @@ async function fillStepOne() {
   await userEvent.type(screen.getByLabelText("Description"), "A bright cabin with a deck and a view of the water.");
 }
 
+async function fillLocation() {
+  await userEvent.selectOptions(screen.getByLabelText("City"), "aspen");
+  await userEvent.type(screen.getByLabelText("Address"), "Castle Creek Road, Aspen");
+}
+
 const next = () => userEvent.click(screen.getByRole("button", { name: "Next" }));
 const steps = () => within(screen.getByRole("navigation", { name: "Listing steps" }));
 const editing = () => render(<HostListingForm mode="edit" listingId="hl-1" initial={hostListingInputSchema.parse(validInput)} />);
@@ -50,33 +55,88 @@ describe("HostListingForm", () => {
     expect(screen.getByRole("heading", { name: "Tell us about your place" })).toBeInTheDocument();
   });
 
-  test("walks through all four steps and publishes", async () => {
+  test("walks through all five steps and publishes", async () => {
     api.createHostListing.mockResolvedValue(saved("hl-new"));
     render(<HostListingForm mode="create" />);
 
     await fillStepOne();
     await next();
-    await userEvent.selectOptions(screen.getByLabelText("City"), "aspen");
+    await fillLocation();
     await next();
     await userEvent.click(screen.getByRole("checkbox", { name: "Wifi" }));
+    await userEvent.click(screen.getByRole("checkbox", { name: "Smoke alarm" }));
     await userEvent.click(screen.getByRole("button", { name: "Photo 2" }));
     await userEvent.click(screen.getByRole("button", { name: "Photo 1" }));
     await next();
+    expect(screen.getByRole("heading", { name: "House rules and arrival" })).toBeInTheDocument();
+    await userEvent.selectOptions(screen.getByLabelText("Check-in from"), "4:00 PM");
+    await userEvent.click(screen.getByRole("checkbox", { name: "Quiet hours" }));
+    await userEvent.type(screen.getByLabelText("Check-in instructions"), "The lockbox is by the door.");
+    await next();
     await userEvent.clear(screen.getByLabelText("Price per night"));
     await userEvent.type(screen.getByLabelText("Price per night"), "150");
+    await userEvent.clear(screen.getByLabelText("Minimum stay (nights)"));
+    await userEvent.type(screen.getByLabelText("Minimum stay (nights)"), "2");
     await userEvent.click(screen.getByRole("button", { name: "Publish" }));
 
     const sent = api.createHostListing.mock.calls[0][0];
-    expect(sent).toMatchObject({ title: "Sunny cabin by the lake", cityId: "aspen", amenities: ["Wifi"], pricePerNight: 150 });
+    expect(sent).toMatchObject({
+      title: "Sunny cabin by the lake", cityId: "aspen", address: "Castle Creek Road, Aspen", amenities: ["Wifi", "Smoke alarm"],
+      checkInFrom: 16, checkInUntil: null, checkOutBy: 11, quietHoursFrom: 22, quietHoursUntil: 7,
+      checkInInstructions: "The lockbox is by the door.", pricePerNight: 150, minNights: 2, weeklyDiscount: 0,
+    });
     expect(sent.photos).toHaveLength(2);
     await waitFor(() => expect(push).toHaveBeenCalledWith("/host/listings?created=hl-new"));
+  });
+
+  test("won't leave the location step without an address, which only booked guests see", async () => {
+    render(<HostListingForm mode="create" />);
+    await fillStepOne();
+    await next();
+    await userEvent.selectOptions(screen.getByLabelText("City"), "aspen");
+
+    await next();
+
+    expect(screen.getByText("Addresses need 5–200 characters")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Where is it, and how big?" })).toBeInTheDocument();
+    expect(screen.getByLabelText("Address")).toHaveAccessibleDescription("Only guests with a confirmed booking see it.");
+  });
+
+  test("the house rules step: check-in has no limit unless set, and quiet hours can be turned off", async () => {
+    api.updateHostListing.mockResolvedValue(saved("hl-1"));
+    render(<HostListingForm mode="edit" listingId="hl-1" initial={hostListingInputSchema.parse({ ...validInput, quietHoursFrom: 23, quietHoursUntil: 8 })} />);
+    await userEvent.click(steps().getByRole("button", { name: /House rules & arrival/ }));
+
+    expect(screen.getByLabelText("Check-in until")).toHaveDisplayValue("No limit");
+    expect(screen.getByLabelText("Checkout by")).toHaveDisplayValue("11:00 AM");
+    expect(screen.getByLabelText("Quiet hours from")).toHaveDisplayValue("11:00 PM");
+    expect(screen.getByLabelText("Quiet hours until")).toHaveDisplayValue("8:00 AM");
+    expect(screen.getByLabelText("Check-in instructions")).toHaveAccessibleDescription("Only guests with a confirmed booking see these.");
+
+    await userEvent.click(screen.getByRole("checkbox", { name: "Quiet hours" }));
+    await userEvent.click(screen.getByRole("checkbox", { name: "Events allowed" }));
+    expect(screen.queryByLabelText("Quiet hours from")).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Save" }));
+
+    expect(api.updateHostListing).toHaveBeenCalledWith(
+      "hl-1",
+      expect.objectContaining({ quietHoursFrom: null, quietHoursUntil: null, eventsAllowed: true, smokingAllowed: false }),
+    );
+  });
+
+  test("the price step says which stays each discount is for", async () => {
+    editing();
+    await userEvent.click(steps().getByRole("button", { name: /Price & review/ }));
+
+    expect(screen.getByLabelText("Weekly discount (%)")).toHaveAccessibleDescription("For stays of 7 to 27 nights");
+    expect(screen.getByLabelText("Monthly discount (%)")).toHaveAccessibleDescription("For stays of 28 nights or more");
   });
 
   test("won't leave the photo step without a photo, and stops at five", async () => {
     render(<HostListingForm mode="create" />);
     await fillStepOne();
     await next();
-    await userEvent.selectOptions(screen.getByLabelText("City"), "aspen");
+    await fillLocation();
     await next();
 
     await next();
@@ -90,7 +150,7 @@ describe("HostListingForm", () => {
     render(<HostListingForm mode="create" />);
     await fillStepOne();
     await next();
-    await userEvent.selectOptions(screen.getByLabelText("City"), "aspen");
+    await fillLocation();
     await next();
     await userEvent.click(screen.getByRole("button", { name: "Photo 1" }));
     await userEvent.click(screen.getByRole("button", { name: "fake upload, 4 left" }));
@@ -105,7 +165,7 @@ describe("HostListingForm", () => {
     render(<HostListingForm mode="create" />);
     await fillStepOne();
     await next();
-    await userEvent.selectOptions(screen.getByLabelText("City"), "aspen");
+    await fillLocation();
     await next();
     for (let n = 1; n <= 4; n++) await userEvent.click(screen.getByRole("button", { name: `Photo ${n}` }));
     await userEvent.click(screen.getByRole("button", { name: "fake start" }));

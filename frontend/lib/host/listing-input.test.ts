@@ -12,6 +12,16 @@ describe("toHostListingInput", () => {
     expect(toHostListingInput(listing).cityId).toBe(input.cityId);
   });
 
+  test("prefills everything the host gave, how the stay works and the private fields included", () => {
+    const given = { ...input, checkInUntil: 21, quietHoursFrom: 22, quietHoursUntil: 7, minNights: 3, weeklyDiscount: 10, monthlyDiscount: 20 };
+    expect(toHostListingInput(buildHostListing("hl-a", "u-x", given, "listed"))).toEqual(given);
+  });
+
+  test("a listing read without its private fields prefills them empty", () => {
+    const listing = { ...buildHostListing("hl-a", "u-x", input, "listed"), address: undefined, checkInInstructions: undefined };
+    expect(toHostListingInput(listing)).toMatchObject({ address: "", checkInInstructions: "" });
+  });
+
   test("falls back to the city name for listings without a cityId", () => {
     const built = buildHostListing("hl-a", "u-x", input, "listed");
     const listing = { ...built, cityId: undefined };

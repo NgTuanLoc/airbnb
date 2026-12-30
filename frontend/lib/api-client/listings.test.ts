@@ -1,8 +1,10 @@
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { fetchListings } from "./listings";
 import type { Listing } from "@/lib/types";
+import { STAY_DEFAULTS } from "@/lib/test/fixtures/listings";
 
 const sample: Listing = {
+  ...STAY_DEFAULTS,
   id: "l1",
   title: "Cabin",
   location: { city: "Aspen", country: "USA", lat: 39, lng: -106 },

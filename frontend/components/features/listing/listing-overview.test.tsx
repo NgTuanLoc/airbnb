@@ -2,8 +2,10 @@ import { describe, expect, test } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { ListingOverview } from "./listing-overview";
 import type { Listing } from "@/lib/types";
+import { STAY_DEFAULTS } from "@/lib/test/fixtures/listings";
 
 const listing: Listing = {
+  ...STAY_DEFAULTS,
   id: "l1", title: "Cozy cabin in the pines",
   location: { city: "Aspen", country: "USA", lat: 39.19, lng: -106.82 },
   photos: ["/a.jpg"], pricePerNight: 220, rating: 4.92, reviewCount: 88,

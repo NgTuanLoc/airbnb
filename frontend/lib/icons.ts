@@ -38,6 +38,10 @@ import {
   HandHeart,
   Scissors,
   Circle,
+  AlarmSmoke,
+  Siren,
+  FireExtinguisher,
+  BriefcaseMedical,
   type LucideIcon,
 } from "lucide-react";
 
@@ -65,6 +69,10 @@ const AMENITY_ICONS: Record<string, LucideIcon> = {
   Breakfast: Coffee,
   "EV charger": PlugZap,
   "Pets allowed": PawPrint,
+  "Smoke alarm": AlarmSmoke,
+  "Carbon monoxide alarm": Siren,
+  "Fire extinguisher": FireExtinguisher,
+  "First aid kit": BriefcaseMedical,
 };
 
 const CATEGORY_ICONS: Record<string, LucideIcon> = {

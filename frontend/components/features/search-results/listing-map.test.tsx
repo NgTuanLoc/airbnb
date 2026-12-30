@@ -13,9 +13,11 @@ vi.mock("maplibre-gl", () => ({ setWorkerUrl }));
 
 import { ListingMap, MAP_STYLE } from "./listing-map";
 import type { Listing } from "@/lib/types";
+import { STAY_DEFAULTS } from "@/lib/test/fixtures/listings";
 
 function make(id: string, price: number, lng: number, lat: number): Listing {
   return {
+    ...STAY_DEFAULTS,
     id,
     title: `Listing ${id}`,
     location: { city: "Aspen", country: "USA", lat, lng },

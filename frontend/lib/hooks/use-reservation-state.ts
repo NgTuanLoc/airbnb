@@ -28,10 +28,19 @@ export interface ReservationState {
   isTooLong: boolean;
 }
 
+/** What a reservation needs to know about its listing. */
+export interface ReservationListing {
+  id: string;
+  maxGuests: number;
+  /** The shortest stay it takes, in nights. */
+  minNights: number;
+}
+
 const startOfMonth = (date: Date) => new Date(date.getFullYear(), date.getMonth(), 1);
 
 /** The dates and guests a reservation is being built from, shared by the card and the mobile bar. */
-export function useReservationState(listingId: string, maxGuests: number, init?: ReservationInit): ReservationState {
+export function useReservationState(listing: ReservationListing, init?: ReservationInit): ReservationState {
+  const { id: listingId, maxGuests, minNights } = listing;
   const initialGuests =
     init && init.adults + init.children <= maxGuests ? { adults: init.adults, children: init.children } : { adults: 1, children: 0 };
   const [month, setMonth] = useState<Date>(() => startOfMonth(init?.checkIn ?? new Date()));
@@ -40,9 +49,11 @@ export function useReservationState(listingId: string, maxGuests: number, init?:
   const [guests, setGuests] = useState<GuestCounts>(initialGuests);
   const blockedRanges = useListingAvailability(listingId);
 
-  // Prefilled (or since-booked) dates over booked nights keep only the check-in, so no stale Reserve link is offered.
+  // Prefilled (or since-booked) dates over booked nights, or shorter than the listing's minimum, keep only the check-in,
+  // so no stale Reserve link is offered.
   const spansBooked = checkIn !== null && pickedCheckOut !== null && !isStayFree(toIsoDate(checkIn), toIsoDate(pickedCheckOut), blockedRanges);
-  const checkOut = spansBooked ? null : pickedCheckOut;
+  const isTooShort = checkIn !== null && pickedCheckOut !== null && nightsBetween(checkIn, pickedCheckOut) < minNights;
+  const checkOut = spansBooked || isTooShort ? null : pickedCheckOut;
 
   function select(date: Date) {
     // The calendar greys out such days, but query-param dates and races can still reach here.

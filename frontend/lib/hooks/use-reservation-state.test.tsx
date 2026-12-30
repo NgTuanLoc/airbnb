@@ -10,6 +10,8 @@ vi.mock("@/lib/api-client/quote", () => ({ fetchQuote: (...args: unknown[]) => f
 
 import { useReservationState } from "./use-reservation-state";
 
+const L1 = { id: "l1", maxGuests: 4, minNights: 1 };
+
 function wrapper({ children }: { children: ReactNode }) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return <QueryClientProvider client={client}>{children}</QueryClientProvider>;
@@ -25,7 +27,7 @@ describe("useReservationState with booked nights", () => {
   afterEach(() => vi.useRealTimers());
 
   async function ready() {
-    const hook = renderHook(() => useReservationState("l1", 4), { wrapper });
+    const hook = renderHook(() => useReservationState(L1), { wrapper });
     await waitFor(() => expect(hook.result.current.blockedRanges).toHaveLength(1));
     return hook;
   }
@@ -40,11 +42,23 @@ describe("useReservationState with booked nights", () => {
 
   test("prefilled dates over booked nights lose their check-out", async () => {
     const init = { checkIn: new Date(2031, 1, 8), checkOut: new Date(2031, 1, 12), adults: 1, children: 0 };
-    const { result } = renderHook(() => useReservationState("l1", 4, init), { wrapper });
+    const { result } = renderHook(() => useReservationState(L1, init), { wrapper });
     await waitFor(() => expect(result.current.blockedRanges).toHaveLength(1));
     await waitFor(() => expect(result.current.checkOut).toBeNull());
     expect(result.current.checkIn).toEqual(init.checkIn);
     expect(result.current.bookHref).toBeNull();
+  });
+
+  test("prefilled dates must be at least the listing's minimum stay to keep their check-out", async () => {
+    const init = { checkIn: new Date(2031, 1, 1), checkOut: new Date(2031, 1, 3), adults: 1, children: 0 };
+
+    const twoNights = renderHook(() => useReservationState({ ...L1, minNights: 2 }, init), { wrapper });
+    const threeNights = renderHook(() => useReservationState({ ...L1, minNights: 3 }, init), { wrapper });
+
+    expect(twoNights.result.current.checkOut).toEqual(init.checkOut);
+    expect(threeNights.result.current.checkIn).toEqual(init.checkIn);
+    expect(threeNights.result.current.checkOut).toBeNull();
+    expect(threeNights.result.current.bookHref).toBeNull();
   });
 
   test("prices the picked stay with the API's quote for the whole party", async () => {

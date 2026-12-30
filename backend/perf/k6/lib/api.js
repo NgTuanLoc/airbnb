@@ -63,7 +63,7 @@ export function catalog() {
   const experiences = read("/api/experiences?limit=100");
   const services = read("/api/services?limit=100");
   return {
-    listings: listings.map((l) => ({ id: l.id, hostId: l.hostId, title: l.title, maxGuests: l.maxGuests })),
+    listings: listings.map((l) => ({ id: l.id, hostId: l.hostId, title: l.title, maxGuests: l.maxGuests, minNights: l.minNights })),
     cities: [...new Set(listings.map((l) => l.location.city))],
     categories: [...new Set(listings.map((l) => l.category))],
     experiences: experiences.map((e) => e.id),
@@ -79,6 +79,9 @@ export const between = (min, max) => min + Math.floor(Math.random() * (max - min
 
 const DAY = 86_400_000;
 const isoDate = (ms) => new Date(ms).toISOString().slice(0, 10);
+
+// A stay of up to `maxNights` nights the listing takes (never fewer than its minimum).
+export const nightsFor = (listing, maxNights) => between(listing.minNights, Math.max(listing.minNights, maxNights));
 
 // A stay of `nights` nights starting between `fromDays` and `toDays` days from today (UTC).
 export function stay(fromDays, toDays, nights) {

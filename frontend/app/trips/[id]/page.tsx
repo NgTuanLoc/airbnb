@@ -9,10 +9,11 @@ import { PriceBreakdownList } from "@/components/features/reservation/price-brea
 import { ReviewForm } from "@/components/features/reviews/review-form";
 import { requireSession } from "@/lib/auth/get-session";
 import { statusLabel } from "@/lib/bookings/trips";
+import { checkInText, checkOutText } from "@/lib/listing/stay-rules";
 import { getRepositories } from "@/lib/repositories";
 import { formatDateRange } from "@/lib/reservation/dates";
 import { isReviewable } from "@/lib/reviews/window";
-import type { MyReview } from "@/lib/types";
+import type { Booking, Listing, MyReview } from "@/lib/types";
 
 function YourReview({ review }: Readonly<{ review: MyReview }>) {
   return (
@@ -20,6 +21,23 @@ function YourReview({ review }: Readonly<{ review: MyReview }>) {
       <h2 className="text-display-sm text-ink">Your review</h2>
       <p className="text-body-sm"><ReviewStars rating={review.rating} /></p>
       <p className="text-body-md text-body">{review.body}</p>
+    </section>
+  );
+}
+
+/** The private part of a confirmed booking: where the place is and how to get in, with its hours. */
+function GettingThere({ arrival, listing }: Readonly<{ arrival: NonNullable<Booking["arrival"]>; listing: Listing | null }>) {
+  return (
+    <section aria-labelledby="getting-there" className="flex flex-col gap-2 border-b border-hairline pb-6">
+      <h2 id="getting-there" className="text-display-sm text-ink">Getting there</h2>
+      <p className="text-title-sm text-ink">{arrival.address}</p>
+      {listing && (
+        <>
+          <p className="text-body-md text-body">{checkInText(listing)}</p>
+          <p className="text-body-md text-body">{checkOutText(listing)}</p>
+        </>
+      )}
+      {arrival.checkInInstructions && <p className="whitespace-pre-line text-body-md text-body">{arrival.checkInInstructions}</p>}
     </section>
   );
 }
@@ -79,6 +97,7 @@ export default async function TripPage({
           {booking.status === "pending" && <RefreshWhilePending />}
           {canCancel && <CancelTripButton bookingId={booking.id} />}
         </section>
+        {booking.arrival && <GettingThere arrival={booking.arrival} listing={listing} />}
         {review && <YourReview review={review} />}
         {!review && isGuest && isReviewable(booking, today) && <ReviewForm bookingId={booking.id} />}
         <PriceBreakdownList breakdown={booking.priceBreakdown} />

@@ -2,7 +2,7 @@
 // memberData()) and a pause after the visit, in seconds: a person's time on the page, left out by tests that set the
 // pace themselves (breakpoint.js).
 import { sleep } from "k6";
-import { between, call, chance, pick, signIn, stay } from "./api.js";
+import { between, call, chance, nightsFor, pick, signIn, stay } from "./api.js";
 
 // Every request name the journeys use: the report's rows (perTag("name", ENDPOINTS, ...)).
 export const ENDPOINTS = [
@@ -66,7 +66,7 @@ export function guest(data, pause = 1) {
   call("GET", "GET /hosts/{id}", `/api/hosts/${listing.hostId}`);
   call("GET", "GET /reviews", `/api/reviews?subjectId=${listing.id}`);
   call("GET", "GET /bookings/availability", `/api/bookings/availability?listingId=${listing.id}`);
-  const { checkIn, checkOut } = stay(7, 180, between(1, 6));
+  const { checkIn, checkOut } = stay(7, 180, nightsFor(listing, 6));
   const guests = between(1, listing.maxGuests);
   call(
     "GET",

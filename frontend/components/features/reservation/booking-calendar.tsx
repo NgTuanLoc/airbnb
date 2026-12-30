@@ -2,7 +2,7 @@
 
 import { DatePickerDay } from "@/components/design-system";
 import { isNightBooked, isStayFree } from "@/lib/reservation/availability";
-import { toIsoDate } from "@/lib/reservation/dates";
+import { nightsBetween, toIsoDate } from "@/lib/reservation/dates";
 import type { Stay } from "@/lib/types";
 
 export interface BookingCalendarProps {
@@ -11,6 +11,8 @@ export interface BookingCalendarProps {
   checkOut: Date | null;
   minDate?: Date;
   blockedRanges?: Stay[];
+  /** The listing's shortest stay: check-outs closer to the check-in are greyed out. */
+  minNights?: number;
   onSelect: (date: Date) => void;
   onMonthChange: (next: Date) => void;
 }
@@ -27,7 +29,7 @@ function sameDay(a: Date | null, b: Date): boolean {
   return a !== null && a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
 }
 
-export function BookingCalendar({ month, checkIn, checkOut, minDate, blockedRanges = [], onSelect, onMonthChange }: Readonly<BookingCalendarProps>) {
+export function BookingCalendar({ month, checkIn, checkOut, minDate, blockedRanges = [], minNights = 1, onSelect, onMonthChange }: Readonly<BookingCalendarProps>) {
   const floor = startOfDay(minDate ?? new Date());
   const year = month.getFullYear();
   const monthIndex = month.getMonth();
@@ -60,7 +62,8 @@ export function BookingCalendar({ month, checkIn, checkOut, minDate, blockedRang
           const choosingCheckOut = checkIn !== null && checkOut === null && date > checkIn;
           const bookedOut =
             isNightBooked(iso, blockedRanges) && !(choosingCheckOut && isStayFree(toIsoDate(checkIn), iso, blockedRanges));
-          const disabled = startOfDay(date).getTime() < floor.getTime() || bookedOut;
+          const tooShort = choosingCheckOut && nightsBetween(checkIn, date) < minNights;
+          const disabled = startOfDay(date).getTime() < floor.getTime() || bookedOut || tooShort;
           const selected = sameDay(checkIn, date) || sameDay(checkOut, date);
           const inRange =
             checkIn !== null &&

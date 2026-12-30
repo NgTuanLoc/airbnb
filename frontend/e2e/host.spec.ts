@@ -9,9 +9,12 @@ async function publishListing(page: Page, title: string): Promise<string> {
   await page.getByLabel("Description").fill("A bright cabin with a deck, a fireplace and a lake view.");
   await page.getByRole("button", { name: "Next", exact: true }).click();
   await page.getByLabel("City").selectOption("aspen");
+  await page.getByLabel("Address").fill("Castle Creek Road, Aspen");
   await page.getByRole("button", { name: "Next", exact: true }).click();
   await page.getByRole("checkbox", { name: "Wifi" }).check();
   await page.getByRole("button", { name: "Photo 1", exact: true }).click();
+  await page.getByRole("button", { name: "Next", exact: true }).click();
+  await page.getByLabel("Check-in instructions").fill("The lockbox is by the door.");
   await page.getByRole("button", { name: "Next", exact: true }).click();
   await page.getByLabel("Price per night").fill("150");
   await page.getByRole("button", { name: "Publish" }).click();
