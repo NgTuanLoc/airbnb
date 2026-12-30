@@ -4,11 +4,25 @@ import { notFound } from "next/navigation";
 import { Footer, TopNav } from "@/components/design-system";
 import { CancelTripButton } from "@/components/features/bookings/cancel-trip-button";
 import { RefreshWhilePending } from "@/components/features/bookings/refresh-while-pending";
+import { ReviewStars } from "@/components/features/listing/reviews-grid";
 import { PriceBreakdownList } from "@/components/features/reservation/price-breakdown-list";
+import { ReviewForm } from "@/components/features/reviews/review-form";
 import { requireSession } from "@/lib/auth/get-session";
 import { statusLabel } from "@/lib/bookings/trips";
 import { getRepositories } from "@/lib/repositories";
 import { formatDateRange } from "@/lib/reservation/dates";
+import { isReviewable } from "@/lib/reviews/window";
+import type { MyReview } from "@/lib/types";
+
+function YourReview({ review }: Readonly<{ review: MyReview }>) {
+  return (
+    <section className="flex flex-col gap-2">
+      <h2 className="text-display-sm text-ink">Your review</h2>
+      <p className="text-body-sm"><ReviewStars rating={review.rating} /></p>
+      <p className="text-body-md text-body">{review.body}</p>
+    </section>
+  );
+}
 
 export default async function TripPage({
   params,
@@ -23,9 +37,16 @@ export default async function TripPage({
   const repos = getRepositories();
   const booking = await repos.bookings.findById(user.id, id);
   if (!booking) notFound();
-  const listing = await repos.listings.findById(booking.listingId);
   const isGuest = booking.guestId === user.id;
-  const canCancel = isGuest && (booking.status === "confirmed" || booking.status === "pending") && booking.checkIn > new Date().toISOString().slice(0, 10);
+  const today = new Date().toISOString().slice(0, 10);
+  // Only a guest whose stay ended has a review to write, or one written.
+  const stayEnded = isGuest && booking.status === "confirmed" && booking.checkOut <= today;
+  const [listing, myReviews] = await Promise.all([
+    repos.listings.findById(booking.listingId),
+    stayEnded ? repos.reviews.listMine(user.id) : [],
+  ]);
+  const review = myReviews.find((r) => r.bookingId === booking.id);
+  const canCancel = isGuest && (booking.status === "confirmed" || booking.status === "pending") && booking.checkIn > today;
   const guestCount = booking.guests.adults + booking.guests.children;
 
   return (
@@ -58,6 +79,8 @@ export default async function TripPage({
           {booking.status === "pending" && <RefreshWhilePending />}
           {canCancel && <CancelTripButton bookingId={booking.id} />}
         </section>
+        {review && <YourReview review={review} />}
+        {!review && isGuest && isReviewable(booking, today) && <ReviewForm bookingId={booking.id} />}
         <PriceBreakdownList breakdown={booking.priceBreakdown} />
       </main>
       <Footer />

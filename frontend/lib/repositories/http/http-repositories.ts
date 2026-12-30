@@ -1,13 +1,10 @@
 import { z } from "zod";
-import type { Review } from "@/lib/types";
 import {
   citySchema,
   experienceSchema,
   hostSchema,
   listingSchema,
-  reviewDtoSchema,
   serviceSchema,
-  type ReviewDto,
 } from "@/lib/api-client/schemas";
 import { listingQueryString } from "@/lib/search/filters";
 import type { CityRepository } from "../city-repository";
@@ -17,6 +14,7 @@ import type { ListingRepository } from "../listing-repository";
 import type { ReviewRepository } from "../review-repository";
 import type { ServiceRepository } from "../service-repository";
 import { apiFetch, apiFetchPage } from "./api-fetch";
+import { createHttpReviewRepository } from "./http-review-repository";
 
 export interface Repositories {
   listings: ListingRepository;
@@ -25,21 +23,6 @@ export interface Repositories {
   hosts: HostRepository;
   reviews: ReviewRepository;
   cities: CityRepository;
-}
-
-// UTC so the server's timezone can never shift a review into another month.
-const MONTH_YEAR = new Intl.DateTimeFormat("en-US", { month: "long", year: "numeric", timeZone: "UTC" });
-
-export function toReview(dto: ReviewDto): Review {
-  return {
-    id: dto.id,
-    listingId: dto.subjectId,
-    authorName: dto.authorName,
-    authorAvatar: dto.authorAvatar,
-    date: MONTH_YEAR.format(new Date(dto.createdAt)),
-    rating: dto.rating,
-    body: dto.body,
-  };
 }
 
 function categoryQuery(category?: string): string {
@@ -82,10 +65,7 @@ export function createHttpRepositories(baseUrl: string): Repositories {
       findById: byId("services", serviceSchema),
     },
     hosts: { findById: byId("hosts", hostSchema) },
-    reviews: {
-      findByListingId: async (listingId) =>
-        (await list(`/api/reviews?subjectId=${encodeURIComponent(listingId)}`, reviewDtoSchema)).map(toReview),
-    },
+    reviews: createHttpReviewRepository(baseUrl),
     cities: { findAll: () => list("/api/cities", citySchema) },
   };
 }

@@ -59,6 +59,22 @@ describe("TripsPage", () => {
     expect(kept.id).not.toBe(dropped.id);
   });
 
+  test("a past stay waiting for its review says so, until it's reviewed", async () => {
+    const guest = user();
+    session.requireSession.mockResolvedValue(guest);
+    const daysFromToday = (n: number) => new Date(Date.now() + n * 86_400_000).toISOString().slice(0, 10);
+    const waiting = await bookTrip(guest, daysFromToday(-5), daysFromToday(-2));
+    const reviewed = await bookTrip(guest, daysFromToday(-12), daysFromToday(-9));
+    await getRepositories().reviews.submit({ id: guest.id, name: guest.name }, {
+      bookingId: reviewed.id, rating: 4, cleanliness: 4, accuracy: 4, checkIn: 4, communication: 4, location: 4, value: 4, body: "Nice.",
+    });
+
+    render(await TripsPage());
+
+    expect(screen.getByRole("link", { name: /Write a review/ })).toHaveAttribute("href", `/trips/${waiting.id}`);
+    expect(screen.getAllByText("Write a review")).toHaveLength(1);
+  });
+
   test("a guest whose trips are all cancelled still sees the Cancelled section", async () => {
     const guest = user();
     session.requireSession.mockResolvedValue(guest);

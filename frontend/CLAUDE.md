@@ -44,8 +44,9 @@ npm run api:generate   # regenerate lib/api-client/generated from lib/api-client
 
 **`components/features/<feature>/`**: composed feature components that assemble atoms and connect to data hooks, one folder per feature:
 - `catalog/`: `HomeListings` (category filter + property grid, infinite scroll: 24 places at a time; at the grid's end a row of placeholders shows, for 0.6 s at least (`useListings`), then the next 24 rise into place; a failed page offers Try again), `CategoryStrip`, `PropertyGrid` (`pageSize`: each later page's cards rise in once, by a class their ref adds, since a className's animation would replay when a page kept for Back shows again), `CityLinkGrid`, `ExperienceGrid`/`ExperienceListings`, `ServiceGrid`/`ServiceListings`
-- `listing/` (the room page): `ListingGallery` (opens `PhotoLightbox`: full-screen, swipe via scroll-snap, arrows and keys), `ListingOverview` (optional `viewsNote`, and `actions` at the title's right: `ListingActions`, Share (the share sheet, or the link copied) and Save (the wishlist hearts)), `ListingViewBeacon`, `AmenityList`, `ReviewsSection` (rating, count and `ReviewsGrid`, shared by the place, experience and service pages), `RoomMap` (maplibre, `ssr: false`, no scroll zoom; `RoomMapCanvas` draws it), and the room page bands in `room-sections.tsx`: `WhereYoullBe`, `ThingsToKnow` (only rules the app enforces), `NearbyExperiences`, `NearbyStays`
+- `listing/` (the room page): `ListingGallery` (opens `PhotoLightbox`: full-screen, swipe via scroll-snap, arrows and keys), `ListingOverview` (optional `viewsNote`, and `actions` at the title's right: `ListingActions`, Share (the share sheet, or the link copied) and Save (the wishlist hearts)), `ListingViewBeacon`, `AmenityList`, `ReviewsSection` (rating, count and `ReviewsGrid`, shared by the place, experience and service pages; the room page adds its `summary`: `ReviewsSummary`, the stars 5 down to 1, the six category averages and what guests mention), `RoomMap` (maplibre, `ssr: false`, no scroll zoom; `RoomMapCanvas` draws it), and the room page bands in `room-sections.tsx`: `WhereYoullBe`, `ThingsToKnow` (only rules the app enforces), `NearbyExperiences`, `NearbyStays`
 - `reservation/`: `ReservationCard`, `ReservationPanel`, `ReservationBar`, `BookingCalendar`, `GuestStepper`, `PriceBreakdownList`
+- `reviews/`: `ReviewForm` (on `/trips/[id]`: the stars overall and in six categories, as native radios in fieldsets, and the text; the action refreshes the page, which then shows the review)
 - `bookings/`: `ConfirmBookingButton`, `CancelTripButton`, `RefreshWhilePending` (a pending trip's page re-renders every 3 s for up to 2 minutes, so a settled payment shows without a reload)
 - `search-bar/`: `HomeSearchBar`, `StickyHomeSearch`, `MobileSearch` and the destination, date and guest panels; each starts from an optional `initial` search (`SearchValues`, empty on the homepage), and the pills word it with `searchSummary`
 - `search-results/`: `ResultsSearchBar` (the search band, started from the address with `searchValuesFrom`; a new address starts it afresh), `SearchResults`, `SearchResultsList` (each place links with the search's dates and guests: `stayQueryFrom`, `roomPath`), `FilterBar`, `FilterPanel`, `ListingMap` (frames every result), `PriceMarker`
@@ -71,12 +72,13 @@ npm run api:generate   # regenerate lib/api-client/generated from lib/api-client
   - `schemas.ts` names them for the app: the envelope, and the enums the document types only as strings (booking status, review subject, a listing's status).
 - `lib/hooks/`: TanStack Query wrappers (`useListings`, …).
 - `lib/auth/`: `session.ts` (session cookie: the gateway token), `gateway.ts` (`getAuthGateway`: `http-gateway.ts`), `client-ip.ts`, `get-session.ts` (server: `getSession`/`requireSession`/`getSessionToken`), `next-path.ts`, `oauth-flow.ts` (the `oauth_flow` cookie), `oauth-errors.ts` (callback error codes → fixed text), `sign-in-options.ts`.
-- `lib/{auth,bookings,wishlists,host}/actions.ts`: the Server Actions, every change a page makes (sign-in, bookings, wishlists, host listings; only chat's `POST /api/chat/conversations` stays a route).
+- `lib/{auth,bookings,wishlists,host,reviews}/actions.ts`: the Server Actions, every change a page makes (sign-in, bookings, wishlists, host listings, reviews; only chat's `POST /api/chat/conversations` stays a route).
   - Each checks the session itself (`getSession`) and its input: the shared Zod schemas, and `isSafeId` for an id that goes into an API path (an action's arguments are whatever a client sends).
   - Each answers an `ActionResult` (`lib/action-result.ts`): production hides a thrown action's message, so a refusal is `{ ok: false, error }` with the words to show, and `act()` logs anything thrown and answers "Something went wrong. Try again.".
   - One that changes the page it's called from ends with `refresh()` (`next/cache`).
 - `app/api/auth/`: `session` (GET, for `SessionProvider`) and `callback/[provider]` (GET, a 303); `app/api/wishlists` (GET, for the hearts). Session-guarded route handlers answer a 401 envelope without a session.
 - `lib/host/`: host listing options (cities, photo gallery, amenities), `hostListingInputSchema`, listing-input helpers.
+- `lib/reviews/`: `reviewInputSchema` (its limits from the generated contract file, not the barrel, since the form is a client component), and `isReviewable`: a confirmed stay from its checkout day until 14 days after, as the API rules. It only decides what the trips pages offer; the API refuses the rest in its own words.
 
 How it fits together:
 - Server code gets data only through `getRepositories()` and signs in through `getAuthGateway()`; ESLint forbids importing `lib/test/**` (the unit tests' fakes and fixtures) outside tests.
@@ -149,7 +151,7 @@ The browser talks to the chat service directly.
 
 ## Core types
 
-All shared domain types live in `lib/types.ts`: `Listing`, `Host`, `Review`, `City`, `CATEGORIES`, `Category`, `User`, `Wishlist`, `Booking`, `Quote`, `PriceBreakdown`. What goes over the wire (all but `Review` and the category lists) is inferred from `lib/api-client/schemas.ts`, so a change to the API's contract reaches its uses through tsc.
+All shared domain types live in `lib/types.ts`: `Listing`, `Host`, `Review`, `City`, `CATEGORIES`, `Category`, `User`, `Wishlist`, `Booking`, `Quote`, `PriceBreakdown`, `ReviewSummary`, `MyReview`. What goes over the wire (all but `Review` and the category lists) is inferred from `lib/api-client/schemas.ts`, so a change to the API's contract reaches its uses through tsc.
 
 ## Pages
 
@@ -163,7 +165,7 @@ Cache Components (`cacheComponents`, `partialPrefetching` in `next.config.ts`; `
 - `/rooms/[id]`: listing detail. A server component: fetches listing/host/reviews from repositories, then full-width bands: the map, things to know, up to four experiences and four other stays in the same city (hidden when there are none)
 - `/experiences`, `/experiences/[id]`, `/services`, `/services/[id]`: the experience and service catalogs
 - `/design-system`: component gallery (development reference)
-- `/wishlists`, `/wishlists/[id]`, `/trips`, `/trips/[id]`, `/book/[listingId]`, `/inbox`, `/inbox/[id]`: gated server pages (`requireSession` redirects to `/login?next=…`)
+- `/wishlists`, `/wishlists/[id]`, `/trips`, `/trips/[id]`, `/book/[listingId]`, `/inbox`, `/inbox/[id]`: gated server pages (`requireSession` redirects to `/login?next=…`). A stay waiting for its review says "Write a review" on `/trips`, and its page asks "How was your stay?" (or shows the guest's review); the review emails link there.
 - `/host`: "Become a host" landing (public); `/host/listings`, `/host/listings/new`, `/host/listings/[id]/edit`, `/host/reservations`: the gated host dashboard
 - `/login`, `/register`: the form, then "or" and the provider buttons; `/login/sso`: work email for enterprise SSO; `/account/security`: gated "Login & security" (email, password, connected accounts, and recent activity from the audit trail: streamed under its own `Suspense`, times in UTC, "isn't available right now" when it can't be read)
 

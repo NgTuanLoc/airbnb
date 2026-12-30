@@ -3,8 +3,7 @@ import { afterEach, describe, expect, test, vi } from "vitest";
 import { listings } from "@/lib/test/fixtures/listings";
 import { hosts } from "@/lib/test/fixtures/hosts";
 import { cities } from "@/lib/test/fixtures/cities";
-import type { ReviewDto } from "@/lib/api-client/schemas";
-import { createHttpRepositories, toReview } from "./http-repositories";
+import { createHttpRepositories } from "./http-repositories";
 
 const BASE = "http://backend.test";
 
@@ -28,16 +27,6 @@ function requestedPaths(fetchMock: ReturnType<typeof stubBackend>): string[] {
   });
 }
 
-const dto: ReviewDto = {
-  id: "l1-r1",
-  subjectType: "stay",
-  subjectId: "l1",
-  authorName: "Sarah",
-  authorAvatar: "https://example.com/a.jpg",
-  rating: 5,
-  body: "Lovely",
-  createdAt: "2026-03-01T00:00:00+00:00",
-};
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -109,28 +98,9 @@ describe("createHttpRepositories", () => {
     expect(await repos.cities.findAll()).toEqual(cities);
   });
 
-  test("reviews.findByListingId queries by subject and maps to the frontend Review", async () => {
-    const fetchMock = stubBackend({ "/api/reviews?subjectId=l1": [dto] });
-
-    const result = await repos.reviews.findByListingId("l1");
-
-    expect(requestedPaths(fetchMock)).toEqual(["/api/reviews?subjectId=l1"]);
-    expect(result).toEqual([
-      { id: "l1-r1", listingId: "l1", authorName: "Sarah", authorAvatar: "https://example.com/a.jpg", date: "March 2026", rating: 5, body: "Lovely" },
-    ]);
-  });
-
   test("a list endpoint answering 404 throws instead of returning nothing", async () => {
     stubBackend({});
 
     await expect(repos.cities.findAll()).rejects.toThrow("GET /api/cities returned 404");
-  });
-});
-
-describe("toReview", () => {
-  test("formats createdAt as the UTC month", () => {
-    expect(toReview(dto).date).toBe("March 2026");
-    expect(toReview({ ...dto, createdAt: "2026-03-01T00:30:00+02:00" }).date).toBe("February 2026");
-    expect(toReview({ ...dto, createdAt: "2025-12-31T23:59:59Z" }).date).toBe("December 2025");
   });
 });

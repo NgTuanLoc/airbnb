@@ -1,10 +1,22 @@
 import Image from "next/image";
 import { RatingDisplay, buttonClassName } from "@/components/design-system";
-import type { Review } from "@/lib/types";
+import type { Review, ReviewSummary } from "@/lib/types";
 import { cn } from "@/lib/utils";
+import { ReviewsSummary } from "./reviews-summary";
 
 const REVIEWS_AT_FIRST = 6;
 const gridClass = "grid grid-cols-1 gap-x-12 gap-y-8 md:grid-cols-2";
+
+/** A review's stars, read out as its rating. */
+export function ReviewStars({ rating }: Readonly<{ rating: number }>) {
+  return (
+    <>
+      <span className="sr-only">Rated {rating} out of 5</span>
+      <span aria-hidden className="text-ink">{"★".repeat(rating)}</span>
+      <span aria-hidden className="text-border-strong">{"★".repeat(5 - rating)}</span>
+    </>
+  );
+}
 
 function ReviewCard({ review }: Readonly<{ review: Review }>) {
   return (
@@ -16,9 +28,7 @@ function ReviewCard({ review }: Readonly<{ review: Review }>) {
         <span className="flex flex-col">
           <span className="text-title-sm text-ink">{review.authorName}</span>
           <span className="text-body-sm text-muted">
-            <span className="sr-only">Rated {review.rating} out of 5</span>
-            <span aria-hidden className="text-ink">{"★".repeat(review.rating)}</span>
-            <span aria-hidden className="text-border-strong">{"★".repeat(5 - review.rating)}</span>
+            <ReviewStars rating={review.rating} />
             {" · "}
             <span>{review.date}</span>
           </span>
@@ -56,10 +66,12 @@ export interface ReviewsSectionProps {
   reviewCount: number;
   isGuestFavorite?: boolean;
   reviews: Review[];
+  /** The reviews added up, shown above them (the listing page has it). */
+  summary?: ReviewSummary;
 }
 
 /** The reviews of a place, an experience or a service: the rating, how many there are, and what they say. */
-export function ReviewsSection({ rating, reviewCount, isGuestFavorite = false, reviews }: Readonly<ReviewsSectionProps>) {
+export function ReviewsSection({ rating, reviewCount, isGuestFavorite = false, reviews, summary }: Readonly<ReviewsSectionProps>) {
   return (
     <section className="pt-8">
       {reviewCount === 0 ? (
@@ -70,6 +82,7 @@ export function ReviewsSection({ rating, reviewCount, isGuestFavorite = false, r
           <p className="mb-6 mt-2 text-center text-body-sm text-muted">
             {isGuestFavorite ? "Guest favorite · " : ""}{reviewCount} review{reviewCount === 1 ? "" : "s"}
           </p>
+          {summary && <ReviewsSummary summary={summary} />}
           <ReviewsGrid reviews={reviews} />
         </>
       )}

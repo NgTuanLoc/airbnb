@@ -124,6 +124,12 @@ describe("RoomPage", () => {
     expect(screen.queryByText(/Guest favorite ·/)).not.toBeInTheDocument();
   });
 
+  test("the reviews band adds the reviews up: how many gave each number of stars", async () => {
+    render(await RoomPage({ params: Promise.resolve({ id: "l1" }), searchParams: Promise.resolve({}) }));
+
+    expect(screen.getByRole("list", { name: "Overall rating" })).toBeInTheDocument();
+  });
+
   test("guests get the mobile reservation bar and bottom padding for it", async () => {
     session.getSession.mockResolvedValue(null);
     const { container } = render(await RoomPage({ params: Promise.resolve({ id: "l1" }), searchParams: Promise.resolve({}) }));

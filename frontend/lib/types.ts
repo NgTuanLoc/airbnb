@@ -5,7 +5,9 @@ import type {
   experienceSchema,
   hostSchema,
   listingSchema,
+  myReviewSchema,
   quoteSchema,
+  reviewSummarySchema,
   serviceSchema,
   staySchema,
   userSchema,
@@ -25,6 +27,10 @@ export type Booking = z.infer<typeof bookingSchema>;
 export type Stay = z.infer<typeof staySchema>;
 export type Quote = z.infer<typeof quoteSchema>;
 export type PriceBreakdown = Booking["priceBreakdown"];
+/** A subject's reviews added up: stars 5 down to 1, category averages (stays only) and what guests mention. */
+export type ReviewSummary = z.infer<typeof reviewSummarySchema>;
+/** One of the signed-in guest's reviews, with the stay it reviews. */
+export type MyReview = z.infer<typeof myReviewSchema>;
 
 export interface Review {
   id: string;

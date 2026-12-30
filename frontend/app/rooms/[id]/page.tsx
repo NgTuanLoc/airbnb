@@ -39,9 +39,10 @@ export default async function RoomPage({
   if (!listing) notFound();
 
   const city = listing.location.city;
-  const [host, reviews, viewer, views, experiences, stays] = await Promise.all([
+  const [host, reviews, summary, viewer, views, experiences, stays] = await Promise.all([
     repos.hosts.findById(listing.hostId),
     repos.reviews.findByListingId(listing.id),
+    repos.reviews.summaryFor(listing.id),
     getSession(),
     repos.listingViews.weekly(listing.id),
     repos.experiences.findAll(),
@@ -103,7 +104,7 @@ export default async function RoomPage({
               </div>
             )}
 
-            <ReviewsSection rating={listing.rating} reviewCount={listing.reviewCount} isGuestFavorite={listing.isGuestFavorite} reviews={reviews} />
+            <ReviewsSection rating={listing.rating} reviewCount={listing.reviewCount} isGuestFavorite={listing.isGuestFavorite} reviews={reviews} summary={summary} />
           </div>
 
           <div className="md:sticky md:top-24 md:self-start">{sidePanel}</div>

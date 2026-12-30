@@ -139,4 +139,50 @@ describe("TripPage", () => {
     expect(screen.getByText("Reservation by Gus Guest")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Cancel trip" })).not.toBeInTheDocument();
   });
+
+  const review = (bookingId: string) => ({
+    bookingId, rating: 5, cleanliness: 5, accuracy: 5, checkIn: 5, communication: 5, location: 5, value: 5, body: "We'd come back.",
+  });
+
+  test("a stay that ended asks its guest how it was", async () => {
+    const guest = user();
+    session.requireSession.mockResolvedValue(guest);
+    const booking = await bookFor(guest.id, daysFromToday(-4), daysFromToday(-1));
+
+    render(await TripPage(props(booking.id)));
+
+    expect(screen.getByRole("heading", { name: "How was your stay?" })).toBeInTheDocument();
+  });
+
+  test("a reviewed stay shows the guest's review instead", async () => {
+    const guest = user();
+    session.requireSession.mockResolvedValue(guest);
+    const booking = await bookFor(guest.id, daysFromToday(-10), daysFromToday(-7));
+    await getRepositories().reviews.submit({ id: guest.id, name: guest.name }, review(booking.id));
+
+    render(await TripPage(props(booking.id)));
+
+    expect(screen.queryByRole("heading", { name: "How was your stay?" })).not.toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Your review" })).toBeInTheDocument();
+    expect(screen.getByText("We'd come back.")).toBeInTheDocument();
+    expect(screen.getByText("Rated 5 out of 5")).toBeInTheDocument();
+  });
+
+  test("an upcoming trip, and the host's view of an ended one, don't ask for a review", async () => {
+    const guest = user();
+    const host = user();
+    session.requireSession.mockResolvedValue(guest);
+    const upcoming = await bookFor(guest.id, daysFromToday(80), daysFromToday(82));
+    render(await TripPage(props(upcoming.id)));
+    expect(screen.queryByRole("heading", { name: "How was your stay?" })).not.toBeInTheDocument();
+
+    const listing = await getRepositories().hostListings.create(host.id, hostListingInputSchema.parse(validInput));
+    const ended = await getRepositories().bookings.create({ id: guest.id, name: "ana", email: "ana@example.com" }, {
+      listingId: listing.id, checkIn: daysFromToday(-5), checkOut: daysFromToday(-2), guests: { adults: 1, children: 0 },
+    });
+    if (ended === "unavailable" || "paymentError" in ended || "refused" in ended) throw new Error("unexpected");
+    session.requireSession.mockResolvedValue(host);
+    render(await TripPage(props(ended.id)));
+    expect(screen.queryByRole("heading", { name: "How was your stay?" })).not.toBeInTheDocument();
+  });
 });
