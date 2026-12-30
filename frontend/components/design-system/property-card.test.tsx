@@ -2,10 +2,10 @@ import { describe, expect, test, vi } from "vitest";
 import { fireEvent, render, screen, userEvent } from "@/lib/test-utils";
 import { PropertyCard } from "./property-card";
 import type { Listing } from "@/lib/types";
-import { STAY_DEFAULTS } from "@/lib/test/fixtures/listings";
+import { LISTING_DEFAULTS } from "@/lib/test/fixtures/listings";
 
 const listing: Listing = {
-  ...STAY_DEFAULTS,
+  ...LISTING_DEFAULTS,
   id: "1",
   title: "Cozy cabin",
   location: { city: "Aspen", country: "USA", lat: 39, lng: -106 },
@@ -89,7 +89,7 @@ describe("PropertyCard", () => {
 
 test("links to the listing detail page", () => {
   const listing: Listing = {
-    ...STAY_DEFAULTS,
+    ...LISTING_DEFAULTS,
     id: "l1", title: "Cozy cabin", location: { city: "Aspen", country: "USA", lat: 0, lng: 0 },
     photos: ["/a.jpg"], pricePerNight: 220, rating: 4.92, reviewCount: 88,
     isGuestFavorite: false, hostId: "h1", category: "Cabins",

@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { STAY_DEFAULTS } from "@/lib/test/fixtures/listings";
+import { LISTING_DEFAULTS } from "@/lib/test/fixtures/listings";
 import { listingSchema, experiencesEnvelopeSchema, servicesEnvelopeSchema, envelopeSchema, hostSchema, citySchema, reviewDtoSchema } from "./schemas";
 
 describe("listingSchema", () => {
@@ -22,7 +22,7 @@ describe("listingSchema", () => {
       beds: 3,
       baths: 1,
       amenities: ["Wifi", "Kitchen"],
-      ...STAY_DEFAULTS,
+      ...LISTING_DEFAULTS,
       minNights: 3,
     };
     // A public listing: no address or check-in instructions.
@@ -114,7 +114,7 @@ describe("listingSchema status", () => {
     id: "l1", title: "Cozy cabin", location: { city: "Aspen", country: "USA", lat: 39.19, lng: -106.82 },
     photos: ["https://example.com/a.jpg"], pricePerNight: 220, rating: 4.92, reviewCount: 88, isGuestFavorite: true,
     hostId: "h1", category: "Cabins", description: "A warm cabin in the pines.", propertyType: "Entire cabin",
-    maxGuests: 4, bedrooms: 2, beds: 3, baths: 1, amenities: ["Wifi"], ...STAY_DEFAULTS,
+    maxGuests: 4, bedrooms: 2, beds: 3, baths: 1, amenities: ["Wifi"], ...LISTING_DEFAULTS,
   });
 
   test("accepts listings with no status, listed or unlisted", () => {

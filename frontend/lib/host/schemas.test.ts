@@ -5,6 +5,9 @@ import { validInput } from "./test-fixtures";
 
 const UPLOADED = "0192f3a4b5c6d7e8f9a0b1c2d3e4f5a6";
 
+// Distinct gallery-host photos, as many as asked.
+const gallery = (count: number) => Array.from({ length: count }, (_, i) => `https://images.unsplash.com/photo-${i + 1}?w=1200&q=80`);
+
 function firstError(override: Record<string, unknown>): string | undefined {
   const parsed = hostListingInputSchema.safeParse({ ...validInput, ...override });
   return parsed.success ? undefined : parsed.error.issues[0]?.message;
@@ -35,12 +38,23 @@ describe("hostListingInputSchema", () => {
 
   test("takes uploaded photos next to gallery ones", () => {
     const photos = [`/api/photos/${UPLOADED}`, PHOTO_OPTIONS[0]];
-    expect(hostListingInputSchema.parse({ ...validInput, photos }).photos).toEqual(photos);
+    expect(hostListingInputSchema.parse({ ...validInput, photos, photoRooms: ["", ""] }).photos).toEqual(photos);
   });
 
   test("a listing keeps a photo the gallery no longer offers", () => {
     const photos = ["https://images.unsplash.com/photo-1475087542963-13ab5e611954?w=800&q=80"];
-    expect(hostListingInputSchema.parse({ ...validInput, photos }).photos).toEqual(photos);
+    expect(hostListingInputSchema.parse({ ...validInput, photos, photoRooms: [""] }).photos).toEqual(photos);
+  });
+
+  test("refuses a 21st photo", () => {
+    const photos = gallery(21);
+    expect(firstError({ photos, photoRooms: photos.map(() => "") })).toBe("Pick 1 to 20 photos");
+  });
+
+  test("takes up to 20 photos, each naming its room or none", () => {
+    const photos = gallery(20);
+    const photoRooms = photos.map((_, i) => ["Kitchen", "", "View", "Bedroom"][i % 4]);
+    expect(hostListingInputSchema.parse({ ...validInput, photos, photoRooms })).toMatchObject({ photos, photoRooms });
   });
 
   test("offers twelve cities and twelve gallery photos", () => {
@@ -59,12 +73,14 @@ describe("hostListingInputSchema", () => {
     [{ propertyType: "Castle" }, "Pick a property type"],
     [{ category: "All" }, "Pick a category"],
     [{ cityId: "atlantis" }, "Pick a city"],
-    [{ photos: [] }, "Pick 1 to 5 photos"],
-    [{ photos: ["https://evil.example.com/x.jpg"] }, "Pick 1 to 5 photos"],
-    [{ photos: PHOTO_OPTIONS.slice(0, 6) }, "Pick 1 to 5 photos"],
-    [{ photos: [PHOTO_OPTIONS[0], PHOTO_OPTIONS[0]] }, "Pick 1 to 5 photos"],
-    [{ photos: ["/api/photos/../x"] }, "Pick 1 to 5 photos"],
-    [{ photos: [`/api/photos/${UPLOADED}`, `/api/photos/${UPLOADED}`] }, "Pick 1 to 5 photos"],
+    [{ photos: [] }, "Pick 1 to 20 photos"],
+    [{ photos: ["https://evil.example.com/x.jpg"] }, "Pick 1 to 20 photos"],
+    [{ photos: [PHOTO_OPTIONS[0], PHOTO_OPTIONS[0]] }, "Pick 1 to 20 photos"],
+    [{ photos: ["/api/photos/../x"] }, "Pick 1 to 20 photos"],
+    [{ photos: [`/api/photos/${UPLOADED}`, `/api/photos/${UPLOADED}`] }, "Pick 1 to 20 photos"],
+    [{ photoRooms: ["Attic", ""] }, "Pick a listed room for each photo"],
+    [{ photoRooms: ["Exterior"] }, "Pick a listed room for each photo"],
+    [{ photoRooms: ["Exterior", "", ""] }, "Pick a listed room for each photo"],
     [{ amenities: ["Helipad"] }, "Unknown amenity"],
     [{ pricePerNight: 9 }, "Price must be between $10 and $10,000"],
     [{ pricePerNight: 10001 }, "Price must be between $10 and $10,000"],

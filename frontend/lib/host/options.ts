@@ -1,7 +1,12 @@
 import { CATEGORIES } from "@/lib/types";
 
 export const HOST_LISTING_ID_PREFIX = "hl-";
-export const MAX_PHOTOS = 5;
+export const MAX_PHOTOS = 20;
+
+/** The rooms a photo can show, in the order the photo tour shows them; "" is none. */
+export const ROOM_OPTIONS = [
+  "Living room", "Kitchen", "Dining area", "Bedroom", "Bathroom", "Workspace", "Exterior", "Patio", "Pool", "Garden", "View",
+] as const;
 
 export const PROPERTY_TYPES = [
   "Entire home", "Entire cabin", "Entire villa", "Entire apartment", "Entire loft", "Entire cottage", "Tiny home", "Private room",

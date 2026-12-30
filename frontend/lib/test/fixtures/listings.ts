@@ -11,8 +11,9 @@ const INTERIOR_PHOTOS = [
 
 const AMENITIES = ["Wifi", "Kitchen", "Free parking", "Self check-in", "Air conditioning", "Washer"];
 
-/** How a stay works when the host says nothing more: the API's defaults. */
-export const STAY_DEFAULTS = {
+/** What a listing says when the host says nothing more: the API's defaults, and no photo naming its room. */
+export const LISTING_DEFAULTS = {
+  photoRooms: [],
   checkInFrom: 15,
   checkInUntil: null,
   checkOutBy: 11,
@@ -26,7 +27,7 @@ export const STAY_DEFAULTS = {
   neighborhood: "",
 } satisfies Partial<Listing>;
 
-const catalog: Omit<Listing, keyof typeof STAY_DEFAULTS>[] = [
+const catalog: Omit<Listing, keyof typeof LISTING_DEFAULTS>[] = [
   { id: "l1", title: "Cozy cabin in the pines", location: { city: "Aspen", country: "USA", lat: 39.19, lng: -106.82 }, photos: [photo("photo-1449158743715-0a90ebb6d2d8"), ...INTERIOR_PHOTOS], pricePerNight: 220, rating: 4.92, reviewCount: 88, isGuestFavorite: true, hostId: "h1", category: "Cabins",
     description: "A warm timber cabin tucked among tall pines, with a wood-burning stove, reading nook, and a deck overlooking the valley. Minutes from the trailhead.",
     propertyType: "Entire cabin", maxGuests: 4, bedrooms: 2, beds: 3, baths: 1, amenities: AMENITIES },
@@ -77,4 +78,4 @@ const catalog: Omit<Listing, keyof typeof STAY_DEFAULTS>[] = [
     propertyType: "Entire cottage", maxGuests: 6, bedrooms: 2, beds: 3, baths: 2, amenities: AMENITIES },
 ];
 
-export const listings: Listing[] = catalog.map((listing) => ({ ...STAY_DEFAULTS, ...listing }));
+export const listings: Listing[] = catalog.map((listing) => ({ ...LISTING_DEFAULTS, ...listing }));

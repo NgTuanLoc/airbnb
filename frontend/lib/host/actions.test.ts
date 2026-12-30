@@ -11,7 +11,12 @@ import { cookieJar, signIn } from "@/lib/test/next-headers";
 vi.mock("next/headers", () => import("@/lib/test/next-headers"));
 vi.mock("next/cache", () => ({ refresh: vi.fn() }));
 
-const input = (more: Partial<HostListingInput> = {}): HostListingInput => ({ ...hostListingInputSchema.parse(validInput), ...more });
+// New photos show no room unless the test says which.
+const input = (more: Partial<HostListingInput> = {}): HostListingInput => {
+  const base = hostListingInputSchema.parse(validInput);
+  const photoRooms = more.photos ? more.photos.map(() => "") : base.photoRooms;
+  return { ...base, photoRooms, ...more };
+};
 const refused = (error: string) => ({ ok: false, error });
 const findListing = (id: string) => getRepositories().hostListings.findById(id);
 
@@ -47,7 +52,7 @@ describe("host listing actions", () => {
     signIn();
     const id = await publish();
 
-    expect(await createHostListing(input({ photos: ["https://evil.example.com/x.jpg"] }))).toEqual(refused("Pick 1 to 5 photos"));
+    expect(await createHostListing(input({ photos: ["https://evil.example.com/x.jpg"] }))).toEqual(refused("Pick 1 to 20 photos"));
     expect(await updateHostListing(id, input({ title: "Hut" }))).toEqual(refused("Titles need 5–80 characters"));
     expect(await setHostListingStatus(id, "deleted" as "listed")).toMatchObject({ ok: false });
     expect(await findListing(id)).toMatchObject({ title: "Sunny cabin by the lake", status: "listed" });

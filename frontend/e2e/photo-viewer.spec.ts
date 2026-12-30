@@ -17,11 +17,17 @@ test("a listing photo opens a viewer that pages through every photo and closes o
   await expect(viewer).toBeHidden();
 });
 
-test("Show all photos opens the viewer on the first photo", async ({ page }) => {
+test("Show all photos tours the place room by room, and a photo opens in the viewer", async ({ page }) => {
   await page.goto("/rooms/l1");
   await page.waitForLoadState("networkidle");
 
-  await page.getByRole("button", { name: "Show all photos" }).click();
+  await page.getByRole("link", { name: "Show all photos" }).click();
+  await expect(page).toHaveURL(/\/rooms\/l1\/photos$/);
+  const kitchen = page.getByRole("region", { name: "Kitchen" });
+  await kitchen.getByRole("button", { name: "Open Kitchen photo 1" }).click();
 
-  await expect(page.getByRole("dialog", { name: /^Photos of/ }).getByText(/^1 \/ \d+$/)).toBeVisible();
+  await expect(page.getByRole("dialog", { name: /^Photos of/ }).getByText("3 / 5")).toBeVisible();
+  await page.getByRole("button", { name: "Close" }).click();
+  await page.getByRole("link", { name: "Back to listing" }).click();
+  await expect(page).toHaveURL(/\/rooms\/l1$/);
 });

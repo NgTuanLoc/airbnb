@@ -11,7 +11,7 @@ import { createHostListing, updateHostListing } from "@/lib/host/actions";
 import { hostListingInputSchema, type HostListingInput } from "@/lib/host/schemas";
 import { PHOTOS_PROCESSING } from "@/lib/host/uploaded-photos";
 import { cn } from "@/lib/utils";
-import { fieldClass, HouseRulesStep, TextAreaField } from "./listing-form-fields";
+import { fieldClass, HouseRulesStep, PickedPhotos, TextAreaField } from "./listing-form-fields";
 import { PhotoUploader } from "./photo-uploader";
 
 type Field = keyof HostListingInput;
@@ -31,7 +31,7 @@ const STEPS: { label: string; title: string; fields: Field[] }[] = [
 
 const EMPTY: HostListingInput = {
   title: "", description: "", propertyType: "", category: "", cityId: "",
-  maxGuests: 2, bedrooms: 1, beds: 1, baths: 1, amenities: [], photos: [], pricePerNight: 100,
+  maxGuests: 2, bedrooms: 1, beds: 1, baths: 1, amenities: [], photos: [], photoRooms: [], pricePerNight: 100,
   address: "", neighborhood: "", checkInFrom: 15, checkInUntil: null, checkOutBy: 11, smokingAllowed: false, eventsAllowed: false,
   quietHoursFrom: null, quietHoursUntil: null, checkInInstructions: "", minNights: 1, weeklyDiscount: 0, monthlyDiscount: 0,
 };
@@ -98,9 +98,22 @@ export function HostListingForm(props: HostListingFormProps) {
 
   const hasErrors = (index: number) => STEPS[index].fields.some((field) => errors[field]);
 
+  // Photos and their rooms change together: a photo keeps its room, wherever it moves.
+  function setPhotos(photos: (current: string[]) => string[]) {
+    setValues((current) => {
+      const rooms = new Map(current.photos.map((url, i) => [url, current.photoRooms[i] ?? ""]));
+      const next = photos(current.photos);
+      return { ...current, photos: next, photoRooms: next.map((url) => rooms.get(url) ?? "") };
+    });
+  }
+
   function togglePhoto(url: string) {
-    if (values.photos.includes(url)) set("photos", values.photos.filter((p) => p !== url));
-    else if (values.photos.length + pendingUploads < MAX_PHOTOS) set("photos", [...values.photos, url]);
+    if (values.photos.includes(url)) setPhotos((photos) => photos.filter((p) => p !== url));
+    else if (values.photos.length + pendingUploads < MAX_PHOTOS) setPhotos((photos) => [...photos, url]);
+  }
+
+  function setRoom(index: number, room: string) {
+    set("photoRooms", values.photoRooms.map((r, i) => (i === index ? room : r)));
   }
 
   // Photos that aren't in the gallery (uploads, and ones it no longer offers) show only while selected: deselecting one
@@ -108,8 +121,7 @@ export function HostListingForm(props: HostListingFormProps) {
   const uploadedPhotos = values.photos.filter((url) => !PHOTO_OPTIONS.includes(url));
 
   function addUploadedPhoto(url: string) {
-    setValues((current) =>
-      current.photos.length < MAX_PHOTOS && !current.photos.includes(url) ? { ...current, photos: [...current.photos, url] } : current);
+    setPhotos((photos) => (photos.length < MAX_PHOTOS && !photos.includes(url) ? [...photos, url] : photos));
   }
 
   function toggleAmenity(amenity: string) {
@@ -257,6 +269,7 @@ export function HostListingForm(props: HostListingFormProps) {
               })}
             </div>
             {errors.photos && <span className="text-body-sm text-error">{errors.photos}</span>}
+            {values.photos.length > 0 && <PickedPhotos photos={values.photos} rooms={values.photoRooms} onRoom={setRoom} />}
           </fieldset>
         </div>
       )}

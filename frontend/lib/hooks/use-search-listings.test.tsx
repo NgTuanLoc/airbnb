@@ -3,7 +3,7 @@ import { renderHook, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useSearchListings } from "./use-search-listings";
 import type { Listing } from "@/lib/types";
-import { STAY_DEFAULTS } from "@/lib/test/fixtures/listings";
+import { LISTING_DEFAULTS } from "@/lib/test/fixtures/listings";
 
 function wrapper({ children }: { children: React.ReactNode }) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -12,7 +12,7 @@ function wrapper({ children }: { children: React.ReactNode }) {
 
 function make(id: string): Listing {
   return {
-    ...STAY_DEFAULTS,
+    ...LISTING_DEFAULTS,
     id,
     title: `Listing ${id}`,
     location: { city: "Aspen", country: "USA", lat: 39.1, lng: -106.8 },

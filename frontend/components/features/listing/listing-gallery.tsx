@@ -2,12 +2,15 @@
 
 import { useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { Grid2x2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { PhotoLightbox } from "./photo-lightbox";
 
 export interface ListingGalleryProps {
   photos: string[];
+  /** Where "Show all photos" goes (a stay's photo tour); without it, the viewer opens on the first photo. */
+  allPhotosHref?: `/rooms/${string}/photos`;
   title: string;
 }
 
@@ -24,7 +27,7 @@ function tileClass(index: number, tiles: number): string {
   return tiles === 1 ? "relative col-span-4 row-span-2" : "relative col-span-4 row-span-2 md:col-span-2";
 }
 
-export function ListingGallery({ photos, title }: Readonly<ListingGalleryProps>) {
+export function ListingGallery({ photos, title, allPhotosHref }: Readonly<ListingGalleryProps>) {
   const [openAt, setOpenAt] = useState<number | null>(null);
   const mosaic = photos.slice(0, 5);
   return (
@@ -59,14 +62,17 @@ export function ListingGallery({ photos, title }: Readonly<ListingGalleryProps>)
             >
               1 / {photos.length}
             </span>
-            <button
-              type="button"
-              onClick={() => setOpenAt(0)}
-              className="absolute bottom-4 right-4 hidden items-center gap-2 rounded-sm border border-ink bg-canvas px-4 py-2 text-title-sm text-ink shadow-airbnb hover:bg-surface-soft md:flex"
-            >
-              <Grid2x2 aria-hidden className="size-4" />
-              Show all photos
-            </button>
+            {allPhotosHref ? (
+              <Link href={allPhotosHref} className="absolute bottom-4 right-4 hidden items-center gap-2 rounded-sm border border-ink bg-canvas px-4 py-2 text-title-sm text-ink shadow-airbnb hover:bg-surface-soft md:flex">
+                <Grid2x2 aria-hidden className="size-4" />
+                Show all photos
+              </Link>
+            ) : (
+              <button type="button" onClick={() => setOpenAt(0)} className="absolute bottom-4 right-4 hidden items-center gap-2 rounded-sm border border-ink bg-canvas px-4 py-2 text-title-sm text-ink shadow-airbnb hover:bg-surface-soft md:flex">
+                <Grid2x2 aria-hidden className="size-4" />
+                Show all photos
+              </button>
+            )}
           </>
         )}
       </section>

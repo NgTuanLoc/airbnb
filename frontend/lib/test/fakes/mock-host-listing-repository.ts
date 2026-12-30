@@ -24,6 +24,7 @@ export function buildHostListing(id: string, hostId: string, input: HostListingI
     location: { city: city.name, country: city.country, lat: city.lat + coordinateOffset(id, "lat"), lng: city.lng + coordinateOffset(id, "lng") },
     cityId: city.id,
     photos: [...input.photos],
+    photoRooms: [...input.photoRooms],
     pricePerNight: input.pricePerNight,
     rating: 0,
     reviewCount: 0,

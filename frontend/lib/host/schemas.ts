@@ -1,12 +1,13 @@
 import { z } from "zod";
-import { AMENITY_OPTIONS, HOST_CATEGORIES, HOST_CITIES, MAX_PHOTOS, PROPERTY_TYPES } from "./options";
+import { AMENITY_OPTIONS, HOST_CATEGORIES, HOST_CITIES, MAX_PHOTOS, PROPERTY_TYPES, ROOM_OPTIONS } from "./options";
 import { UPLOADED_PHOTO_PATTERN } from "./uploaded-photos";
 
 const oneOf = (values: readonly string[], message: string) => z.string().refine((value) => values.includes(value), message);
 const unique = (values: string[]) => new Set(values).size === values.length;
 const TITLE = "Titles need 5–80 characters";
 const DESCRIPTION = "Descriptions need 20–1000 characters";
-const PHOTOS = "Pick 1 to 5 photos";
+const PHOTOS = `Pick 1 to ${MAX_PHOTOS} photos`;
+const ROOMS = "Pick a listed room for each photo";
 const PRICE = "Price must be between $10 and $10,000";
 const ADDRESS = "Addresses need 5–200 characters";
 const DISCOUNT = "Discounts are whole percents from 0 to 50";
@@ -30,6 +31,8 @@ export const hostListingInputSchema = z.object({
   // A gallery photo (any on its host, so a listing keeps one the gallery dropped) or an uploaded one, as the API takes
   // them; the actions also check uploads are processed and the host's own.
   photos: z.array(z.string().refine((value) => value.startsWith("https://images.unsplash.com/") || UPLOADED_PHOTO_PATTERN.test(value), PHOTOS)).min(1, PHOTOS).max(MAX_PHOTOS, PHOTOS).refine(unique, PHOTOS),
+  // Beside photos: the room each one shows, "" for none.
+  photoRooms: z.array(z.string().refine((room) => room === "" || (ROOM_OPTIONS as readonly string[]).includes(room), ROOMS)),
   pricePerNight: z.number().int(PRICE).min(10, PRICE).max(10000, PRICE),
   // Only the host and guests with a confirmed booking see the address and the check-in instructions.
   address: z.string().trim().min(5, ADDRESS).max(200, ADDRESS),
@@ -47,6 +50,9 @@ export const hostListingInputSchema = z.object({
   // Weekly: stays of 7 to 27 nights; monthly: 28 or more.
   weeklyDiscount: discount,
   monthlyDiscount: discount,
+}).refine((input) => input.photoRooms.length === input.photos.length, {
+  message: ROOMS,
+  path: ["photoRooms"],
 }).refine((input) => (input.quietHoursFrom === null) === (input.quietHoursUntil === null), {
   message: "Quiet hours need a start and an end",
   path: ["quietHoursUntil"],

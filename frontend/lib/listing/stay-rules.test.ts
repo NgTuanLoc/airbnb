@@ -1,8 +1,8 @@
 import { describe, expect, test } from "vitest";
-import { listings, STAY_DEFAULTS } from "@/lib/test/fixtures/listings";
+import { listings, LISTING_DEFAULTS } from "@/lib/test/fixtures/listings";
 import { checkInText, formatHour, houseRules, safetyNotes } from "./stay-rules";
 
-const listing = { ...listings[0], ...STAY_DEFAULTS, maxGuests: 4, amenities: ["Wifi"] };
+const listing = { ...listings[0], ...LISTING_DEFAULTS, maxGuests: 4, amenities: ["Wifi"] };
 
 describe("formatHour", () => {
   test.each([

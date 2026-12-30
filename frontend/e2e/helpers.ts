@@ -71,6 +71,7 @@ export async function createListing(request: APIRequestContext, host: Account, t
       baths: 1,
       amenities: ["Wifi"],
       photos: ["https://images.unsplash.com/photo-1449158743715-0a90ebb6d2d8?w=800&q=80"],
+      photoRooms: ["Exterior"],
       pricePerNight: 150,
       address: "Castle Creek Road, Aspen",
       neighborhood: "",

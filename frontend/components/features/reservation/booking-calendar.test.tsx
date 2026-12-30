@@ -1,5 +1,5 @@
 import { describe, expect, test, vi } from "vitest";
-import { render, screen } from "@/lib/test-utils";
+import { render, screen, within } from "@/lib/test-utils";
 import userEvent from "@testing-library/user-event";
 import { BookingCalendar } from "./booking-calendar";
 
@@ -32,6 +32,21 @@ describe("BookingCalendar", () => {
     await userEvent.click(screen.getByRole("button", { name: /next month/i }));
     const arg = onMonthChange.mock.calls[0][0] as Date;
     expect(arg.getMonth()).toBe(6);
+  });
+});
+
+describe("BookingCalendar over two months", () => {
+  test("shows the month and the next side by side, both paged together", async () => {
+    const onMonthChange = vi.fn();
+    render(<BookingCalendar month={month} months={2} checkIn={null} checkOut={null} minDate={minDate} onSelect={vi.fn()} onMonthChange={onMonthChange} />);
+
+    const june = screen.getByRole("group", { name: "June 2026" });
+    const july = screen.getByRole("group", { name: "July 2026" });
+    expect(within(june).queryByRole("button", { name: "31" })).not.toBeInTheDocument();
+    expect(within(july).getByRole("button", { name: "31" })).toBeInTheDocument();
+    expect(screen.getAllByRole("button", { name: /next month/i })).toHaveLength(1);
+    await userEvent.click(screen.getByRole("button", { name: /next month/i }));
+    expect((onMonthChange.mock.calls[0][0] as Date).getMonth()).toBe(6);
   });
 });
 

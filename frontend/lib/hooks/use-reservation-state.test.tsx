@@ -32,6 +32,17 @@ describe("useReservationState with booked nights", () => {
     return hook;
   }
 
+  test("clear drops both dates", async () => {
+    const { result } = await ready();
+    act(() => result.current.select(new Date(2031, 1, 1)));
+    act(() => result.current.select(new Date(2031, 1, 3)));
+
+    act(() => result.current.clear());
+
+    expect(result.current.checkIn).toBeNull();
+    expect(result.current.checkOut).toBeNull();
+  });
+
   test("a check-out past booked nights restarts the selection there", async () => {
     const { result } = await ready();
     act(() => result.current.select(new Date(2031, 1, 7)));

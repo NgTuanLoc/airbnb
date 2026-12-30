@@ -1,5 +1,7 @@
 "use client";
 
+import Image from "next/image";
+import { ROOM_OPTIONS } from "@/lib/host/options";
 import type { HostListingInput } from "@/lib/host/schemas";
 import { formatHour } from "@/lib/listing/stay-rules";
 
@@ -174,6 +176,39 @@ export function HouseRulesStep({ values, set, errors }: Readonly<StepProps>) {
         error={errors.checkInInstructions}
         hint="Only guests with a confirmed booking see these."
       />
+    </div>
+  );
+}
+
+/** The picked photos in their order, the first as the cover, each with the room it shows. */
+export function PickedPhotos({
+  photos,
+  rooms,
+  onRoom,
+}: Readonly<{ photos: string[]; rooms: string[]; onRoom: (index: number, room: string) => void }>) {
+  return (
+    <div className="mt-2 flex flex-col gap-2">
+      <h3 id="picked-photos" className="text-title-sm text-ink">Your photos</h3>
+      <p className="text-body-sm text-muted">Say which room each one shows, so guests can tour the place room by room.</p>
+      <ol aria-labelledby="picked-photos" className="flex flex-col gap-2">
+        {photos.map((url, index) => (
+          <li key={url} className="flex items-center gap-3">
+            <span className="relative size-14 shrink-0 overflow-hidden rounded-sm">
+              <Image src={url} alt="" fill sizes="56px" className="object-cover" />
+            </span>
+            <span className="flex w-28 shrink-0 flex-col">
+              <label htmlFor={`photo-room-${index}`} className="text-body-sm text-ink">Room for photo {index + 1}</label>
+              {index === 0 && <span className="text-caption text-muted">Cover</span>}
+            </span>
+            <select id={`photo-room-${index}`} value={rooms[index] ?? ""} onChange={(e) => onRoom(index, e.target.value)} className={fieldClass}>
+              <option value="">No room</option>
+              {ROOM_OPTIONS.map((room) => (
+                <option key={room} value={room}>{room}</option>
+              ))}
+            </select>
+          </li>
+        ))}
+      </ol>
     </div>
   );
 }

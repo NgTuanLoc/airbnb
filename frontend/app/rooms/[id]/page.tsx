@@ -11,10 +11,12 @@ import { ListingActions } from "@/components/features/listing/listing-actions";
 import { ListingViewBeacon } from "@/components/features/listing/listing-view-beacon";
 import { AmenityList } from "@/components/features/listing/amenity-list";
 import { ReviewsSection } from "@/components/features/listing/reviews-grid";
-import { ReservationPanel } from "@/components/features/reservation/reservation-panel";
+import { ReservationPanel, ReservationProvider } from "@/components/features/reservation/reservation-panel";
+import { StayCalendar } from "@/components/features/reservation/stay-calendar";
 import { NearbyExperiences, NearbyStays, ThingsToKnow, WhereYoullBe } from "@/components/features/listing/room-sections";
 import { guestViewsText } from "@/lib/insights/views";
-import { parseReservationQuery, toReservationInitDto, type ReservationQuery } from "@/lib/reservation/query";
+import { parseReservationQuery, toReservationInitDto, type ReservationInitDto, type ReservationQuery } from "@/lib/reservation/query";
+import type { Listing } from "@/lib/types";
 
 type SearchParams = Record<string, string | string[] | undefined>;
 const QUERY_KEYS = ["checkIn", "checkOut", "adults", "children"] as const;
@@ -52,6 +54,7 @@ export default async function RoomPage({
   const nearbyStays = stays.filter((stay) => stay.id !== listing.id).slice(0, 4);
   const isOwner = viewer?.id === listing.hostId;
   const isUnlisted = listing.status === "unlisted";
+  const isReservable = !isOwner && !isUnlisted;
   const initial = toReservationInitDto(parseReservationQuery(query));
 
   // The host manages the listing; an unlisted place takes no bookings; anyone else can reserve.
@@ -71,20 +74,19 @@ export default async function RoomPage({
       </aside>
     );
   } else {
-    sidePanel = (
-      <ReservationPanel listingId={listing.id} pricePerNight={listing.pricePerNight} maxGuests={listing.maxGuests}
-        minNights={listing.minNights} initial={initial} />
-    );
+    sidePanel = <ReservationPanel />;
   }
 
   return (
-    <div className={`min-h-screen bg-canvas ${!isOwner && !isUnlisted ? "pb-24 md:pb-0" : ""}`}>
+    <div className={`min-h-screen bg-canvas ${isReservable ? "pb-24 md:pb-0" : ""}`}>
       <TopNav active="homes" />
       <main id="main" className="mx-auto max-w-270 px-6 md:px-10 pb-16">
         {!isOwner && <ListingViewBeacon listingId={listing.id} />}
         <ListingOverview listing={listing} viewsNote={guestViewsText(views)} actions={<ListingActions listing={listing} />} />
-        <ListingGallery photos={listing.photos} title={listing.title} />
+        <ListingGallery photos={listing.photos} title={listing.title} allPhotosHref={`/rooms/${listing.id}/photos`} />
 
+        {/* A guest's dates are picked in the card or the calendar band, one reservation between them. */}
+        <Reservable when={isReservable} listing={listing} initial={initial}>
         <div className="mt-8 grid grid-cols-1 gap-12 md:grid-cols-[1fr_320px] lg:grid-cols-[1.7fr_1fr]">
           <div className="flex flex-col">
             <section className="border-b border-hairline pb-8">
@@ -93,6 +95,7 @@ export default async function RoomPage({
             </section>
 
             <AmenityList amenities={listing.amenities} />
+            {isReservable && <StayCalendar city={city} />}
 
             {host && (
               <div className="border-b border-hairline py-8">
@@ -112,6 +115,7 @@ export default async function RoomPage({
 
           <div className="md:sticky md:top-24 md:self-start">{sidePanel}</div>
         </div>
+        </Reservable>
 
         <div className="mt-12">
           <WhereYoullBe listing={listing} />
@@ -122,5 +126,21 @@ export default async function RoomPage({
       </main>
       <Footer />
     </div>
+  );
+}
+
+/** The reservation around the page's columns, only when guests can book. */
+function Reservable({
+  when,
+  listing,
+  initial,
+  children,
+}: Readonly<{ when: boolean; listing: Listing; initial: ReservationInitDto; children: React.ReactNode }>) {
+  if (!when) return children;
+  return (
+    <ReservationProvider listingId={listing.id} pricePerNight={listing.pricePerNight} maxGuests={listing.maxGuests}
+      minNights={listing.minNights} initial={initial}>
+      {children}
+    </ReservationProvider>
   );
 }

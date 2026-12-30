@@ -2,10 +2,10 @@ import { describe, expect, test } from "vitest";
 import { fireEvent, render, screen } from "@/lib/test-utils";
 import { PropertyGrid } from "./property-grid";
 import type { Listing } from "@/lib/types";
-import { STAY_DEFAULTS } from "@/lib/test/fixtures/listings";
+import { LISTING_DEFAULTS } from "@/lib/test/fixtures/listings";
 
 const listing: Listing = {
-  ...STAY_DEFAULTS,
+  ...LISTING_DEFAULTS,
   id: "l1", title: "Cozy cabin", location: { city: "Aspen", country: "USA", lat: 39, lng: -106 },
   photos: ["https://example.com/p.jpg"], pricePerNight: 220, rating: 4.92, reviewCount: 88,
   isGuestFavorite: true, hostId: "h1", category: "Cabins",

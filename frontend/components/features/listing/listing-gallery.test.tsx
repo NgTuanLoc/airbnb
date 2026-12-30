@@ -63,6 +63,12 @@ describe("ListingGallery", () => {
     expect(within(screen.getByRole("dialog")).getByText("1 / 5")).toBeInTheDocument();
   });
 
+  test("Show all photos goes to the photo tour when there is one", () => {
+    render(<ListingGallery photos={photos} title="Cozy cabin" allPhotosHref="/rooms/l1/photos" />);
+
+    expect(screen.getByRole("link", { name: "Show all photos" })).toHaveAttribute("href", "/rooms/l1/photos");
+  });
+
   test("phones see how many photos there are on the cover", () => {
     render(<ListingGallery photos={photos} title="Cozy cabin" />);
 

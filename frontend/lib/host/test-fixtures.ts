@@ -13,6 +13,7 @@ export const validInput = {
   baths: 1.5,
   amenities: ["Wifi", "Kitchen"],
   photos: [PHOTO_OPTIONS[0], PHOTO_OPTIONS[1]],
+  photoRooms: ["Exterior", ""],
   pricePerNight: 180,
   address: "  Castle Creek Road, Aspen  ",
   neighborhood: " Ten minutes from downtown Aspen, with trailheads up the road. ",

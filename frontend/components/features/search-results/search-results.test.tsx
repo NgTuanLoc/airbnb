@@ -21,11 +21,11 @@ vi.mock("@/lib/hooks/use-search-listings", () => ({
 
 import { SearchResults } from "./search-results";
 import type { Listing } from "@/lib/types";
-import { STAY_DEFAULTS } from "@/lib/test/fixtures/listings";
+import { LISTING_DEFAULTS } from "@/lib/test/fixtures/listings";
 
 function make(id: string): Listing {
   return {
-    ...STAY_DEFAULTS,
+    ...LISTING_DEFAULTS,
     id,
     title: `Listing ${id}`,
     location: { city: "Aspen", country: "USA", lat: 39.1, lng: -106.8 },

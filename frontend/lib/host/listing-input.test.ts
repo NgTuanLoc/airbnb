@@ -17,6 +17,11 @@ describe("toHostListingInput", () => {
     expect(toHostListingInput(buildHostListing("hl-a", "u-x", given, "listed"))).toEqual(given);
   });
 
+  test("a listing saved before rooms prefills no room for each photo", () => {
+    const listing = { ...buildHostListing("hl-a", "u-x", input, "listed"), photoRooms: [] };
+    expect(toHostListingInput(listing).photoRooms).toEqual(["", ""]);
+  });
+
   test("a listing read without its private fields prefills them empty", () => {
     const listing = { ...buildHostListing("hl-a", "u-x", input, "listed"), address: undefined, checkInInstructions: undefined };
     expect(toHostListingInput(listing)).toMatchObject({ address: "", checkInInstructions: "" });

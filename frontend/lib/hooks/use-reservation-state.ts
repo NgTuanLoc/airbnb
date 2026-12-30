@@ -20,6 +20,8 @@ export interface ReservationState {
   guests: GuestCounts;
   setGuests: (guests: GuestCounts) => void;
   select: (date: Date) => void;
+  /** Drops both dates. */
+  clear: () => void;
   blockedRanges: Stay[];
   /** The API's price for the picked stay, once it answers. */
   breakdown: PriceBreakdown | null;
@@ -66,6 +68,11 @@ export function useReservationState(listing: ReservationListing, init?: Reservat
     setPickedCheckOut(date);
   }
 
+  function clear() {
+    setCheckIn(null);
+    setPickedCheckOut(null);
+  }
+
   const nights = checkIn && checkOut ? nightsBetween(checkIn, checkOut) : 0;
   const isTooLong = nights > MAX_NIGHTS;
   // The stay to price and book: both dates, within the limit.
@@ -80,5 +87,5 @@ export function useReservationState(listing: ReservationListing, init?: Reservat
     ? (`/book/${listingId}?${new URLSearchParams({ ...stay, adults: String(guests.adults), children: String(guests.children) })}` as Route)
     : null;
 
-  return { month, setMonth, checkIn, checkOut, guests, setGuests, select, blockedRanges, breakdown, bookHref, isTooLong };
+  return { month, setMonth, checkIn, checkOut, guests, setGuests, select, clear, blockedRanges, breakdown, bookHref, isTooLong };
 }

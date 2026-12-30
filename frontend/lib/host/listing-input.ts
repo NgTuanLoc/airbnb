@@ -16,6 +16,8 @@ export function toHostListingInput(listing: Listing): HostListingInput {
     baths: listing.baths,
     amenities: [...listing.amenities],
     photos: [...listing.photos],
+    // A listing saved before rooms has none for its photos.
+    photoRooms: listing.photos.map((_, i) => listing.photoRooms[i] ?? ""),
     pricePerNight: listing.pricePerNight,
     checkInFrom: listing.checkInFrom,
     checkInUntil: listing.checkInUntil,

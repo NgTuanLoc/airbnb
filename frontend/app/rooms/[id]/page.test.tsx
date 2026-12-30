@@ -148,6 +148,18 @@ describe("RoomPage", () => {
     expect(container.firstElementChild?.className).toContain("pb-24");
   });
 
+  test("guests can pick dates on the page itself, under the amenities", async () => {
+    render(await RoomPage({ params: Promise.resolve({ id: "l1" }), searchParams: Promise.resolve({}) }));
+
+    expect(screen.getByRole("region", { name: "Select check-in date" })).toBeInTheDocument();
+  });
+
+  test("Show all photos goes to the listing's photo tour", async () => {
+    render(await RoomPage({ params: Promise.resolve({ id: "l1" }), searchParams: Promise.resolve({}) }));
+
+    expect(screen.getByRole("link", { name: "Show all photos" })).toHaveAttribute("href", "/rooms/l1/photos");
+  });
+
   test("the owner sees no reservation bar", async () => {
     const host = { id: `u-${crypto.randomUUID()}@example.com`, name: "Ana", email: "ana@example.com" };
     const listing = await getRepositories().hostListings.create(host.id, hostListingInputSchema.parse(validInput));
@@ -156,6 +168,7 @@ describe("RoomPage", () => {
     render(await RoomPage({ params: Promise.resolve({ id: listing.id }), searchParams: Promise.resolve({}) }));
 
     expect(screen.queryByRole("region", { name: "Reservation summary" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: "Select check-in date" })).not.toBeInTheDocument();
   });
 
   describe("with dates parsed once on the server", () => {
@@ -233,7 +246,8 @@ describe("RoomPage, around the place", () => {
     await serveL1({ minNights: 3 });
     await renderRoom("l1");
 
-    expect(screen.getByText("Minimum stay: 3 nights")).toBeInTheDocument();
+    expect(within(document.querySelector<HTMLElement>("#reserve")!).getByText("Minimum stay: 3 nights")).toBeInTheDocument();
+    expect(within(screen.getByRole("region", { name: "Select check-in date" })).getByText("Minimum stay: 3 nights")).toBeInTheDocument();
   });
 
   test("shows where the place is, and what the host says about the neighborhood", async () => {

@@ -43,6 +43,16 @@ async function fillLocation() {
 const next = () => userEvent.click(screen.getByRole("button", { name: "Next" }));
 const steps = () => within(screen.getByRole("navigation", { name: "Listing steps" }));
 const editing = () => render(<HostListingForm mode="edit" listingId="hl-1" initial={hostListingInputSchema.parse(validInput)} />);
+// A listing with this many photos the gallery doesn't offer, each in no room.
+const editingWithPhotos = (count: number) => {
+  const photos = Array.from({ length: count }, (_, i) => `https://images.unsplash.com/photo-old-${i}?w=1200&q=80`);
+  const initial = hostListingInputSchema.parse({ ...validInput, photos, photoRooms: photos.map(() => "") });
+  return render(<HostListingForm mode="edit" listingId="hl-1" initial={initial} />);
+};
+const toPhotos = async () => {
+  await next();
+  await next();
+};
 
 describe("HostListingForm", () => {
   test("won't leave step 1 until its fields are valid", async () => {
@@ -86,6 +96,7 @@ describe("HostListingForm", () => {
       checkInInstructions: "The lockbox is by the door.", pricePerNight: 150, minNights: 2, weeklyDiscount: 0,
     });
     expect(sent.photos).toHaveLength(2);
+    expect(sent.photoRooms).toEqual(["", ""]);
     await waitFor(() => expect(push).toHaveBeenCalledWith("/host/listings?created=hl-new"));
   });
 
@@ -132,7 +143,7 @@ describe("HostListingForm", () => {
     expect(screen.getByLabelText("Monthly discount (%)")).toHaveAccessibleDescription("For stays of 28 nights or more");
   });
 
-  test("won't leave the photo step without a photo, and stops at five", async () => {
+  test("won't leave the photo step without a photo", async () => {
     render(<HostListingForm mode="create" />);
     await fillStepOne();
     await next();
@@ -140,10 +151,47 @@ describe("HostListingForm", () => {
     await next();
 
     await next();
-    expect(screen.getByText("Pick 1 to 5 photos")).toBeInTheDocument();
+    expect(screen.getByText("Pick 1 to 20 photos")).toBeInTheDocument();
+  });
 
-    for (let n = 1; n <= 6; n++) await userEvent.click(screen.getByRole("button", { name: `Photo ${n}` }));
-    expect(screen.getAllByRole("button", { pressed: true })).toHaveLength(5);
+  test("stops at twenty photos", async () => {
+    editingWithPhotos(20);
+    await toPhotos();
+
+    await userEvent.click(screen.getByRole("button", { name: "Photo 1" }));
+
+    expect(screen.getByRole("button", { name: "Photo 1" })).toHaveAttribute("aria-pressed", "false");
+    expect(screen.getByRole("button", { name: "fake upload, 0 left" })).toBeInTheDocument();
+  });
+
+  test("each picked photo names its room, the first marked as the cover", async () => {
+    api.updateHostListing.mockResolvedValue(saved("hl-1"));
+    editing();
+    await toPhotos();
+
+    const picked = within(screen.getByRole("list", { name: "Your photos" })).getAllByRole("listitem");
+    expect(picked).toHaveLength(2);
+    expect(picked[0]).toHaveTextContent("Cover");
+    expect(picked[1]).not.toHaveTextContent("Cover");
+    expect(screen.getByLabelText("Room for photo 1")).toHaveValue("Exterior");
+    await userEvent.selectOptions(screen.getByLabelText("Room for photo 2"), "Kitchen");
+    await userEvent.click(screen.getByRole("button", { name: "Save" }));
+
+    expect(api.updateHostListing.mock.calls[0][1]).toMatchObject({ photoRooms: ["Exterior", "Kitchen"] });
+  });
+
+  test("a photo keeps its room when one before it is removed", async () => {
+    api.updateHostListing.mockResolvedValue(saved("hl-1"));
+    editing();
+    await toPhotos();
+    await userEvent.selectOptions(screen.getByLabelText("Room for photo 2"), "Kitchen");
+
+    await userEvent.click(screen.getByRole("button", { name: "Photo 1" }));
+
+    expect(screen.getByLabelText("Room for photo 1")).toHaveValue("Kitchen");
+    expect(screen.queryByLabelText("Room for photo 2")).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Save" }));
+    expect(api.updateHostListing.mock.calls[0][1]).toMatchObject({ photos: [validInput.photos[1]], photoRooms: ["Kitchen"] });
   });
 
   test("an uploaded photo joins the selection", async () => {
@@ -153,25 +201,21 @@ describe("HostListingForm", () => {
     await fillLocation();
     await next();
     await userEvent.click(screen.getByRole("button", { name: "Photo 1" }));
-    await userEvent.click(screen.getByRole("button", { name: "fake upload, 4 left" }));
+    await userEvent.click(screen.getByRole("button", { name: "fake upload, 19 left" }));
 
     const uploaded = screen.getByRole("button", { name: "Uploaded photo 1" });
     expect(uploaded).toHaveAttribute("aria-pressed", "true");
     expect(uploaded).toHaveTextContent("2");
-    expect(screen.getByRole("button", { name: "fake upload, 3 left" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "fake upload, 18 left" })).toBeInTheDocument();
   });
 
   test("an upload still processing holds its photo slot and keeps the host on the photos step", async () => {
-    render(<HostListingForm mode="create" />);
-    await fillStepOne();
-    await next();
-    await fillLocation();
-    await next();
-    for (let n = 1; n <= 4; n++) await userEvent.click(screen.getByRole("button", { name: `Photo ${n}` }));
+    editingWithPhotos(19);
+    await toPhotos();
     await userEvent.click(screen.getByRole("button", { name: "fake start" }));
 
-    await userEvent.click(screen.getByRole("button", { name: "Photo 5" }));
-    expect(screen.getByRole("button", { name: "Photo 5" })).toHaveAttribute("aria-pressed", "false");
+    await userEvent.click(screen.getByRole("button", { name: "Photo 1" }));
+    expect(screen.getByRole("button", { name: "Photo 1" })).toHaveAttribute("aria-pressed", "false");
 
     await next();
     expect(screen.getByText("Wait for photos to finish processing")).toBeInTheDocument();
