@@ -9,11 +9,22 @@ public sealed class HostListingsTests(InfrastructureFixture infrastructure)
 {
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
 
-    private static async Task<string[]> SearchLisbonAsync(HttpClient client)
+    // Every page of it: the tests' listings default to Lisbon and pile up in the shared database, and the newest comes last.
+    private static async Task<JsonElement[]> SearchLisbonAsync(HttpClient client)
     {
-        using var response = await SendAsync(client, HttpMethod.Get, "/api/listings?location=lisbon", token: null);
-        return (await DataAsync(response)).EnumerateArray().Select(listing => listing.GetProperty("id").GetString()!).ToArray();
+        const int limit = 100;
+        var found = new List<JsonElement>();
+        for (var page = 1; ; page++)
+        {
+            using var response = await SendAsync(client, HttpMethod.Get, $"/api/listings?location=lisbon&page={page}&limit={limit}", token: null);
+            var listings = (await DataAsync(response)).EnumerateArray().ToArray();
+            found.AddRange(listings);
+            if (listings.Length < limit) return [.. found];
+        }
     }
+
+    private static async Task<string[]> SearchLisbonIdsAsync(HttpClient client) =>
+        [.. (await SearchLisbonAsync(client)).Select(listing => listing.GetProperty("id").GetString()!)];
 
     private static async Task<JsonElement> GetListingAsync(HttpClient client, string id)
     {
@@ -44,7 +55,7 @@ public sealed class HostListingsTests(InfrastructureFixture infrastructure)
         Assert.InRange(location.GetProperty("lat").GetDouble(), 38.70, 38.74);
         Assert.InRange(location.GetProperty("lng").GetDouble(), -9.16, -9.12);
         Assert.Equal("Sunny loft by the river", (await GetListingAsync(client, id)).GetProperty("title").GetString());
-        Assert.Contains(id, await SearchLisbonAsync(client));
+        Assert.Contains(id, await SearchLisbonIdsAsync(client));
     }
 
     [Fact]
@@ -70,8 +81,7 @@ public sealed class HostListingsTests(InfrastructureFixture infrastructure)
         var created = await CreateAsync(client, host.Token, input);
         var id = created.GetProperty("id").GetString()!;
         var listing = await GetListingAsync(client, id);
-        using var search = await SendAsync(client, HttpMethod.Get, "/api/listings?location=lisbon", token: null);
-        var found = (await DataAsync(search)).EnumerateArray().Single(l => l.GetProperty("id").GetString() == id);
+        var found = (await SearchLisbonAsync(client)).Single(l => l.GetProperty("id").GetString() == id);
         using var own = await SendAsync(client, HttpMethod.Get, $"/api/host/listings/{id}", host.Token);
         using var theirs = await SendAsync(client, HttpMethod.Get, $"/api/host/listings/{id}", stranger.Token);
 
@@ -108,12 +118,12 @@ public sealed class HostListingsTests(InfrastructureFixture infrastructure)
 
         Assert.Equal(HttpStatusCode.OK, unlisted.StatusCode);
         Assert.Equal("unlisted", (await DataAsync(unlisted)).GetProperty("status").GetString());
-        Assert.DoesNotContain(id, await SearchLisbonAsync(client));
+        Assert.DoesNotContain(id, await SearchLisbonIdsAsync(client));
         Assert.Equal("unlisted", (await GetListingAsync(client, id)).GetProperty("status").GetString());
 
         using var listed = await SendAsync(client, HttpMethod.Patch, $"/api/host/listings/{id}/status", host.Token, new { status = "listed" });
         Assert.Equal(HttpStatusCode.OK, listed.StatusCode);
-        Assert.Contains(id, await SearchLisbonAsync(client));
+        Assert.Contains(id, await SearchLisbonIdsAsync(client));
     }
 
     [Fact]
