@@ -88,14 +88,14 @@ describe("ReservationPanel", () => {
     expect(within(bar()).queryByRole("link", { name: "Reserve" })).not.toBeInTheDocument();
   });
 
-  test("the band is for wider screens, where the card's calendar is a click away", () => {
+  test("the band is for wide screens, where the card's calendar is a click away", () => {
     render(
       <ReservationProvider listingId="l1" pricePerNight={200} maxGuests={4} initial={emptyInitial}>
         <StayCalendar city="Aspen" />
       </ReservationProvider>,
     );
     const band = screen.getByRole("region", { name: "Select check-in date" });
-    expect(band.className).toContain("hidden md:block");
+    expect(band.className).toMatch(/\bhidden\b.*\blg:block\b/);
     expect(within(band).getByText("Add your travel dates for exact pricing")).toBeInTheDocument();
     expect(within(band).getByRole("button", { name: "Clear dates" })).toBeDisabled();
   });

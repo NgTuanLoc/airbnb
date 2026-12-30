@@ -19,7 +19,7 @@ export function StayCalendar({ city }: Readonly<{ city: string }>) {
   }
 
   return (
-    <section aria-labelledby="stay-calendar" className="hidden md:block border-b border-hairline py-8">
+    <section aria-labelledby="stay-calendar" className="hidden border-b border-hairline py-8 lg:block">
       <h2 id="stay-calendar" className="text-display-sm text-ink">
         {heading}
       </h2>
