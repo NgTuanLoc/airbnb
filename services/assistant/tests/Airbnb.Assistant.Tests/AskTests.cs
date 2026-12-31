@@ -338,6 +338,36 @@ public sealed class AskTests
         Assert.Equal("Does it have wifi?", sent[^1].Text);
     }
 
+    // Small models rarely think to look the place up, so its details come in the prompt itself.
+    [Fact]
+    public async Task The_prompt_already_describes_the_place_the_guest_is_on()
+    {
+        var model = new ScriptedChatClient(new Says("It has a hot tub."));
+        await using var factory = new AssistantFactory(model);
+
+        await AskAsync(factory, Question("Tell me about this room", listingId: "l13"));
+
+        var system = Assert.Single(model.Received)[0].Text;
+        Assert.Contains("Pine cabin", system);
+        Assert.Contains("Hot tub", system);
+        Assert.Contains("$180", system);
+        Assert.Contains("Pine cabin, a lovely place.", system);
+    }
+
+    [Fact]
+    public async Task Without_the_catalog_the_prompt_still_names_the_place()
+    {
+        var model = new ScriptedChatClient(new Says("I can't look it up right now."));
+        await using var factory = new AssistantFactory(model);
+        factory.Catalog.Down = true;
+
+        await AskAsync(factory, Question("Tell me about this room", listingId: "l13"));
+
+        var system = Assert.Single(model.Received)[0].Text;
+        Assert.Contains("l13", system);
+        Assert.DoesNotContain("Pine cabin", system);
+    }
+
     private sealed class HasBody : IHttpRequestBodyDetectionFeature
     {
         public bool CanHaveBody => true;
