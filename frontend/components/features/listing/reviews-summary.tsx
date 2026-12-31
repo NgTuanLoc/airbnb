@@ -21,8 +21,8 @@ export function ReviewsSummary({ summary }: Readonly<{ summary: ReviewSummary }>
   const { count, distribution, categories, mentions } = summary;
   return (
     <div className="mb-10 flex flex-col gap-8">
-      <div className="flex flex-col gap-6 md:flex-row">
-        <div className="md:w-52 md:shrink-0 md:pr-6">
+      <div className="flex flex-col gap-6 lg:flex-row">
+        <div className="lg:w-52 lg:shrink-0 lg:pr-6">
           <p id={overallId} className="text-caption text-ink">
             Overall rating
           </p>
@@ -45,13 +45,13 @@ export function ReviewsSummary({ summary }: Readonly<{ summary: ReviewSummary }>
           </ul>
         </div>
         {categories && (
-          <ul aria-label="Ratings by category" className="grid flex-1 grid-cols-3 gap-y-6 md:grid-cols-6">
+          <ul aria-label="Ratings by category" className="grid flex-1 grid-cols-2 gap-y-6 lg:grid-cols-3">
             {REVIEW_CATEGORIES.map(({ key, label }) => {
               const Icon = CATEGORY_ICONS[key];
               return (
-                <li key={key} className="flex flex-col gap-1 border-l border-hairline px-4 md:justify-between md:gap-6">
+                <li key={key} className="flex min-w-0 flex-col gap-1 border-l border-hairline pl-3 pr-1 md:justify-between md:gap-6">
                   <span className="flex flex-col gap-1">
-                    <span className="text-caption text-ink">{label}</span>
+                    <span className="hyphens-auto wrap-break-word text-caption text-ink">{label}</span>
                     <span className="text-title-md text-ink">{categories[key].toFixed(1)}</span>
                   </span>
                   <Icon aria-hidden className="size-8 text-ink" strokeWidth={1.25} />
