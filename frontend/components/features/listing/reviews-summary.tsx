@@ -22,7 +22,7 @@ export function ReviewsSummary({ summary }: Readonly<{ summary: ReviewSummary }>
   return (
     <div className="mb-10 flex flex-col gap-8">
       <div className="flex flex-col gap-6 lg:flex-row">
-        <div className="lg:w-52 lg:shrink-0 lg:pr-6">
+        <div className="lg:w-44 lg:shrink-0 lg:pr-6">
           <p id={overallId} className="text-caption text-ink">
             Overall rating
           </p>
@@ -45,16 +45,20 @@ export function ReviewsSummary({ summary }: Readonly<{ summary: ReviewSummary }>
           </ul>
         </div>
         {categories && (
-          <ul aria-label="Ratings by category" className="grid flex-1 grid-cols-2 gap-y-6 lg:grid-cols-3">
+          <ul aria-label="Ratings by category" className="grid flex-1 grid-cols-6">
             {REVIEW_CATEGORIES.map(({ key, label }) => {
               const Icon = CATEGORY_ICONS[key];
               return (
-                <li key={key} className="flex min-w-0 flex-col gap-1 border-l border-hairline pl-3 pr-1 md:justify-between md:gap-6">
-                  <span className="flex flex-col gap-1">
-                    <span className="hyphens-auto wrap-break-word text-caption text-ink">{label}</span>
-                    <span className="text-title-md text-ink">{categories[key].toFixed(1)}</span>
+                // Below lg: the icon and score, the name a tooltip (focusable, so keyboard and touch show it too). From lg:
+                // the name, score and icon in a column. Screen readers read the name either way.
+                <li key={key} tabIndex={0}
+                  className="group relative flex flex-col items-center gap-2 border-l border-hairline py-1 first:border-l-0 lg:items-start lg:gap-1 lg:px-4 lg:py-0 lg:first:border-l">
+                  <span role="tooltip"
+                    className="pointer-events-none absolute bottom-full mb-1 whitespace-nowrap rounded-sm bg-ink px-2 py-1 text-caption text-on-primary opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100 lg:pointer-events-auto lg:static lg:mb-0 lg:bg-transparent lg:p-0 lg:text-ink lg:whitespace-normal lg:opacity-100">
+                    {label}
                   </span>
-                  <Icon aria-hidden className="size-8 text-ink" strokeWidth={1.25} />
+                  <Icon aria-hidden className="size-7 text-ink lg:order-last lg:mt-7 lg:size-8" strokeWidth={1.25} />
+                  <span className="text-title-sm text-ink">{categories[key].toFixed(1)}</span>
                 </li>
               );
             })}

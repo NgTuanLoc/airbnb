@@ -109,13 +109,16 @@ export default async function RoomPage({
                 ))}
               </div>
             )}
-
-            <ReviewsSection rating={listing.rating} reviewCount={listing.reviewCount} isGuestFavorite={listing.isGuestFavorite} reviews={reviews} summary={summary} />
           </div>
 
           <div className="md:sticky md:top-24 md:self-start">{sidePanel}</div>
         </div>
         </Reservable>
+
+        {/* Full width: the summary's seven columns need it. */}
+        <div className="mt-12 border-t border-hairline pt-12">
+          <ReviewsSection rating={listing.rating} reviewCount={listing.reviewCount} isGuestFavorite={listing.isGuestFavorite} reviews={reviews} summary={summary} />
+        </div>
 
         <div className="mt-12">
           <WhereYoullBe listing={listing} />

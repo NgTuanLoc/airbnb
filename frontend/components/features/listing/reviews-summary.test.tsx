@@ -49,6 +49,18 @@ describe("ReviewsSummary", () => {
     ).toEqual(["Cleanliness4.9", "Accuracy4.8", "Check-in5.0", "Communication4.8", "Location4.6", "Value4.3"]);
   });
 
+  test("each category is an icon and its score, its name a tooltip on hover or focus", () => {
+    render(<ReviewsSummary summary={summary} />);
+
+    const item = within(screen.getByRole("list", { name: "Ratings by category" })).getAllByRole("listitem")[0];
+    const name = within(item).getByText("Cleanliness");
+    expect(item).toHaveAttribute("tabindex", "0");
+    expect(name).toHaveAttribute("role", "tooltip");
+    expect(name.className).toContain("opacity-0");
+    expect(name.className).toContain("group-hover:opacity-100");
+    expect(name.className).toContain("group-focus-visible:opacity-100");
+  });
+
   test("lists what guests mention, the most first", () => {
     render(<ReviewsSummary summary={summary} />);
 
