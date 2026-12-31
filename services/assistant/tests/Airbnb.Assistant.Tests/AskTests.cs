@@ -338,34 +338,19 @@ public sealed class AskTests
         Assert.Equal("Does it have wifi?", sent[^1].Text);
     }
 
-    // Small models rarely think to look the place up, so its details come in the prompt itself.
+    // The model reads the place itself: the prompt names the tool call to make, and nothing is looked up for it.
     [Fact]
-    public async Task The_prompt_already_describes_the_place_the_guest_is_on()
+    public async Task The_prompt_tells_the_model_to_look_up_the_place_the_guest_is_on()
     {
-        var model = new ScriptedChatClient(new Says("It has a hot tub."));
+        var model = new ScriptedChatClient(new Says("Let me check."));
         await using var factory = new AssistantFactory(model);
 
         await AskAsync(factory, Question("Tell me about this room", listingId: "l13"));
 
         var system = Assert.Single(model.Received)[0].Text;
-        Assert.Contains("Pine cabin", system);
-        Assert.Contains("Hot tub", system);
-        Assert.Contains("$180", system);
-        Assert.Contains("Pine cabin, a lovely place.", system);
-    }
-
-    [Fact]
-    public async Task Without_the_catalog_the_prompt_still_names_the_place()
-    {
-        var model = new ScriptedChatClient(new Says("I can't look it up right now."));
-        await using var factory = new AssistantFactory(model);
-        factory.Catalog.Down = true;
-
-        await AskAsync(factory, Question("Tell me about this room", listingId: "l13"));
-
-        var system = Assert.Single(model.Received)[0].Text;
-        Assert.Contains("l13", system);
+        Assert.Contains("call get_listing with listingId \"l13\"", system);
         Assert.DoesNotContain("Pine cabin", system);
+        Assert.DoesNotContain("/api/listings/l13", factory.Catalog.Requests);
     }
 
     private sealed class HasBody : IHttpRequestBodyDetectionFeature
